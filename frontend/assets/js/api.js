@@ -155,6 +155,64 @@ async function apiDelete(path) {
 }
 
 /**
+ * File upload helper for multipart/form-data.
+ * Native fetch automatically computes Content-Type and multipart boundary when body is FormData.
+ *
+ * @param {string} path - API endpoint path
+ * @param {FormData} formData - Instance of FormData containing files and fields
+ * @returns {Promise<any>}
+ */
+async function apiUpload(path, formData) {
+  const url = path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
+  let response;
+
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      body: formData,
+    });
+  } catch (networkError) {
+    throw new ApiError(
+      "Unable to communicate with the server. Please check your network connection.",
+      0,
+      networkError.message
+    );
+  }
+
+  let data = null;
+  const contentType = response.headers.get("content-type");
+  if (contentType && contentType.includes("application/json")) {
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+  } else {
+    try {
+      data = await response.text();
+    } catch {
+      data = null;
+    }
+  }
+
+  if (!response.ok) {
+    let errorMessage = "File upload failed.";
+    let errorDetails = null;
+
+    if (data && typeof data === "object") {
+      errorMessage = data.message || data.detail || errorMessage;
+      errorDetails = data.details || null;
+    } else if (typeof data === "string" && data.trim()) {
+      errorMessage = data;
+    }
+
+    throw new ApiError(errorMessage, response.status, errorDetails);
+  }
+
+  return data;
+}
+
+/**
  * Check backend health status without throwing an unhandled exception.
  *
  * @returns {Promise<{ ok: boolean, data?: object, error?: string }>}
