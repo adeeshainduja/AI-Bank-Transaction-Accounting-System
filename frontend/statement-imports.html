@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statement Imports - AI Accounting</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sidebar: #131b2e;
+      --sidebar-hover: #213145;
+      --primary: #111827;
+      --blue: #0051d5;
+      --blue-dark: #003ea8;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --amber: #b54708;
+      --amber-bg: #fffaeb;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --bg: #f8f9ff;
+      --surface: #ffffff;
+      --soft: #f4f7fb;
+      --soft-blue: #eef4ff;
+      --text: #0b1c30;
+      --muted: #667085;
+      --muted-2: #98a2b3;
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --shadow: 0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg: 0 18px 45px rgba(16,24,40,.14);
+      --sidebar-width: 240px;
+      --header-height: 64px;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .material-symbols-outlined { font-size: 18px; line-height: 1; vertical-align: middle; }
+
+    /* ---------- Shared sidebar ---------- */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      overflow-y: auto;
+      background: var(--sidebar);
+      color: #d7deea;
+      z-index: 100;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand {
+      min-height: 68px;
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0 37px;
+      color: #98a5b7;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .sidebar-body { padding: 14px 11px 28px; }
+    .nav-group { margin-bottom: 18px; }
+    .nav-title {
+      padding: 0 10px 5px;
+      color: #7f8a9e;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .nav-link, .nav-disabled {
+      min-height: 39px;
+      padding: 9px 10px;
+      margin: 2px 0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b9c3d2;
+      transition: .18s ease;
+    }
+
+    .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-link.active { background: var(--sidebar-hover); color: #fff; font-weight: 600; }
+    .nav-between { justify-content: space-between; }
+    .nav-label { display: flex; align-items: center; gap: 10px; }
+
+    .nav-badge {
+      min-width: 22px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #d97706;
+      border: 1px solid #fed7aa;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .coming {
+      margin-left: auto;
+      padding: 2px 5px;
+      border: 1px solid #455166;
+      border-radius: 5px;
+      color: #9eabba;
+      font-size: 8px;
+    }
+    .nav-disabled { opacity: .7; }
+
+    /* ---------- Main Shell ---------- */
+    .app { margin-left: var(--sidebar-width); min-height: 100vh; }
+
+    /* ---------- Fixed Header ---------- */
+    .header {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: var(--header-height);
+      background: rgba(255,255,255,.98);
+      border-bottom: 1px solid var(--border);
+      z-index: 90;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .header-title strong { font-size: 15px; font-weight: 700; display: block; line-height: 1.2; }
+    .header-title span { font-size: 10px; color: var(--muted); display: block; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .top-search { position: relative; width: 280px; }
+    .top-search input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 58px 8px 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      font-size: 10px;
+      outline: none;
+    }
+    .top-search input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 3px rgba(0,81,213,.08);
+    }
+    .top-search .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+    .kbd {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      padding: 2px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 35px;
+      height: 35px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .icon-btn:hover { background: var(--soft); color: var(--text); }
+    .notify-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .profile {
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-copy { text-align: right; }
+    .profile-copy strong { display: block; font-size: 11px; }
+    .profile-copy span { display: block; color: var(--muted); font-size: 10px; }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .mobile-menu { display: none; }
+
+    /* ---------- Content Layout ---------- */
+    .main {
+      padding: calc(var(--header-height) + 20px) 24px 44px;
+      max-width: 1760px;
+      margin: 0 auto;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .page-head h1 { margin: 0; font-size: 24px; line-height: 1.25; }
+    .page-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; max-width: 760px; }
+
+    .page-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 11px;
+      transition: .15s ease;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border-strong); }
+
+    /* Summary Cards */
+    .summary-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 13px 15px;
+    }
+    .kpi-label {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .kpi-hint {
+      margin-top: 3px;
+      font-size: 9px;
+      color: var(--muted-2);
+    }
+    .c-blue { color: var(--blue); }
+    .c-green { color: var(--green); }
+    .c-amber { color: var(--amber); }
+
+    /* Filter Toolbar */
+    .filter-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .search-field {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 220px;
+    }
+    .search-field input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 10px 8px 30px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--soft);
+      font-size: 11px;
+      outline: none;
+    }
+    .search-field input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 2px rgba(0,81,213,.08);
+    }
+    .search-field .material-symbols-outlined {
+      position: absolute;
+      left: 8px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+    .select {
+      height: 35px;
+      padding: 0 26px 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff url('data:image/svg+xml;utf8,<svg fill="%23667085" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 5px center;
+      appearance: none;
+      -webkit-appearance: none;
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .select:focus { border-color: #9eb8f8; }
+
+    /* Card Table */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-container { overflow-x: auto; width: 100%; }
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .table th {
+      background: #fcfcfd;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+    }
+    .table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f2f4f7;
+      vertical-align: middle;
+    }
+    .table tbody tr:hover { background: #fafcff; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+    .badge-reconciled { background: var(--green-bg); color: var(--green); border: 1px solid #a6f4c5; }
+    .badge-review { background: var(--amber-bg); color: var(--amber); border: 1px solid #fedf89; }
+    .badge-failed { background: var(--red-bg); color: var(--red); border: 1px solid #fecdca; }
+    .badge-pending { background: #f0f3f9; color: #344054; border: 1px solid #d0d5dd; }
+
+    /* Pagination */
+    .pagination-bar {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      background: #fff;
+    }
+
+    @media(max-width: 1100px) {
+      .summary-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media(max-width: 900px) {
+      :root { --sidebar-width: 0px; }
+      .sidebar {
+        width: 240px;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+      }
+      body.menu-open .sidebar { transform: none; }
+      .app { margin-left: 0; }
+      .header { left: 0; padding: 0 14px; }
+      .mobile-menu { display: grid; }
+      .top-search { display: none; }
+      .profile-copy { display: none; }
+      .main { padding-left: 14px; padding-right: 14px; }
+      .page-head { flex-direction: column; }
+    }
+    @media(max-width: 600px) {
+      .summary-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Shared Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>
+        <span>AI Accounting</span>
+      </div>
+      <div class="brand-sub">Bank Transaction Intelligence</div>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="nav-group">
+        <a class="nav-link" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Banking</div>
+        <a class="nav-link" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a>
+        <a class="nav-link" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a>
+        <a class="nav-link active" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a>
+        <a class="nav-link" href="transactions.html"><span class="material-symbols-outlined">swap_horiz</span>Transactions</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">AI Classification</div>
+        <a class="nav-link nav-between" href="review-queue.html">
+          <span class="nav-label"><span class="material-symbols-outlined">fact_check</span>Review Queue</span>
+          <span class="nav-badge" id="sidebarQueueBadge">96</span>
+        </a>
+        <a class="nav-link" href="classification-rules.html"><span class="material-symbols-outlined">psychology</span>Classification Rules</a>
+        <a class="nav-link" href="contacts-merchants.html"><span class="material-symbols-outlined">store</span>Contacts / Merchants</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Accounting</div>
+        <a class="nav-link" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Reports</div>
+        <a class="nav-link" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a>
+        <a class="nav-link" href="audit-log.html"><span class="material-symbols-outlined">history</span>Audit Log</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Management</div>
+        <a class="nav-link" href="companies.html"><span class="material-symbols-outlined">apartment</span>Companies</a>
+        <a class="nav-link" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a>
+        <a class="nav-link" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Integrations</div>
+        <div class="nav-disabled nav-between">
+          <span class="nav-label"><span class="material-symbols-outlined">hub</span>Zoho / External</span>
+          <span class="coming">Coming later</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Shell -->
+  <div class="app">
+    <!-- Shared Top Bar -->
+    <header class="header">
+      <div class="header-left">
+        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div class="header-title">
+          <strong>Statement Imports</strong>
+          <span>Banking / Statement Imports</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="top-search">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input id="globalSearch" type="text" placeholder="Search imports, file names, banks...">
+          <span class="kbd">Ctrl K</span>
+        </div>
+
+        <button class="icon-btn" type="button" aria-label="Notifications">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="notify-dot"></span>
+        </button>
+
+        <button class="icon-btn" type="button" aria-label="Help">
+          <span class="material-symbols-outlined">help_outline</span>
+        </button>
+
+        <div class="profile">
+          <div class="profile-copy">
+            <strong>Sue</strong>
+            <span>Operations Lead</span>
+          </div>
+          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <section class="page-head">
+        <div>
+          <h1>Statement Imports</h1>
+          <p>Review imported bank statement files, extraction throughput, reconciliation statuses, and underlying transactions.</p>
+        </div>
+        <div class="page-actions">
+          <a href="upload-statement.html" class="btn btn-primary">
+            <span class="material-symbols-outlined">upload_file</span>Upload New Statement
+          </a>
+        </div>
+      </section>
+
+      <!-- 4 Summary Metrics -->
+      <section class="summary-4">
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Total Imports</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">receipt_long</span>
+          </div>
+          <div class="kpi-val c-blue" id="metricTotalImports">2</div>
+          <div class="kpi-hint">Processed statement files</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Extracted Transactions</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">swap_horiz</span>
+          </div>
+          <div class="kpi-val" id="metricTotalExtracted">431</div>
+          <div class="kpi-hint">Raw statement transaction rows</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Reconciled Imports</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">check_circle</span>
+          </div>
+          <div class="kpi-val c-green" id="metricReconciled">1 / 2</div>
+          <div class="kpi-hint">Exact balance match</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Needs Review</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--amber)">flag</span>
+          </div>
+          <div class="kpi-val c-amber" id="metricNeedsReview">1</div>
+          <div class="kpi-hint">Pending confirmation</div>
+        </div>
+      </section>
+
+      <!-- Filter Box -->
+      <section class="filter-box">
+        <div class="filter-row">
+          <div class="search-field">
+            <span class="material-symbols-outlined">search</span>
+            <input type="text" id="searchInput" placeholder="Search by file name, statement account, batch...">
+          </div>
+
+          <select class="select" id="companyFilter">
+            <option value="all">All Companies</option>
+            <option value="1">DKS Techno Holdings</option>
+            <option value="2">Ceylon Eco Agro</option>
+          </select>
+
+          <select class="select" id="statusFilter">
+            <option value="all">All Statuses</option>
+            <option value="RECONCILED">Reconciled</option>
+            <option value="NEEDS_REVIEW">Needs Review</option>
+            <option value="FAILED">Failed</option>
+          </select>
+
+          <button class="btn btn-secondary" id="resetBtn" type="button">
+            <span class="material-symbols-outlined">restart_alt</span>Reset
+          </button>
+        </div>
+      </section>
+
+      <!-- Imports Table Card -->
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="material-symbols-outlined" style="color:var(--blue)">history</span>Statement Import History</h2>
+          <span style="font-size:11px;color:var(--muted);" id="tableCountLabel">Showing 2 statement imports</span>
+        </div>
+
+        <div class="table-container">
+          <table class="table" id="importsTable">
+            <thead>
+              <tr>
+                <th style="width:70px;">ID</th>
+                <th>File Name</th>
+                <th>Account</th>
+                <th>Period</th>
+                <th style="text-align:right;">Transactions</th>
+                <th style="text-align:right;">Total Inflow</th>
+                <th style="text-align:right;">Total Outflow</th>
+                <th style="text-align:center;">Status</th>
+                <th>Uploaded At</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="importsTbody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <div id="pageInfo">Showing 1 to 2 of 2 imports</div>
+          <div>Page 1 of 1</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    // In-memory or API data
+    let allImports = [
+      {
+        id: 2,
+        file_name: "commercial_bank_oct2026.csv",
+        file_type: "csv",
+        statement_account_number: "009210006580",
+        period: "October 2026",
+        transaction_count: 3,
+        total_credit: "50000.00",
+        total_debit: "42500.00",
+        import_status: "RECONCILED",
+        uploaded_at: "2026-10-05 05:33",
+        company_id: 1
+      },
+      {
+        id: 1,
+        file_name: "Commercial_Bank_Oct2026.csv",
+        file_type: "csv",
+        statement_account_number: "009210006580",
+        period: "October 2026",
+        transaction_count: 428,
+        total_credit: "3420000.00",
+        total_debit: "2860000.00",
+        import_status: "NEEDS_REVIEW",
+        uploaded_at: "2026-10-05 04:35",
+        company_id: 1
+      }
+    ];
+
+    function formatLKR(val) {
+      const num = parseFloat(val) || 0;
+      return "LKR " + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderStatusBadge(st) {
+      if (st === "RECONCILED") {
+        return `<span class="badge badge-reconciled"><span class="material-symbols-outlined" style="font-size:12px;">check_circle</span>Reconciled</span>`;
+      } else if (st === "NEEDS_REVIEW") {
+        return `<span class="badge badge-review"><span class="material-symbols-outlined" style="font-size:12px;">flag</span>Needs Review</span>`;
+      } else if (st === "FAILED") {
+        return `<span class="badge badge-failed"><span class="material-symbols-outlined" style="font-size:12px;">error</span>Failed</span>`;
+      }
+      return `<span class="badge badge-pending">${st}</span>`;
+    }
+
+    function renderTable(items) {
+      const tbody = document.getElementById("importsTbody");
+      if (!items || items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--muted);">No statement imports found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(imp => `
+        <tr>
+          <td><strong style="font-family:monospace;color:var(--blue);">#${imp.id}</strong></td>
+          <td>
+            <a href="statement-import-detail.html?id=${imp.id}" style="color:var(--text);font-weight:600;display:flex;align-items:center;gap:6px;">
+              <span class="material-symbols-outlined" style="font-size:16px;color:var(--muted);">description</span>
+              ${imp.file_name}
+            </a>
+          </td>
+          <td>Commercial Bank •••• ${String(imp.statement_account_number || '').slice(-4) || '6580'}</td>
+          <td>${imp.period || 'October 2026'}</td>
+          <td style="text-align:right;font-weight:700;">${imp.transaction_count}</td>
+          <td style="text-align:right;color:var(--green);font-weight:700;">+${formatLKR(imp.total_credit)}</td>
+          <td style="text-align:right;color:var(--text);font-weight:700;">-${formatLKR(imp.total_debit)}</td>
+          <td style="text-align:center;">${renderStatusBadge(imp.import_status)}</td>
+          <td style="font-family:monospace;font-size:10px;color:var(--muted);">${imp.uploaded_at ? imp.uploaded_at.replace('T', ' ').slice(0, 16) : '—'}</td>
+          <td style="text-align:right;">
+            <div style="display:inline-flex;gap:4px;">
+              <a href="statement-import-detail.html?id=${imp.id}" class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:10px;">
+                <span class="material-symbols-outlined" style="font-size:13px;">visibility</span>View
+              </a>
+              <a href="transactions.html?statement_import_id=${imp.id}" class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:10px;" title="View Transactions in Ledger">
+                <span class="material-symbols-outlined" style="font-size:13px;">swap_horiz</span>Ledger
+              </a>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadData() {
+      try {
+        if (typeof apiGet === "function") {
+          const res = await apiGet("/statement-imports");
+          if (Array.isArray(res) && res.length > 0) {
+            allImports = res;
+          }
+        }
+      } catch (e) {
+        console.warn("Using local statement imports payload", e);
+      }
+
+      // Update metrics
+      document.getElementById("metricTotalImports").textContent = allImports.length;
+      const totalTx = allImports.reduce((acc, cur) => acc + (cur.transaction_count || 0), 0);
+      document.getElementById("metricTotalExtracted").textContent = totalTx.toLocaleString();
+      const reconciledCount = allImports.filter(i => i.import_status === "RECONCILED").length;
+      document.getElementById("metricReconciled").textContent = `${reconciledCount} / ${allImports.length}`;
+      const needsReviewCount = allImports.filter(i => i.import_status === "NEEDS_REVIEW").length;
+      document.getElementById("metricNeedsReview").textContent = needsReviewCount;
+
+      renderTable(allImports);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadData();
+
+      // Search & Filters
+      const searchInput = document.getElementById("searchInput");
+      const statusFilter = document.getElementById("statusFilter");
+      const companyFilter = document.getElementById("companyFilter");
+
+      function applyFilter() {
+        const q = (searchInput.value || "").toLowerCase();
+        const st = statusFilter.value;
+        const comp = companyFilter.value;
+
+        const filtered = allImports.filter(item => {
+          if (q && !item.file_name.toLowerCase().includes(q) && !String(item.statement_account_number || '').includes(q)) return false;
+          if (st !== "all" && item.import_status !== st) return false;
+          if (comp !== "all" && String(item.company_id) !== comp) return false;
+          return true;
+        });
+
+        renderTable(filtered);
+        document.getElementById("tableCountLabel").textContent = `Showing ${filtered.length} statement imports`;
+      }
+
+      searchInput.addEventListener("input", applyFilter);
+      statusFilter.addEventListener("change", applyFilter);
+      companyFilter.addEventListener("change", applyFilter);
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        searchInput.value = "";
+        statusFilter.value = "all";
+        companyFilter.value = "all";
+        applyFilter();
+      });
+
+      // Mobile Menu
+      const menuBtn = document.getElementById("menuBtn");
+      if (menuBtn) {
+        menuBtn.addEventListener("click", () => {
+          document.body.classList.toggle("menu-open");
+        });
+      }
+    });
+  </script>
+</body>
+</html>
