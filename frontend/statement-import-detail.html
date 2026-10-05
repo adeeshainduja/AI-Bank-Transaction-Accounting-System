@@ -1,0 +1,1197 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statement Import Detail - AI Accounting</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --sidebar:#131b2e;
+      --sidebar-hover:#213145;
+      --primary:#111827;
+      --blue:#0051d5;
+      --blue-dark:#003ea8;
+      --green:#067647;
+      --green-bg:#ecfdf3;
+      --amber:#b54708;
+      --amber-bg:#fffaeb;
+      --red:#b42318;
+      --red-bg:#fef3f2;
+      --bg:#f8f9ff;
+      --surface:#ffffff;
+      --soft:#f4f7fb;
+      --soft-blue:#eef4ff;
+      --text:#0b1c30;
+      --muted:#667085;
+      --muted-2:#98a2b3;
+      --border:#e4e7ec;
+      --border-strong:#d0d5dd;
+      --shadow:0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg:0 18px 45px rgba(16,24,40,.14);
+      --sidebar-width:240px;
+      --header-height:64px;
+      --radius:10px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      min-height:100vh;
+      background:var(--bg);
+      color:var(--text);
+      font-family:Inter,Arial,sans-serif;
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    a{color:inherit;text-decoration:none}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .material-symbols-outlined{font-size:18px;line-height:1;vertical-align:middle}
+
+    .sidebar{
+      position:fixed;
+      top:0;left:0;bottom:0;
+      width:var(--sidebar-width);
+      overflow-y:auto;
+      background:var(--sidebar);
+      color:#d7deea;
+      z-index:100;
+      border-right:1px solid rgba(255,255,255,.08);
+    }
+
+    .brand{
+      min-height:68px;
+      padding:15px 18px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+
+    .brand-row{
+      display:flex;
+      align-items:center;
+      gap:9px;
+      color:#fff;
+      font-size:16px;
+      font-weight:700;
+    }
+
+    .brand-icon{
+      width:28px;height:28px;border-radius:7px;
+      background:var(--blue);color:#fff;
+      display:grid;place-items:center;
+    }
+
+    .brand-sub{
+      margin:3px 0 0 37px;
+      color:#98a5b7;
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:.05em;
+    }
+
+    .sidebar-body{padding:14px 11px 28px}
+    .nav-group{margin-bottom:18px}
+    .nav-title{
+      padding:0 10px 5px;
+      color:#7f8a9e;
+      font-size:10px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+
+    .nav-link,.nav-disabled{
+      min-height:39px;
+      padding:9px 10px;
+      margin:2px 0;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:#b9c3d2;
+      transition:.18s ease;
+    }
+
+    .nav-link:hover{background:rgba(255,255,255,.07);color:#fff}
+    .nav-link.active{background:var(--sidebar-hover);color:#fff;font-weight:600}
+    .nav-between{justify-content:space-between}
+    .nav-label{display:flex;align-items:center;gap:10px}
+    .nav-badge{
+      min-width:22px;height:21px;padding:0 6px;
+      border-radius:999px;
+      background:#fff7ed;color:#d97706;
+      border:1px solid #fed7aa;
+      display:grid;place-items:center;
+      font-size:10px;font-weight:700;
+    }
+    .coming{
+      margin-left:auto;padding:2px 5px;
+      border:1px solid #455166;border-radius:5px;
+      color:#9eabba;font-size:8px;
+    }
+    .nav-disabled{opacity:.7}
+
+    .app{margin-left:var(--sidebar-width);min-height:100vh}
+
+    .header{
+      position:fixed;
+      top:0;left:var(--sidebar-width);right:0;
+      height:var(--header-height);
+      background:rgba(255,255,255,.98);
+      border-bottom:1px solid var(--border);
+      z-index:90;
+      padding:0 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+    }
+
+    .breadcrumb{
+      display:flex;align-items:center;gap:7px;
+      color:var(--muted);font-size:11px;
+    }
+    .breadcrumb strong{color:var(--text)}
+    .header-actions{display:flex;align-items:center;gap:8px}
+    .icon-btn{
+      width:35px;height:35px;border:0;border-radius:8px;
+      background:transparent;color:var(--muted);
+      display:grid;place-items:center;
+    }
+    .icon-btn:hover{background:var(--soft);color:var(--text)}
+    .profile{
+      padding-left:10px;border-left:1px solid var(--border);
+      display:flex;align-items:center;gap:8px;
+    }
+    .profile-copy{text-align:right}
+    .profile-copy strong{display:block;font-size:11px}
+    .profile-copy span{display:block;color:var(--muted);font-size:10px}
+    .avatar{
+      width:32px;height:32px;border-radius:50%;
+      background:var(--primary);color:#fff;
+      display:grid;place-items:center;
+    }
+    .mobile-menu{display:none}
+
+    .main{
+      padding:calc(var(--header-height) + 20px) 24px 48px;
+      max-width:1700px;
+      margin:0 auto;
+    }
+
+    .context-row{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:12px;margin-bottom:14px;
+    }
+    .context-crumb{
+      display:flex;align-items:center;gap:6px;
+      color:var(--muted);font-size:10px;
+    }
+    .batch-pill{
+      display:inline-flex;align-items:center;gap:6px;
+      padding:5px 8px;border-radius:7px;
+      background:var(--soft);color:var(--muted);
+      font-size:9px;
+    }
+    .batch-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--blue)}
+
+    .page-head{
+      display:flex;align-items:flex-start;justify-content:space-between;
+      gap:18px;margin-bottom:18px;
+    }
+    .page-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .page-title-row h1{margin:0;font-size:24px;line-height:1.25}
+    .day-pill{
+      padding:3px 7px;border-radius:999px;
+      background:var(--soft-blue);color:var(--text);
+      font-size:9px;font-weight:700;
+    }
+    .page-meta{
+      margin-top:5px;
+      display:flex;flex-wrap:wrap;align-items:center;
+      gap:7px;color:var(--muted);font-size:10px;
+    }
+    .page-meta strong{color:var(--text)}
+    .page-actions{display:flex;gap:7px;flex-wrap:wrap}
+    .btn{
+      min-height:36px;padding:7px 11px;
+      border:1px solid var(--border);border-radius:8px;
+      background:#fff;color:var(--text);
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      font-size:10px;font-weight:600;
+    }
+    .btn:hover{background:var(--soft)}
+    .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+    .btn.primary:hover{background:#273244}
+    .btn.amber{background:var(--amber);border-color:var(--amber);color:#fff}
+    .btn.amber:hover{background:#92400e}
+    .btn.danger{color:var(--red)}
+
+    .overflow{position:relative}
+    .overflow-menu{
+      position:absolute;right:0;top:42px;
+      width:210px;
+      padding:5px;
+      background:#fff;border:1px solid var(--border);
+      border-radius:8px;box-shadow:var(--shadow-lg);
+      display:none;z-index:30;
+    }
+    .overflow-menu.open{display:block}
+    .overflow-item{
+      width:100%;padding:8px 9px;border:0;background:transparent;
+      border-radius:7px;text-align:left;
+      display:flex;align-items:center;gap:8px;
+      color:var(--text);font-size:10px;
+    }
+    .overflow-item:hover{background:var(--soft)}
+    .overflow-item.danger{color:var(--red)}
+    .overflow-sep{height:1px;background:var(--border);margin:4px 0}
+
+    .attention{
+      margin-bottom:18px;
+      padding:12px 14px;
+      background:var(--amber-bg);
+      border:1px solid #fedf89;
+      border-radius:9px;
+      display:flex;align-items:center;justify-content:space-between;
+      gap:14px;
+    }
+    .attention-left{display:flex;align-items:center;gap:10px}
+    .attention-icon{
+      width:34px;height:34px;border-radius:50%;
+      background:#fef3c7;color:var(--amber);
+      display:grid;place-items:center;flex:0 0 auto;
+    }
+    .attention-label{
+      display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+      color:var(--amber);font-size:9px;font-weight:700;text-transform:uppercase;
+      letter-spacing:.05em;
+    }
+    .attention-badge{
+      padding:2px 6px;border-radius:999px;
+      background:#fef3c7;color:#92400e;
+      font-size:8px;font-weight:700;
+    }
+    .attention p{margin:3px 0 0;color:#92400e;font-size:10px}
+
+    .metrics{
+      display:grid;
+      grid-template-columns:repeat(6,minmax(0,1fr));
+      gap:10px;
+      margin-bottom:18px;
+    }
+    .metric{
+      background:#fff;border:1px solid var(--border);
+      border-radius:9px;padding:13px;box-shadow:var(--shadow);
+    }
+    .metric-label{
+      color:var(--muted);font-size:9px;font-weight:700;
+      text-transform:uppercase;letter-spacing:.06em;
+    }
+    .metric-main{
+      margin-top:8px;
+      display:flex;align-items:flex-end;justify-content:space-between;gap:7px;
+    }
+    .metric-value{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+    .metric-value.green{color:var(--green)}
+    .metric-value.red{color:var(--red)}
+    .metric-value.amber{color:var(--amber)}
+    .metric-sub{margin-top:4px;color:var(--muted);font-size:9px}
+
+    .top-grid{
+      display:grid;
+      grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+      gap:18px;
+      margin-bottom:18px;
+    }
+    .stack{display:grid;gap:14px}
+    .card{
+      background:#fff;border:1px solid var(--border);
+      border-radius:9px;box-shadow:var(--shadow);
+    }
+    .card-pad{padding:15px}
+    .card-head{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:10px;margin-bottom:12px;
+    }
+    .card-title{
+      display:flex;align-items:center;gap:7px;
+    }
+    .card-title h2,.card-title h3{margin:0;font-size:14px}
+    .hash{
+      padding:3px 6px;border-radius:6px;background:var(--soft);
+      color:var(--muted);font-size:8px;
+      max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+
+    .info-grid{
+      display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;
+    }
+    .info-item{
+      padding:9px;border-radius:7px;background:var(--soft);
+    }
+    .info-item span{
+      display:block;color:var(--muted);font-size:8px;
+      text-transform:uppercase;letter-spacing:.05em;font-weight:700;
+    }
+    .info-item strong{
+      display:block;margin-top:3px;font-size:10px;
+    }
+    .info-item strong.blue{color:var(--blue)}
+
+    .recon-desc{margin:0 0 11px;color:var(--muted);font-size:9px}
+    .recon-status{
+      display:inline-flex;align-items:center;gap:5px;
+      padding:3px 7px;border-radius:999px;
+      background:var(--green-bg);color:var(--green);
+      font-size:8px;font-weight:700;
+    }
+    .recon-status .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+    .equation{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+    }
+    .eq-box{
+      padding:9px;border-radius:7px;background:var(--soft);
+    }
+    .eq-box.final{background:var(--soft-blue)}
+    .eq-box span{display:block;color:var(--muted);font-size:8px;text-transform:uppercase;font-weight:700}
+    .eq-box strong{display:block;margin-top:4px;font-size:10px;font-variant-numeric:tabular-nums}
+    .eq-box small{display:block;margin-top:2px;color:var(--muted-2);font-size:8px}
+    .integrity{
+      margin-top:11px;padding:9px 10px;border-radius:7px;background:var(--soft);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      color:var(--muted);font-size:9px;
+    }
+    .integrity strong{color:var(--text)}
+
+    .progress-meta{
+      display:flex;justify-content:space-between;gap:10px;font-size:9px;
+    }
+    .segmented{
+      margin-top:6px;height:10px;border-radius:999px;overflow:hidden;
+      display:flex;background:#e4e7ec;
+    }
+    .segmented .auto{background:var(--green);width:71.4%}
+    .segmented .review{background:#f59e0b;width:28.6%}
+    .progress-legend{
+      margin-top:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
+      font-size:8px;
+    }
+    .legend{
+      display:flex;align-items:center;gap:5px;
+    }
+    .legend .dot{width:7px;height:7px;border-radius:50%}
+    .legend.green{color:var(--green)}
+    .legend.green .dot{background:var(--green)}
+    .legend.amber{color:var(--amber)}
+    .legend.amber .dot{background:#f59e0b}
+
+    .confidence-grid{
+      display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px;
+    }
+    .confidence-card{
+      padding:8px;border-radius:7px;background:var(--soft);text-align:center;
+    }
+    .confidence-card span{display:block;color:var(--muted);font-size:8px;text-transform:uppercase}
+    .confidence-card strong{display:block;margin-top:3px;font-size:15px}
+    .confidence-card small{display:block;margin-top:2px;color:var(--muted);font-size:8px}
+    .confidence-card.high strong{color:var(--green)}
+    .confidence-card.med strong{color:var(--amber)}
+    .confidence-card.low strong{color:var(--red)}
+
+    .category-list{display:grid;gap:9px}
+    .category-head{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      font-size:9px;
+    }
+    .category-head strong{font-weight:600}
+    .bar{
+      margin-top:4px;height:6px;border-radius:999px;background:#e4e7ec;overflow:hidden;
+    }
+    .bar-fill{height:100%;border-radius:999px;background:var(--blue)}
+    .bar-fill.amber{background:var(--amber)}
+
+    details summary{
+      list-style:none;cursor:pointer;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+    }
+    details summary::-webkit-details-marker{display:none}
+    .history-list{margin-top:11px;display:grid;gap:7px}
+    .history-item{
+      display:grid;grid-template-columns:90px 1fr;gap:9px;font-size:9px;
+    }
+    .history-time{color:var(--muted-2);font-variant-numeric:tabular-nums}
+
+    .review-section,.ledger-section{
+      margin-bottom:18px;
+    }
+    .section-card{padding:15px}
+    .section-head-row{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:12px;margin-bottom:12px;
+    }
+    .section-head-row h2{margin:0;font-size:14px}
+    .section-head-row p{margin:3px 0 0;color:var(--muted);font-size:9px}
+    .section-title-with-dot{display:flex;align-items:center;gap:7px}
+    .amber-dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}
+
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;min-width:1000px}
+    th{
+      padding:9px 10px;
+      text-align:left;
+      background:var(--soft);
+      color:var(--muted);
+      font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
+      border-bottom:1px solid var(--border);
+      white-space:nowrap;
+    }
+    td{
+      padding:9px 10px;
+      border-bottom:1px solid var(--border);
+      font-size:9px;
+      vertical-align:middle;
+    }
+    tbody tr:hover{background:#fafcff}
+    tbody tr.review-row{background:#fffbeb}
+    tbody tr.review-row:hover{background:#fff7d6}
+    .right{text-align:right}
+    .center{text-align:center}
+    .mono{font-variant-numeric:tabular-nums}
+    .amount-in{color:var(--green);font-weight:700}
+    .amount-out{color:var(--red);font-weight:700}
+    .tag{
+      display:inline-flex;align-items:center;gap:4px;
+      padding:3px 6px;border-radius:6px;
+      background:var(--soft);color:var(--text);
+      font-size:8px;font-weight:600;
+      white-space:nowrap;
+    }
+    .tag.in{background:var(--green-bg);color:var(--green)}
+    .tag.out{background:var(--red-bg);color:var(--red)}
+    .tag.review{background:#fef3c7;color:#92400e}
+    .tag.auto{background:var(--green-bg);color:var(--green)}
+    .confidence{
+      display:flex;align-items:center;gap:6px;min-width:72px;
+    }
+    .confidence-track{
+      width:36px;height:5px;border-radius:99px;background:#e4e7ec;overflow:hidden;
+    }
+    .confidence-fill{height:100%;background:var(--green)}
+    .confidence-fill.amber{background:var(--amber)}
+    .confidence-fill.red{background:var(--red)}
+    .table-action{
+      border:0;background:transparent;padding:0;
+      color:var(--blue);font-size:8px;font-weight:700;
+    }
+    .table-action.review{color:var(--amber)}
+
+    .ledger-toolbar{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:12px;margin-bottom:12px;
+    }
+    .search{
+      position:relative;flex:1;max-width:420px;
+    }
+    .search input{
+      width:100%;height:36px;padding:8px 10px 8px 34px;
+      border:1px solid var(--border);border-radius:8px;
+      background:var(--soft);outline:none;
+    }
+    .search input:focus{background:#fff;border-color:#9eb8f8;box-shadow:0 0 0 3px rgba(0,81,213,.08)}
+    .search .material-symbols-outlined{
+      position:absolute;left:10px;top:9px;color:var(--muted-2)
+    }
+    .quick-filters{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+    .filter-btn{
+      min-height:30px;padding:5px 8px;
+      border:1px solid transparent;border-radius:7px;
+      background:var(--soft);color:var(--muted);
+      font-size:8px;font-weight:600;
+    }
+    .filter-btn:hover{background:#eaf0f8}
+    .filter-btn.active{background:var(--primary);color:#fff}
+
+    .pagination{
+      padding-top:11px;
+      display:flex;align-items:center;justify-content:space-between;
+      gap:10px;color:var(--muted);font-size:9px;
+    }
+    .pagination-buttons{display:flex;gap:5px}
+    .page-btn{
+      min-height:29px;padding:5px 8px;
+      border:1px solid var(--border);border-radius:7px;
+      background:var(--soft);font-size:8px;
+    }
+    .page-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .page-btn:disabled{opacity:.5;cursor:not-allowed}
+
+    .bottom-dock{
+      padding:12px 14px;
+      display:flex;align-items:center;justify-content:space-between;
+      gap:12px;
+    }
+    .dock-left{display:flex;align-items:center;gap:8px;font-size:9px}
+    .dock-actions{display:flex;gap:7px;flex-wrap:wrap}
+
+    @media(max-width:1280px){
+      .metrics{grid-template-columns:repeat(3,1fr)}
+    }
+    @media(max-width:1080px){
+      .top-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:900px){
+      :root{--sidebar-width:0px}
+      .sidebar{width:240px;transform:translateX(-100%);transition:transform .2s ease}
+      body.menu-open .sidebar{transform:none}
+      .app{margin-left:0}
+      .header{left:0;padding:0 14px}
+      .mobile-menu{display:grid}
+      .profile-copy{display:none}
+      .main{padding-left:14px;padding-right:14px}
+      .page-head,.attention,.ledger-toolbar,.bottom-dock{align-items:flex-start;flex-direction:column}
+      .page-actions,.dock-actions{width:100%}
+    }
+    @media(max-width:680px){
+      .metrics{grid-template-columns:1fr 1fr}
+      .info-grid,.equation,.confidence-grid{grid-template-columns:1fr}
+      .context-row{align-items:flex-start;flex-direction:column}
+      .pagination{align-items:flex-start;flex-direction:column}
+    }
+    @media(max-width:480px){
+      .metrics{grid-template-columns:1fr}
+      .page-actions .btn,.dock-actions .btn{width:100%}
+    }
+  </style>
+</head>
+
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>
+        <span>AI Accounting</span>
+      </div>
+      <div class="brand-sub">Bank Transaction Intelligence</div>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="nav-group">
+        <a class="nav-link" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Banking</div>
+        <a class="nav-link" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a>
+        <a class="nav-link" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a>
+        <a class="nav-link active" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a>
+        <a class="nav-link" href="transactions.html"><span class="material-symbols-outlined">receipt_long</span>Transactions</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">AI Classification</div>
+        <a class="nav-link nav-between" href="review-queue.html">
+          <span class="nav-label"><span class="material-symbols-outlined">auto_awesome</span>Review Queue</span>
+          <span class="nav-badge">21</span>
+        </a>
+        <a class="nav-link" href="classification-rules.html"><span class="material-symbols-outlined">rule</span>Classification Rules</a>
+        <a class="nav-link" href="contacts-merchants.html"><span class="material-symbols-outlined">store</span>Contacts / Merchants</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Accounting</div>
+        <a class="nav-link" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Reports</div>
+        <a class="nav-link" href="import-summary.html"><span class="material-symbols-outlined">analytics</span>Import Summary</a>
+        <a class="nav-link" href="audit-log.html"><span class="material-symbols-outlined">verified</span>Audit Log</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Management</div>
+        <a class="nav-link" href="companies.html"><span class="material-symbols-outlined">domain</span>Companies</a>
+        <a class="nav-link" href="users-roles.html"><span class="material-symbols-outlined">badge</span>Users & Roles</a>
+        <a class="nav-link" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Integrations</div>
+        <div class="nav-disabled nav-between">
+          <span class="nav-label"><span class="material-symbols-outlined">sync_alt</span>Zoho / External</span>
+          <span class="coming">Coming later</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app">
+    <header class="header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="icon-btn mobile-menu" id="menuBtn" type="button"><span class="material-symbols-outlined">menu</span></button>
+        <div class="breadcrumb">
+          <span class="material-symbols-outlined" style="font-size:17px">grid_view</span>
+          <span>Banking</span>
+          <span class="material-symbols-outlined" style="font-size:14px">chevron_right</span>
+          <strong>Statement Imports</strong>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" type="button"><span class="material-symbols-outlined">notifications</span></button>
+        <button class="icon-btn" type="button"><span class="material-symbols-outlined">help_outline</span></button>
+        <div class="profile">
+          <div class="profile-copy">
+            <strong>Sue</strong>
+            <span>Operations Lead</span>
+          </div>
+          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <div class="context-row">
+        <div class="context-crumb">
+          <span>Banking</span>
+          <span class="material-symbols-outlined" style="font-size:13px">chevron_right</span>
+          <span>Statement Imports</span>
+          <span class="material-symbols-outlined" style="font-size:13px">chevron_right</span>
+          <strong id="breadcrumbPeriod" style="color:var(--text)">Statement</strong>
+        </div>
+
+        <div class="batch-pill">
+          <span class="dot"></span>
+          <span id="batchPillText">Loading batch...</span>
+        </div>
+      </div>
+
+      <section class="page-head">
+        <div>
+          <div class="page-title-row">
+            <h1 id="statementTitle">Loading statement...</h1>
+            <span class="day-pill" id="dayPill">—</span>
+          </div>
+
+          <div class="page-meta">
+            <strong id="metaBank">—</strong>
+            <span>/</span>
+            <span id="metaAccount">Loading account...</span>
+            <span>/</span>
+            <span id="metaUpload">Loading timestamp...</span>
+            <span>/</span>
+            <span id="metaFile">Loading file...</span>
+          </div>
+        </div>
+
+        <div class="page-actions">
+          <button class="btn" id="viewOriginalFileBtn" type="button"><span class="material-symbols-outlined" style="color:var(--red)">picture_as_pdf</span>View Original File</button>
+
+          <a class="btn primary" id="reviewBatchBtn" href="review-queue.html">
+            <span class="material-symbols-outlined">rate_review</span>
+            Review 12 Transactions
+          </a>
+
+          <div class="overflow">
+            <button class="icon-btn" id="overflowTrigger" type="button">
+              <span class="material-symbols-outlined">more_horiz</span>
+            </button>
+
+            <div class="overflow-menu" id="overflowMenu">
+              <button class="overflow-item" type="button"><span class="material-symbols-outlined">sync</span>Reprocess Statement</button>
+              <button class="overflow-item" id="downloadOriginalFileBtn" type="button"><span class="material-symbols-outlined">download</span>Download Original File</button>
+              <a class="overflow-item" href="audit-log.html"><span class="material-symbols-outlined">history</span>View Audit History</a>
+              <div class="overflow-sep"></div>
+              <button class="overflow-item danger" type="button"><span class="material-symbols-outlined">delete</span>Delete Import</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="attention" id="attentionSection">
+        <div class="attention-left">
+          <div class="attention-icon"><span class="material-symbols-outlined">pending_actions</span></div>
+          <div>
+            <div class="attention-label" id="attentionTitle">
+              Needs Confirmation
+              <span class="attention-badge" id="attentionBadge">—</span>
+            </div>
+            <p id="attentionCopy">Loading classification status...</p>
+          </div>
+        </div>
+
+        <a class="btn amber" id="reviewAttentionBtn" href="review-queue.html">
+          Triage 12 Items
+          <span class="material-symbols-outlined">arrow_forward</span>
+        </a>
+      </section>
+
+      <section class="metrics">
+        <div class="metric">
+          <div class="metric-label">Total Extracted</div>
+          <div class="metric-main"><span class="metric-value" id="metricTotalExtracted">—</span><span class="metric-sub">txns</span></div>
+          <div class="metric-sub">Extraction completed</div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">Total Credits (In)</div>
+          <div class="metric-main"><span class="metric-value green" id="metricTotalCredits">—</span></div>
+          <div class="metric-sub">14 incoming entries</div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">Total Debits (Out)</div>
+          <div class="metric-main"><span class="metric-value red" id="metricTotalDebits">—</span></div>
+          <div class="metric-sub">28 outgoing entries</div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">Auto Classified</div>
+          <div class="metric-main"><span class="metric-value green" id="metricAutoClassified">—</span><span class="metric-sub" id="metricAutoClassifiedPct">—</span></div>
+          <div class="metric-sub">Rules/history/AI result</div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">Needs Confirmation</div>
+          <div class="metric-main"><span class="metric-value amber" id="metricNeedsConfirmation">—</span><span class="metric-sub" id="metricNeedsConfirmationPct">—</span></div>
+          <div class="metric-sub">Requires user review</div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-label">Possible Duplicates</div>
+          <div class="metric-main"><span class="metric-value" id="metricDuplicates">—</span><span class="material-symbols-outlined" style="color:var(--green)">verified</span></div>
+          <div class="metric-sub">No duplicates detected</div>
+        </div>
+      </section>
+
+      <section class="top-grid">
+        <div class="stack">
+          <div class="card card-pad">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined" style="color:var(--blue)">account_balance</span>
+                <h2>Statement Information</h2>
+              </div>
+              <span class="hash" id="infoHash" style="display:none;"></span>
+            </div>
+
+            <div class="info-grid">
+              <div class="info-item">
+                <span>Bank Institution</span>
+                <strong id="infoBank">—</strong>
+              </div>
+              <div class="info-item">
+                <span>Account Number</span>
+                <strong id="infoAccount">—</strong>
+              </div>
+              <div class="info-item">
+                <span>Operating Currency</span>
+                <strong id="infoCurrency">—</strong>
+              </div>
+              <div class="info-item">
+                <span>Statement Period</span>
+                <strong id="infoPeriod">—</strong>
+              </div>
+              <div class="info-item">
+                <span>General Ledger Link (COA)</span>
+                <strong class="blue" id="infoCoa">—</strong>
+              </div>
+              <div class="info-item">
+                <span>Uploaded By</span>
+                <strong id="infoUploadedBy">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-pad">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined" style="color:var(--green)">calculate</span>
+                <h2>Mathematical Reconciliation</h2>
+              </div>
+              <span class="recon-status" id="reconStatusBadge"><span class="dot"></span>Math Match</span>
+            </div>
+
+            <p class="recon-desc" id="reconDesc">Reconciling opening and closing balances...</p>
+
+            <div class="equation">
+              <div class="eq-box">
+                <span>Opening Balance</span>
+                <strong id="eqOpening">—</strong>
+                <small id="eqOpeningDate">—</small>
+              </div>
+
+              <div class="eq-box">
+                <span>(+) Total Credits</span>
+                <strong style="color:var(--green)" id="eqCredits">—</strong>
+                <small id="eqCreditsSub">—</small>
+              </div>
+
+              <div class="eq-box">
+                <span>(âˆ’) Total Debits</span>
+                <strong style="color:var(--red)" id="eqDebits">—</strong>
+                <small id="eqDebitsSub">—</small>
+              </div>
+
+              <div class="eq-box final">
+                <span>(=) Calculated Balance</span>
+                <strong id="eqCalculated">—</strong>
+                <small id="eqDifference">—</small>
+              </div>
+            </div>
+
+            <div class="integrity">
+              <span><span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">task_alt</span> Running Balance Integrity: <strong id="integrityMatched">—</strong> rows matched.</span>
+              <span id="integrityGapText">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card card-pad">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined" style="color:var(--blue)">psychology</span>
+                <h2>Classification Engine</h2>
+              </div>
+              <span class="section-chip">Hybrid Pipeline</span>
+            </div>
+
+            <div class="progress-meta">
+              <strong>Classification Progress</strong>
+              <span id="classProgressMeta">—</span>
+            </div>
+
+            <div class="segmented" id="segmentedBar"><div class="auto" style="width:0%"></div><div class="review" style="width:0%"></div></div>
+
+            <div class="progress-legend">
+              <span class="legend green" id="legendAuto"><span class="dot"></span>Auto Classified</span>
+              <span class="legend amber" id="legendReview"><span class="dot"></span>Needs Review</span>
+            </div>
+
+            <div class="confidence-grid">
+              <div class="confidence-card high">
+                <span>High ≥ 90%</span>
+                <strong id="confHigh">—</strong>
+                <small>Auto classified</small>
+              </div>
+              <div class="confidence-card med">
+                <span>Medium 70–89%</span>
+                <strong id="confMed">—</strong>
+                <small>Review recommended</small>
+              </div>
+              <div class="confidence-card low">
+                <span>Low &lt; 70%</span>
+                <strong id="confLow">—</strong>
+                <small>Needs clarification</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-pad">
+            <div class="card-head">
+              <div class="card-title"><h3>Top Categories</h3></div>
+              <span class="metric-sub">LKR Total</span>
+            </div>
+
+            <div class="category-list" id="topCategoriesContainer">Loading categories...</div></div>
+          </div>
+
+          <div class="card card-pad">
+            <details>
+              <summary>
+                <div class="card-title">
+                  <span class="material-symbols-outlined" style="color:var(--muted)">history</span>
+                  <h3>Processing History & Engine Logs</h3>
+                </div>
+                <span class="material-symbols-outlined" style="color:var(--muted)">expand_more</span>
+              </summary>
+
+              <div class="history-list" id="historyListContainer">Loading history...</div></div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="card section-card review-section">
+        <div class="section-head-row">
+          <div>
+            <div class="section-title-with-dot">
+              <span class="amber-dot"></span>
+              <h2 id="reviewCountHeading">Items Needing Review</h2>
+            </div>
+            <p>Flagged transactions requiring user confirmation due to low confidence, split treatment, or unknown counterparties.</p>
+          </div>
+
+          <a class="btn primary" id="reviewBatchBtn" href="review-queue.html">
+            Launch Full Batch Queue
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </a>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Bank Narrative</th>
+                <th class="right">Amount (LKR)</th>
+                <th>Suggestion</th>
+                <th>Confidence</th>
+                <th>Review Reason</th>
+                <th class="right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="review-row">
+                <td class="mono">01 Oct 2026</td>
+                <td><strong>ERM1279007695 WIRE INWARD</strong></td>
+                <td class="right amount-in">+91,512.72</td>
+                <td><span class="tag review">Unclassified</span></td>
+                <td>
+                  <div class="confidence">
+                    <div class="confidence-track"><div class="confidence-fill red" style="width:22%"></div></div>
+                    <span style="color:var(--red)">22%</span>
+                  </div>
+                </td>
+                <td>Reference transfer with no reliable counterparty match.</td>
+                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=1052">Resolve</a></td>
+              </tr>
+
+              <tr class="review-row">
+                <td class="mono">02 Oct 2026</td>
+                <td><strong>Cash Deposit 099 Fort Branch</strong></td>
+                <td class="right amount-in">+2,000.00</td>
+                <td><span class="tag review">Cash Deposit</span></td>
+                <td>
+                  <div class="confidence">
+                    <div class="confidence-track"><div class="confidence-fill amber" style="width:48%"></div></div>
+                    <span style="color:var(--amber)">48%</span>
+                  </div>
+                </td>
+                <td>Cash source is unknown and requires confirmation.</td>
+                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=1053">Resolve</a></td>
+              </tr>
+
+              <tr class="review-row">
+                <td class="mono">03 Oct 2026</td>
+                <td><strong>japan loan int facility 04 installment</strong></td>
+                <td class="right amount-out">-63,000.00</td>
+                <td><span class="tag review">Loan Related</span></td>
+                <td>
+                  <div class="confidence">
+                    <div class="confidence-track"><div class="confidence-fill amber" style="width:41%"></div></div>
+                    <span style="color:var(--amber)">41%</span>
+                  </div>
+                </td>
+                <td>Principal and interest treatment cannot be determined from the narrative alone.</td>
+                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=1054">Resolve</a></td>
+              </tr>
+
+              <tr class="review-row">
+                <td class="mono">04 Oct 2026</td>
+                <td><strong>fuel keels graphics nicol combined pos</strong></td>
+                <td class="right amount-out">-26,000.00</td>
+                <td><span class="tag review">Mixed Expense</span></td>
+                <td>
+                  <div class="confidence">
+                    <div class="confidence-track"><div class="confidence-fill amber" style="width:52%"></div></div>
+                    <span style="color:var(--amber)">52%</span>
+                  </div>
+                </td>
+                <td>Multiple expense purposes detected; may require a split.</td>
+                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=1055">Resolve</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card section-card ledger-section">
+        <div class="ledger-toolbar">
+          <div class="search">
+            <span class="material-symbols-outlined">search</span>
+            <input id="transactionSearch" type="text" placeholder="Search narrative, merchant, reference...">
+          </div>
+
+          <div class="quick-filters">
+            <button class="filter-btn active" type="button" data-filter="all">All (8)</button>
+            <button class="filter-btn" type="button" data-filter="review">Needs Review (3)</button>
+            <button class="filter-btn" type="button" data-filter="auto">Auto Classified (5)</button>
+            <select class="filter-btn" id="directionFilter">
+              <option value="">Direction</option>
+              <option value="IN">IN</option>
+              <option value="OUT">OUT</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="ledgerTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Original Bank Narrative</th>
+                <th>Reference</th>
+                <th class="center">Type</th>
+                <th class="right">Debit (-)</th>
+                <th class="right">Credit (+)</th>
+                <th>Normalized Merchant</th>
+                <th>Category</th>
+                <th>Confidence</th>
+                <th>Status</th>
+                <th class="right">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-status="auto" data-direction="OUT">
+                <td class="mono">01 Oct 2026</td>
+                <td><strong>SVC-0024726117-reshanti salary march</strong></td>
+                <td class="mono">0024726117</td>
+                <td class="center"><span class="tag out">OUT</span></td>
+                <td class="right amount-out">98,450.00</td>
+                <td class="right">â€”</td>
+                <td>Reshanthi Silva</td>
+                <td><span class="tag">Salary</span></td>
+                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill" style="width:98%"></div></div><span style="color:var(--green)">98%</span></div></td>
+                <td><span class="tag auto">Auto</span></td>
+                <td class="right"><a class="table-action" href="transaction-detail.html?id=1">View</a></td>
+              </tr>
+
+              <tr data-status="auto" data-direction="IN">
+                <td class="mono">01 Oct 2026</td>
+                <td><strong>PAYHERE_FT250410193156357</strong></td>
+                <td class="mono">FT25041019</td>
+                <td class="center"><span class="tag in">IN</span></td>
+                <td class="right">â€”</td>
+                <td class="right amount-in">5,318.50</td>
+                <td>PayHere (PVT) Ltd</td>
+                <td><span class="tag">Gateway Settlement</span></td>
+                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill" style="width:96%"></div></div><span style="color:var(--green)">96%</span></div></td>
+                <td><span class="tag auto">Auto</span></td>
+                <td class="right"><a class="table-action" href="transaction-detail.html?id=2">View</a></td>
+              </tr>
+
+              <tr class="review-row" data-status="review" data-direction="IN">
+                <td class="mono">01 Oct 2026</td>
+                <td><strong>ERM1279007695</strong></td>
+                <td class="mono">ERM1279007695</td>
+                <td class="center"><span class="tag in">IN</span></td>
+                <td class="right">â€”</td>
+                <td class="right amount-in">91,512.72</td>
+                <td><em style="color:var(--muted)">Unknown Counterparty</em></td>
+                <td><span class="tag review">Unclassified</span></td>
+                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill red" style="width:22%"></div></div><span style="color:var(--red)">22%</span></div></td>
+                <td><span class="tag review">Review</span></td>
+                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=3">Review</a></td>
+              </tr>
+
+              <tr data-status="auto" data-direction="OUT">
+                <td class="mono">02 Oct 2026</td>
+                <td><strong>AWS EMEA 93729104 cloud</strong></td>
+                <td class="mono">93729104</td>
+                <td class="center"><span class="tag out">OUT</span></td>
+                <td class="right amount-out">12,500.00</td>
+                <td class="right">â€”</td>
+                <td>Amazon Web Services</td>
+                <td><span class="tag">Cloud Hosting</span></td>
+                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill" style="width:97%"></div></div><span style="color:var(--green)">97%</span></div></td>
+                <td><span class="tag auto">Auto</span></td>
+                <td class="right"><a class="table-action" href="transaction-detail.html?id=4">View</a></td>
+              </tr>
+
+              <tr class="review-row" data-status="review" data-direction="IN">
+                <td class="mono">02 Oct 2026</td>
+                <td><strong>Cash Deposit 099 Fort Br</strong></td>
+                <td class="mono">BR099-DEP</td>
+                <td class="center"><span class="tag in">IN</span></td>
+                <td class="right">â€”</td>
+                <td class="right amount-in">2,000.00</td>
+                <td><em style="color:var(--muted)">Counter Cash</em></td>
+                <td><span class="tag review">Cash Deposit</span></td>
+                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill amber" style="width:48%"></div></div><span style="color:var(--amber)">48%</span></div></td>
+                <td><span class="tag review">Review</span></td>
+                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=5">Review</a></td>
+              </tr>
+
+              <tr class="review-row" data-status="review" data-direction="OUT">
+                <td class="mono">03 Oct 2026</td>
+                <td><strong>japan loan int facility 04</strong></td>
+                <td class="mono">LN-JP-04</td>
+                <td class="center"><span class="tag out">OUT</span></td>
+                <td class="right amount-out">63,000.00</td>
+                <td class="right">â€”</td>
+                <td><em style="color:var(--muted)">JICA / Commercial Bank</em></td>
+                <td><span class="tag review">Loan Related</span></td>
+                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill amber" style="width:41%"></div></div><span style="color:var(--amber)">41%</span></div></td>
+                <td><span class="tag review">Review</span></td>
+                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=6">Review</a></td>
+              </tr>
+
+              <tr data-status="auto" data-direction="OUT">
+                <td class="mono">04 Oct 2026</td>
+                <td><strong>Dialog Axiata PLC corporate bill</strong></td>
+                <td class="mono">DIALOG-CORP</td>
+                <td class="center"><span class="tag out">OUT</span></td>
+                <td class="right amount-out">44,195.00</td>
+                <td class="right">â€”</td>
+                <td>Dialog Axiata PLC</td>
+                <td><span class="tag">Utilities</span></td>
+                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill" style="width:94%"></div></div><span style="color:var(--green)">94%</span></div></td>
+                <td><span class="tag auto">Auto</span></td>
+                <td class="right"><a class="table-action" href="transaction-detail.html?id=7">View</a></td>
+              </tr>
+
+              <tr data-status="auto" data-direction="OUT">
+                <td class="mono">05 Oct 2026</td>
+                <td><strong>rent ruwan property holding oct</strong></td>
+                <td class="mono">RUWAN-OCT</td>
+                <td class="center"><span class="tag out">OUT</span></td>
+                <td class="right amount-out">75,000.00</td>
+                <td class="right">â€”</td>
+                <td>Ruwan Property Holdings</td>
+                <td><span class="tag">Rent</span></td>
+                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill" style="width:99%"></div></div><span style="color:var(--green)">99%</span></div></td>
+                <td><span class="tag auto">Auto</span></td>
+                <td class="right"><a class="table-action" href="transaction-detail.html?id=8">View</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <div id="paginationText">Showing transactions...</div>
+          <div class="pagination-buttons" id="paginationControls"></div>
+        </div>
+      </section>
+
+      <section class="card bottom-dock">
+        <div class="dock-left">
+          <span class="material-symbols-outlined" style="color:var(--blue)">shield</span>
+          <span id="dockReadinessText"><strong>Batch Readiness:</strong> Assessing statement...</span>
+        </div>
+
+        <div class="dock-actions">
+          <button class="btn" id="exportCsvBtn" type="button"><span class="material-symbols-outlined">file_download</span>Export CSV</button>
+          <button class="btn" id="auditHashBtn" type="button"><span class="material-symbols-outlined">fingerprint</span>Audit Hash</button>
+          <a class="btn primary" id="reviewBatchBtn" href="review-queue.html">
+            Review Remaining 12 Transactions
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/statement-import-detail.js"></script>
+</body>
+</html>
