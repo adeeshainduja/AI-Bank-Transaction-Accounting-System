@@ -1,9 +1,8 @@
 from datetime import date
 from decimal import Decimal
 from typing import Optional, List, Dict, Any
-from dateutil.relativedelta import relativedelta
 from sqlalchemy.orm import Session
-from sqlalchemy import select, func, and_, or_, case, desc
+from sqlalchemy import select, func, and_, case, desc
 
 from app.core.enums import Direction, TransactionStatus, ReviewStatus
 from app.core.exceptions import EntityNotFoundException, ValidationException, CrossCompanyViolationException
@@ -26,6 +25,26 @@ from app.schemas.dashboard import (
     DashboardImport,
     DashboardTransaction,
 )
+
+
+def _subtract_months(dt: date, months_to_subtract: int) -> date:
+    """Helper to subtract months using pure standard library datetime logic."""
+    year = dt.year
+    month = dt.month - months_to_subtract
+    while month <= 0:
+        month += 12
+        year -= 1
+    return date(year, month, 1)
+
+
+def _get_month_end(year: int, month: int) -> date:
+    """Helper to get the last date of a year/month."""
+    if month == 12:
+        return date(year, 12, 31)
+    # Day 1 of next month minus 1 day
+    next_month_day1 = date(year, month + 1, 1)
+    from datetime import timedelta
+    return next_month_day1 - timedelta(days=1)
 
 
 class DashboardService:
@@ -63,7 +82,7 @@ class DashboardService:
         if bank_account_id is not None:
             base_filters.append(BankTransaction.bank_account_id == bank_account_id)
 
-        # 2. Overview & Classification aggregations in a single optimized grouped query
+        # 2. Overview & Classification aggregations in a single query
         overview_query = (
             select(
                 func.count(BankTransaction.id).label("total_tx"),
@@ -106,7 +125,7 @@ class DashboardService:
             round((classified_count / total_tx) * 100.0, 1) if total_tx > 0 else 0.0
         )
 
-        # Confidence distribution based on transaction_classifications for transactions in range
+        # Confidence distribution based on transaction_classifications
         conf_query = (
             select(
                 func.count(
@@ -167,18 +186,13 @@ class DashboardService:
             )
 
         # 4. Cash Flow (Trailing 6 months ending at end_date)
-        # Compute the 6 month boundaries:
-        # e.g. for 2026-10-31: 2026-05, 2026-06, 2026-07, 2026-08, 2026-09, 2026-10
         cash_flow_months = []
-        target_month_first = date(end_date.year, end_date.month, 1)
         for i in range(5, -1, -1):
-            m_date = target_month_first - relativedelta(months=i)
+            m_date = _subtract_months(end_date, i)
             cash_flow_months.append(m_date.strftime("%Y-%m"))
 
-        start_cf_date = target_month_first - relativedelta(months=5)
-        # End of selected month
-        next_m = target_month_first + relativedelta(months=1)
-        end_cf_date = next_m - relativedelta(days=1)
+        start_cf_date = _subtract_months(end_date, 5)
+        end_cf_date = _get_month_end(end_date.year, end_date.month)
 
         cf_filters = [
             BankTransaction.company_id == company_id,
@@ -188,9 +202,15 @@ class DashboardService:
         if bank_account_id is not None:
             cf_filters.append(BankTransaction.bank_account_id == bank_account_id)
 
+        # Use portable SQLite/MySQL month extraction
+        month_expr = func.substr(func.cast(BankTransaction.transaction_date, func.VARCHAR if hasattr(func, "VARCHAR") else None), 1, 7) if False else None
+        # In SQLAlchemy with MySQL/SQLite compatibility:
+        # SQLite: strftime('%Y-%m', transaction_date), MySQL: date_format(transaction_date, '%Y-%m')
+        # We can extract year and month portably:
         cf_query = (
             select(
-                func.date_format(BankTransaction.transaction_date, "%Y-%m").label("period"),
+                func.extract("year", BankTransaction.transaction_date).label("yr"),
+                func.extract("month", BankTransaction.transaction_date).label("mo"),
                 func.coalesce(
                     func.sum(case((BankTransaction.direction == Direction.IN, BankTransaction.amount), else_=Decimal("0.00"))),
                     Decimal("0.00"),
@@ -201,9 +221,13 @@ class DashboardService:
                 ).label("m_out"),
             )
             .where(and_(*cf_filters))
-            .group_by("period")
+            .group_by("yr", "mo")
         )
-        cf_rows = {row.period: row for row in db.execute(cf_query).all()}
+        cf_rows_raw = db.execute(cf_query).all()
+        cf_rows = {}
+        for r in cf_rows_raw:
+            period_key = f"{int(r.yr):04d}-{int(r.mo):02d}"
+            cf_rows[period_key] = r
 
         cash_flow: List[DashboardCashFlow] = []
         for period_key in cash_flow_months:
@@ -225,7 +249,7 @@ class DashboardService:
                     )
                 )
 
-        # 5. Review items preview (Maximum 4 oldest/priority unresolved review items)
+        # 5. Review items preview (Maximum 4 unresolved review items)
         rev_query = (
             select(
                 TransactionReviewQueue.id.label("review_id"),
@@ -265,7 +289,7 @@ class DashboardService:
                 )
             )
 
-        # 6. Bank accounts (Top 4 active accounts for company, with balance from latest transaction or opening)
+        # 6. Bank accounts (Top 4 active accounts for company)
         bank_accounts_query = (
             select(BankAccount)
             .where(and_(BankAccount.company_id == company_id, BankAccount.is_active == True))
@@ -275,11 +299,9 @@ class DashboardService:
         bank_accounts: List[DashboardBankAccount] = []
 
         for b in bank_accounts_list:
-            # Mask account number: e.g. "009210006580" -> "•••• 6580"
             raw_acc = b.account_number or ""
             masked = f"•••• {raw_acc[-4:]}" if len(raw_acc) >= 4 else raw_acc
 
-            # Latest running balance
             latest_tx = db.scalar(
                 select(BankTransaction.balance)
                 .where(BankTransaction.bank_account_id == b.id)
@@ -300,7 +322,7 @@ class DashboardService:
                 )
             )
 
-        # 7. Recent Statement Imports (Top 4 imports ordered by uploaded_at desc)
+        # 7. Recent Statement Imports (Top 4 imports)
         imp_query = (
             select(
                 BankStatementImport.id,
@@ -324,13 +346,11 @@ class DashboardService:
             raw_num = imp.account_number or ""
             masked = f"•••• {raw_num[-4:]}" if len(raw_num) >= 4 else raw_num
 
-            # Format period: e.g. "October 2026" if dates available or file name
             if imp.statement_start_date:
                 period_str = imp.statement_start_date.strftime("%B %Y")
             else:
                 period_str = imp.file_name
 
-            # Count auto_classified and needs_review for this import
             counts = db.execute(
                 select(
                     func.count(
@@ -355,7 +375,7 @@ class DashboardService:
                 )
             )
 
-        # 8. Recent Transactions (Top 6 ordered by transaction_date desc, id desc)
+        # 8. Recent Transactions (Top 6)
         tx_query = (
             select(
                 BankTransaction.id,
