@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Log - AI Accounting</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sidebar: #131b2e;
+      --sidebar-hover: #213145;
+      --primary: #111827;
+      --blue: #0051d5;
+      --blue-dark: #003ea8;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --amber: #b54708;
+      --amber-bg: #fffaeb;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --purple: #6941c6;
+      --purple-bg: #f9f5ff;
+      --bg: #f8f9ff;
+      --surface: #ffffff;
+      --soft: #f4f7fb;
+      --soft-blue: #eef4ff;
+      --text: #0b1c30;
+      --muted: #667085;
+      --muted-2: #98a2b3;
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --shadow: 0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg: 0 18px 45px rgba(16,24,40,.14);
+      --sidebar-width: 240px;
+      --header-height: 64px;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .material-symbols-outlined { font-size: 18px; line-height: 1; vertical-align: middle; }
+
+    /* ---------- Shared sidebar ---------- */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      overflow-y: auto;
+      background: var(--sidebar);
+      color: #d7deea;
+      z-index: 100;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand {
+      min-height: 68px;
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0 37px;
+      color: #98a5b7;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .sidebar-body { padding: 14px 11px 28px; }
+    .nav-group { margin-bottom: 18px; }
+    .nav-title {
+      padding: 0 10px 5px;
+      color: #7f8a9e;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .nav-link, .nav-disabled {
+      min-height: 39px;
+      padding: 9px 10px;
+      margin: 2px 0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b9c3d2;
+      transition: .18s ease;
+    }
+
+    .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-link.active { background: var(--sidebar-hover); color: #fff; font-weight: 600; }
+    .nav-between { justify-content: space-between; }
+    .nav-label { display: flex; align-items: center; gap: 10px; }
+
+    .nav-badge {
+      min-width: 22px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #d97706;
+      border: 1px solid #fed7aa;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .coming {
+      margin-left: auto;
+      padding: 2px 5px;
+      border: 1px solid #455166;
+      border-radius: 5px;
+      color: #9eabba;
+      font-size: 8px;
+    }
+    .nav-disabled { opacity: .7; }
+
+    /* ---------- Main Shell ---------- */
+    .app { margin-left: var(--sidebar-width); min-height: 100vh; }
+
+    /* ---------- Fixed Header ---------- */
+    .header {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: var(--header-height);
+      background: rgba(255,255,255,.98);
+      border-bottom: 1px solid var(--border);
+      z-index: 90;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .header-title strong { font-size: 15px; font-weight: 700; display: block; line-height: 1.2; }
+    .header-title span { font-size: 10px; color: var(--muted); display: block; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .top-search { position: relative; width: 280px; }
+    .top-search input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 58px 8px 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      font-size: 10px;
+      outline: none;
+    }
+    .top-search input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 3px rgba(0,81,213,.08);
+    }
+    .top-search .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+    .kbd {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      padding: 2px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 35px;
+      height: 35px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .icon-btn:hover { background: var(--soft); color: var(--text); }
+    .notify-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .profile {
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-copy { text-align: right; }
+    .profile-copy strong { display: block; font-size: 11px; }
+    .profile-copy span { display: block; color: var(--muted); font-size: 10px; }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .mobile-menu { display: none; }
+
+    /* ---------- Content Layout ---------- */
+    .main {
+      padding: calc(var(--header-height) + 20px) 24px 44px;
+      max-width: 1760px;
+      margin: 0 auto;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .page-head h1 { margin: 0; font-size: 24px; line-height: 1.25; }
+    .page-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; max-width: 760px; }
+
+    .page-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; position: relative; }
+    .btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 11px;
+      transition: .15s ease;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border-strong); }
+    .btn.active { background: #eff4fe; border-color: #9eb8f8; color: var(--blue); }
+
+    /* ---------- 6 Summary Cards ---------- */
+    .summary-6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 13px 15px;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .kpi-card:hover { background: #fafbfe; }
+    .kpi-label {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .kpi-hint {
+      margin-top: 3px;
+      font-size: 9px;
+      color: var(--muted-2);
+    }
+    .kpi-val.c-blue { color: var(--blue); }
+    .kpi-val.c-green { color: var(--green); }
+    .kpi-val.c-amber { color: var(--amber); }
+    .kpi-val.c-red { color: var(--red); }
+    .kpi-val.c-purple { color: var(--purple); }
+
+    /* ---------- Filter Box ---------- */
+    .filter-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-field {
+      position: relative;
+      flex: 1 1 260px;
+      min-width: 220px;
+    }
+    .search-field input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 10px 8px 30px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--soft);
+      font-size: 11px;
+      outline: none;
+    }
+    .search-field input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 2px rgba(0,81,213,.08);
+    }
+    .search-field .material-symbols-outlined {
+      position: absolute;
+      left: 8px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+
+    .select {
+      height: 35px;
+      padding: 0 26px 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff url('data:image/svg+xml;utf8,<svg fill="%23667085" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 5px center;
+      appearance: none;
+      -webkit-appearance: none;
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .select:focus { border-color: #9eb8f8; }
+
+    /* Advanced filter panel */
+    .advanced-filter-panel {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .advanced-filter-panel.open { display: flex; }
+
+    /* Chips */
+    .chip-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f2f4f7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .chips-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: .15s ease;
+    }
+    .chip:hover { background: #eaecf0; }
+    .chip.active {
+      background: #eff4fe;
+      border-color: #9eb8f8;
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    /* ---------- Audit Table Section ---------- */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .table th {
+      background: #fcfcfd;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+    }
+    .table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f2f4f7;
+      color: var(--text);
+      vertical-align: middle;
+    }
+    .table tbody tr {
+      cursor: pointer;
+      transition: background .12s ease;
+    }
+    .table tbody tr:hover { background: #f9fbfd; }
+    .table tbody tr.expanded-parent { background: #f4f8fe; }
+
+    /* Expandable row */
+    .expand-row {
+      display: none;
+      background: #fbfcfe;
+      border-bottom: 1px solid var(--border);
+    }
+    .expand-row.open { display: table-row; }
+    .expand-content {
+      padding: 14px 18px;
+      font-size: 11px;
+      white-space: normal;
+    }
+    .expand-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .expand-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .expand-box-title {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: .05em;
+      margin-bottom: 6px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .badge-info { background: #f0f3f9; color: #344054; border: 1px solid #d0d5dd; }
+    .badge-success { background: var(--green-bg); color: var(--green); border: 1px solid #a6f4c5; }
+    .badge-warning { background: var(--amber-bg); color: var(--amber); border: 1px solid #fedf89; }
+    .badge-error { background: var(--red-bg); color: var(--red); border: 1px solid #fecdca; }
+    .badge-security { background: #451a03; color: #fef08a; border: 1px solid #78350f; font-weight: 700; }
+
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .src-USER { background: #eef4ff; color: #0051d5; border: 1px solid #b2ccff; }
+    .src-SYSTEM { background: #f2f4f7; color: #475467; border: 1px solid #d0d5dd; }
+    .src-RULE { background: #fdf2fa; color: #c11574; border: 1px solid #f9a8d4; }
+    .src-AI { background: #f9f5ff; color: #6941c6; border: 1px solid #d8b4fe; }
+    .src-PARSER { background: #f0fdf9; color: #0e9384; border: 1px solid #99f6e4; }
+    .src-API { background: #fff6ed; color: #c4320a; border: 1px solid #fed7aa; }
+
+    .code-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      background: #f2f4f7;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .entity-link {
+      color: var(--blue);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .entity-link:hover { text-decoration: underline; }
+
+    /* Pagination */
+    .pagination-bar {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+      background: #fff;
+    }
+    .pager-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .page-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+    }
+    .page-btn:hover { background: var(--soft); }
+    .page-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .page-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    /* Dropdown */
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 4px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      padding: 4px;
+      min-width: 220px;
+      z-index: 150;
+      display: none;
+    }
+    .dropdown-menu.show { display: block; }
+    .dropdown-item {
+      padding: 7px 10px;
+      font-size: 11px;
+      color: var(--text);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .dropdown-item:hover { background: var(--soft); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      font-size: 11px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 300;
+    }
+    .toast.show { display: flex; animation: toastIn .2s ease; }
+    @keyframes toastIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Empty state */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      display: none;
+    }
+    .empty-state.show { display: block; }
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--soft-blue);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+
+    /* Responsive */
+    @media(max-width: 1400px) {
+      .summary-6 { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media(max-width: 900px) {
+      :root { --sidebar-width: 0px; }
+      .sidebar {
+        width: 240px;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+      }
+      body.menu-open .sidebar { transform: none; }
+      .app { margin-left: 0; }
+      .header { left: 0; padding: 0 14px; }
+      .mobile-menu { display: grid; }
+      .top-search { display: none; }
+      .profile-copy { display: none; }
+      .main { padding-left: 14px; padding-right: 14px; }
+      .page-head { flex-direction: column; }
+      .summary-6 { grid-template-columns: repeat(2, 1fr); }
+      .expand-grid { grid-template-columns: 1fr; }
+    }
+    @media(max-width: 600px) {
+      .summary-6 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Shared Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>
+        <span>AI Accounting</span>
+      </div>
+      <div class="brand-sub">Bank Transaction Intelligence</div>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="nav-group">
+        <a class="nav-link" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Banking</div>
+        <a class="nav-link" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a>
+        <a class="nav-link" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a>
+        <a class="nav-link" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a>
+        <a class="nav-link" href="transactions.html"><span class="material-symbols-outlined">swap_horiz</span>Transactions</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">AI Classification</div>
+        <a class="nav-link nav-between" href="review-queue.html">
+          <span class="nav-label"><span class="material-symbols-outlined">fact_check</span>Review Queue</span>
+          <span class="nav-badge" id="sidebarQueueBadge">96</span>
+        </a>
+        <a class="nav-link" href="classification-rules.html"><span class="material-symbols-outlined">psychology</span>Classification Rules</a>
+        <a class="nav-link" href="contacts-merchants.html"><span class="material-symbols-outlined">store</span>Contacts / Merchants</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Accounting</div>
+        <a class="nav-link" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Reports</div>
+        <a class="nav-link" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a>
+        <a class="nav-link active" href="audit-log.html"><span class="material-symbols-outlined">history</span>Audit Log</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Management</div>
+        <a class="nav-link" href="companies.html"><span class="material-symbols-outlined">apartment</span>Companies</a>
+        <a class="nav-link" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a>
+        <a class="nav-link" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Integrations</div>
+        <div class="nav-disabled nav-between">
+          <span class="nav-label"><span class="material-symbols-outlined">hub</span>Zoho / External</span>
+          <span class="coming">Coming later</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Shell -->
+  <div class="app">
+    <!-- Shared Top Bar -->
+    <header class="header">
+      <div class="header-left">
+        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div class="header-title">
+          <strong>Audit Log</strong>
+          <span>Immutable System, User &amp; Classification Activity History</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="top-search">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input id="globalSearch" type="text" placeholder="Search event, transaction ID, user, rule...">
+          <span class="kbd">Ctrl K</span>
+        </div>
+
+        <button class="icon-btn" type="button" aria-label="Notifications">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="notify-dot"></span>
+        </button>
+
+        <button class="icon-btn" type="button" aria-label="Help">
+          <span class="material-symbols-outlined">help_outline</span>
+        </button>
+
+        <div class="profile">
+          <div class="profile-copy">
+            <strong>Sue</strong>
+            <span>Operations Lead</span>
+          </div>
+          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <!-- Page Header -->
+      <section class="page-head">
+        <div>
+          <h1>Audit Log</h1>
+          <p>Review immutable system, user, and classification activity across the accounting workflow.</p>
+        </div>
+        <div class="page-actions">
+          <div style="position: relative;">
+            <button class="btn btn-secondary" id="exportAuditBtn" type="button">
+              <span class="material-symbols-outlined">download</span>Export Audit
+              <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">arrow_drop_down</span>
+            </button>
+            <div class="dropdown-menu" id="exportMenu">
+              <div class="dropdown-item" data-export="visible"><span class="material-symbols-outlined">table_view</span>Export Current View CSV</div>
+              <div class="dropdown-item" data-export="all"><span class="material-symbols-outlined">database</span>Export Full Audit CSV</div>
+              <div class="dropdown-item" data-export="security"><span class="material-symbols-outlined">security</span>Export Security Events</div>
+              <div class="dropdown-item" data-export="classification"><span class="material-symbols-outlined">psychology</span>Export Classification Changes</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary" id="advancedFiltersToggle" type="button">
+            <span class="material-symbols-outlined">tune</span>Advanced Filters
+          </button>
+        </div>
+      </section>
+
+      <!-- 6 Compact Metrics Cards -->
+      <section class="summary-6">
+        <div class="kpi-card" data-metric-filter="today">
+          <div class="kpi-label">
+            <span>Events Today</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">event</span>
+          </div>
+          <div class="kpi-val c-blue" id="kpiToday">184</div>
+          <div class="kpi-hint">Past 24 hours recorded</div>
+        </div>
+
+        <div class="kpi-card" data-metric-filter="user">
+          <div class="kpi-label">
+            <span>User Actions</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">person</span>
+          </div>
+          <div class="kpi-val c-green" id="kpiUser">42</div>
+          <div class="kpi-hint">Manual human actions</div>
+        </div>
+
+        <div class="kpi-card" data-metric-filter="system">
+          <div class="kpi-label">
+            <span>System Events</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">memory</span>
+          </div>
+          <div class="kpi-val" id="kpiSystem">119</div>
+          <div class="kpi-hint">Background &amp; parser runs</div>
+        </div>
+
+        <div class="kpi-card" data-metric-filter="classification">
+          <div class="kpi-label">
+            <span>Classification Changes</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--purple)">psychology</span>
+          </div>
+          <div class="kpi-val c-purple" id="kpiClassification">18</div>
+          <div class="kpi-hint">Rules, reviews, AI mappings</div>
+        </div>
+
+        <div class="kpi-card" data-metric-filter="security">
+          <div class="kpi-label">
+            <span>Security Events</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--amber)">shield</span>
+          </div>
+          <div class="kpi-val c-amber" id="kpiSecurity">3</div>
+          <div class="kpi-hint">Logins, auth, permission</div>
+        </div>
+
+        <div class="kpi-card" data-metric-filter="errors">
+          <div class="kpi-label">
+            <span>Errors / Warnings</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--red)">warning</span>
+          </div>
+          <div class="kpi-val c-red" id="kpiErrors">2</div>
+          <div class="kpi-hint">System alerts &amp; balance issues</div>
+        </div>
+      </section>
+
+      <!-- Filter Toolbar -->
+      <section class="filter-box">
+        <div class="filter-row">
+          <div class="search-field">
+            <span class="material-symbols-outlined">search</span>
+            <input type="text" id="searchInput" placeholder="Search event, transaction ID, rule, user, account, description...">
+          </div>
+
+          <select class="select" id="companyFilter">
+            <option value="all">All Companies</option>
+            <option value="DKS Techno Holdings">DKS Techno Holdings</option>
+            <option value="Ceylon Eco Agro">Ceylon Eco Agro</option>
+            <option value="Apex Logistics">Apex Logistics</option>
+          </select>
+
+          <select class="select" id="actorFilter">
+            <option value="all">All Actors</option>
+            <option value="Sue">Sue</option>
+            <option value="System">System</option>
+            <option value="Rule Engine">Rule Engine</option>
+            <option value="Statement Parser">Statement Parser</option>
+            <option value="AI Classifier">AI Classifier</option>
+            <option value="Background Process">Background Process</option>
+            <option value="Admin">Admin</option>
+          </select>
+
+          <select class="select" id="categoryFilter">
+            <option value="all">All Events</option>
+            <option value="Import">Import</option>
+            <option value="Transaction">Transaction</option>
+            <option value="Classification">Classification</option>
+            <option value="Review">Review</option>
+            <option value="Rule">Rule</option>
+            <option value="Contact">Contact</option>
+            <option value="Chart of Accounts">Chart of Accounts</option>
+            <option value="Bank Account">Bank Account</option>
+            <option value="Security">Security</option>
+            <option value="System">System</option>
+          </select>
+
+          <select class="select" id="severityFilter">
+            <option value="all">All Severities</option>
+            <option value="Info">Info</option>
+            <option value="Success">Success</option>
+            <option value="Warning">Warning</option>
+            <option value="Error">Error</option>
+            <option value="Security">Security</option>
+          </select>
+
+          <button class="btn btn-secondary" id="resetFiltersBtn" type="button" title="Reset all filters">
+            <span class="material-symbols-outlined">restart_alt</span>Reset
+          </button>
+        </div>
+
+        <!-- Advanced filter row -->
+        <div class="advanced-filter-panel" id="advancedFilterRow">
+          <select class="select" id="entityTypeFilter">
+            <option value="all">All Entities</option>
+            <option value="Statement Import">Statement Import</option>
+            <option value="Bank Transaction">Bank Transaction</option>
+            <option value="Review Item">Review Item</option>
+            <option value="Classification Rule">Classification Rule</option>
+            <option value="Contact">Contact</option>
+            <option value="Chart of Account">Chart of Account</option>
+            <option value="Bank Account">Bank Account</option>
+            <option value="Company">Company</option>
+            <option value="User">User</option>
+          </select>
+
+          <select class="select" id="sourceFilter">
+            <option value="all">All Sources</option>
+            <option value="USER">USER</option>
+            <option value="SYSTEM">SYSTEM</option>
+            <option value="RULE">RULE</option>
+            <option value="AI">AI</option>
+            <option value="PARSER">PARSER</option>
+            <option value="API">API</option>
+          </select>
+
+          <select class="select" id="dateRangeFilter">
+            <option value="all">All Time</option>
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+            <option value="7days">Last 7 Days</option>
+            <option value="30days">Last 30 Days</option>
+            <option value="month">Current Month</option>
+          </select>
+        </div>
+
+        <!-- Quick Chips -->
+        <div class="chip-row">
+          <div class="chips-group">
+            <span class="chip-label">Quick Filters:</span>
+            <div class="chip" data-chip="all">All Activity</div>
+            <div class="chip" data-chip="classification">Classification Changes</div>
+            <div class="chip" data-chip="user-confirmations">User Confirmations</div>
+            <div class="chip" data-chip="rule-changes">Rule Changes</div>
+            <div class="chip" data-chip="import-events">Import Events</div>
+            <div class="chip" data-chip="security">Security</div>
+            <div class="chip" data-chip="warnings">Warnings</div>
+            <div class="chip" data-chip="errors">Errors</div>
+            <div class="chip" data-chip="today">Today</div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);" id="activeCountLabel">Showing 10 of 4,281 events</div>
+        </div>
+      </section>
+
+      <!-- Audit Table Card -->
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="material-symbols-outlined" style="color:var(--blue)">manage_history</span>Immutable Activity Trail</h2>
+          <div style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+            <span class="material-symbols-outlined" style="font-size:15px;color:var(--green)">lock</span>
+            <span>Cryptographically Verified &amp; Append-Only Log</span>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="table" id="auditTable">
+            <thead>
+              <tr>
+                <th style="width:130px;">Timestamp</th>
+                <th style="width:75px;">Severity</th>
+                <th style="width:70px;">Source</th>
+                <th>Event Code</th>
+                <th>Actor</th>
+                <th>Entity</th>
+                <th>Entity ID</th>
+                <th style="min-width:240px;">Description</th>
+                <th>Company</th>
+                <th>IP / Origin</th>
+                <th style="width:80px;text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="auditTbody">
+              <!-- Dynamically rendered rows -->
+            </tbody>
+          </table>
+
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon"><span class="material-symbols-outlined">search_off</span></div>
+            <h3 style="margin:0 0 4px;font-size:13px;font-weight:700;">No audit events found</h3>
+            <p style="margin:0;font-size:11px;color:var(--muted);">No records match your active search and filter combinations.</p>
+          </div>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div class="pagination-bar">
+          <div id="pageInfo">Showing 1–10 of 4,281 audit events</div>
+          <div class="pager-controls">
+            <button class="page-btn" id="prevPageBtn" title="Previous page" disabled>
+              <span class="material-symbols-outlined" style="font-size:15px;">chevron_left</span>
+            </button>
+            <button class="page-btn active" data-page="1">1</button>
+            <button class="page-btn" data-page="2">2</button>
+            <button class="page-btn" data-page="3">3</button>
+            <span style="padding:0 4px;color:var(--muted-2);">...</span>
+            <button class="page-btn" data-page="86">86</button>
+            <button class="page-btn" id="nextPageBtn" title="Next page">
+              <span class="material-symbols-outlined" style="font-size:15px;">chevron_right</span>
+            </button>
+            <div style="display:flex;align-items:center;gap:6px;margin-left:12px;">
+              <span>Per Page:</span>
+              <select class="select" id="perPageSelect" style="height:28px;padding-top:2px;padding-bottom:2px;font-size:10px;">
+                <option value="10">10</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+                <option value="250">250</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <span class="material-symbols-outlined" id="toastIcon">check_circle</span>
+    <span id="toastMsg">Action completed successfully</span>
+  </div>
+
+  <script>
+    // Sample Immutable Audit Events Data
+    const AUDIT_EVENTS = [
+      {
+        id: 8821,
+        timestamp: "05 Oct 2026 10:16:42",
+        timeRaw: "2026-10-05T10:16:42",
+        severity: "Success",
+        source: "USER",
+        event: "CLASSIFICATION_CONFIRMED",
+        actor: "Sue",
+        actorId: "usr_491",
+        entity: "Bank Transaction",
+        entityId: "#1052",
+        entityRawId: 1052,
+        entityType: "Bank Transaction",
+        description: "Classification confirmed as 6700 · Cloud Hosting",
+        company: "DKS Techno Holdings",
+        origin: "192.168.1.42 (Web App)",
+        category: "Classification",
+        oldValue: "status: NEEDS_REVIEW, coa: null",
+        newValue: "status: CONFIRMED, coa: 6700 · Cloud Hosting",
+        metadata: { review_id: 12, statement_import_id: 45, classification_source: "USER", previous_source: "AI" }
+      },
+      {
+        id: 8820,
+        timestamp: "05 Oct 2026 10:15:05",
+        timeRaw: "2026-10-05T10:15:05",
+        severity: "Info",
+        source: "RULE",
+        event: "RULE_MATCHED",
+        actor: "Rule Engine",
+        actorId: "system_rule",
+        entity: "Bank Transaction",
+        entityId: "#1052",
+        entityRawId: 1052,
+        entityType: "Bank Transaction",
+        description: "Rule #R-104 matched pattern AWS EMEA with 98% confidence",
+        company: "DKS Techno Holdings",
+        origin: "internal_worker",
+        category: "Rule",
+        oldValue: "rule_id: null",
+        newValue: "rule_id: R-104 (AWS Cloud Services)",
+        metadata: { pattern: "AWS EMEA", rule_id: 104, auto_apply: false }
+      },
+      {
+        id: 8819,
+        timestamp: "05 Oct 2026 10:14:50",
+        timeRaw: "2026-10-05T10:14:50",
+        severity: "Info",
+        source: "AI",
+        event: "CLASSIFICATION_SUGGESTED",
+        actor: "AI Classifier",
+        actorId: "ai_model_v2",
+        entity: "Bank Transaction",
+        entityId: "#1052",
+        entityRawId: 1052,
+        entityType: "Bank Transaction",
+        description: "AI suggested COA 6700 · Cloud Hosting (confidence 0.94)",
+        company: "DKS Techno Holdings",
+        origin: "ml_inference_svc",
+        category: "Classification",
+        oldValue: "classification_type: UNCLASSIFIED",
+        newValue: "classification_type: CLOUD_HOSTING (suggested)",
+        metadata: { model: "accounting-transformer-v2", confidence: 0.94 }
+      },
+      {
+        id: 8818,
+        timestamp: "05 Oct 2026 10:14:12",
+        timeRaw: "2026-10-05T10:14:12",
+        severity: "Success",
+        source: "SYSTEM",
+        event: "RECONCILIATION_COMPLETED",
+        actor: "System",
+        actorId: "recon_service",
+        entity: "Statement Import",
+        entityId: "#45",
+        entityRawId: 45,
+        entityType: "Statement Import",
+        description: "Opening + Credits - Debits matched closing balance exactly ($0.00 variance)",
+        company: "DKS Techno Holdings",
+        origin: "recon_job_45",
+        category: "Import",
+        oldValue: "recon_status: PENDING",
+        newValue: "recon_status: RECONCILED (Variance: 0.00)",
+        metadata: { opening: 463214.35, closing: 227170.70, credits: 761583.35, debits: 997627.00 }
+      },
+      {
+        id: 8817,
+        timestamp: "05 Oct 2026 10:13:30",
+        timeRaw: "2026-10-05T10:13:30",
+        severity: "Info",
+        source: "PARSER",
+        event: "STATEMENT_EXTRACTED",
+        actor: "Statement Parser",
+        actorId: "pdf_parser_worker",
+        entity: "Statement Import",
+        entityId: "#45",
+        entityRawId: 45,
+        entityType: "Statement Import",
+        description: "42 transactions extracted from Import #45 with zero parsing errors",
+        company: "DKS Techno Holdings",
+        origin: "doc_extractor_srv",
+        category: "Import",
+        oldValue: "extraction_status: IN_PROGRESS",
+        newValue: "extraction_status: COMPLETED (42 rows)",
+        metadata: { pages: 2, raw_lines: 48, rows_parsed: 42, parser: "CommercialBankSriLankaPDF" }
+      },
+      {
+        id: 8816,
+        timestamp: "05 Oct 2026 10:12:01",
+        timeRaw: "2026-10-05T10:12:01",
+        severity: "Success",
+        source: "USER",
+        event: "STATEMENT_UPLOADED",
+        actor: "Sue",
+        actorId: "usr_491",
+        entity: "Statement Import",
+        entityId: "#45",
+        entityRawId: 45,
+        entityType: "Statement Import",
+        description: "Commercial_Bank_Oct_2026.pdf uploaded (SHA256 recorded)",
+        company: "DKS Techno Holdings",
+        origin: "192.168.1.42 (Web App)",
+        category: "Import",
+        oldValue: "none",
+        newValue: "import_id: 45, file: Commercial_Bank_Oct_2026.pdf",
+        metadata: { size_bytes: 412984, file_hash: "sha256:8f4b23...", bank_account_id: 12 }
+      },
+      {
+        id: 8815,
+        timestamp: "05 Oct 2026 09:44:20",
+        timeRaw: "2026-10-05T09:44:20",
+        severity: "Warning",
+        source: "RULE",
+        event: "TRANSACTION_MARKED_FOR_REVIEW",
+        actor: "Rule Engine",
+        actorId: "system_rule",
+        entity: "Bank Transaction",
+        entityId: "#1098",
+        entityRawId: 1098,
+        entityType: "Bank Transaction",
+        description: "Transaction #1098 moved to review queue (Ambiguous Cash Deposit Source)",
+        company: "DKS Techno Holdings",
+        origin: "classification_pipeline",
+        category: "Review",
+        oldValue: "status: EXTRACTED",
+        newValue: "status: NEEDS_REVIEW (Reason: Cash Deposit Source)",
+        metadata: { amount: 50000.00, direction: "CREDIT", review_reason: "UNKNOWN_CASH_DEPOSIT" }
+      },
+      {
+        id: 8814,
+        timestamp: "05 Oct 2026 09:30:15",
+        timeRaw: "2026-10-05T09:30:15",
+        severity: "Info",
+        source: "USER",
+        event: "RULE_UPDATED",
+        actor: "Sue",
+        actorId: "usr_491",
+        entity: "Classification Rule",
+        entityId: "#R-104",
+        entityRawId: 104,
+        entityType: "Classification Rule",
+        description: "Rule #R-104 Auto Apply enabled and confidence threshold adjusted to 95%",
+        company: "DKS Techno Holdings",
+        origin: "192.168.1.42 (Web App)",
+        category: "Rule",
+        oldValue: "auto_apply: false, threshold: 0.90",
+        newValue: "auto_apply: true, threshold: 0.95",
+        metadata: { rule_id: 104, name: "Amazon Web Services Hosting" }
+      },
+      {
+        id: 8813,
+        timestamp: "05 Oct 2026 09:12:00",
+        timeRaw: "2026-10-05T09:12:00",
+        severity: "Info",
+        source: "USER",
+        event: "CONTACT_MAPPING_CHANGED",
+        actor: "Sue",
+        actorId: "usr_491",
+        entity: "Contact",
+        entityId: "#CNT-82",
+        entityRawId: 82,
+        entityType: "Contact",
+        description: "Amazon Web Services mapped to COA 6700 · Cloud Hosting",
+        company: "DKS Techno Holdings",
+        origin: "192.168.1.42 (Web App)",
+        category: "Contact",
+        oldValue: "default_coa_id: null",
+        newValue: "default_coa_id: 6700",
+        metadata: { contact_id: 82, contact_name: "Amazon Web Services EMEA" }
+      },
+      {
+        id: 8812,
+        timestamp: "05 Oct 2026 08:55:18",
+        timeRaw: "2026-10-05T08:55:18",
+        severity: "Info",
+        source: "USER",
+        event: "COA_MAPPING_CHANGED",
+        actor: "Sue",
+        actorId: "usr_491",
+        entity: "Bank Account",
+        entityId: "#BA-12",
+        entityRawId: 12,
+        entityType: "Bank Account",
+        description: "Bank account Commercial Bank •••• 6580 mapped to COA 1101 · Commercial Bank Primary",
+        company: "DKS Techno Holdings",
+        origin: "192.168.1.42 (Web App)",
+        category: "Chart of Accounts",
+        oldValue: "ledger_account_id: 1100",
+        newValue: "ledger_account_id: 1101",
+        metadata: { bank_account_id: 12, account_name: "Commercial Bank Main Operating" }
+      },
+      {
+        id: 8811,
+        timestamp: "05 Oct 2026 08:14:02",
+        timeRaw: "2026-10-05T08:14:02",
+        severity: "Security",
+        source: "SYSTEM",
+        event: "LOGIN_FAILED",
+        actor: "System",
+        actorId: "auth_service",
+        entity: "User",
+        entityId: "#usr_guest",
+        entityRawId: 999,
+        entityType: "User",
+        description: "Failed login attempt from IP 203.115.24.19 (Invalid credentials, rate limit checked)",
+        company: "DKS Techno Holdings",
+        origin: "203.115.24.19",
+        category: "Security",
+        oldValue: "failed_attempts: 1",
+        newValue: "failed_attempts: 2",
+        metadata: { ip_address: "203.115.24.19", user_agent: "Mozilla/5.0", reason: "BAD_PASSWORD" }
+      },
+      {
+        id: 8810,
+        timestamp: "04 Oct 2026 18:22:11",
+        timeRaw: "2026-10-04T18:22:11",
+        severity: "Success",
+        source: "USER",
+        event: "REVIEW_RESOLVED",
+        actor: "Sue",
+        actorId: "usr_491",
+        entity: "Review Item",
+        entityId: "#REV-88",
+        entityRawId: 88,
+        entityType: "Review Item",
+        description: "Manual split review accepted for Transaction #1040",
+        company: "DKS Techno Holdings",
+        origin: "192.168.1.42 (Web App)",
+        category: "Review",
+        oldValue: "review_status: PENDING",
+        newValue: "review_status: RESOLVED",
+        metadata: { review_id: 88, resolved_action: "SPLIT_ALLOCATION" }
+      },
+      {
+        id: 8809,
+        timestamp: "04 Oct 2026 16:05:44",
+        timeRaw: "2026-10-04T16:05:44",
+        severity: "Info",
+        source: "API",
+        event: "BANK_ACCOUNT_CREATED",
+        actor: "Admin",
+        actorId: "usr_admin",
+        entity: "Bank Account",
+        entityId: "#BA-14",
+        entityRawId: 14,
+        entityType: "Bank Account",
+        description: "Sampath Bank Corporate •••• 8812 registered for Ceylon Eco Agro",
+        company: "Ceylon Eco Agro",
+        origin: "API Client (Token ID: tok_981)",
+        category: "Bank Account",
+        oldValue: "none",
+        newValue: "account_number: •••• 8812, bank: Sampath Bank",
+        metadata: { currency: "LKR", bank_name: "Sampath Bank" }
+      },
+      {
+        id: 8808,
+        timestamp: "04 Oct 2026 14:10:00",
+        timeRaw: "2026-10-04T14:10:00",
+        severity: "Error",
+        source: "SYSTEM",
+        event: "RECONCILIATION_ERROR",
+        actor: "System",
+        actorId: "recon_service",
+        entity: "Statement Import",
+        entityId: "#42",
+        entityRawId: 42,
+        entityType: "Statement Import",
+        description: "Reconciliation discrepancy detected: computed closing variance of LKR 1,250.00",
+        company: "Apex Logistics",
+        origin: "recon_worker",
+        category: "Import",
+        oldValue: "recon_status: IN_PROGRESS",
+        newValue: "recon_status: FAILED (Variance: 1250.00)",
+        metadata: { calculated_diff: 1250.00, statement_closing: 85200.00, computed: 83950.00 }
+      }
+    ];
+
+    let currentFilters = {
+      search: "",
+      company: "all",
+      actor: "all",
+      category: "all",
+      severity: "all",
+      entityType: "all",
+      source: "all",
+      dateRange: "all",
+      chip: "all"
+    };
+
+    let currentPage = 1;
+    let perPage = 50;
+    let expandedRowId = null;
+
+    // Helper: format entity URL
+    function getEntityUrl(entityType, rawId) {
+      if (!rawId) return "#";
+      const cleanId = String(rawId).replace(/[^0-9]/g, "");
+      switch(entityType) {
+        case "Statement Import": return `statement-import-detail.html?id=${cleanId || 45}`;
+        case "Bank Transaction": return `transaction-detail.html?id=${cleanId || 1052}`;
+        case "Review Item": return `review-detail.html?id=${cleanId || 12}`;
+        case "Classification Rule": return `classification-rule-detail.html?id=${cleanId || 104}`;
+        case "Contact": return `contact-detail.html?id=${cleanId || 82}`;
+        case "Chart of Account": return `account-detail.html?id=${cleanId || 6700}`;
+        case "Bank Account": return `bank-accounts.html?id=${cleanId || 12}`;
+        case "Company": return `companies.html`;
+        case "User": return `users-roles.html`;
+        default: return "#";
+      }
+    }
+
+    // Helper: badge HTML
+    function getSeverityBadge(sev) {
+      const s = String(sev).toLowerCase();
+      let cls = "badge-info";
+      let icon = "info";
+      if (s === "success") { cls = "badge-success"; icon = "check_circle"; }
+      else if (s === "warning") { cls = "badge-warning"; icon = "warning"; }
+      else if (s === "error") { cls = "badge-error"; icon = "error"; }
+      else if (s === "security") { cls = "badge-security"; icon = "shield"; }
+      return `<span class="badge ${cls}"><span class="material-symbols-outlined" style="font-size:12px;">${icon}</span>${sev}</span>`;
+    }
+
+    function getSourceBadge(source) {
+      return `<span class="source-badge src-${source}">${source}</span>`;
+    }
+
+    // Filter Logic
+    function getFilteredEvents() {
+      return AUDIT_EVENTS.filter(item => {
+        // Search query
+        if (currentFilters.search) {
+          const q = currentFilters.search.toLowerCase();
+          const matchStr = `${item.event} ${item.actor} ${item.entity} ${item.entityId} ${item.description} ${item.company} ${item.origin}`.toLowerCase();
+          if (!matchStr.includes(q)) return false;
+        }
+
+        // Company
+        if (currentFilters.company !== "all" && item.company !== currentFilters.company) return false;
+
+        // Actor
+        if (currentFilters.actor !== "all" && item.actor !== currentFilters.actor) return false;
+
+        // Category
+        if (currentFilters.category !== "all" && item.category !== currentFilters.category) return false;
+
+        // Severity
+        if (currentFilters.severity !== "all" && item.severity !== currentFilters.severity) return false;
+
+        // Entity Type
+        if (currentFilters.entityType !== "all" && item.entityType !== currentFilters.entityType) return false;
+
+        // Source
+        if (currentFilters.source !== "all" && item.source !== currentFilters.source) return false;
+
+        // Date range
+        if (currentFilters.dateRange === "today") {
+          if (!item.timeRaw.startsWith("2026-10-05")) return false;
+        } else if (currentFilters.dateRange === "yesterday") {
+          if (!item.timeRaw.startsWith("2026-10-04")) return false;
+        }
+
+        // Chip presets
+        if (currentFilters.chip === "classification" && item.category !== "Classification") return false;
+        if (currentFilters.chip === "user-confirmations" && !(item.source === "USER" && item.event.includes("CONFIRM"))) return false;
+        if (currentFilters.chip === "rule-changes" && item.category !== "Rule") return false;
+        if (currentFilters.chip === "import-events" && item.category !== "Import") return false;
+        if (currentFilters.chip === "security" && item.severity !== "Security") return false;
+        if (currentFilters.chip === "warnings" && item.severity !== "Warning") return false;
+        if (currentFilters.chip === "errors" && item.severity !== "Error") return false;
+        if (currentFilters.chip === "today" && !item.timeRaw.startsWith("2026-10-05")) return false;
+
+        return true;
+      });
+    }
+
+    // Render Table
+    function renderAuditTable() {
+      const filtered = getFilteredEvents();
+      const tbody = document.getElementById("auditTbody");
+      const emptyState = document.getElementById("emptyState");
+      const activeCountLabel = document.getElementById("activeCountLabel");
+      const pageInfo = document.getElementById("pageInfo");
+
+      activeCountLabel.textContent = `Showing ${filtered.length} of 4,281 events`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = "";
+        emptyState.classList.add("show");
+        pageInfo.textContent = "Showing 0 of 0 events";
+        return;
+      }
+
+      emptyState.classList.remove("show");
+      pageInfo.textContent = `Showing 1–${Math.min(filtered.length, perPage)} of 4,281 audit events`;
+
+      const rowsHtml = filtered.map(item => {
+        const entityUrl = getEntityUrl(item.entityType, item.entityRawId);
+        const isExpanded = expandedRowId === item.id;
+
+        return `
+          <tr data-id="${item.id}" class="${isExpanded ? 'expanded-parent' : ''}">
+            <td style="font-family:monospace;font-size:10px;color:var(--muted);">${item.timestamp}</td>
+            <td>${getSeverityBadge(item.severity)}</td>
+            <td>${getSourceBadge(item.source)}</td>
+            <td><strong class="code-text">${item.event}</strong></td>
+            <td><strong>${item.actor}</strong></td>
+            <td>${item.entity}</td>
+            <td><a href="${entityUrl}" class="entity-link" onclick="event.stopPropagation();">${item.entityId}</a></td>
+            <td style="max-width:320px;overflow:hidden;text-overflow:ellipsis;" title="${item.description}">${item.description}</td>
+            <td>${item.company}</td>
+            <td style="font-family:monospace;font-size:10px;color:var(--muted);">${item.origin}</td>
+            <td style="text-align:right;">
+              <a href="audit-event-detail.html?id=${item.id}" class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:10px;" onclick="event.stopPropagation();">
+                <span class="material-symbols-outlined" style="font-size:13px;">visibility</span>View
+              </a>
+            </td>
+          </tr>
+          <tr class="expand-row ${isExpanded ? 'open' : ''}" id="expand-${item.id}">
+            <td colspan="11">
+              <div class="expand-content">
+                <div class="expand-grid">
+                  <div class="expand-box">
+                    <div class="expand-box-title">Previous State (Before)</div>
+                    <div style="font-family:monospace;font-size:10px;color:var(--red);">${item.oldValue}</div>
+                  </div>
+                  <div class="expand-box">
+                    <div class="expand-box-title">New State (After)</div>
+                    <div style="font-family:monospace;font-size:10px;color:var(--green);">${item.newValue}</div>
+                  </div>
+                  <div class="expand-box">
+                    <div class="expand-box-title">Execution Metadata</div>
+                    <div style="font-family:monospace;font-size:10px;color:var(--muted);">${JSON.stringify(item.metadata, null, 1)}</div>
+                  </div>
+                  <div class="expand-box">
+                    <div class="expand-box-title">Related Record</div>
+                    <div style="font-size:10px;display:flex;flex-direction:column;gap:4px;">
+                      <div><strong>Entity:</strong> ${item.entity} (${item.entityId})</div>
+                      <div><strong>Actor ID:</strong> ${item.actorId}</div>
+                      <div><a href="${entityUrl}" class="entity-link"><span class="material-symbols-outlined" style="font-size:13px;">open_in_new</span>Open Business Entity</a></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.innerHTML = rowsHtml;
+
+      // Attach row expansion listeners
+      tbody.querySelectorAll("tr[data-id]").forEach(tr => {
+        tr.addEventListener("click", () => {
+          const id = parseInt(tr.getAttribute("data-id"));
+          expandedRowId = expandedRowId === id ? null : id;
+          renderAuditTable();
+        });
+      });
+    }
+
+    // Export Handler (Pure vanilla in-browser CSV download)
+    function exportToCsv(type) {
+      let eventsToExport = AUDIT_EVENTS;
+      let filename = "audit_log_view.csv";
+
+      if (type === "visible") {
+        eventsToExport = getFilteredEvents();
+        filename = "audit_log_filtered.csv";
+      } else if (type === "security") {
+        eventsToExport = AUDIT_EVENTS.filter(e => e.severity === "Security");
+        filename = "audit_security_events.csv";
+      } else if (type === "classification") {
+        eventsToExport = AUDIT_EVENTS.filter(e => e.category === "Classification");
+        filename = "audit_classification_changes.csv";
+      } else if (type === "all") {
+        eventsToExport = AUDIT_EVENTS;
+        filename = "audit_full_trail.csv";
+      }
+
+      if (eventsToExport.length === 0) {
+        showToast("No records match the selected export criteria", "warning");
+        return;
+      }
+
+      const headers = ["Timestamp", "Severity", "Source", "Event", "Actor", "Actor ID", "Entity", "Entity ID", "Description", "Company", "Origin", "Old Value", "New Value"];
+      const rows = eventsToExport.map(e => [
+        `"${e.timestamp}"`,
+        `"${e.severity}"`,
+        `"${e.source}"`,
+        `"${e.event}"`,
+        `"${e.actor}"`,
+        `"${e.actorId}"`,
+        `"${e.entity}"`,
+        `"${e.entityId}"`,
+        `"${e.description.replace(/"/g, '""')}"`,
+        `"${e.company}"`,
+        `"${e.origin}"`,
+        `"${e.oldValue.replace(/"/g, '""')}"`,
+        `"${e.newValue.replace(/"/g, '""')}"`
+      ]);
+
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`Exported ${eventsToExport.length} audit records to CSV`, "check_circle");
+    }
+
+    // Toast UI
+    function showToast(msg, icon = "check_circle") {
+      const toast = document.getElementById("toast");
+      const msgEl = document.getElementById("toastMsg");
+      const iconEl = document.getElementById("toastIcon");
+      msgEl.textContent = msg;
+      iconEl.textContent = icon;
+      toast.classList.add("show");
+      setTimeout(() => { toast.classList.remove("show"); }, 3200);
+    }
+
+    // DOM Ready Setup
+    document.addEventListener("DOMContentLoaded", () => {
+      renderAuditTable();
+
+      // Search input
+      const searchInput = document.getElementById("searchInput");
+      searchInput.addEventListener("input", (e) => {
+        currentFilters.search = e.target.value.trim();
+        renderAuditTable();
+      });
+
+      // Global search bar
+      const globalSearch = document.getElementById("globalSearch");
+      globalSearch.addEventListener("input", (e) => {
+        searchInput.value = e.target.value;
+        currentFilters.search = e.target.value.trim();
+        renderAuditTable();
+      });
+
+      // Filter select dropdowns
+      document.getElementById("companyFilter").addEventListener("change", (e) => {
+        currentFilters.company = e.target.value;
+        renderAuditTable();
+      });
+      document.getElementById("actorFilter").addEventListener("change", (e) => {
+        currentFilters.actor = e.target.value;
+        renderAuditTable();
+      });
+      document.getElementById("categoryFilter").addEventListener("change", (e) => {
+        currentFilters.category = e.target.value;
+        renderAuditTable();
+      });
+      document.getElementById("severityFilter").addEventListener("change", (e) => {
+        currentFilters.severity = e.target.value;
+        renderAuditTable();
+      });
+      document.getElementById("entityTypeFilter").addEventListener("change", (e) => {
+        currentFilters.entityType = e.target.value;
+        renderAuditTable();
+      });
+      document.getElementById("sourceFilter").addEventListener("change", (e) => {
+        currentFilters.source = e.target.value;
+        renderAuditTable();
+      });
+      document.getElementById("dateRangeFilter").addEventListener("change", (e) => {
+        currentFilters.dateRange = e.target.value;
+        renderAuditTable();
+      });
+
+      // Advanced filters toggle
+      const advBtn = document.getElementById("advancedFiltersToggle");
+      const advPanel = document.getElementById("advancedFilterRow");
+      advBtn.addEventListener("click", () => {
+        advPanel.classList.toggle("open");
+        advBtn.classList.toggle("active");
+      });
+
+      // Reset filters button
+      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
+        currentFilters = {
+          search: "",
+          company: "all",
+          actor: "all",
+          category: "all",
+          severity: "all",
+          entityType: "all",
+          source: "all",
+          dateRange: "all",
+          chip: "all"
+        };
+        document.getElementById("searchInput").value = "";
+        document.getElementById("globalSearch").value = "";
+        document.getElementById("companyFilter").value = "all";
+        document.getElementById("actorFilter").value = "all";
+        document.getElementById("categoryFilter").value = "all";
+        document.getElementById("severityFilter").value = "all";
+        document.getElementById("entityTypeFilter").value = "all";
+        document.getElementById("sourceFilter").value = "all";
+        document.getElementById("dateRangeFilter").value = "all";
+
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        const allChip = document.querySelector('.chip[data-chip="all"]');
+        if (allChip) allChip.classList.add("active");
+
+        renderAuditTable();
+        showToast("Filters reset to default view");
+      });
+
+      // Quick Chips
+      document.querySelectorAll(".chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          currentFilters.chip = chip.getAttribute("data-chip");
+          renderAuditTable();
+        });
+      });
+
+      // Summary Metric Cards Click Filters
+      document.querySelectorAll(".kpi-card[data-metric-filter]").forEach(card => {
+        card.addEventListener("click", () => {
+          const filterKey = card.getAttribute("data-metric-filter");
+          if (filterKey === "today") currentFilters.chip = "today";
+          else if (filterKey === "user") { currentFilters.actor = "Sue"; document.getElementById("actorFilter").value = "Sue"; }
+          else if (filterKey === "system") { currentFilters.source = "SYSTEM"; document.getElementById("sourceFilter").value = "SYSTEM"; }
+          else if (filterKey === "classification") currentFilters.chip = "classification";
+          else if (filterKey === "security") currentFilters.chip = "security";
+          else if (filterKey === "errors") currentFilters.chip = "errors";
+
+          document.querySelectorAll(".chip").forEach(c => {
+            if (c.getAttribute("data-chip") === currentFilters.chip) c.classList.add("active");
+            else c.classList.remove("active");
+          });
+
+          renderAuditTable();
+          showToast(`Filtered by ${card.querySelector(".kpi-label span").textContent}`);
+        });
+      });
+
+      // Export Menu
+      const exportBtn = document.getElementById("exportAuditBtn");
+      const exportMenu = document.getElementById("exportMenu");
+      exportBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        exportMenu.classList.toggle("show");
+      });
+
+      document.querySelectorAll(".dropdown-item[data-export]").forEach(item => {
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          exportMenu.classList.remove("show");
+          exportToCsv(item.getAttribute("data-export"));
+        });
+      });
+
+      // Document click & Escape to close menus
+      document.addEventListener("click", () => {
+        exportMenu.classList.remove("show");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          exportMenu.classList.remove("show");
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          document.getElementById("searchInput").focus();
+        }
+      });
+
+      // Mobile Menu Toggle
+      const menuBtn = document.getElementById("menuBtn");
+      if (menuBtn) {
+        menuBtn.addEventListener("click", () => {
+          document.body.classList.toggle("menu-open");
+        });
+      }
+
+      // Pagination demo controls
+      document.querySelectorAll(".page-btn[data-page]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".page-btn[data-page]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentPage = parseInt(btn.getAttribute("data-page"));
+          showToast(`Page ${currentPage} loaded`);
+        });
+      });
+      document.getElementById("perPageSelect").addEventListener("change", (e) => {
+        perPage = parseInt(e.target.value);
+        renderAuditTable();
+      });
+    });
+  </script>
+</body>
+</html>
