@@ -627,10 +627,8 @@
 
     /* ---------- Workspace ---------- */
     .workspace{
-      display:grid;
-      grid-template-columns:minmax(0,8fr) minmax(330px,4fr);
-      gap:14px;
-      align-items:start;
+      display:block;
+      width:100%;
     }
 
     .table-card{
@@ -639,17 +637,17 @@
       border-radius:9px;
       box-shadow:var(--shadow);
       overflow:hidden;
+      width:100%;
     }
 
     .table-wrap{overflow-x:auto}
     table{
       width:100%;
       border-collapse:collapse;
-      min-width:1180px;
     }
 
     th{
-      padding:9px 10px;
+      padding:9px 12px;
       background:var(--soft);
       color:var(--muted);
       font-size:8px;
@@ -662,7 +660,7 @@
     }
 
     td{
-      padding:9px 10px;
+      padding:9px 12px;
       border-bottom:1px solid var(--border);
       font-size:9px;
       vertical-align:middle;
@@ -671,20 +669,19 @@
     tbody tr{transition:.15s ease}
     tbody tr:hover{background:#fafcff}
     tbody tr.focused{background:#f3f7ff}
-    tbody tr.focused td:first-child{box-shadow:inset 3px 0 0 var(--red)}
 
     .right{text-align:right}
     .center{text-align:center}
     .mono{font-variant-numeric:tabular-nums}
     .narrative{
-      max-width:210px;
+      max-width:280px;
       white-space:nowrap;
       overflow:hidden;
       text-overflow:ellipsis;
       font-weight:500;
     }
     .entity{
-      max-width:150px;
+      max-width:180px;
       white-space:nowrap;
       overflow:hidden;
       text-overflow:ellipsis;
@@ -743,15 +740,22 @@
     .confidence-fill.low{background:var(--red)}
 
     .action-link{
-      border:0;
-      background:transparent;
-      padding:0;
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:4px 8px;
+      border-radius:5px;
+      border:1px solid var(--border);
+      background:#fff;
       color:var(--blue);
-      font-size:8px;
+      font-size:9px;
       font-weight:700;
+      text-decoration:none;
+      transition:.15s ease;
     }
-
-    .action-link.review{color:var(--red)}
+    .action-link:hover{background:var(--soft-blue);border-color:#9eb8f8}
+    .action-link.review{background:var(--red-bg);border-color:#fecdca;color:var(--red)}
+    .action-link.review:hover{background:#fee4e2}
 
     .checkbox{
       width:14px;
@@ -761,7 +765,7 @@
     }
 
     .table-footer{
-      padding:10px 12px;
+      padding:10px 14px;
       background:var(--soft);
       display:flex;
       align-items:center;
@@ -791,203 +795,11 @@
     .page-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
     .page-btn:disabled{opacity:.45;cursor:not-allowed}
 
-    /* ---------- Audit drawer ---------- */
-    .audit{
-      background:#fff;
-      border:1px solid var(--border);
-      border-radius:9px;
-      box-shadow:var(--shadow);
-      overflow:hidden;
-      position:sticky;
-      top:calc(var(--header-height) + 14px);
-    }
-
-    .audit.hidden{display:none}
-
-    .audit-head{
-      padding:13px 14px;
-      background:var(--soft);
-      display:flex;
-      align-items:flex-start;
-      justify-content:space-between;
-      gap:10px;
-      border-bottom:1px solid var(--border);
-    }
-
-    .audit-title{
-      display:flex;
-      align-items:center;
-      gap:7px;
-      flex-wrap:wrap;
-    }
-
-    .audit-title strong{font-size:14px}
-    .confidence-badge{
-      padding:3px 6px;
-      border-radius:6px;
-      background:var(--red-bg);
-      color:var(--red);
-      font-size:8px;
-      font-weight:700;
-    }
-
-    .audit-ref{
-      margin-top:3px;
-      color:var(--muted);
-      font-size:8px;
-      font-variant-numeric:tabular-nums;
-    }
-
-    .audit-section{
-      padding:13px 14px;
-      border-bottom:1px solid var(--border);
-    }
-
-    .audit-section:last-child{border-bottom:0}
-
-    .audit-section-head{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:8px;
-      margin-bottom:8px;
-    }
-
-    .audit-section-title{
-      color:var(--muted);
-      font-size:8px;
-      font-weight:700;
-      text-transform:uppercase;
-      letter-spacing:.06em;
-    }
-
-    .readonly{
-      display:inline-flex;
-      align-items:center;
-      gap:4px;
-      padding:2px 5px;
-      border-radius:5px;
-      background:var(--soft);
-      color:var(--muted);
-      font-size:7px;
-    }
-
-    .source-box{
-      padding:10px;
-      border-radius:7px;
-      background:var(--soft);
-      display:grid;
-      gap:9px;
-    }
-
-    .source-item span,
-    .diag-row span:first-child{
-      display:block;
-      color:var(--muted);
-      font-size:8px;
-    }
-
-    .source-item strong{
-      display:block;
-      margin-top:2px;
-      font-size:9px;
-      word-break:break-word;
-    }
-
-    .source-grid{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:8px;
-    }
-
-    .diagnostic{
-      padding:10px;
-      border-radius:7px;
-      background:var(--soft-blue);
-    }
-
-    .diagnostic p{
-      margin:0;
-      font-size:9px;
-      line-height:1.55;
-    }
-
-    .diag-rows{
-      display:grid;
-      gap:6px;
-      margin-top:9px;
-    }
-
-    .diag-row{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:8px;
-      font-size:8px;
-    }
-
-    .diag-row strong{text-align:right}
-
-    .field{margin-top:9px}
-    .field:first-child{margin-top:0}
-    .field label{
-      display:block;
-      margin-bottom:4px;
-      font-size:8px;
-      font-weight:700;
-    }
-
-    .field input,.field select{
-      width:100%;
-      height:35px;
-      border:1px solid var(--border);
-      border-radius:7px;
-      background:var(--soft);
-      padding:7px 9px;
-      color:var(--text);
-      outline:none;
-      font-size:9px;
-    }
-
-    .field input:focus,.field select:focus{
-      background:#fff;
-      border-color:#9eb8f8;
-      box-shadow:0 0 0 3px rgba(0,81,213,.08);
-    }
-
-    .audit-actions{
-      display:grid;
-      gap:7px;
-      margin-top:11px;
-    }
-
-    .audit-actions .btn{width:100%}
-    .audit-secondary{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:7px;
-    }
-
-    .notice{
-      margin-top:8px;
-      padding:8px 9px;
-      border-radius:7px;
-      background:var(--amber-bg);
-      color:var(--amber);
-      font-size:8px;
-      line-height:1.45;
-    }
-
     /* ---------- Responsive ---------- */
     @media(max-width:1320px){
       .summary{grid-template-columns:repeat(3,1fr)}
       .summary-card:nth-child(3){border-right:0}
       .summary-card:nth-child(-n+3){border-bottom:1px solid var(--border)}
-    }
-
-    @media(max-width:1120px){
-      .workspace{grid-template-columns:1fr}
-      .audit{position:static}
     }
 
     @media(max-width:900px){
@@ -1332,126 +1144,6 @@
             </div>
           </div>
         </div>
-
-        <aside class="audit" id="auditDrawer">
-          <div class="audit-head">
-            <div>
-              <div class="audit-title">
-                <strong>Transaction Audit</strong>
-                <span class="confidence-badge" id="auditConfidence">22% AI CONF</span>
-              </div>
-              <div class="audit-ref" id="auditRef">Ref: ERM1279007695 · Batch #2026-10-B1</div>
-            </div>
-            <button class="icon-btn" id="closeAuditBtn" type="button"><span class="material-symbols-outlined">close</span></button>
-          </div>
-
-          <div class="audit-section">
-            <div class="audit-section-head">
-              <span class="audit-section-title">Source Bank File Data</span>
-              <span class="readonly"><span class="material-symbols-outlined" style="font-size:10px">lock</span>Read-Only</span>
-            </div>
-
-            <div class="source-box">
-              <div class="source-item">
-                <span>Raw Narrative</span>
-                <strong id="auditNarrative">ERM1279007695 WIRE INWARD</strong>
-              </div>
-
-              <div class="source-grid">
-                <div class="source-item">
-                  <span>Posting Date</span>
-                  <strong id="auditDate">04 Oct 2026</strong>
-                </div>
-                <div class="source-item">
-                  <span>Running Balance</span>
-                  <strong id="auditBalance">LKR 318,683.42</strong>
-                </div>
-                <div class="source-item">
-                  <span>Flow & Amount</span>
-                  <strong id="auditAmount" style="color:var(--green)">+LKR 91,512.72</strong>
-                </div>
-                <div class="source-item">
-                  <span>Bank Account</span>
-                  <strong id="auditAccount">Commercial Bank •••• 6580</strong>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="audit-section">
-            <div class="audit-section-head">
-              <span class="audit-section-title">Classification Diagnostics</span>
-              <span id="auditTier" style="color:var(--blue);font-size:8px;font-weight:700">Low Confidence</span>
-            </div>
-
-            <div class="diagnostic">
-              <p id="auditReason"><strong>Reason:</strong> No reliable historical mapping or merchant match exists for the transaction reference. The transaction requires user confirmation.</p>
-
-              <div class="diag-rows">
-                <div class="diag-row">
-                  <span>Normalized Entity</span>
-                  <strong id="auditEntity" style="color:var(--red)">Unknown Counterparty</strong>
-                </div>
-                <div class="diag-row">
-                  <span>Suggested Classification</span>
-                  <strong id="auditClassification">Unclassified</strong>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="audit-section">
-            <div class="audit-section-head">
-              <span class="audit-section-title">Review & Confirmation</span>
-            </div>
-
-            <div class="field">
-              <label for="counterpartySelect">Assign Merchant / Counterparty</label>
-              <select id="counterpartySelect">
-                <option value="">Select existing counterparty...</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="classificationSelect">Classification / Chart of Accounts Mapping</label>
-              <select id="classificationSelect">
-                <option value="">Select classification...</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="auditMemo">Audit Memo</label>
-              <input id="auditMemo" type="text" placeholder="Enter confirmation note or document reference">
-            </div>
-
-            <div class="notice">
-              Confirming this transaction saves the user's classification decision and audit trail. It does not post a journal entry or sync to an external accounting system.
-            </div>
-
-            <div class="audit-actions">
-              <button class="btn primary" id="confirmClassificationBtn" type="button">
-                <span class="material-symbols-outlined">verified</span>
-                Confirm Classification
-              </button>
-
-              <div class="audit-secondary">
-                <button class="btn" id="splitTransactionBtn" type="button">
-                  <span class="material-symbols-outlined">call_split</span>
-                  Split Transaction
-                </button>
-                <button class="btn" id="keepInReviewBtn" type="button">
-                  <span class="material-symbols-outlined">queue</span>
-                  Keep in Review
-                </button>
-              </div>
-
-              <a class="btn" id="viewFullDetailLink" href="transaction-detail.html" style="width:100%;text-align:center;margin-top:2px">
-                <span class="material-symbols-outlined">open_in_new</span>
-                View Full Details Screen
-              </a>
-            </div>
-          </div>
-        </aside>
       </section>
     </main>
   </div>

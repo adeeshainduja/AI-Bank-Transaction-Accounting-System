@@ -390,13 +390,13 @@
 
       // Status pill
       let statusBadge = `<span class="tag auto">Auto</span>`;
-      let actionBtnText = "View";
-      let actionBtnClass = "action-link view-btn";
+      let actionBtnText = "View Details";
+      let actionBtnClass = "action-link";
 
       if (tx.status === "review" || tx.requires_review) {
         statusBadge = `<span class="tag review">Needs Review</span>`;
         actionBtnText = "Review";
-        actionBtnClass = "action-link review view-btn";
+        actionBtnClass = "action-link review";
       } else if (tx.status === "confirmed") {
         statusBadge = `<span class="tag confirmed"><span class="material-symbols-outlined" style="font-size:11px">verified</span>Confirmed</span>`;
       } else if (tx.status === "new") {
@@ -437,7 +437,7 @@
           <td>${confDisplay}</td>
           <td>${statusBadge}</td>
           <td class="right">
-            <button class="${actionBtnClass}" data-id="${tx.id}" type="button">${actionBtnText}</button>
+            <a class="${actionBtnClass}" href="transaction-audit-detail.html?id=${tx.id}">${actionBtnText}</a>
           </td>
         </tr>
       `;
@@ -452,13 +452,6 @@
         if (e.target.checked) state.selectedIds.add(id);
         else state.selectedIds.delete(id);
         updateSelectionUI();
-      });
-    });
-
-    el.tableBody.querySelectorAll(".view-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = parseInt(btn.dataset.id, 10);
-        openAudit(id);
       });
     });
   }
