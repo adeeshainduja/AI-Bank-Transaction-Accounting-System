@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transactions - AI Accounting</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --sidebar:#131b2e;
+      --sidebar-hover:#213145;
+      --primary:#111827;
+      --blue:#0051d5;
+      --blue-dark:#003ea8;
+      --green:#067647;
+      --green-bg:#ecfdf3;
+      --amber:#b54708;
+      --amber-bg:#fffaeb;
+      --red:#b42318;
+      --red-bg:#fef3f2;
+      --bg:#f8f9ff;
+      --surface:#ffffff;
+      --soft:#f4f7fb;
+      --soft-blue:#eef4ff;
+      --text:#0b1c30;
+      --muted:#667085;
+      --muted-2:#98a2b3;
+      --border:#e4e7ec;
+      --border-strong:#d0d5dd;
+      --shadow:0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg:0 18px 45px rgba(16,24,40,.14);
+      --sidebar-width:240px;
+      --header-height:64px;
+      --radius:10px;
+    }
+
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      min-height:100vh;
+      background:var(--bg);
+      color:var(--text);
+      font-family:Inter,Arial,sans-serif;
+      font-size:14px;
+      line-height:1.5;
+    }
+
+    a{color:inherit;text-decoration:none}
+    button,input,select{font:inherit}
+    button{cursor:pointer}
+    .material-symbols-outlined{font-size:18px;line-height:1;vertical-align:middle}
+
+    /* ---------- Shared sidebar ---------- */
+    .sidebar{
+      position:fixed;
+      top:0;
+      left:0;
+      bottom:0;
+      width:var(--sidebar-width);
+      overflow-y:auto;
+      background:var(--sidebar);
+      color:#d7deea;
+      z-index:100;
+      border-right:1px solid rgba(255,255,255,.08);
+    }
+
+    .brand{
+      min-height:68px;
+      padding:15px 18px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+
+    .brand-row{
+      display:flex;
+      align-items:center;
+      gap:9px;
+      color:#fff;
+      font-size:16px;
+      font-weight:700;
+    }
+
+    .brand-icon{
+      width:28px;
+      height:28px;
+      border-radius:7px;
+      background:var(--blue);
+      color:#fff;
+      display:grid;
+      place-items:center;
+    }
+
+    .brand-sub{
+      margin:3px 0 0 37px;
+      color:#98a5b7;
+      font-size:10px;
+      text-transform:uppercase;
+      letter-spacing:.05em;
+    }
+
+    .sidebar-body{padding:14px 11px 28px}
+    .nav-group{margin-bottom:18px}
+    .nav-title{
+      padding:0 10px 5px;
+      color:#7f8a9e;
+      font-size:10px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+    }
+
+    .nav-link,.nav-disabled{
+      min-height:39px;
+      padding:9px 10px;
+      margin:2px 0;
+      border-radius:8px;
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color:#b9c3d2;
+      transition:.18s ease;
+    }
+
+    .nav-link:hover{background:rgba(255,255,255,.07);color:#fff}
+    .nav-link.active{background:var(--sidebar-hover);color:#fff;font-weight:600}
+    .nav-between{justify-content:space-between}
+    .nav-label{display:flex;align-items:center;gap:10px}
+
+    .nav-badge{
+      min-width:22px;
+      height:21px;
+      padding:0 6px;
+      border-radius:999px;
+      background:#fff7ed;
+      color:#d97706;
+      border:1px solid #fed7aa;
+      display:grid;
+      place-items:center;
+      font-size:10px;
+      font-weight:700;
+    }
+
+    .coming{
+      margin-left:auto;
+      padding:2px 5px;
+      border:1px solid #455166;
+      border-radius:5px;
+      color:#9eabba;
+      font-size:8px;
+      white-space:nowrap;
+    }
+
+    .nav-disabled{opacity:.72}
+
+    /* ---------- Shared top bar ---------- */
+    .app{
+      margin-left:var(--sidebar-width);
+      min-height:100vh;
+    }
+
+    .header{
+      position:fixed;
+      top:0;
+      left:var(--sidebar-width);
+      right:0;
+      height:var(--header-height);
+      z-index:90;
+      background:rgba(255,255,255,.98);
+      border-bottom:1px solid var(--border);
+      padding:0 22px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+    }
+
+    .header-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      min-width:0;
+    }
+
+    .header-title strong{
+      display:block;
+      font-size:15px;
+      line-height:1.2;
+    }
+
+    .header-title span{
+      display:block;
+      margin-top:2px;
+      color:var(--muted);
+      font-size:10px;
+    }
+
+    .header-actions{
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .top-search{
+      position:relative;
+      width:310px;
+    }
+
+    .top-search input{
+      width:100%;
+      height:35px;
+      padding:8px 48px 8px 34px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      background:var(--soft);
+      color:var(--text);
+      outline:none;
+      font-size:10px;
+    }
+
+    .top-search input:focus{
+      background:#fff;
+      border-color:#9eb8f8;
+      box-shadow:0 0 0 3px rgba(0,81,213,.08);
+    }
+
+    .top-search .search-icon{
+      position:absolute;
+      left:10px;
+      top:9px;
+      color:var(--muted-2);
+      font-size:16px;
+    }
+
+    .kbd{
+      position:absolute;
+      right:7px;
+      top:8px;
+      padding:2px 5px;
+      border:1px solid var(--border);
+      border-radius:5px;
+      background:#fff;
+      color:var(--muted-2);
+      font-size:8px;
+    }
+
+    .icon-btn{
+      width:35px;
+      height:35px;
+      border:0;
+      border-radius:8px;
+      background:transparent;
+      color:var(--muted);
+      display:grid;
+      place-items:center;
+      position:relative;
+    }
+
+    .icon-btn:hover{background:var(--soft);color:var(--text)}
+
+    .notify-dot{
+      position:absolute;
+      top:7px;
+      right:7px;
+      width:7px;
+      height:7px;
+      border-radius:50%;
+      background:var(--red);
+      border:2px solid #fff;
+    }
+
+    .profile{
+      padding-left:10px;
+      border-left:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+
+    .profile-copy{text-align:right}
+    .profile-copy strong{display:block;font-size:11px}
+    .profile-copy span{display:block;color:var(--muted);font-size:10px}
+    .avatar{
+      width:32px;
+      height:32px;
+      border-radius:50%;
+      background:var(--primary);
+      color:#fff;
+      display:grid;
+      place-items:center;
+    }
+
+    .mobile-menu{display:none}
+
+    /* ---------- Main ---------- */
+    .main{
+      padding:calc(var(--header-height) + 22px) 24px 44px;
+      max-width:1760px;
+      margin:0 auto;
+    }
+
+    .page-head{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:18px;
+      margin-bottom:18px;
+    }
+
+    .page-head h1{
+      margin:0;
+      font-size:24px;
+      line-height:1.25;
+    }
+
+    .page-head p{
+      margin:5px 0 0;
+      color:var(--muted);
+      font-size:11px;
+      max-width:760px;
+    }
+
+    .page-actions{
+      display:flex;
+      align-items:center;
+      gap:7px;
+      flex-wrap:wrap;
+    }
+
+    .btn{
+      min-height:36px;
+      padding:7px 11px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      background:#fff;
+      color:var(--text);
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      font-size:10px;
+      font-weight:600;
+    }
+
+    .btn:hover{background:var(--soft)}
+    .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+    .btn.primary:hover{background:#273244}
+
+    .export-wrap{position:relative}
+    .export-menu{
+      position:absolute;
+      top:42px;
+      right:0;
+      width:155px;
+      padding:5px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:8px;
+      box-shadow:var(--shadow-lg);
+      display:none;
+      z-index:40;
+    }
+    .export-menu.open{display:block}
+    .export-item{
+      width:100%;
+      padding:8px 9px;
+      border:0;
+      border-radius:6px;
+      background:transparent;
+      text-align:left;
+      font-size:9px;
+      color:var(--text);
+    }
+    .export-item:hover{background:var(--soft)}
+
+    /* ---------- Summary ---------- */
+    .summary{
+      display:grid;
+      grid-template-columns:repeat(6,minmax(0,1fr));
+      gap:0;
+      margin-bottom:14px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:9px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .summary-card{
+      padding:12px 13px;
+      border-right:1px solid var(--border);
+    }
+
+    .summary-card:last-child{border-right:0}
+    .summary-card.clickable{cursor:pointer}
+    .summary-card.clickable:hover{background:var(--soft)}
+
+    .summary-label{
+      color:var(--muted);
+      font-size:8px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+    }
+
+    .summary-value{
+      margin-top:5px;
+      font-size:16px;
+      font-weight:700;
+      font-variant-numeric:tabular-nums;
+    }
+
+    .summary-value.green{color:var(--green)}
+    .summary-value.red{color:var(--red)}
+
+    .summary-inline{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      flex-wrap:wrap;
+    }
+
+    .tiny-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:2px 6px;
+      border-radius:999px;
+      font-size:8px;
+      font-weight:700;
+      background:var(--green-bg);
+      color:var(--green);
+    }
+
+    .tiny-pill.red{background:var(--red-bg);color:var(--red)}
+    .tiny-pill.blue{background:var(--soft-blue);color:var(--blue)}
+
+    /* ---------- Filters ---------- */
+    .filter-card{
+      margin-bottom:12px;
+      padding:12px;
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:9px;
+      box-shadow:var(--shadow);
+    }
+
+    .filter-row{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .search-field{
+      position:relative;
+      flex:1;
+      min-width:260px;
+    }
+
+    .search-field input{
+      width:100%;
+      height:35px;
+      padding:8px 36px 8px 34px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      background:var(--soft);
+      color:var(--text);
+      outline:none;
+      font-size:10px;
+    }
+
+    .search-field input:focus{
+      background:#fff;
+      border-color:#9eb8f8;
+      box-shadow:0 0 0 3px rgba(0,81,213,.08);
+    }
+
+    .search-field .material-symbols-outlined{
+      position:absolute;
+      left:10px;
+      top:9px;
+      color:var(--muted-2);
+      font-size:16px;
+    }
+
+    .select{
+      height:35px;
+      padding:7px 9px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      background:var(--soft);
+      color:var(--text);
+      outline:none;
+      font-size:9px;
+      max-width:220px;
+    }
+
+    .reset-btn{
+      height:35px;
+      padding:6px 8px;
+      border:0;
+      background:transparent;
+      color:var(--muted);
+      font-size:9px;
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      margin-left:auto;
+    }
+
+    .reset-btn:hover{color:var(--text)}
+
+    .chip-row{
+      margin-top:10px;
+      padding-top:10px;
+      border-top:1px solid var(--border);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      overflow-x:auto;
+    }
+
+    .chips{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      min-width:max-content;
+    }
+
+    .chip{
+      min-height:26px;
+      padding:5px 9px;
+      border:1px solid transparent;
+      border-radius:999px;
+      background:var(--soft);
+      color:var(--muted);
+      font-size:8px;
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+    }
+
+    .chip:hover{color:var(--text);background:#eaf0f8}
+    .chip.active{
+      background:var(--soft-blue);
+      border-color:#c7d7fe;
+      color:var(--blue);
+      font-weight:700;
+    }
+
+    .density{
+      display:flex;
+      align-items:center;
+      gap:2px;
+      padding:2px;
+      border-radius:7px;
+      background:var(--soft);
+      flex:0 0 auto;
+    }
+
+    .density button{
+      border:0;
+      border-radius:5px;
+      background:transparent;
+      padding:4px 7px;
+      font-size:8px;
+      color:var(--muted);
+    }
+
+    .density button.active{
+      background:#fff;
+      color:var(--text);
+      box-shadow:var(--shadow);
+      font-weight:700;
+    }
+
+    /* ---------- Bulk action bar ---------- */
+    .bulk-bar{
+      display:none;
+      margin-bottom:12px;
+      padding:10px 12px;
+      border-radius:9px;
+      background:var(--sidebar);
+      color:#fff;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      box-shadow:var(--shadow);
+    }
+
+    .bulk-bar.show{display:flex}
+
+    .bulk-left{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-size:9px;
+    }
+
+    .bulk-count{font-weight:700}
+    .bulk-note{color:#b9c3d2}
+
+    .bulk-actions{
+      display:flex;
+      align-items:center;
+      gap:5px;
+      flex-wrap:wrap;
+    }
+
+    .bulk-btn{
+      min-height:29px;
+      padding:5px 8px;
+      border:1px solid rgba(255,255,255,.12);
+      border-radius:7px;
+      background:rgba(255,255,255,.08);
+      color:#fff;
+      font-size:8px;
+    }
+
+    .bulk-btn:hover{background:rgba(255,255,255,.14)}
+    .bulk-clear{background:transparent;border-color:transparent;color:#b9c3d2}
+
+    /* ---------- Workspace ---------- */
+    .workspace{
+      display:grid;
+      grid-template-columns:minmax(0,8fr) minmax(330px,4fr);
+      gap:14px;
+      align-items:start;
+    }
+
+    .table-card{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:9px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .table-wrap{overflow-x:auto}
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:1180px;
+    }
+
+    th{
+      padding:9px 10px;
+      background:var(--soft);
+      color:var(--muted);
+      font-size:8px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.05em;
+      text-align:left;
+      border-bottom:1px solid var(--border);
+      white-space:nowrap;
+    }
+
+    td{
+      padding:9px 10px;
+      border-bottom:1px solid var(--border);
+      font-size:9px;
+      vertical-align:middle;
+    }
+
+    tbody tr{transition:.15s ease}
+    tbody tr:hover{background:#fafcff}
+    tbody tr.focused{background:#f3f7ff}
+    tbody tr.focused td:first-child{box-shadow:inset 3px 0 0 var(--red)}
+
+    .right{text-align:right}
+    .center{text-align:center}
+    .mono{font-variant-numeric:tabular-nums}
+    .narrative{
+      max-width:210px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      font-weight:500;
+    }
+    .entity{
+      max-width:150px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      font-weight:600;
+    }
+    .amount.in{color:var(--green);font-weight:700}
+    .amount.out{color:var(--text);font-weight:700}
+
+    .flow{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:34px;
+      padding:3px 6px;
+      border-radius:6px;
+      font-size:8px;
+      font-weight:700;
+    }
+    .flow.in{background:var(--green-bg);color:var(--green)}
+    .flow.out{background:#eef2f6;color:var(--text)}
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:3px 7px;
+      border-radius:999px;
+      background:var(--soft);
+      color:var(--text);
+      font-size:8px;
+      font-weight:600;
+      white-space:nowrap;
+    }
+
+    .tag.auto{background:var(--green-bg);color:var(--green)}
+    .tag.review{background:var(--red-bg);color:var(--red)}
+    .tag.confirmed{background:var(--soft-blue);color:var(--blue)}
+
+    .confidence{
+      display:flex;
+      align-items:center;
+      gap:5px;
+      white-space:nowrap;
+    }
+
+    .confidence-track{
+      width:35px;
+      height:5px;
+      border-radius:99px;
+      background:#e4e7ec;
+      overflow:hidden;
+    }
+
+    .confidence-fill{height:100%;background:var(--green)}
+    .confidence-fill.medium{background:var(--blue)}
+    .confidence-fill.low{background:var(--red)}
+
+    .action-link{
+      border:0;
+      background:transparent;
+      padding:0;
+      color:var(--blue);
+      font-size:8px;
+      font-weight:700;
+    }
+
+    .action-link.review{color:var(--red)}
+
+    .checkbox{
+      width:14px;
+      height:14px;
+      accent-color:var(--primary);
+      cursor:pointer;
+    }
+
+    .table-footer{
+      padding:10px 12px;
+      background:var(--soft);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      color:var(--muted);
+      font-size:8px;
+    }
+
+    .pagination{
+      display:flex;
+      align-items:center;
+      gap:4px;
+    }
+
+    .page-btn{
+      min-height:28px;
+      min-width:28px;
+      padding:5px 7px;
+      border:1px solid var(--border);
+      border-radius:6px;
+      background:#fff;
+      color:var(--text);
+      font-size:8px;
+    }
+
+    .page-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .page-btn:disabled{opacity:.45;cursor:not-allowed}
+
+    /* ---------- Audit drawer ---------- */
+    .audit{
+      background:#fff;
+      border:1px solid var(--border);
+      border-radius:9px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      position:sticky;
+      top:calc(var(--header-height) + 14px);
+    }
+
+    .audit.hidden{display:none}
+
+    .audit-head{
+      padding:13px 14px;
+      background:var(--soft);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid var(--border);
+    }
+
+    .audit-title{
+      display:flex;
+      align-items:center;
+      gap:7px;
+      flex-wrap:wrap;
+    }
+
+    .audit-title strong{font-size:14px}
+    .confidence-badge{
+      padding:3px 6px;
+      border-radius:6px;
+      background:var(--red-bg);
+      color:var(--red);
+      font-size:8px;
+      font-weight:700;
+    }
+
+    .audit-ref{
+      margin-top:3px;
+      color:var(--muted);
+      font-size:8px;
+      font-variant-numeric:tabular-nums;
+    }
+
+    .audit-section{
+      padding:13px 14px;
+      border-bottom:1px solid var(--border);
+    }
+
+    .audit-section:last-child{border-bottom:0}
+
+    .audit-section-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      margin-bottom:8px;
+    }
+
+    .audit-section-title{
+      color:var(--muted);
+      font-size:8px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+    }
+
+    .readonly{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:2px 5px;
+      border-radius:5px;
+      background:var(--soft);
+      color:var(--muted);
+      font-size:7px;
+    }
+
+    .source-box{
+      padding:10px;
+      border-radius:7px;
+      background:var(--soft);
+      display:grid;
+      gap:9px;
+    }
+
+    .source-item span,
+    .diag-row span:first-child{
+      display:block;
+      color:var(--muted);
+      font-size:8px;
+    }
+
+    .source-item strong{
+      display:block;
+      margin-top:2px;
+      font-size:9px;
+      word-break:break-word;
+    }
+
+    .source-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+    }
+
+    .diagnostic{
+      padding:10px;
+      border-radius:7px;
+      background:var(--soft-blue);
+    }
+
+    .diagnostic p{
+      margin:0;
+      font-size:9px;
+      line-height:1.55;
+    }
+
+    .diag-rows{
+      display:grid;
+      gap:6px;
+      margin-top:9px;
+    }
+
+    .diag-row{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+      font-size:8px;
+    }
+
+    .diag-row strong{text-align:right}
+
+    .field{margin-top:9px}
+    .field:first-child{margin-top:0}
+    .field label{
+      display:block;
+      margin-bottom:4px;
+      font-size:8px;
+      font-weight:700;
+    }
+
+    .field input,.field select{
+      width:100%;
+      height:35px;
+      border:1px solid var(--border);
+      border-radius:7px;
+      background:var(--soft);
+      padding:7px 9px;
+      color:var(--text);
+      outline:none;
+      font-size:9px;
+    }
+
+    .field input:focus,.field select:focus{
+      background:#fff;
+      border-color:#9eb8f8;
+      box-shadow:0 0 0 3px rgba(0,81,213,.08);
+    }
+
+    .audit-actions{
+      display:grid;
+      gap:7px;
+      margin-top:11px;
+    }
+
+    .audit-actions .btn{width:100%}
+    .audit-secondary{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:7px;
+    }
+
+    .notice{
+      margin-top:8px;
+      padding:8px 9px;
+      border-radius:7px;
+      background:var(--amber-bg);
+      color:var(--amber);
+      font-size:8px;
+      line-height:1.45;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media(max-width:1320px){
+      .summary{grid-template-columns:repeat(3,1fr)}
+      .summary-card:nth-child(3){border-right:0}
+      .summary-card:nth-child(-n+3){border-bottom:1px solid var(--border)}
+    }
+
+    @media(max-width:1120px){
+      .workspace{grid-template-columns:1fr}
+      .audit{position:static}
+    }
+
+    @media(max-width:900px){
+      :root{--sidebar-width:0px}
+      .sidebar{
+        width:240px;
+        transform:translateX(-100%);
+        transition:transform .2s ease;
+      }
+      body.menu-open .sidebar{transform:none}
+      .app{margin-left:0}
+      .header{left:0;padding:0 14px}
+      .mobile-menu{display:grid}
+      .top-search{display:none}
+      .profile-copy{display:none}
+      .main{padding-left:14px;padding-right:14px}
+      .page-head{flex-direction:column}
+      .filter-row{align-items:stretch}
+      .search-field{min-width:100%}
+      .select{max-width:none;flex:1}
+      .bulk-bar{align-items:flex-start;flex-direction:column}
+      .bulk-actions{width:100%}
+    }
+
+    @media(max-width:650px){
+      .summary{grid-template-columns:1fr 1fr}
+      .summary-card{
+        border-right:1px solid var(--border);
+        border-bottom:1px solid var(--border);
+      }
+      .summary-card:nth-child(even){border-right:0}
+      .summary-card:nth-last-child(-n+2){border-bottom:0}
+      .chip-row{align-items:flex-start;flex-direction:column}
+      .table-footer{align-items:flex-start;flex-direction:column}
+      .page-actions{width:100%}
+      .page-actions .btn,.export-wrap{flex:1}
+      .export-wrap .btn{width:100%}
+    }
+
+    @media(max-width:460px){
+      .summary{grid-template-columns:1fr}
+      .summary-card{border-right:0;border-bottom:1px solid var(--border)}
+      .summary-card:last-child{border-bottom:0}
+    }
+  </style>
+</head>
+
+<body>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>
+        <span>AI Accounting</span>
+      </div>
+      <div class="brand-sub">Bank Transaction Intelligence</div>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="nav-group">
+        <a class="nav-link" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Banking</div>
+        <a class="nav-link" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a>
+        <a class="nav-link" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a>
+        <a class="nav-link" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a>
+        <a class="nav-link active" href="transactions.html"><span class="material-symbols-outlined">swap_horiz</span>Transactions</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">AI Classification</div>
+        <a class="nav-link nav-between" href="review-queue.html">
+          <span class="nav-label"><span class="material-symbols-outlined">fact_check</span>Review Queue</span>
+          <span class="nav-badge">21</span>
+        </a>
+        <a class="nav-link" href="classification-rules.html"><span class="material-symbols-outlined">psychology</span>Classification Rules</a>
+        <a class="nav-link" href="contacts-merchants.html"><span class="material-symbols-outlined">store</span>Contacts / Merchants</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Accounting</div>
+        <a class="nav-link" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Reports</div>
+        <a class="nav-link" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a>
+        <a class="nav-link" href="audit-log.html"><span class="material-symbols-outlined">history</span>Audit Log</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Management</div>
+        <a class="nav-link" href="companies.html"><span class="material-symbols-outlined">apartment</span>Companies</a>
+        <a class="nav-link" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a>
+        <a class="nav-link" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Integrations</div>
+        <div class="nav-disabled nav-between">
+          <span class="nav-label"><span class="material-symbols-outlined">hub</span>Zoho / External</span>
+          <span class="coming">Coming later</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div class="header-title">
+          <strong>Transactions</strong>
+          <span>Banking / Transactions</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="top-search">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input id="globalSearch" type="text" placeholder="Search transactions, ledgers, accounts...">
+          <span class="kbd">Ctrl K</span>
+        </div>
+
+        <button class="icon-btn" type="button" aria-label="Notifications">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="notify-dot"></span>
+        </button>
+
+        <button class="icon-btn" type="button" aria-label="Help">
+          <span class="material-symbols-outlined">help_outline</span>
+        </button>
+
+        <div class="profile">
+          <div class="profile-copy">
+            <strong>Sue</strong>
+            <span>Operations Lead</span>
+          </div>
+          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="page-head">
+        <div>
+          <h1>Transactions</h1>
+          <p>View, audit, filter, and verify extracted bank transactions across companies and bank accounts.</p>
+        </div>
+
+        <div class="page-actions">
+          <div class="export-wrap">
+            <button class="btn" id="exportBtn" type="button">
+              <span class="material-symbols-outlined">download</span>
+              Export
+              <span class="material-symbols-outlined">expand_more</span>
+            </button>
+            <div class="export-menu" id="exportMenu">
+              <button class="export-item" id="exportVisibleBtn" type="button">Export visible rows CSV</button>
+              <button class="export-item" id="exportFilterBtn" type="button">Export current filter CSV</button>
+              <button class="export-item" id="exportXlsxBtn" type="button">Export XLSX</button>
+            </div>
+          </div>
+
+          <button class="btn" type="button">
+            <span class="material-symbols-outlined">tune</span>
+            Column Display
+          </button>
+
+          <a class="btn primary" href="upload-statement.html">
+            <span class="material-symbols-outlined">upload_file</span>
+            Upload Statement
+          </a>
+        </div>
+      </section>
+
+      <section class="summary">
+        <div class="summary-card">
+          <div class="summary-label">Total Transactions</div>
+          <div class="summary-value" id="totalTransactionsMetric">0</div>
+          <div style="margin-top:2px;color:var(--muted);font-size:8px">all accounts</div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-label">Total Inflow</div>
+          <div class="summary-value green" id="totalInflowMetric">+LKR 0.00</div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-label">Total Outflow</div>
+          <div class="summary-value red" id="totalOutflowMetric">-LKR 0.00</div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-label">Auto Classified</div>
+          <div class="summary-inline">
+            <div class="summary-value" id="autoClassifiedMetric">0</div>
+            <span class="tiny-pill" id="autoClassifiedRate">0.0%</span>
+          </div>
+        </div>
+
+        <div class="summary-card clickable" id="needsReviewMetric">
+          <div class="summary-label">Needs Review</div>
+          <div class="summary-inline">
+            <div class="summary-value" id="needsReviewCount">0</div>
+            <span class="tiny-pill red" id="needsReviewPill">Action Required</span>
+          </div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-label">User Confirmed</div>
+          <div class="summary-value" id="userConfirmedMetric">0</div>
+          <div style="margin-top:2px;color:var(--muted);font-size:8px">confirmed classifications</div>
+        </div>
+      </section>
+
+      <section class="filter-card">
+        <div class="filter-row">
+          <div class="search-field">
+            <span class="material-symbols-outlined">search</span>
+            <input id="searchInput" type="text" placeholder="Search description, merchant, reference, check #...">
+          </div>
+
+          <select class="select" id="companyFilter">
+            <option value="">All Companies</option>
+          </select>
+
+          <select class="select" id="bankFilter">
+            <option value="">All Bank Accounts</option>
+          </select>
+
+          <select class="select" id="batchFilter">
+            <option value="">All Statement Imports</option>
+          </select>
+
+          <select class="select" id="cycleFilter">
+            <option value="">All Periods</option>
+          </select>
+
+          <select class="select" id="flowFilter">
+            <option value="">All Flows</option>
+            <option value="IN">Money In (+)</option>
+            <option value="OUT">Money Out (-)</option>
+          </select>
+
+          <select class="select" id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="auto">Auto Classified</option>
+            <option value="review">Needs Review</option>
+            <option value="confirmed">Confirmed</option>
+          </select>
+
+          <button class="reset-btn" id="resetFiltersBtn" type="button">
+            <span class="material-symbols-outlined">restart_alt</span>
+            Reset Filters
+          </button>
+        </div>
+
+        <div class="chip-row">
+          <div class="chips">
+            <button class="chip active" type="button" data-chip="review">
+              <span style="width:6px;height:6px;border-radius:50%;background:var(--blue)"></span>
+              Needs Review
+              <span>96</span>
+            </button>
+            <button class="chip" type="button" data-chip="high">High Confidence (≥90%)</button>
+            <button class="chip" type="button" data-chip="medium">Medium Confidence</button>
+            <button class="chip" type="button" data-chip="unclassified">Unclassified</button>
+            <button class="chip" type="button" data-chip="in">+ Money In</button>
+            <button class="chip" type="button" data-chip="out">− Money Out</button>
+            <button class="chip" type="button" data-chip="confirmed">User Confirmed</button>
+            <button class="chip" type="button" data-chip="duplicates">Possible Duplicates (0)</button>
+          </div>
+
+          <div class="density">
+            <button class="active" id="comfortableBtn" type="button">Comfortable</button>
+            <button id="compactBtn" type="button">Compact</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="bulk-bar" id="bulkBar">
+        <div class="bulk-left">
+          <span style="width:7px;height:7px;border-radius:50%;background:#dbe1ff"></span>
+          <span class="bulk-count"><span id="selectedCount">0</span> Transactions Selected</span>
+          <span class="bulk-note">Bulk actions update classification/review state only; posting remains a separate accounting workflow.</span>
+        </div>
+
+        <div class="bulk-actions">
+          <button class="bulk-btn" id="bulkAssignBtn" type="button"><span class="material-symbols-outlined">label</span> Assign Classification</button>
+          <button class="bulk-btn" id="bulkMarkReviewBtn" type="button"><span class="material-symbols-outlined">flag</span> Mark for Review</button>
+          <button class="bulk-btn" id="bulkExportBtn" type="button"><span class="material-symbols-outlined">file_download</span> Export Selected</button>
+          <button class="bulk-btn bulk-clear" id="clearSelectionBtn" type="button">Clear</button>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <div class="table-card">
+          <div class="table-wrap">
+            <table id="transactionTable">
+              <thead>
+                <tr>
+                  <th class="center"><input class="checkbox" id="selectAll" type="checkbox"></th>
+                  <th>Date</th>
+                  <th>Bank Narrative (Raw)</th>
+                  <th>Reference</th>
+                  <th>Flow</th>
+                  <th class="right">Amount</th>
+                  <th>Normalized Entity</th>
+                  <th>Classification</th>
+                  <th>Confidence</th>
+                  <th>Status</th>
+                  <th class="right">Action</th>
+                </tr>
+              </thead>
+
+              <tbody id="transactionTableBody">
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <div id="tableCount">Showing 0 transactions</div>
+
+            <div class="pagination" id="paginationControls">
+              <button class="page-btn" id="prevPageBtn" disabled>Previous</button>
+              <button class="page-btn active">1</button>
+              <button class="page-btn" id="nextPageBtn" disabled>Next</button>
+            </div>
+
+            <div>
+              Per page:
+              <select class="select" id="perPageSelect" style="height:29px;padding:4px 6px">
+                <option value="25">25</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+                <option value="250">250</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <aside class="audit" id="auditDrawer">
+          <div class="audit-head">
+            <div>
+              <div class="audit-title">
+                <strong>Transaction Audit</strong>
+                <span class="confidence-badge" id="auditConfidence">22% AI CONF</span>
+              </div>
+              <div class="audit-ref" id="auditRef">Ref: ERM1279007695 · Batch #2026-10-B1</div>
+            </div>
+            <button class="icon-btn" id="closeAuditBtn" type="button"><span class="material-symbols-outlined">close</span></button>
+          </div>
+
+          <div class="audit-section">
+            <div class="audit-section-head">
+              <span class="audit-section-title">Source Bank File Data</span>
+              <span class="readonly"><span class="material-symbols-outlined" style="font-size:10px">lock</span>Read-Only</span>
+            </div>
+
+            <div class="source-box">
+              <div class="source-item">
+                <span>Raw Narrative</span>
+                <strong id="auditNarrative">ERM1279007695 WIRE INWARD</strong>
+              </div>
+
+              <div class="source-grid">
+                <div class="source-item">
+                  <span>Posting Date</span>
+                  <strong id="auditDate">04 Oct 2026</strong>
+                </div>
+                <div class="source-item">
+                  <span>Running Balance</span>
+                  <strong id="auditBalance">LKR 318,683.42</strong>
+                </div>
+                <div class="source-item">
+                  <span>Flow & Amount</span>
+                  <strong id="auditAmount" style="color:var(--green)">+LKR 91,512.72</strong>
+                </div>
+                <div class="source-item">
+                  <span>Bank Account</span>
+                  <strong id="auditAccount">Commercial Bank •••• 6580</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="audit-section">
+            <div class="audit-section-head">
+              <span class="audit-section-title">Classification Diagnostics</span>
+              <span id="auditTier" style="color:var(--blue);font-size:8px;font-weight:700">Low Confidence</span>
+            </div>
+
+            <div class="diagnostic">
+              <p id="auditReason"><strong>Reason:</strong> No reliable historical mapping or merchant match exists for the transaction reference. The transaction requires user confirmation.</p>
+
+              <div class="diag-rows">
+                <div class="diag-row">
+                  <span>Normalized Entity</span>
+                  <strong id="auditEntity" style="color:var(--red)">Unknown Counterparty</strong>
+                </div>
+                <div class="diag-row">
+                  <span>Suggested Classification</span>
+                  <strong id="auditClassification">Unclassified</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="audit-section">
+            <div class="audit-section-head">
+              <span class="audit-section-title">Review & Confirmation</span>
+            </div>
+
+            <div class="field">
+              <label for="counterpartySelect">Assign Merchant / Counterparty</label>
+              <select id="counterpartySelect">
+                <option value="">Select existing counterparty...</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="classificationSelect">Classification / Chart of Accounts Mapping</label>
+              <select id="classificationSelect">
+                <option value="">Select classification...</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="auditMemo">Audit Memo</label>
+              <input id="auditMemo" type="text" placeholder="Enter confirmation note or document reference">
+            </div>
+
+            <div class="notice">
+              Confirming this transaction saves the user's classification decision and audit trail. It does not post a journal entry or sync to an external accounting system.
+            </div>
+
+            <div class="audit-actions">
+              <button class="btn primary" id="confirmClassificationBtn" type="button">
+                <span class="material-symbols-outlined">verified</span>
+                Confirm Classification
+              </button>
+
+              <div class="audit-secondary">
+                <button class="btn" id="splitTransactionBtn" type="button">
+                  <span class="material-symbols-outlined">call_split</span>
+                  Split Transaction
+                </button>
+                <button class="btn" id="keepInReviewBtn" type="button">
+                  <span class="material-symbols-outlined">queue</span>
+                  Keep in Review
+                </button>
+              </div>
+
+              <a class="btn" id="viewFullDetailLink" href="transaction-detail.html" style="width:100%;text-align:center;margin-top:2px">
+                <span class="material-symbols-outlined">open_in_new</span>
+                View Full Details Screen
+              </a>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <!-- Scripts -->
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/transactions.js"></script>
+</body>
+</html>
