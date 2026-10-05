@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rule Detail - AI Accounting</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sidebar: #131b2e;
+      --sidebar-hover: #213145;
+      --primary: #111827;
+      --blue: #0051d5;
+      --blue-dark: #003ea8;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --amber: #b54708;
+      --amber-bg: #fffaeb;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --bg: #f8f9ff;
+      --surface: #ffffff;
+      --soft: #f4f7fb;
+      --soft-blue: #eef4ff;
+      --text: #0b1c30;
+      --muted: #667085;
+      --muted-2: #98a2b3;
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --shadow: 0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg: 0 18px 45px rgba(16,24,40,.14);
+      --sidebar-width: 240px;
+      --header-height: 64px;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .material-symbols-outlined { font-size: 18px; line-height: 1; vertical-align: middle; }
+
+    /* ---------- Shared sidebar ---------- */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      overflow-y: auto;
+      background: var(--sidebar);
+      color: #d7deea;
+      z-index: 100;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand {
+      min-height: 68px;
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0 37px;
+      color: #98a5b7;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .sidebar-body { padding: 14px 11px 28px; }
+    .nav-group { margin-bottom: 18px; }
+    .nav-title {
+      padding: 0 10px 5px;
+      color: #7f8a9e;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .nav-link, .nav-disabled {
+      min-height: 39px;
+      padding: 9px 10px;
+      margin: 2px 0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b9c3d2;
+      transition: .18s ease;
+    }
+
+    .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-link.active { background: var(--sidebar-hover); color: #fff; font-weight: 600; }
+    .nav-between { justify-content: space-between; }
+    .nav-label { display: flex; align-items: center; gap: 10px; }
+
+    .nav-badge {
+      min-width: 22px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #d97706;
+      border: 1px solid #fed7aa;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .coming {
+      margin-left: auto;
+      padding: 2px 5px;
+      border: 1px solid #455166;
+      border-radius: 5px;
+      color: #9eabba;
+      font-size: 8px;
+    }
+    .nav-disabled { opacity: .7; }
+
+    /* ---------- Main Shell ---------- */
+    .app { margin-left: var(--sidebar-width); min-height: 100vh; }
+
+    /* ---------- Fixed Header ---------- */
+    .header {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: var(--header-height);
+      background: rgba(255,255,255,.98);
+      border-bottom: 1px solid var(--border);
+      z-index: 90;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .breadcrumb a:hover { color: var(--blue); }
+    .breadcrumb strong { color: var(--text); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .top-search { position: relative; width: 280px; }
+    .top-search input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 58px 8px 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      font-size: 10px;
+      outline: none;
+    }
+    .top-search input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 3px rgba(0,81,213,.08);
+    }
+    .top-search .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+    .kbd {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      padding: 2px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 35px;
+      height: 35px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .icon-btn:hover { background: var(--soft); color: var(--text); }
+    .notify-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .profile {
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-copy { text-align: right; }
+    .profile-copy strong { display: block; font-size: 11px; }
+    .profile-copy span { display: block; color: var(--muted); font-size: 10px; }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .mobile-menu { display: none; }
+
+    /* ---------- Content Layout ---------- */
+    .main {
+      padding: calc(var(--header-height) + 20px) 24px 44px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* Context row */
+    .context-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--blue);
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    /* Page Header */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+    .page-title-group h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .page-sub {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .page-sub strong { color: var(--text); }
+
+    .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .badge.active { background: var(--green-bg); color: var(--green); }
+    .badge.inactive { background: var(--soft); color: var(--muted); border: 1px solid var(--border); }
+    .badge.auto-apply { background: var(--soft-blue); color: var(--blue); }
+    .badge.suggestion { background: var(--amber-bg); color: var(--amber); }
+    .badge.priority { background: #f0f4f8; color: #334155; border: 1px solid #d0d5dd; }
+    .badge.confidence { background: #fdf2fa; color: #c11574; border: 1px solid #fcceee; }
+
+    .page-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 11px;
+      transition: .15s ease;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border-strong); }
+    .btn-danger { background: #fff; color: var(--red); border-color: #fecdca; }
+    .btn-danger:hover { background: var(--red-bg); }
+
+    /* Summary Strip (6 items) */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .summary-item {
+      padding: 12px 14px;
+      border-right: 1px solid var(--border);
+    }
+    .summary-item:last-child { border-right: 0; }
+    .summary-item-label {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 3px;
+    }
+    .summary-item-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .summary-item-val.green { color: var(--green); }
+    .summary-item-val.blue { color: var(--blue); }
+
+    /* Two-column layout */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 63% 37%;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .material-symbols-outlined { color: var(--blue); font-size: 18px; }
+    .card-body { padding: 18px; }
+
+    /* Property Key-Value list */
+    .prop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 20px;
+    }
+    .prop-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .prop-item.full { grid-column: 1 / -1; }
+    .prop-key {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .prop-val {
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 600;
+      word-break: break-all;
+    }
+    .prop-code {
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--soft);
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      display: inline-block;
+      width: fit-content;
+    }
+
+    /* Pattern Match Preview Interactive Tester */
+    .test-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .test-form-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .test-input {
+      flex: 1;
+      height: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      font-size: 11px;
+      font-family: monospace;
+      color: var(--text);
+      outline: none;
+    }
+    .test-input:focus {
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 2px rgba(0,81,213,.08);
+    }
+    .test-examples {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .test-example-label { font-size: 10px; color: var(--muted); }
+    .test-chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 9px;
+      font-family: monospace;
+      cursor: pointer;
+      color: var(--muted);
+    }
+    .test-chip:hover { border-color: var(--blue); color: var(--blue); }
+
+    .test-result-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .test-result-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .test-result-status.match { color: var(--green); }
+    .test-result-status.no-match { color: var(--amber); }
+    .test-result-status.error { color: var(--red); }
+    .test-result-detail {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .test-result-detail strong { color: var(--text); }
+
+    /* Usage History Table */
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    .history-table th {
+      padding: 7px 10px;
+      background: #fafbfd;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      text-align: left;
+    }
+    .history-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    .history-table tr:last-child td { border-bottom: 0; }
+    .history-table tr:hover td { background: #fafbfe; }
+    .flow-out { color: var(--text); font-weight: 700; }
+
+    /* Right Cards */
+    .health-meter {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fafbfd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    .health-score {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--green);
+      line-height: 1;
+    }
+    .health-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .stat-pill {
+      background: var(--soft);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .stat-pill strong { color: var(--text); }
+
+    /* Safety Checks */
+    .safety-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f2f4f7;
+      font-size: 11px;
+    }
+    .safety-item:last-child { border-bottom: 0; }
+    .safety-icon {
+      color: var(--green);
+      font-size: 16px;
+      line-height: 1.2;
+    }
+    .safety-label { font-weight: 600; color: var(--text); }
+    .safety-sub { font-size: 9px; color: var(--muted); }
+
+    /* Audit Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 20px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: 2px;
+      background: var(--border);
+    }
+    .timeline-node {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .timeline-node:last-child { margin-bottom: 0; }
+    .timeline-dot {
+      position: absolute;
+      left: -20px;
+      top: 3px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--blue);
+    }
+    .timeline-date { font-size: 9px; color: var(--muted); font-weight: 600; }
+    .timeline-desc { font-size: 11px; color: var(--text); margin-top: 1px; }
+
+    /* Related records link list */
+    .related-links {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .related-link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 11px;
+      color: var(--text);
+      transition: .15s ease;
+    }
+    .related-link-item:hover {
+      background: #fff;
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    /* Modal dialog */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-dialog {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      animation: modalFadeIn .18s ease-out;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(12px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 2;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
+    .modal-head p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+    .modal-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+    }
+    .modal-close:hover { background: var(--soft); color: var(--text); }
+    .modal-body { padding: 20px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+    }
+    .form-textarea { height: 68px; resize: vertical; }
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #fafbfd;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+    }
+
+    /* Small confirmation dialog */
+    .confirm-dialog {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      padding: 20px;
+      animation: modalFadeIn .18s ease-out;
+    }
+    .confirm-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--amber-bg);
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+    .confirm-icon.danger { background: var(--red-bg); color: var(--red); }
+    .confirm-dialog h4 { margin: 0; font-size: 16px; color: var(--text); }
+    .confirm-dialog p { margin: 8px 0 16px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Dropdown */
+    .action-dropdown {
+      position: absolute;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      padding: 4px;
+      min-width: 170px;
+      z-index: 150;
+      display: none;
+    }
+    .action-dropdown.show { display: block; }
+    .dropdown-item {
+      padding: 6px 10px;
+      font-size: 10px;
+      color: var(--text);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .dropdown-item:hover { background: var(--soft); }
+    .dropdown-item.danger { color: var(--red); }
+    .dropdown-item.danger:hover { background: var(--red-bg); }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 3px 0; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      font-size: 11px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 300;
+    }
+    .toast.show { display: flex; animation: toastIn .2s ease; }
+    @keyframes toastIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Responsive */
+    @media(max-width: 1080px) {
+      .detail-grid { grid-template-columns: 1fr; }
+      .summary-strip { grid-template-columns: repeat(3, 1fr); }
+      .summary-item:nth-child(3) { border-right: 0; }
+      .summary-item:nth-child(-n+3) { border-bottom: 1px solid var(--border); }
+    }
+    @media(max-width: 900px) {
+      :root { --sidebar-width: 0px; }
+      .sidebar {
+        width: 240px;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+      }
+      body.menu-open .sidebar { transform: none; }
+      .app { margin-left: 0; }
+      .header { left: 0; padding: 0 14px; }
+      .mobile-menu { display: grid; }
+      .top-search { display: none; }
+      .profile-copy { display: none; }
+      .main { padding-left: 14px; padding-right: 14px; }
+      .page-head { flex-direction: column; }
+    }
+    @media(max-width: 600px) {
+      .summary-strip { grid-template-columns: 1fr 1fr; }
+      .summary-item:nth-child(even) { border-right: 0; }
+      .summary-item:nth-last-child(-n+2) { border-bottom: 0; }
+      .prop-grid { grid-template-columns: 1fr; }
+      .test-form-row { flex-direction: column; align-items: stretch; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Shared Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>
+        <span>AI Accounting</span>
+      </div>
+      <div class="brand-sub">Bank Transaction Intelligence</div>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="nav-group">
+        <a class="nav-link" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Banking</div>
+        <a class="nav-link" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a>
+        <a class="nav-link" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a>
+        <a class="nav-link" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a>
+        <a class="nav-link" href="transactions.html"><span class="material-symbols-outlined">swap_horiz</span>Transactions</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">AI Classification</div>
+        <a class="nav-link nav-between" href="review-queue.html">
+          <span class="nav-label"><span class="material-symbols-outlined">fact_check</span>Review Queue</span>
+          <span class="nav-badge" id="sidebarQueueBadge">96</span>
+        </a>
+        <a class="nav-link active" href="classification-rules.html"><span class="material-symbols-outlined">psychology</span>Classification Rules</a>
+        <a class="nav-link" href="contacts-merchants.html"><span class="material-symbols-outlined">store</span>Contacts / Merchants</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Accounting</div>
+        <a class="nav-link" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Reports</div>
+        <a class="nav-link" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a>
+        <a class="nav-link" href="audit-log.html"><span class="material-symbols-outlined">history</span>Audit Log</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Management</div>
+        <a class="nav-link" href="companies.html"><span class="material-symbols-outlined">apartment</span>Companies</a>
+        <a class="nav-link" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a>
+        <a class="nav-link" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Integrations</div>
+        <div class="nav-disabled nav-between">
+          <span class="nav-label"><span class="material-symbols-outlined">hub</span>Zoho / External</span>
+          <span class="coming">Coming later</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Shell -->
+  <div class="app">
+    <!-- Shared Top Bar -->
+    <header class="header">
+      <div class="header-left">
+        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div class="breadcrumb">
+          <a href="classification-rules.html">AI Classification</a>
+          <span>/</span>
+          <a href="classification-rules.html">Classification Rules</a>
+          <span>/</span>
+          <strong id="breadcrumbRuleName">AWS Cloud Services</strong>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="top-search">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input id="globalSearch" type="text" placeholder="Search rules, merchants, accounts...">
+          <span class="kbd">Ctrl K</span>
+        </div>
+
+        <button class="icon-btn" type="button" aria-label="Notifications">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="notify-dot"></span>
+        </button>
+
+        <button class="icon-btn" type="button" aria-label="Help">
+          <span class="material-symbols-outlined">help_outline</span>
+        </button>
+
+        <div class="profile">
+          <div class="profile-copy">
+            <strong>Sue</strong>
+            <span>Operations Lead</span>
+          </div>
+          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <!-- Context Navigation -->
+      <div class="context-row">
+        <a href="classification-rules.html" class="back-link">
+          <span class="material-symbols-outlined" style="font-size:16px">arrow_back</span>
+          <span>Back to Classification Rules</span>
+        </a>
+      </div>
+
+      <!-- Page Header -->
+      <section class="page-head">
+        <div class="page-title-group">
+          <h1>
+            <span id="detailRuleName">AWS Cloud Services</span>
+            <div class="badges">
+              <span class="badge active" id="badgeStatus">&bull; Active</span>
+              <span class="badge auto-apply" id="badgeAutoApply">Auto Apply</span>
+              <span class="badge confidence" id="badgeConfidence">99% Confidence</span>
+              <span class="badge priority" id="badgePriority">Priority 100</span>
+            </div>
+          </h1>
+          <div class="page-sub">
+            <span id="detailSubtext">PREFIX rule for AWS EMEA outward transactions.</span>
+            <span>&bull;</span>
+            <span>Company: <strong>Apex Technologies Pvt Ltd</strong></span>
+          </div>
+        </div>
+
+        <div class="page-actions">
+          <button class="btn btn-secondary" id="editRuleBtn" type="button">
+            <span class="material-symbols-outlined">edit</span>Edit Rule
+          </button>
+          <button class="btn btn-secondary" id="disableRuleBtn" type="button">
+            <span class="material-symbols-outlined" id="disableIcon">pause_circle</span>
+            <span id="disableBtnText">Disable Rule</span>
+          </button>
+          <button class="btn btn-secondary" id="moreOptionsBtn" type="button">
+            <span class="material-symbols-outlined">more_vert</span>More
+          </button>
+        </div>
+      </section>
+
+      <!-- Summary Strip (6 Items) -->
+      <section class="summary-strip">
+        <div class="summary-item">
+          <div class="summary-item-label">Times Used</div>
+          <div class="summary-item-val" id="sumTimesUsed">17</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-label">Confirmed Success</div>
+          <div class="summary-item-val green" id="sumConfirmed">17</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-label">Needs Review</div>
+          <div class="summary-item-val" id="sumReview">0</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-label">Last Used</div>
+          <div class="summary-item-val" style="font-size:15px" id="sumLastUsed">05 Oct 2026</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-label">Created By</div>
+          <div class="summary-item-val" style="font-size:15px" id="sumCreatedBy">Sue</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-label">Current Priority</div>
+          <div class="summary-item-val blue" id="sumPriority">100</div>
+        </div>
+      </section>
+
+      <!-- Two-Column Grid -->
+      <div class="detail-grid">
+        <!-- LEFT COLUMN -->
+        <div class="grid-left">
+          <!-- Card 1: Rule Definition -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined">tune</span>
+                <span>Rule Definition</span>
+              </div>
+              <span style="font-size:10px;color:var(--muted)">Company Scoped</span>
+            </div>
+            <div class="card-body">
+              <div class="prop-grid">
+                <div class="prop-item">
+                  <span class="prop-key">Rule Name</span>
+                  <span class="prop-val" id="defRuleName">AWS Cloud Services</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Match Type</span>
+                  <span class="prop-code" id="defMatchType">PREFIX</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Pattern</span>
+                  <span class="prop-code" id="defPattern">AWS EMEA</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Direction</span>
+                  <span class="prop-val" id="defDirection">OUT (Outgoing)</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Minimum Amount</span>
+                  <span class="prop-val" id="defMinAmount">None</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Maximum Amount</span>
+                  <span class="prop-val" id="defMaxAmount">None</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Priority</span>
+                  <span class="prop-val" id="defPriority">100 (Runs before similarity &amp; AI)</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Confidence</span>
+                  <span class="prop-val" style="color:var(--green)" id="defConfidence">99%</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Auto Apply</span>
+                  <span class="prop-val" id="defAutoApply">Yes (Direct classification)</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Status</span>
+                  <span class="prop-val" id="defStatus">Active</span>
+                </div>
+                <div class="prop-item full">
+                  <span class="prop-key">Rule Description</span>
+                  <span class="prop-val" style="font-weight:400;color:var(--muted)" id="defDescription">Monthly cloud hosting billing for AWS production infrastructure.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Resulting Classification -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined">category</span>
+                <span>Resulting Classification</span>
+              </div>
+              <span style="font-size:10px;color:var(--muted)">Target Chart of Accounts</span>
+            </div>
+            <div class="card-body">
+              <div class="prop-grid">
+                <div class="prop-item">
+                  <span class="prop-key">Merchant / Contact</span>
+                  <span class="prop-val" id="resMerchant">Amazon Web Services</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Classification Type</span>
+                  <span class="prop-val" id="resClassification">Cloud Hosting</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Target COA</span>
+                  <span class="prop-code" style="color:var(--blue);font-weight:700" id="resTargetCOA">6700 · Cloud Hosting</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Secondary COA</span>
+                  <span class="prop-val" id="resSecondaryCOA">None</span>
+                </div>
+                <div class="prop-item full">
+                  <span class="prop-key">Counterparty Entity</span>
+                  <span class="prop-val" id="resCounterparty">Amazon Web Services EMEA SARL</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Pattern Match Preview (Interactive Test Console) -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined">science</span>
+                <span>Pattern Match Preview</span>
+              </div>
+              <span style="font-size:10px;color:var(--muted)">Interactive Rule Simulator</span>
+            </div>
+            <div class="card-body">
+              <div class="test-box">
+                <div class="test-form-row">
+                  <input type="text" class="test-input" id="testDescriptionInput" value="AWS EMEA 937291 cloud bill" placeholder="Enter bank narrative to test against this rule...">
+                  <select class="select" id="testDirectionSelect" style="height:36px">
+                    <option value="OUT" selected>OUT</option>
+                    <option value="IN">IN</option>
+                  </select>
+                  <button class="btn btn-primary" id="runTestBtn" type="button">
+                    <span class="material-symbols-outlined">play_arrow</span>Test Rule
+                  </button>
+                </div>
+
+                <div class="test-examples">
+                  <span class="test-example-label">Quick test samples:</span>
+                  <button class="test-chip" id="testDefaultChip" type="button">AWS EMEA 937291 cloud bill</button>
+                  <button class="test-chip" id="testNonMatchChip" type="button">GOOGLE CLOUD SERVICE</button>
+                  <button class="test-chip" id="testNoiseChip" type="button">PAYMENT AWS EMEA INV#9412</button>
+                </div>
+
+                <!-- Test Result Container -->
+                <div class="test-result-box" id="testResultBox">
+                  <div class="test-result-status match" id="testStatusDisplay">
+                    <span class="material-symbols-outlined">check_circle</span>
+                    <span>Matched</span>
+                  </div>
+                  <div class="test-result-detail" id="testDetailDisplay">
+                    Pattern: <strong>AWS EMEA</strong> &bull; Match Type: <strong>PREFIX</strong> &bull; Direction: <strong>OUT</strong><br>
+                    Rule would classify as: <strong style="color:var(--blue)">6700 · Cloud Hosting</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Usage History -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined">history</span>
+                <span>Usage History</span>
+              </div>
+              <span style="font-size:10px;color:var(--muted)">Last 4 Matching Transactions</span>
+            </div>
+            <div class="table-wrap">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Transaction</th>
+                    <th style="text-align:right">Amount</th>
+                    <th>Result</th>
+                    <th style="text-align:center">Confidence</th>
+                    <th>User Confirmation</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                  <tr>
+                    <td>05 Oct 2026</td>
+                    <td style="font-weight:600">AWS EMEA 937291 cloud bill</td>
+                    <td style="text-align:right" class="flow-out">-LKR 12,500.00</td>
+                    <td><span class="badge auto-apply">Auto Classified</span></td>
+                    <td style="text-align:center;font-weight:700;color:var(--green)">99%</td>
+                    <td><span style="color:var(--green);font-weight:600">Confirmed</span></td>
+                  </tr>
+                  <tr>
+                    <td>05 Sep 2026</td>
+                    <td style="font-weight:600">AWS EMEA 834028 cloud bill</td>
+                    <td style="text-align:right" class="flow-out">-LKR 11,920.00</td>
+                    <td><span class="badge auto-apply">Auto Classified</span></td>
+                    <td style="text-align:center;font-weight:700;color:var(--green)">99%</td>
+                    <td><span style="color:var(--green);font-weight:600">Confirmed</span></td>
+                  </tr>
+                  <tr>
+                    <td>05 Aug 2026</td>
+                    <td style="font-weight:600">AWS EMEA 731104 cloud bill</td>
+                    <td style="text-align:right" class="flow-out">-LKR 12,050.00</td>
+                    <td><span class="badge auto-apply">Auto Classified</span></td>
+                    <td style="text-align:center;font-weight:700;color:var(--green)">99%</td>
+                    <td><span style="color:var(--green);font-weight:600">Confirmed</span></td>
+                  </tr>
+                  <tr>
+                    <td>05 Jul 2026</td>
+                    <td style="font-weight:600">AWS EMEA 628991 cloud bill</td>
+                    <td style="text-align:right" class="flow-out">-LKR 11,480.00</td>
+                    <td><span class="badge auto-apply">Auto Classified</span></td>
+                    <td style="text-align:center;font-weight:700;color:var(--green)">99%</td>
+                    <td><span style="color:var(--green);font-weight:600">Confirmed</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="grid-right">
+          <!-- Card 1: Rule Health -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined">health_and_safety</span>
+                <span>Rule Health</span>
+              </div>
+              <span class="badge active">Excellent</span>
+            </div>
+            <div class="card-body">
+              <div class="health-meter">
+                <div>
+                  <div style="font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase">Success Rate</div>
+                  <div class="health-score">100%</div>
+                </div>
+                <span class="material-symbols-outlined" style="font-size:36px;color:var(--green)">verified</span>
+              </div>
+
+              <div class="health-stats">
+                <div class="stat-pill">
+                  <span>Confirmed:</span>
+                  <strong>17</strong>
+                </div>
+                <div class="stat-pill">
+                  <span>Overridden:</span>
+                  <strong>0</strong>
+                </div>
+                <div class="stat-pill">
+                  <span>Escalations:</span>
+                  <strong>0</strong>
+                </div>
+                <div class="stat-pill">
+                  <span>False Matches:</span>
+                  <strong>0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Execution Context -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined">account_tree</span>
+                <span>Execution Context</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="prop-grid" style="grid-template-columns:1fr">
+                <div class="prop-item">
+                  <span class="prop-key">Company</span>
+                  <span class="prop-val">Apex Technologies Pvt Ltd</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Rule Priority</span>
+                  <span class="prop-val" id="ctxPriority">100 (Evaluated before AI Fallback)</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Classification Source</span>
+                  <span class="prop-val">Deterministic Company Rule</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Auto Apply</span>
+                  <span class="prop-val" id="ctxAutoApply">Enabled</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Last Used</span>
+                  <span class="prop-val" id="ctxLastUsed">05 Oct 2026</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Created Date</span>
+                  <span class="prop-val" id="ctxCreatedDate">12 Sep 2026</span>
+                </div>
+                <div class="prop-item">
+                  <span class="prop-key">Updated Date</span>
+                  <span class="prop-val" id="ctxUpdatedDate">12 Sep 2026</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Safety Checks -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined">security</span>
+                <span>Safety Checks</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="safety-item">
+                <span class="material-symbols-outlined safety-icon">check_circle</span>
+                <div>
+                  <div class="safety-label">Direction Constraint: <span id="safeDirection">OUT</span></div>
+                  <div class="safety-sub">Ensures debits are never incorrectly matched to credits</div>
+                </div>
+              </div>
+
+              <div class="safety-item">
+                <span class="material-symbols-outlined safety-icon">check_circle</span>
+                <div>
+                  <div class="safety-label">Company Scoped</div>
+                  <div class="safety-sub">Rules never bleed across distinct corporate entities</div>
+                </div>
+              </div>
+
+              <div class="safety-item">
+                <span class="material-symbols-outlined safety-icon">check_circle</span>
+                <div>
+                  <div class="safety-label">COA Valid &amp; Active</div>
+                  <div class="safety-sub" id="safeCOA">Account 6700 exists and accepts transactional postings</div>
+                </div>
+              </div>
+
+              <div class="safety-item">
+                <span class="material-symbols-outlined safety-icon">check_circle</span>
+                <div>
+                  <div class="safety-label">Merchant Active</div>
+                  <div class="safety-sub">Amazon Web Services linked as an active verified vendor</div>
+                </div>
+              </div>
+
+              <div class="safety-item">
+                <span class="material-symbols-outlined safety-icon">check_circle</span>
+                <div>
+                  <div class="safety-label">User Confirmed</div>
+                  <div class="safety-sub">Rule verified by Sue based on historical vendor invoices</div>
+                </div>
+              </div>
+
+              <div class="safety-item">
+                <span class="material-symbols-outlined safety-icon">check_circle</span>
+                <div>
+                  <div class="safety-label">Auto Apply Eligible</div>
+                  <div class="safety-sub">Confidence score exceeds the 95% threshold for automation</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 4: Audit Timeline -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined">timeline</span>
+                <span>Audit Timeline</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="timeline">
+                <div class="timeline-node">
+                  <div class="timeline-dot"></div>
+                  <div class="timeline-date">05 Oct 2026 &bull; 10:42 AM</div>
+                  <div class="timeline-desc">Rule matched Transaction #1052 (AWS EMEA 937291)</div>
+                </div>
+                <div class="timeline-node">
+                  <div class="timeline-dot"></div>
+                  <div class="timeline-date">12 Sep 2026 &bull; 02:15 PM</div>
+                  <div class="timeline-desc">Auto Apply enabled by Sue (Operations Lead)</div>
+                </div>
+                <div class="timeline-node">
+                  <div class="timeline-dot"></div>
+                  <div class="timeline-date">12 Sep 2026 &bull; 02:10 PM</div>
+                  <div class="timeline-desc">Rule created by Sue from statement review triage</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 5: Related Records -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined">link</span>
+                <span>Related Records</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="related-links">
+                <a href="contacts-merchants.html" class="related-link-item">
+                  <span style="display:flex;align-items:center;gap:6px">
+                    <span class="material-symbols-outlined" style="font-size:16px;color:var(--muted)">store</span>
+                    <strong id="relMerchantName">Amazon Web Services</strong>
+                  </span>
+                  <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">open_in_new</span>
+                </a>
+
+                <a href="chart-of-accounts.html" class="related-link-item">
+                  <span style="display:flex;align-items:center;gap:6px">
+                    <span class="material-symbols-outlined" style="font-size:16px;color:var(--muted)">account_tree</span>
+                    <strong id="relAccountName">6700 · Cloud Hosting</strong>
+                  </span>
+                  <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">open_in_new</span>
+                </a>
+
+                <a href="transactions.html?search=AWS%20EMEA" class="related-link-item" id="relTransactionsLink">
+                  <span style="display:flex;align-items:center;gap:6px">
+                    <span class="material-symbols-outlined" style="font-size:16px;color:var(--muted)">swap_horiz</span>
+                    <span>17 Matching Transactions</span>
+                  </span>
+                  <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">open_in_new</span>
+                </a>
+
+                <a href="audit-log.html" class="related-link-item">
+                  <span style="display:flex;align-items:center;gap:6px">
+                    <span class="material-symbols-outlined" style="font-size:16px;color:var(--muted)">history</span>
+                    <span>Rule Audit History</span>
+                  </span>
+                  <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">open_in_new</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Rule Modal -->
+  <div class="modal-backdrop" id="editRuleModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h3 id="editModalTitle">Edit Classification Rule</h3>
+          <p>Modify deterministic matching criteria. Audited in system log.</p>
+        </div>
+        <button class="modal-close" id="editModalCloseBtn" type="button">&times;</button>
+      </div>
+
+      <form id="editRuleForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label">Rule Name</label>
+              <input type="text" class="form-input" id="editFormRuleName" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Match Type</label>
+              <select class="form-select" id="editFormMatchType" required>
+                <option value="PREFIX">PREFIX (Starts with text)</option>
+                <option value="CONTAINS">CONTAINS (Substring match)</option>
+                <option value="EXACT">EXACT (Exact narrative)</option>
+                <option value="REGEX">REGEX (Regular expression)</option>
+                <option value="NORMALIZED_MERCHANT">NORMALIZED_MERCHANT</option>
+                <option value="SIMILARITY">SIMILARITY</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Match Pattern</label>
+              <input type="text" class="form-input" id="editFormPattern" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Direction</label>
+              <select class="form-select" id="editFormDirection" required>
+                <option value="OUT">OUT (Outgoing)</option>
+                <option value="IN">IN (Incoming)</option>
+                <option value="ANY">Any Direction</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Merchant</label>
+              <input type="text" class="form-input" id="editFormMerchant">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Classification Type</label>
+              <input type="text" class="form-input" id="editFormClassification" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Target Chart of Accounts</label>
+              <select class="form-select" id="editFormTargetCOA" required>
+                <option value="6700 · Cloud Hosting">6700 · Cloud Hosting</option>
+                <option value="1250 · Payment Gateway Clearing">1250 · Payment Gateway Clearing</option>
+                <option value="6100 · Salary Expense">6100 · Salary Expense</option>
+                <option value="6430 · Telephone / Internet">6430 · Telephone / Internet</option>
+                <option value="6500 · Fuel / Transport">6500 · Fuel / Transport</option>
+                <option value="6800 · Bank Charges">6800 · Bank Charges</option>
+                <option value="6200 · Freelancer / Contractor">6200 · Freelancer / Contractor</option>
+                <option value="None">None (Review Only)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Priority</label>
+              <input type="number" class="form-input" id="editFormPriority" value="100" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Confidence (%)</label>
+              <input type="number" class="form-input" id="editFormConfidence" value="99" min="1" max="100" required>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Description</label>
+              <textarea class="form-textarea" id="editFormDescription"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="editModalCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Disable Rule Confirmation Dialog -->
+  <div class="modal-backdrop" id="disableConfirmModal">
+    <div class="confirm-dialog">
+      <div class="confirm-icon"><span class="material-symbols-outlined">pause_circle</span></div>
+      <h4 id="disableDialogTitle">Disable AWS Cloud Services?</h4>
+      <p id="disableDialogText">This rule will stop automatically classifying future transactions. Existing classifications will not be changed.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" id="cancelDisableBtn" type="button">Cancel</button>
+        <button class="btn btn-primary" id="confirmDisableBtn" type="button">Disable Rule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overflow More Dropdown -->
+  <div class="action-dropdown" id="moreDropdown">
+    <div class="dropdown-item" id="menuDup"><span class="material-symbols-outlined">content_copy</span>Duplicate Rule</div>
+    <div class="dropdown-item" id="menuExport"><span class="material-symbols-outlined">download</span>Export Rule</div>
+    <div class="dropdown-item" id="menuAuditHistory"><span class="material-symbols-outlined">history</span>View Audit History</div>
+    <div class="dropdown-divider"></div>
+    <div class="dropdown-item danger" id="menuDeactivate"><span class="material-symbols-outlined">delete</span>Deactivate Rule</div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toastNotification">
+    <span class="material-symbols-outlined" style="font-size:16px;color:#a6f4c5">check_circle</span>
+    <span id="toastMessage">Rule updated successfully</span>
+  </div>
+
+  <script>
+    // Known rules dataset
+    const rulesRegistry = {
+      1: {
+        id: 1,
+        name: "AWS Cloud Services",
+        matchType: "PREFIX",
+        pattern: "AWS EMEA",
+        direction: "OUT",
+        merchant: "Amazon Web Services",
+        counterparty: "Amazon Web Services EMEA SARL",
+        classification: "Cloud Hosting",
+        targetCOA: "6700 · Cloud Hosting",
+        secondaryCOA: "None",
+        confidence: 99,
+        autoApply: true,
+        timesUsed: 17,
+        lastUsed: "05 Oct 2026",
+        status: "Active",
+        priority: 100,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: true,
+        createdDate: "12 Sep 2026",
+        createdBy: "Sue",
+        description: "PREFIX rule for AWS EMEA outward transactions."
+      },
+      2: {
+        id: 2,
+        name: "PayHere Settlement",
+        matchType: "PREFIX",
+        pattern: "PAYHERE_FT",
+        direction: "IN",
+        merchant: "PayHere",
+        counterparty: "PayHere (Pvt) Ltd",
+        classification: "Payment Gateway Settlement",
+        targetCOA: "1250 · Payment Gateway Clearing",
+        secondaryCOA: "None",
+        confidence: 98,
+        autoApply: true,
+        timesUsed: 42,
+        lastUsed: "04 Oct 2026",
+        status: "Active",
+        priority: 95,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: true,
+        createdDate: "15 Aug 2026",
+        createdBy: "Sue",
+        description: "PREFIX rule for PayHere inward customer payment settlements."
+      },
+      3: {
+        id: 3,
+        name: "Salary Transfer — Reshanthi",
+        matchType: "CONTAINS",
+        pattern: "reshanti salary",
+        direction: "OUT",
+        merchant: "Reshanthi Fernando",
+        counterparty: "Reshanthi Fernando (Staff)",
+        classification: "Salary",
+        targetCOA: "6100 · Salary Expense",
+        secondaryCOA: "None",
+        confidence: 98,
+        autoApply: true,
+        timesUsed: 12,
+        lastUsed: "28 Sep 2026",
+        status: "Active",
+        priority: 90,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: true,
+        createdDate: "01 Jul 2026",
+        createdBy: "Sue",
+        description: "CONTAINS rule for monthly Reshanthi payroll bank transfer."
+      },
+      4: {
+        id: 4,
+        name: "Dialog Corporate Bill",
+        matchType: "CONTAINS",
+        pattern: "Dialog Axiata",
+        direction: "OUT",
+        merchant: "Dialog Axiata",
+        counterparty: "Dialog Axiata PLC",
+        classification: "Utilities / Telecom",
+        targetCOA: "6430 · Telephone / Internet",
+        secondaryCOA: "None",
+        confidence: 96,
+        autoApply: true,
+        timesUsed: 9,
+        lastUsed: "22 Sep 2026",
+        status: "Active",
+        priority: 85,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: true,
+        createdDate: "10 Jun 2026",
+        createdBy: "Sue",
+        description: "CONTAINS rule for corporate mobile & broadband settlements."
+      },
+      5: {
+        id: 5,
+        name: "Cash Deposit Review",
+        matchType: "PREFIX",
+        pattern: "Cash Deposit",
+        direction: "IN",
+        merchant: "None",
+        counterparty: "Counterparty Unknown",
+        classification: "Cash Deposit",
+        targetCOA: "None",
+        secondaryCOA: "None",
+        confidence: 60,
+        autoApply: false,
+        timesUsed: 5,
+        lastUsed: "02 Oct 2026",
+        status: "Needs Review",
+        priority: 70,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: false,
+        createdDate: "01 Sep 2026",
+        createdBy: "Sue",
+        description: "Cash deposits require source verification. Inward credits are not automatic revenue."
+      }
+    };
+
+    // Current Active Rule
+    let activeRule = rulesRegistry[1];
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    function initPage() {
+      // Parse ?id= parameter
+      const params = new URLSearchParams(window.location.search);
+      const ruleId = parseInt(params.get('id'), 10);
+      if (ruleId && rulesRegistry[ruleId]) {
+        activeRule = rulesRegistry[ruleId];
+      }
+
+      renderRuleDetails();
+      setupEventListeners();
+      runPatternTest();
+    }
+
+    function renderRuleDetails() {
+      // Header & Breadcrumb
+      document.getElementById('breadcrumbRuleName').textContent = activeRule.name;
+      document.getElementById('detailRuleName').textContent = activeRule.name;
+      document.getElementById('detailSubtext').textContent = activeRule.description || `${activeRule.matchType} rule for ${activeRule.pattern}`;
+
+      // Badges
+      const badgeStatus = document.getElementById('badgeStatus');
+      badgeStatus.textContent = `• ${activeRule.status}`;
+      badgeStatus.className = `badge ${activeRule.status === 'Active' ? 'active' : (activeRule.status === 'Inactive' ? 'inactive' : 'suggestion')}`;
+
+      const badgeAutoApply = document.getElementById('badgeAutoApply');
+      badgeAutoApply.textContent = activeRule.autoApply ? 'Auto Apply' : 'Suggestion Only';
+      badgeAutoApply.className = `badge ${activeRule.autoApply ? 'auto-apply' : 'suggestion'}`;
+
+      document.getElementById('badgeConfidence').textContent = `${activeRule.confidence}% Confidence`;
+      document.getElementById('badgePriority').textContent = `Priority ${activeRule.priority}`;
+
+      // Disable/Enable Button
+      const disableBtnText = document.getElementById('disableBtnText');
+      const disableIcon = document.getElementById('disableIcon');
+      if (activeRule.status === 'Active') {
+        disableBtnText.textContent = 'Disable Rule';
+        disableIcon.textContent = 'pause_circle';
+      } else {
+        disableBtnText.textContent = 'Enable Rule';
+        disableIcon.textContent = 'play_circle';
+      }
+
+      // Summary Strip
+      document.getElementById('sumTimesUsed').textContent = activeRule.timesUsed;
+      document.getElementById('sumConfirmed').textContent = activeRule.timesUsed;
+      document.getElementById('sumLastUsed').textContent = activeRule.lastUsed;
+      document.getElementById('sumCreatedBy').textContent = activeRule.createdBy || 'Sue';
+      document.getElementById('sumPriority').textContent = activeRule.priority;
+
+      // Rule Definition Card
+      document.getElementById('defRuleName').textContent = activeRule.name;
+      document.getElementById('defMatchType').textContent = activeRule.matchType;
+      document.getElementById('defPattern').textContent = activeRule.pattern;
+      document.getElementById('defDirection').textContent = `${activeRule.direction} (${activeRule.direction === 'OUT' ? 'Outgoing' : (activeRule.direction === 'IN' ? 'Incoming' : 'Any')})`;
+      document.getElementById('defMinAmount').textContent = activeRule.minAmount ? `LKR ${activeRule.minAmount}` : 'None';
+      document.getElementById('defMaxAmount').textContent = activeRule.maxAmount ? `LKR ${activeRule.maxAmount}` : 'None';
+      document.getElementById('defPriority').textContent = `${activeRule.priority} (Runs before similarity & AI)`;
+      document.getElementById('defConfidence').textContent = `${activeRule.confidence}%`;
+      document.getElementById('defAutoApply').textContent = activeRule.autoApply ? 'Yes (Direct classification)' : 'No (Human review required)';
+      document.getElementById('defStatus').textContent = activeRule.status;
+      document.getElementById('defDescription').textContent = activeRule.description;
+
+      // Resulting Classification Card
+      document.getElementById('resMerchant').textContent = activeRule.merchant;
+      document.getElementById('resClassification').textContent = activeRule.classification;
+      document.getElementById('resTargetCOA').textContent = activeRule.targetCOA;
+      document.getElementById('resSecondaryCOA').textContent = activeRule.secondaryCOA || 'None';
+      document.getElementById('resCounterparty').textContent = activeRule.counterparty || activeRule.merchant;
+
+      // Right Side Cards
+      document.getElementById('ctxPriority').textContent = `${activeRule.priority} (Evaluated before AI Fallback)`;
+      document.getElementById('ctxAutoApply').textContent = activeRule.autoApply ? 'Enabled' : 'Suggestion Only';
+      document.getElementById('ctxLastUsed').textContent = activeRule.lastUsed;
+      document.getElementById('ctxCreatedDate').textContent = activeRule.createdDate || '12 Sep 2026';
+      document.getElementById('ctxUpdatedDate').textContent = activeRule.createdDate || '12 Sep 2026';
+
+      document.getElementById('safeDirection').textContent = activeRule.direction;
+      document.getElementById('safeCOA').textContent = `Account ${activeRule.targetCOA} exists and accepts transactional postings`;
+
+      document.getElementById('relMerchantName').textContent = activeRule.merchant;
+      document.getElementById('relAccountName').textContent = activeRule.targetCOA;
+      document.getElementById('relTransactionsLink').href = `transactions.html?search=${encodeURIComponent(activeRule.pattern)}`;
+    }
+
+    // Pattern Match Preview Simulator
+    function runPatternTest() {
+      const input = document.getElementById('testDescriptionInput').value;
+      const testDir = document.getElementById('testDirectionSelect').value;
+      const statusDisplay = document.getElementById('testStatusDisplay');
+      const detailDisplay = document.getElementById('testDetailDisplay');
+
+      // Direction check
+      let directionMatches = (activeRule.direction === 'ANY' || activeRule.direction === testDir);
+
+      let textMatches = false;
+      let syntaxError = null;
+
+      try {
+        const pattern = activeRule.pattern;
+        const normInput = input.trim();
+
+        if (activeRule.matchType === 'PREFIX') {
+          textMatches = normInput.toLowerCase().startsWith(pattern.toLowerCase());
+        } else if (activeRule.matchType === 'CONTAINS') {
+          textMatches = normInput.toLowerCase().includes(pattern.toLowerCase());
+        } else if (activeRule.matchType === 'EXACT') {
+          textMatches = normInput.toLowerCase() === pattern.toLowerCase();
+        } else if (activeRule.matchType === 'REGEX') {
+          const reg = new RegExp(pattern, 'i');
+          textMatches = reg.test(normInput);
+        } else if (activeRule.matchType === 'NORMALIZED_MERCHANT') {
+          textMatches = normInput.toLowerCase().includes(activeRule.merchant.toLowerCase());
+        } else {
+          textMatches = normInput.toLowerCase().includes(pattern.toLowerCase());
+        }
+      } catch (err) {
+        syntaxError = err.message;
+      }
+
+      if (syntaxError) {
+        statusDisplay.className = 'test-result-status error';
+        statusDisplay.innerHTML = `<span class="material-symbols-outlined">error</span><span>Invalid Regular Expression</span>`;
+        detailDisplay.innerHTML = `Regex parsing error: <strong>${escapeHtml(syntaxError)}</strong>`;
+        return;
+      }
+
+      if (textMatches && directionMatches) {
+        statusDisplay.className = 'test-result-status match';
+        statusDisplay.innerHTML = `<span class="material-symbols-outlined">check_circle</span><span>Matched</span>`;
+        detailDisplay.innerHTML = `
+          Pattern: <strong>${escapeHtml(activeRule.pattern)}</strong> &bull; Match Type: <strong>${activeRule.matchType}</strong> &bull; Direction: <strong>${testDir}</strong><br>
+          Rule would classify as: <strong style="color:var(--blue)">${escapeHtml(activeRule.targetCOA)}</strong>
+        `;
+      } else {
+        statusDisplay.className = 'test-result-status no-match';
+        statusDisplay.innerHTML = `<span class="material-symbols-outlined">cancel</span><span>No Match</span>`;
+        let reason = 'Text pattern did not match';
+        if (textMatches && !directionMatches) {
+          reason = `Text matched but direction mismatch (Rule specifies ${activeRule.direction}, test was ${testDir})`;
+        }
+        detailDisplay.innerHTML = `
+          Pattern: <strong>${escapeHtml(activeRule.pattern)}</strong> &bull; Match Type: <strong>${activeRule.matchType}</strong> &bull; Reason: <strong>${reason}</strong>
+        `;
+      }
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setupEventListeners() {
+      // Mobile sidebar menu toggle
+      const menuBtn = document.getElementById('menuBtn');
+      if (menuBtn) {
+        menuBtn.addEventListener('click', () => {
+          document.body.classList.toggle('menu-open');
+        });
+      }
+
+      // Simulator controls
+      document.getElementById('runTestBtn').addEventListener('click', runPatternTest);
+      document.getElementById('testDescriptionInput').addEventListener('keyup', (e) => {
+        if (e.key === 'Enter') runPatternTest();
+      });
+      document.getElementById('testDirectionSelect').addEventListener('change', runPatternTest);
+
+      document.getElementById('testDefaultChip').addEventListener('click', () => {
+        document.getElementById('testDescriptionInput').value = `${activeRule.pattern} 937291 cloud bill`;
+        document.getElementById('testDirectionSelect').value = activeRule.direction === 'ANY' ? 'OUT' : activeRule.direction;
+        runPatternTest();
+      });
+      document.getElementById('testNonMatchChip').addEventListener('click', () => {
+        document.getElementById('testDescriptionInput').value = 'GOOGLE CLOUD SERVICE';
+        runPatternTest();
+      });
+      document.getElementById('testNoiseChip').addEventListener('click', () => {
+        document.getElementById('testDescriptionInput').value = `PAYMENT ${activeRule.pattern} INV#9412`;
+        runPatternTest();
+      });
+
+      // Edit Rule Modal controls
+      const editRuleBtn = document.getElementById('editRuleBtn');
+      const editRuleModal = document.getElementById('editRuleModal');
+      const editModalCloseBtn = document.getElementById('editModalCloseBtn');
+      const editModalCancelBtn = document.getElementById('editModalCancelBtn');
+      const editRuleForm = document.getElementById('editRuleForm');
+
+      editRuleBtn.addEventListener('click', () => {
+        document.getElementById('editFormRuleName').value = activeRule.name;
+        document.getElementById('editFormMatchType').value = activeRule.matchType;
+        document.getElementById('editFormPattern').value = activeRule.pattern;
+        document.getElementById('editFormDirection').value = activeRule.direction;
+        document.getElementById('editFormMerchant').value = activeRule.merchant;
+        document.getElementById('editFormClassification').value = activeRule.classification;
+        document.getElementById('editFormTargetCOA').value = activeRule.targetCOA;
+        document.getElementById('editFormPriority').value = activeRule.priority;
+        document.getElementById('editFormConfidence').value = activeRule.confidence;
+        document.getElementById('editFormDescription').value = activeRule.description || '';
+        editRuleModal.classList.add('show');
+      });
+
+      editModalCloseBtn.addEventListener('click', () => editRuleModal.classList.remove('show'));
+      editModalCancelBtn.addEventListener('click', () => editRuleModal.classList.remove('show'));
+
+      editRuleForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        activeRule.name = document.getElementById('editFormRuleName').value.trim();
+        activeRule.matchType = document.getElementById('editFormMatchType').value;
+        activeRule.pattern = document.getElementById('editFormPattern').value.trim();
+        activeRule.direction = document.getElementById('editFormDirection').value;
+        activeRule.merchant = document.getElementById('editFormMerchant').value.trim() || 'None';
+        activeRule.classification = document.getElementById('editFormClassification').value.trim();
+        activeRule.targetCOA = document.getElementById('editFormTargetCOA').value;
+        activeRule.priority = parseInt(document.getElementById('editFormPriority').value, 10) || 100;
+        activeRule.confidence = parseInt(document.getElementById('editFormConfidence').value, 10) || 95;
+        activeRule.description = document.getElementById('editFormDescription').value.trim();
+
+        renderRuleDetails();
+        runPatternTest();
+        editRuleModal.classList.remove('show');
+        showToast('Rule updated successfully.');
+      });
+
+      // Disable Rule Button & Modal
+      const disableRuleBtn = document.getElementById('disableRuleBtn');
+      const disableConfirmModal = document.getElementById('disableConfirmModal');
+      const cancelDisableBtn = document.getElementById('cancelDisableBtn');
+      const confirmDisableBtn = document.getElementById('confirmDisableBtn');
+
+      disableRuleBtn.addEventListener('click', () => {
+        if (activeRule.status === 'Active') {
+          document.getElementById('disableDialogTitle').textContent = `Disable ${activeRule.name}?`;
+          document.getElementById('disableDialogText').textContent = 
+            `This rule will stop automatically classifying future transactions. Existing classifications will not be changed.`;
+          confirmDisableBtn.textContent = 'Disable Rule';
+          disableConfirmModal.classList.add('show');
+        } else {
+          // Re-enable rule
+          activeRule.status = 'Active';
+          renderRuleDetails();
+          showToast(`Rule "${activeRule.name}" enabled.`);
+        }
+      });
+
+      cancelDisableBtn.addEventListener('click', () => disableConfirmModal.classList.remove('show'));
+      confirmDisableBtn.addEventListener('click', () => {
+        activeRule.status = 'Inactive';
+        activeRule.autoApply = false;
+        renderRuleDetails();
+        disableConfirmModal.classList.remove('show');
+        showToast(`Rule "${activeRule.name}" disabled.`);
+      });
+
+      // More Options Overflow Menu
+      const moreOptionsBtn = document.getElementById('moreOptionsBtn');
+      const moreDropdown = document.getElementById('moreDropdown');
+
+      moreOptionsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = moreOptionsBtn.getBoundingClientRect();
+        moreDropdown.style.top = `${rect.bottom + window.scrollY + 4}px`;
+        moreDropdown.style.left = `${Math.min(rect.left + window.scrollX - 90, window.innerWidth - 180)}px`;
+        moreDropdown.classList.toggle('show');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#moreDropdown') && !e.target.closest('#moreOptionsBtn')) {
+          moreDropdown.classList.remove('show');
+        }
+      });
+
+      document.getElementById('menuDup').addEventListener('click', () => {
+        moreDropdown.classList.remove('show');
+        showToast(`Duplicated ${activeRule.name} as a new draft rule.`);
+      });
+      document.getElementById('menuExport').addEventListener('click', () => {
+        moreDropdown.classList.remove('show');
+        showToast(`Exported definition for ${activeRule.name} to JSON.`);
+      });
+      document.getElementById('menuAuditHistory').addEventListener('click', () => {
+        window.location.href = 'audit-log.html';
+      });
+      document.getElementById('menuDeactivate').addEventListener('click', () => {
+        moreDropdown.classList.remove('show');
+        activeRule.status = 'Inactive';
+        activeRule.autoApply = false;
+        renderRuleDetails();
+        showToast(`Rule "${activeRule.name}" deactivated.`);
+      });
+
+      // Global search Ctrl+K
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const gs = document.getElementById('globalSearch');
+          if (gs) gs.focus();
+        }
+      });
+    }
+
+    // Launch
+    initPage();
+  </script>
+</body>
+</html>

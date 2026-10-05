@@ -1,0 +1,2509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classification Rules - AI Accounting</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sidebar: #131b2e;
+      --sidebar-hover: #213145;
+      --primary: #111827;
+      --blue: #0051d5;
+      --blue-dark: #003ea8;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --amber: #b54708;
+      --amber-bg: #fffaeb;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --bg: #f8f9ff;
+      --surface: #ffffff;
+      --soft: #f4f7fb;
+      --soft-blue: #eef4ff;
+      --text: #0b1c30;
+      --muted: #667085;
+      --muted-2: #98a2b3;
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --shadow: 0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg: 0 18px 45px rgba(16,24,40,.14);
+      --sidebar-width: 240px;
+      --header-height: 64px;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .material-symbols-outlined { font-size: 18px; line-height: 1; vertical-align: middle; }
+
+    /* ---------- Shared sidebar ---------- */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      overflow-y: auto;
+      background: var(--sidebar);
+      color: #d7deea;
+      z-index: 100;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand {
+      min-height: 68px;
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0 37px;
+      color: #98a5b7;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .sidebar-body { padding: 14px 11px 28px; }
+    .nav-group { margin-bottom: 18px; }
+    .nav-title {
+      padding: 0 10px 5px;
+      color: #7f8a9e;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .nav-link, .nav-disabled {
+      min-height: 39px;
+      padding: 9px 10px;
+      margin: 2px 0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b9c3d2;
+      transition: .18s ease;
+    }
+
+    .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-link.active { background: var(--sidebar-hover); color: #fff; font-weight: 600; }
+    .nav-between { justify-content: space-between; }
+    .nav-label { display: flex; align-items: center; gap: 10px; }
+
+    .nav-badge {
+      min-width: 22px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #d97706;
+      border: 1px solid #fed7aa;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .coming {
+      margin-left: auto;
+      padding: 2px 5px;
+      border: 1px solid #455166;
+      border-radius: 5px;
+      color: #9eabba;
+      font-size: 8px;
+    }
+    .nav-disabled { opacity: .7; }
+
+    /* ---------- Main Shell ---------- */
+    .app { margin-left: var(--sidebar-width); min-height: 100vh; }
+
+    /* ---------- Fixed Header ---------- */
+    .header {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: var(--header-height);
+      background: rgba(255,255,255,.98);
+      border-bottom: 1px solid var(--border);
+      z-index: 90;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .header-title strong { font-size: 15px; font-weight: 700; display: block; line-height: 1.2; }
+    .header-title span { font-size: 10px; color: var(--muted); display: block; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .top-search { position: relative; width: 280px; }
+    .top-search input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 58px 8px 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      font-size: 10px;
+      outline: none;
+    }
+    .top-search input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 3px rgba(0,81,213,.08);
+    }
+    .top-search .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+    .kbd {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      padding: 2px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 35px;
+      height: 35px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .icon-btn:hover { background: var(--soft); color: var(--text); }
+    .notify-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .profile {
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-copy { text-align: right; }
+    .profile-copy strong { display: block; font-size: 11px; }
+    .profile-copy span { display: block; color: var(--muted); font-size: 10px; }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .mobile-menu { display: none; }
+
+    /* ---------- Content Layout ---------- */
+    .main {
+      padding: calc(var(--header-height) + 20px) 24px 44px;
+      max-width: 1760px;
+      margin: 0 auto;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .page-head h1 { margin: 0; font-size: 24px; line-height: 1.25; }
+    .page-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; max-width: 760px; }
+
+    .page-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 11px;
+      transition: .15s ease;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border-strong); }
+    .btn-danger { background: #fff; color: var(--red); border-color: #fecdca; }
+    .btn-danger:hover { background: var(--red-bg); }
+
+    /* ---------- Summary Strip (6 Metrics) ---------- */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .summary-card {
+      padding: 13px 14px;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .summary-card:last-child { border-right: 0; }
+    .summary-card:hover { background: #fafbfe; }
+    .summary-card.active-metric { background: #f0f4ff; border-bottom: 2px solid var(--blue); }
+    .summary-label {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .summary-val {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .summary-hint {
+      margin-top: 3px;
+      font-size: 9px;
+      color: var(--muted-2);
+    }
+    .summary-val.c-blue { color: var(--blue); }
+    .summary-val.c-green { color: var(--green); }
+    .summary-val.c-amber { color: var(--amber); }
+    .summary-val.c-red { color: var(--red); }
+
+    /* ---------- Info Banner: Execution Order ---------- */
+    .execution-banner {
+      background: #fff;
+      border: 1px solid #d0d5dd;
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+    }
+    .banner-left { display: flex; align-items: center; gap: 10px; }
+    .banner-icon { color: var(--blue); font-size: 20px; }
+    .banner-text { font-size: 11px; }
+    .banner-text strong { color: var(--text); font-weight: 700; }
+    .banner-text span { color: var(--muted); margin-left: 4px; }
+    .order-pipeline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9px;
+      flex-wrap: wrap;
+    }
+    .step-pill {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .step-pill.highlight {
+      background: var(--soft-blue);
+      border-color: #b2ccff;
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .step-arrow { color: var(--muted-2); font-size: 11px; }
+
+    /* ---------- Filter Box ---------- */
+    .filter-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-field {
+      position: relative;
+      flex: 1 1 280px;
+      min-width: 240px;
+    }
+    .search-field input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 10px 8px 30px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--soft);
+      font-size: 11px;
+      outline: none;
+    }
+    .search-field input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 2px rgba(0,81,213,.08);
+    }
+    .search-field .material-symbols-outlined {
+      position: absolute;
+      left: 8px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+
+    .select {
+      height: 35px;
+      padding: 0 26px 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff url('data:image/svg+xml;utf8,<svg fill="%23667085" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 5px center;
+      appearance: none;
+      -webkit-appearance: none;
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .select:focus { border-color: #9eb8f8; }
+
+    /* Chips */
+    .chip-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f2f4f7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .chip {
+      height: 25px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: .12s ease;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .density-toggle {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .density-btn {
+      border: 0;
+      background: transparent;
+      padding: 3px 7px;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .density-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,.05);
+    }
+
+    /* ---------- Bulk Bar ---------- */
+    .bulk-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--sidebar);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .bulk-bar.show { display: flex; }
+    .bulk-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 11px;
+    }
+    .bulk-count { font-weight: 700; color: #fff; }
+    .bulk-note { color: #98a5b7; font-size: 9px; }
+    .bulk-actions { display: flex; align-items: center; gap: 7px; }
+    .bulk-btn {
+      height: 30px;
+      padding: 5px 9px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 6px;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      font-size: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .bulk-btn:hover { background: rgba(255,255,255,.16); }
+    .bulk-btn.bulk-clear {
+      border-color: transparent;
+      background: transparent;
+      color: #b9c3d2;
+    }
+
+    /* ---------- Table Card ---------- */
+    .table-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 11px;
+    }
+    th {
+      padding: 8px 10px;
+      background: #fafbfd;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: #fbfcfe; }
+    tr.focused td { background: var(--soft-blue); }
+
+    /* Density variations */
+    table.compact th { padding: 5px 8px; font-size: 8px; }
+    table.compact td { padding: 5px 8px; font-size: 10px; }
+
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .mono { font-family: monospace; font-size: 11px; }
+
+    .checkbox { width: 14px; height: 14px; cursor: pointer; margin: 0; }
+
+    /* Status Pills */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .status-pill.active { background: var(--green-bg); color: var(--green); }
+    .status-pill.inactive { background: var(--soft); color: var(--muted); border: 1px solid var(--border); }
+    .status-pill.needs-review { background: var(--amber-bg); color: var(--amber); }
+
+    /* Match Type Tags */
+    .match-tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 8px;
+      font-weight: 700;
+      background: #f0f4f8;
+      color: #334155;
+      font-family: monospace;
+      border: 1px solid #e2e8f0;
+    }
+    .match-tag.exact { background: #eff8ff; color: #175cd3; border-color: #b2ddff; }
+    .match-tag.prefix { background: #fdf2fa; color: #c11574; border-color: #fcceee; }
+    .match-tag.contains { background: #f8f9fc; color: #3e4784; border-color: #d5d9eb; }
+    .match-tag.regex { background: #fffaeb; color: #b54708; border-color: #fedf89; }
+    .match-tag.normalized { background: #ecfdf3; color: #027a48; border-color: #a6f4c5; }
+
+    .flow {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .flow.in { background: var(--green-bg); color: var(--green); }
+    .flow.out { background: var(--red-bg); color: var(--red); }
+    .flow.any { background: var(--soft); color: var(--muted); }
+
+    .pattern-code {
+      font-family: monospace;
+      font-weight: 600;
+      background: #f4f6f8;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid #e5e7eb;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* Auto Apply Switch in Table */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 32px;
+      height: 18px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .2s;
+      border-radius: 18px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--blue); }
+    input:checked + .slider:before { transform: translateX(14px); }
+
+    .action-btn-group { display: flex; align-items: center; gap: 4px; }
+    .action-btn {
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: .15s ease;
+    }
+    .action-btn:hover { background: var(--soft-blue); border-color: #c7d7fe; }
+    .action-icon-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .action-icon-btn:hover { background: var(--soft); color: var(--text); }
+
+    /* ---------- Table Footer / Pagination ---------- */
+    .table-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 10px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .pagination { display: flex; align-items: center; gap: 4px; }
+    .page-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-size: 10px;
+    }
+    .page-btn:hover:not(:disabled) { background: var(--soft); }
+    .page-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+    .page-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ---------- Empty State ---------- */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      display: none;
+    }
+    .empty-state.show { display: block; }
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--soft-blue);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+    .empty-state h3 { margin: 0; font-size: 16px; color: var(--text); }
+    .empty-state p { margin: 6px auto 16px; color: var(--muted); font-size: 11px; max-width: 360px; }
+
+    /* ---------- Modal / Drawer Overlay ---------- */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal-dialog {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      animation: modalFadeIn .18s ease-out;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(12px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 2;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
+    .modal-head p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+    .modal-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+    }
+    .modal-close:hover { background: var(--soft); color: var(--text); }
+
+    .modal-body { padding: 20px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .form-label .req { color: var(--red); margin-left: 2px; }
+    .form-hint { font-size: 9px; color: var(--muted); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 2px rgba(0,81,213,.08);
+    }
+    .form-textarea { height: 68px; resize: vertical; }
+
+    .form-warning-box {
+      background: var(--amber-bg);
+      border: 1px solid #fedf89;
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 11px;
+      color: #93370d;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .form-check-card {
+      background: #fafbfd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .form-check-card input { margin-top: 3px; }
+    .form-check-card strong { display: block; font-size: 11px; color: var(--text); }
+    .form-check-card p { margin: 2px 0 0; font-size: 10px; color: var(--muted); }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #fafbfd;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+    }
+
+    /* Small confirmation dialog */
+    .confirm-dialog {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      padding: 20px;
+      animation: modalFadeIn .18s ease-out;
+    }
+    .confirm-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--amber-bg);
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+    .confirm-icon.danger {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .confirm-dialog h4 { margin: 0; font-size: 16px; color: var(--text); }
+    .confirm-dialog p { margin: 8px 0 16px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Dropdown menu */
+    .action-dropdown {
+      position: absolute;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      padding: 4px;
+      min-width: 170px;
+      z-index: 150;
+      display: none;
+    }
+    .action-dropdown.show { display: block; }
+    .dropdown-item {
+      padding: 6px 10px;
+      font-size: 10px;
+      color: var(--text);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .dropdown-item:hover { background: var(--soft); }
+    .dropdown-item.danger { color: var(--red); }
+    .dropdown-item.danger:hover { background: var(--red-bg); }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 3px 0; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      font-size: 11px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 300;
+    }
+    .toast.show { display: flex; animation: toastIn .2s ease; }
+    @keyframes toastIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* ---------- Responsive ---------- */
+    @media(max-width: 1320px) {
+      .summary { grid-template-columns: repeat(3, 1fr); }
+      .summary-card:nth-child(3) { border-right: 0; }
+      .summary-card:nth-child(-n+3) { border-bottom: 1px solid var(--border); }
+    }
+    @media(max-width: 900px) {
+      :root { --sidebar-width: 0px; }
+      .sidebar {
+        width: 240px;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+      }
+      body.menu-open .sidebar { transform: none; }
+      .app { margin-left: 0; }
+      .header { left: 0; padding: 0 14px; }
+      .mobile-menu { display: grid; }
+      .top-search { display: none; }
+      .profile-copy { display: none; }
+      .main { padding-left: 14px; padding-right: 14px; }
+      .page-head { flex-direction: column; }
+      .filter-row { align-items: stretch; }
+      .search-field { min-width: 100%; }
+      .select { max-width: none; flex: 1; }
+      .bulk-bar { flex-direction: column; align-items: flex-start; }
+      .bulk-actions { width: 100%; flex-wrap: wrap; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    @media(max-width: 650px) {
+      .summary { grid-template-columns: 1fr 1fr; }
+      .summary-card:nth-child(even) { border-right: 0; }
+      .summary-card:nth-last-child(-n+2) { border-bottom: 0; }
+      .chip-row { flex-direction: column; align-items: flex-start; }
+      .table-footer { flex-direction: column; align-items: flex-start; }
+    }
+    @media(max-width: 460px) {
+      .summary { grid-template-columns: 1fr; }
+      .summary-card { border-right: 0; border-bottom: 1px solid var(--border); }
+      .summary-card:last-child { border-bottom: 0; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Shared Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>
+        <span>AI Accounting</span>
+      </div>
+      <div class="brand-sub">Bank Transaction Intelligence</div>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="nav-group">
+        <a class="nav-link" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Banking</div>
+        <a class="nav-link" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a>
+        <a class="nav-link" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a>
+        <a class="nav-link" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a>
+        <a class="nav-link" href="transactions.html"><span class="material-symbols-outlined">swap_horiz</span>Transactions</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">AI Classification</div>
+        <a class="nav-link nav-between" href="review-queue.html">
+          <span class="nav-label"><span class="material-symbols-outlined">fact_check</span>Review Queue</span>
+          <span class="nav-badge" id="sidebarQueueBadge">96</span>
+        </a>
+        <a class="nav-link active" href="classification-rules.html"><span class="material-symbols-outlined">psychology</span>Classification Rules</a>
+        <a class="nav-link" href="contacts-merchants.html"><span class="material-symbols-outlined">store</span>Contacts / Merchants</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Accounting</div>
+        <a class="nav-link" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Reports</div>
+        <a class="nav-link" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a>
+        <a class="nav-link" href="audit-log.html"><span class="material-symbols-outlined">history</span>Audit Log</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Management</div>
+        <a class="nav-link" href="companies.html"><span class="material-symbols-outlined">apartment</span>Companies</a>
+        <a class="nav-link" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a>
+        <a class="nav-link" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Integrations</div>
+        <div class="nav-disabled nav-between">
+          <span class="nav-label"><span class="material-symbols-outlined">hub</span>Zoho / External</span>
+          <span class="coming">Coming later</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Shell -->
+  <div class="app">
+    <!-- Shared Top Bar -->
+    <header class="header">
+      <div class="header-left">
+        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div class="header-title">
+          <strong>Classification Rules</strong>
+          <span>Deterministic Matching / Evaluated Before AI Fallback</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="top-search">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input id="globalSearch" type="text" placeholder="Search rule name, pattern, merchant...">
+          <span class="kbd">Ctrl K</span>
+        </div>
+
+        <button class="icon-btn" type="button" aria-label="Notifications">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="notify-dot"></span>
+        </button>
+
+        <button class="icon-btn" type="button" aria-label="Help">
+          <span class="material-symbols-outlined">help_outline</span>
+        </button>
+
+        <div class="profile">
+          <div class="profile-copy">
+            <strong>Sue</strong>
+            <span>Operations Lead</span>
+          </div>
+          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <!-- Page Header -->
+      <section class="page-head">
+        <div>
+          <h1>Classification Rules</h1>
+          <p>Manage deterministic rules used to classify recurring bank transactions before AI fallback. Rules are evaluated sequentially by priority within each company scope.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" id="importRulesBtn" type="button">
+            <span class="material-symbols-outlined">file_upload</span>Import Rules
+          </button>
+          <button class="btn btn-primary" id="createRuleBtn" type="button">
+            <span class="material-symbols-outlined">add</span>Create Rule
+          </button>
+        </div>
+      </section>
+
+      <!-- 6 Compact Metrics -->
+      <section class="summary" id="metricsStrip">
+        <div class="summary-card active-metric" data-filter="all">
+          <div class="summary-label">
+            <span>Active Rules</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">check_circle</span>
+          </div>
+          <div class="summary-val c-green" id="metricActiveRules">24</div>
+          <div class="summary-hint">Evaluated on statement parsing</div>
+        </div>
+
+        <div class="summary-card" data-filter="auto_apply">
+          <div class="summary-label">
+            <span>Auto-Apply</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">bolt</span>
+          </div>
+          <div class="summary-val c-blue" id="metricAutoApply">18</div>
+          <div class="summary-hint">Confirmed rules &ge;95% confidence</div>
+        </div>
+
+        <div class="summary-card" data-filter="user_confirmed">
+          <div class="summary-label">
+            <span>User Confirmed</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">verified_user</span>
+          </div>
+          <div class="summary-val" id="metricConfirmed">22</div>
+          <div class="summary-hint">Created from manual approvals</div>
+        </div>
+
+        <div class="summary-card" data-filter="matched">
+          <div class="summary-label">
+            <span>Transactions Matched</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">done_all</span>
+          </div>
+          <div class="summary-val" id="metricMatched">1,284</div>
+          <div class="summary-hint">Transactions resolved by rules</div>
+        </div>
+
+        <div class="summary-card" data-filter="review_only">
+          <div class="summary-label">
+            <span>Review Only</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--amber)">rate_review</span>
+          </div>
+          <div class="summary-val c-amber" id="metricReviewOnly">6</div>
+          <div class="summary-hint">Suggestion only (no auto-apply)</div>
+        </div>
+
+        <div class="summary-card" data-filter="needs_attention">
+          <div class="summary-label">
+            <span>Needs Attention</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--red)">warning</span>
+          </div>
+          <div class="summary-val c-red" id="metricAttention">2</div>
+          <div class="summary-hint">Overridden by user or low match</div>
+        </div>
+      </section>
+
+      <!-- Rule Execution Info Banner -->
+      <section class="execution-banner">
+        <div class="banner-left">
+          <span class="material-symbols-outlined banner-icon">tune</span>
+          <div class="banner-text">
+            <strong>Classification Order:</strong>
+            <span>Rules on this page are evaluated before AI fallback.</span>
+          </div>
+        </div>
+        <div class="order-pipeline">
+          <span class="step-pill">1. Bank Rules</span>
+          <span class="step-arrow">&rarr;</span>
+          <span class="step-pill highlight">2. Confirmed Company Rules</span>
+          <span class="step-arrow">&rarr;</span>
+          <span class="step-pill">3. Historical Mappings</span>
+          <span class="step-arrow">&rarr;</span>
+          <span class="step-pill">4. Merchant Patterns</span>
+          <span class="step-arrow">&rarr;</span>
+          <span class="step-pill">5. Recurring</span>
+          <span class="step-arrow">&rarr;</span>
+          <span class="step-pill">6. Similarity</span>
+          <span class="step-arrow">&rarr;</span>
+          <span class="step-pill">7. AI Fallback</span>
+        </div>
+      </section>
+
+      <!-- Filter Bar -->
+      <section class="filter-box">
+        <div class="filter-row">
+          <div class="search-field">
+            <span class="material-symbols-outlined">search</span>
+            <input id="ruleSearch" type="text" placeholder="Search rule name, pattern, merchant or target account...">
+          </div>
+
+          <select class="select" id="companyFilter">
+            <option value="Apex Technologies Pvt Ltd">Apex Technologies Pvt Ltd</option>
+            <option value="all">All Companies</option>
+          </select>
+
+          <select class="select" id="statusFilter">
+            <option value="all">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Needs Review">Needs Review</option>
+          </select>
+
+          <select class="select" id="matchTypeFilter">
+            <option value="all">All Match Types</option>
+            <option value="EXACT">EXACT</option>
+            <option value="PREFIX">PREFIX</option>
+            <option value="CONTAINS">CONTAINS</option>
+            <option value="REGEX">REGEX</option>
+            <option value="NORMALIZED_MERCHANT">NORMALIZED_MERCHANT</option>
+            <option value="SIMILARITY">SIMILARITY</option>
+          </select>
+
+          <select class="select" id="directionFilter">
+            <option value="all">All Directions</option>
+            <option value="IN">IN (Incoming)</option>
+            <option value="OUT">OUT (Outgoing)</option>
+            <option value="ANY">Any Direction</option>
+          </select>
+
+          <select class="select" id="autoApplyFilter">
+            <option value="all">Auto Apply (All)</option>
+            <option value="yes">Auto Apply</option>
+            <option value="no">Suggestion Only</option>
+          </select>
+
+          <select class="select" id="accountFilter">
+            <option value="all">All Target COA Accounts</option>
+            <option value="6700">6700 · Cloud Hosting</option>
+            <option value="1250">1250 · Payment Gateway Clearing</option>
+            <option value="6100">6100 · Salary Expense</option>
+            <option value="6430">6430 · Telephone / Internet</option>
+            <option value="6500">6500 · Fuel / Transport</option>
+            <option value="6800">6800 · Bank Charges</option>
+            <option value="6200">6200 · Freelancer / Contractor</option>
+            <option value="none">Unassigned / Review Only</option>
+          </select>
+
+          <button class="btn btn-secondary" id="resetFiltersBtn" type="button" title="Reset all filters">
+            <span class="material-symbols-outlined">restart_alt</span>Reset Filters
+          </button>
+        </div>
+
+        <div class="chip-row">
+          <div class="chips" id="quickChips">
+            <button class="chip" data-chip="active" type="button">Active</button>
+            <button class="chip" data-chip="auto_apply" type="button">Auto Apply</button>
+            <button class="chip" data-chip="in_rules" type="button">IN Rules</button>
+            <button class="chip" data-chip="out_rules" type="button">OUT Rules</button>
+            <button class="chip" data-chip="exact_match" type="button">Exact Match</button>
+            <button class="chip" data-chip="merchant_rules" type="button">Merchant Rules</button>
+            <button class="chip" data-chip="recently_used" type="button">Recently Used</button>
+            <button class="chip" data-chip="unused" type="button">Unused Rules</button>
+          </div>
+
+          <div class="density-toggle">
+            <button class="density-btn active" id="denseComfortable" type="button">
+              <span class="material-symbols-outlined" style="font-size:14px">density_medium</span>Comfortable
+            </button>
+            <button class="density-btn" id="denseCompact" type="button">
+              <span class="material-symbols-outlined" style="font-size:14px">density_small</span>Compact
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bulk Action Bar -->
+      <section class="bulk-bar" id="bulkBar">
+        <div class="bulk-left">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#9eb8f8">checklist</span>
+          <span class="bulk-count" id="bulkCount">0 rules selected</span>
+          <span class="bulk-note">(Company scope: Apex Technologies)</span>
+        </div>
+        <div class="bulk-actions">
+          <button class="bulk-btn" id="bulkEnableBtn" type="button">
+            <span class="material-symbols-outlined">check_circle</span>Enable
+          </button>
+          <button class="bulk-btn" id="bulkDisableBtn" type="button">
+            <span class="material-symbols-outlined">pause_circle</span>Disable
+          </button>
+          <button class="bulk-btn" id="bulkSuggestionOnlyBtn" type="button">
+            <span class="material-symbols-outlined">rate_review</span>Set Suggestion Only
+          </button>
+          <button class="bulk-btn" id="bulkExportBtn" type="button">
+            <span class="material-symbols-outlined">download</span>Export
+          </button>
+          <button class="bulk-btn bulk-clear" id="bulkClearBtn" type="button">Clear</button>
+        </div>
+      </section>
+
+      <!-- Rules Table Card -->
+      <section class="table-card">
+        <div class="table-wrap">
+          <table id="rulesTable">
+            <thead>
+              <tr>
+                <th style="width:36px" class="center">
+                  <input type="checkbox" class="checkbox" id="selectAllCheckbox" title="Select all rules">
+                </th>
+                <th>Status</th>
+                <th class="center">Priority</th>
+                <th>Rule Name</th>
+                <th>Match Type</th>
+                <th>Match Pattern</th>
+                <th class="center">Direction</th>
+                <th>Merchant</th>
+                <th>Classification</th>
+                <th>Target COA</th>
+                <th class="center">Confidence</th>
+                <th class="center">Auto Apply</th>
+                <th class="right">Times Used</th>
+                <th>Last Used</th>
+                <th class="center" style="width:110px">Action</th>
+              </tr>
+            </thead>
+            <tbody id="rulesTableBody">
+              <!-- Rendered via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon"><span class="material-symbols-outlined">rule_settings</span></div>
+          <h3>No matching rules found</h3>
+          <p>No deterministic classification rules matched your current search filters.</p>
+          <button class="btn btn-secondary" id="emptyResetBtn" type="button">Clear Filters</button>
+        </div>
+
+        <!-- Table Footer -->
+        <div class="table-footer">
+          <div id="paginationSummary">Showing 1–8 of 8 rules (Company: Apex Technologies)</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <label style="display:flex;align-items:center;gap:6px">
+              <span>Per page:</span>
+              <select class="select" id="pageSizeSelect" style="height:28px;padding:0 22px 0 6px;font-size:10px">
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+            <div class="pagination">
+              <button class="page-btn" disabled>&lsaquo;</button>
+              <button class="page-btn active">1</button>
+              <button class="page-btn" disabled>&rsaquo;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create / Edit Rule Modal / Drawer -->
+  <div class="modal-backdrop" id="ruleModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle">Create Classification Rule</h3>
+          <p>Define deterministic match rules executed prior to similarity and AI fallback.</p>
+        </div>
+        <button class="modal-close" id="modalCloseBtn" type="button">&times;</button>
+      </div>
+
+      <form id="ruleForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label">
+                <span>Rule Name <span class="req">*</span></span>
+                <span class="form-hint">E.g. AWS Cloud Services</span>
+              </label>
+              <input type="text" class="form-input" id="formRuleName" placeholder="Enter clear descriptive rule name" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Company Scope <span class="req">*</span></span>
+              </label>
+              <select class="form-select" id="formCompany" required>
+                <option value="Apex Technologies Pvt Ltd">Apex Technologies Pvt Ltd</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Direction <span class="req">*</span></span>
+                <span class="form-hint">Accounting constraint</span>
+              </label>
+              <select class="form-select" id="formDirection" required>
+                <option value="OUT">OUT (Outgoing Payment / Debit)</option>
+                <option value="IN">IN (Incoming Deposit / Credit)</option>
+                <option value="ANY">Any Direction</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Match Type <span class="req">*</span></span>
+                <span class="form-hint">Pattern evaluation logic</span>
+              </label>
+              <select class="form-select" id="formMatchType" required>
+                <option value="PREFIX">PREFIX (Starts with text)</option>
+                <option value="CONTAINS">CONTAINS (Substring match)</option>
+                <option value="EXACT">EXACT (Exact narrative)</option>
+                <option value="REGEX">REGEX (Regular expression)</option>
+                <option value="NORMALIZED_MERCHANT">NORMALIZED_MERCHANT</option>
+                <option value="SIMILARITY">SIMILARITY</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Match Pattern <span class="req">*</span></span>
+                <span class="form-hint">Case-insensitive bank text</span>
+              </label>
+              <input type="text" class="form-input" id="formPattern" placeholder="E.g. AWS EMEA or PAYHERE_FT" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Merchant / Counterparty</span>
+                <span class="form-hint">Optional contact link</span>
+              </label>
+              <input type="text" class="form-input" id="formMerchant" placeholder="E.g. Amazon Web Services">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Classification Type <span class="req">*</span></span>
+              </label>
+              <select class="form-select" id="formClassificationType" required>
+                <option value="Cloud Hosting">Cloud Hosting</option>
+                <option value="Payment Gateway Settlement">Payment Gateway Settlement</option>
+                <option value="Salary">Salary</option>
+                <option value="Freelancer / Contractor">Freelancer / Contractor</option>
+                <option value="Rent">Rent</option>
+                <option value="Utilities / Telecom">Utilities / Telecom</option>
+                <option value="Fuel / Transport">Fuel / Transport</option>
+                <option value="Software Subscription">Software Subscription</option>
+                <option value="Bank Charges">Bank Charges</option>
+                <option value="Payment Gateway Fees">Payment Gateway Fees</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Sales Revenue">Sales Revenue</option>
+                <option value="Service Revenue">Service Revenue</option>
+                <option value="Loan Related">Loan Related</option>
+                <option value="Internal Transfer">Internal Transfer</option>
+                <option value="Director Funds">Director Funds</option>
+                <option value="Cash Deposit">Cash Deposit</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Target Chart of Accounts <span class="req">*</span></span>
+                <span class="form-hint">Primary posting account</span>
+              </label>
+              <select class="form-select" id="formTargetCOA" required>
+                <option value="">-- Select Target Account --</option>
+                <option value="6700 · Cloud Hosting">6700 · Cloud Hosting</option>
+                <option value="1250 · Payment Gateway Clearing">1250 · Payment Gateway Clearing</option>
+                <option value="6100 · Salary Expense">6100 · Salary Expense</option>
+                <option value="6430 · Telephone / Internet">6430 · Telephone / Internet</option>
+                <option value="6500 · Fuel / Transport">6500 · Fuel / Transport</option>
+                <option value="6800 · Bank Charges">6800 · Bank Charges</option>
+                <option value="6200 · Freelancer / Contractor">6200 · Freelancer / Contractor</option>
+                <option value="6300 · Rent">6300 · Rent</option>
+                <option value="6600 · Software Subscriptions">6600 · Software Subscriptions</option>
+                <option value="6810 · Payment Gateway Fees">6810 · Payment Gateway Fees</option>
+                <option value="6900 · Marketing">6900 · Marketing</option>
+                <option value="4100 · Sales Revenue">4100 · Sales Revenue</option>
+                <option value="4200 · Service Revenue">4200 · Service Revenue</option>
+                <option value="2200 · Loans Payable">2200 · Loans Payable</option>
+                <option value="3200 · Director Current Account">3200 · Director Current Account</option>
+                <option value="None">None (Review Only)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Secondary Account</span>
+                <span class="form-hint">Optional fallback/suspense</span>
+              </label>
+              <select class="form-select" id="formSecondaryCOA">
+                <option value="">None</option>
+                <option value="9999 · Suspense Clearing">9999 · Suspense Clearing</option>
+                <option value="1250 · Payment Gateway Clearing">1250 · Payment Gateway Clearing</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Minimum Amount (LKR)</span>
+                <span class="form-hint">Optional threshold</span>
+              </label>
+              <input type="number" step="0.01" class="form-input" id="formMinAmount" placeholder="0.00">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Maximum Amount (LKR)</span>
+                <span class="form-hint">Optional upper limit</span>
+              </label>
+              <input type="number" step="0.01" class="form-input" id="formMaxAmount" placeholder="No limit">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Rule Priority <span class="req">*</span></span>
+                <span class="form-hint">Higher executes first</span>
+              </label>
+              <input type="number" class="form-input" id="formPriority" value="100" min="1" max="999" required>
+              <span style="font-size:9px;color:var(--muted)">Higher priority rules are evaluated before lower priority rules.</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Confidence Score (%) <span class="req">*</span></span>
+                <span class="form-hint">0 – 100</span>
+              </label>
+              <input type="number" class="form-input" id="formConfidence" value="98" min="1" max="100" required>
+            </div>
+
+            <div class="form-group full">
+              <div class="form-check-card">
+                <input type="checkbox" id="formAutoApply" class="checkbox">
+                <div>
+                  <strong>Automatically classify matching transactions</strong>
+                  <p>When matched, classify directly without human review queue triage. Target COA is required.</p>
+                  <div class="form-warning-box">
+                    <span class="material-symbols-outlined" style="font-size:16px">info</span>
+                    <span>Auto Apply should only be enabled for deterministic, user-confirmed rules with high confidence.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <div class="form-check-card">
+                <input type="checkbox" id="formActive" class="checkbox" checked>
+                <div>
+                  <strong>Rule Active</strong>
+                  <p>Rule is enabled and evaluated during automated bank statement parsing.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">
+                <span>Rule Description & Audit Context</span>
+                <span class="form-hint">Why this rule was configured</span>
+              </label>
+              <textarea class="form-textarea" id="formDescription" placeholder="Optional notes regarding the business counterparty, agreement, or billing schedule..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-secondary" id="modalSaveSuggestionBtn">Save as Suggestion</button>
+          <button type="submit" class="btn btn-primary" id="modalSaveEnableBtn">Save &amp; Enable</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Disable Auto Apply Confirmation Dialog -->
+  <div class="modal-backdrop" id="disableAutoApplyModal">
+    <div class="confirm-dialog">
+      <div class="confirm-icon"><span class="material-symbols-outlined">bolt_slash</span></div>
+      <h4>Disable Auto Apply?</h4>
+      <p id="disableModalRuleNameText">Future matching transactions will be suggested in the Review Queue but not automatically classified. Existing historical classifications will not be changed.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" id="cancelDisableAutoApplyBtn" type="button">Cancel</button>
+        <button class="btn btn-primary" id="confirmDisableAutoApplyBtn" type="button">Disable Auto Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deactivate Rule Confirmation Dialog -->
+  <div class="modal-backdrop" id="deactivateRuleModal">
+    <div class="confirm-dialog">
+      <div class="confirm-icon danger"><span class="material-symbols-outlined">pause_circle</span></div>
+      <h4 id="deactivateModalTitle">Deactivate Rule?</h4>
+      <p id="deactivateModalText">This rule will be marked Inactive and skipped during future bank statement processing. Past transactions and audit trails remain completely preserved.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" id="cancelDeactivateBtn" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeactivateBtn" type="button">Deactivate Rule</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row Context Dropdown Menu -->
+  <div class="action-dropdown" id="rowDropdown">
+    <div class="dropdown-item" id="menuView"><span class="material-symbols-outlined">visibility</span>View Rule Detail</div>
+    <div class="dropdown-item" id="menuEdit"><span class="material-symbols-outlined">edit</span>Edit Rule</div>
+    <div class="dropdown-item" id="menuDuplicate"><span class="material-symbols-outlined">content_copy</span>Duplicate Rule</div>
+    <div class="dropdown-item" id="menuUsage"><span class="material-symbols-outlined">receipt_long</span>View Usage (Transactions)</div>
+    <div class="dropdown-item" id="menuAudit"><span class="material-symbols-outlined">history</span>View Audit History</div>
+    <div class="dropdown-divider"></div>
+    <div class="dropdown-item danger" id="menuDeactivate"><span class="material-symbols-outlined">pause_circle</span>Deactivate Rule</div>
+  </div>
+
+  <!-- Floating Toast -->
+  <div class="toast" id="toastNotification">
+    <span class="material-symbols-outlined" style="font-size:16px;color:#a6f4c5">check_circle</span>
+    <span id="toastMessage">Rule saved successfully</span>
+  </div>
+
+  <script>
+    // System Data: Realistic Accounting Rules
+    let rulesData = [
+      {
+        id: 1,
+        name: "AWS Cloud Services",
+        matchType: "PREFIX",
+        pattern: "AWS EMEA",
+        direction: "OUT",
+        merchant: "Amazon Web Services",
+        classification: "Cloud Hosting",
+        targetCOA: "6700 · Cloud Hosting",
+        secondaryCOA: "None",
+        confidence: 99,
+        autoApply: true,
+        timesUsed: 17,
+        lastUsed: "05 Oct 2026",
+        status: "Active",
+        priority: 100,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: true,
+        createdDate: "12 Sep 2026",
+        description: "Monthly cloud hosting billing for AWS production infrastructure."
+      },
+      {
+        id: 2,
+        name: "PayHere Settlement",
+        matchType: "PREFIX",
+        pattern: "PAYHERE_FT",
+        direction: "IN",
+        merchant: "PayHere",
+        classification: "Payment Gateway Settlement",
+        targetCOA: "1250 · Payment Gateway Clearing",
+        secondaryCOA: "None",
+        confidence: 98,
+        autoApply: true,
+        timesUsed: 42,
+        lastUsed: "04 Oct 2026",
+        status: "Active",
+        priority: 95,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: true,
+        createdDate: "15 Aug 2026",
+        description: "Daily automated merchant payout settlement batches from PayHere gateway."
+      },
+      {
+        id: 3,
+        name: "Salary Transfer — Reshanthi",
+        matchType: "CONTAINS",
+        pattern: "reshanti salary",
+        direction: "OUT",
+        merchant: "Reshanthi Fernando",
+        classification: "Salary",
+        targetCOA: "6100 · Salary Expense",
+        secondaryCOA: "None",
+        confidence: 98,
+        autoApply: true,
+        timesUsed: 12,
+        lastUsed: "28 Sep 2026",
+        status: "Active",
+        priority: 90,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: true,
+        createdDate: "01 Jul 2026",
+        description: "Monthly staff payroll transfer via direct bank account deposit."
+      },
+      {
+        id: 4,
+        name: "Dialog Corporate Bill",
+        matchType: "CONTAINS",
+        pattern: "Dialog Axiata",
+        direction: "OUT",
+        merchant: "Dialog Axiata",
+        classification: "Utilities / Telecom",
+        targetCOA: "6430 · Telephone / Internet",
+        secondaryCOA: "None",
+        confidence: 96,
+        autoApply: true,
+        timesUsed: 9,
+        lastUsed: "22 Sep 2026",
+        status: "Active",
+        priority: 85,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: true,
+        createdDate: "10 Jun 2026",
+        description: "Corporate broadband and telecommunication postpaid bill settlement."
+      },
+      {
+        id: 5,
+        name: "Cash Deposit Review",
+        matchType: "PREFIX",
+        pattern: "Cash Deposit",
+        direction: "IN",
+        merchant: "None",
+        classification: "Cash Deposit",
+        targetCOA: "None",
+        secondaryCOA: "None",
+        confidence: 60,
+        autoApply: false,
+        timesUsed: 5,
+        lastUsed: "02 Oct 2026",
+        status: "Needs Review",
+        priority: 70,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: false,
+        createdDate: "01 Sep 2026",
+        description: "Cash deposits require source verification. Credits are never automatically classified as revenue without manual triage."
+      },
+      {
+        id: 6,
+        name: "Uber Sri Lanka Trips",
+        matchType: "CONTAINS",
+        pattern: "UBER TRIP",
+        direction: "OUT",
+        merchant: "Uber Technologies",
+        classification: "Fuel / Transport",
+        targetCOA: "6500 · Fuel / Transport",
+        secondaryCOA: "None",
+        confidence: 94,
+        autoApply: true,
+        timesUsed: 28,
+        lastUsed: "01 Oct 2026",
+        status: "Active",
+        priority: 80,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: true,
+        createdDate: "14 Aug 2026",
+        description: "Executive travel and client visit transportation expenses."
+      },
+      {
+        id: 7,
+        name: "Commercial Bank Charges",
+        matchType: "PREFIX",
+        pattern: "CHG/",
+        direction: "OUT",
+        merchant: "Commercial Bank of Ceylon",
+        classification: "Bank Charges",
+        targetCOA: "6800 · Bank Charges",
+        secondaryCOA: "None",
+        confidence: 99,
+        autoApply: true,
+        timesUsed: 53,
+        lastUsed: "03 Oct 2026",
+        status: "Active",
+        priority: 92,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: true,
+        createdDate: "01 Jan 2026",
+        description: "Bank ledger debit fees, standing order processing charges, and SMS alerts."
+      },
+      {
+        id: 8,
+        name: "Freelance Dev - Hashan",
+        matchType: "EXACT",
+        pattern: "FT INWARD HASHAN",
+        direction: "OUT",
+        merchant: "Hashan Wickramasinghe",
+        classification: "Freelancer / Contractor",
+        targetCOA: "6200 · Freelancer / Contractor",
+        secondaryCOA: "None",
+        confidence: 85,
+        autoApply: false,
+        timesUsed: 0,
+        lastUsed: "Never",
+        status: "Inactive",
+        priority: 65,
+        company: "Apex Technologies Pvt Ltd",
+        userConfirmed: false,
+        createdDate: "20 Sep 2026",
+        description: "Milestone consulting fees for frontend development projects."
+      }
+    ];
+
+    let selectedIds = new Set();
+    let currentFilterChip = null;
+    let pendingToggleRule = null;
+    let activeDropdownRuleId = null;
+    let editingRuleId = null;
+
+    // DOM Elements
+    const rulesTableBody = document.getElementById('rulesTableBody');
+    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const bulkBar = document.getElementById('bulkBar');
+    const bulkCount = document.getElementById('bulkCount');
+    const emptyState = document.getElementById('emptyState');
+    const toastNotification = document.getElementById('toastNotification');
+    const toastMessage = document.getElementById('toastMessage');
+
+    // Filter Elements
+    const ruleSearch = document.getElementById('ruleSearch');
+    const statusFilter = document.getElementById('statusFilter');
+    const matchTypeFilter = document.getElementById('matchTypeFilter');
+    const directionFilter = document.getElementById('directionFilter');
+    const autoApplyFilter = document.getElementById('autoApplyFilter');
+    const accountFilter = document.getElementById('accountFilter');
+    const companyFilter = document.getElementById('companyFilter');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+    const emptyResetBtn = document.getElementById('emptyResetBtn');
+
+    // Modals
+    const ruleModal = document.getElementById('ruleModal');
+    const disableAutoApplyModal = document.getElementById('disableAutoApplyModal');
+    const deactivateRuleModal = document.getElementById('deactivateRuleModal');
+    const rowDropdown = document.getElementById('rowDropdown');
+
+    // Initialize
+    function init() {
+      renderTable();
+      updateMetrics();
+      setupEventListeners();
+    }
+
+    function showToast(msg) {
+      toastMessage.textContent = msg;
+      toastNotification.classList.add('show');
+      setTimeout(() => toastNotification.classList.remove('show'), 3200);
+    }
+
+    function updateMetrics() {
+      const active = rulesData.filter(r => r.status === 'Active').length;
+      const autoApply = rulesData.filter(r => r.autoApply && r.status === 'Active').length;
+      const userConfirmed = rulesData.filter(r => r.userConfirmed).length;
+      const totalMatched = rulesData.reduce((acc, r) => acc + (r.timesUsed || 0), 0);
+      const reviewOnly = rulesData.filter(r => !r.autoApply && r.status === 'Active').length;
+      const attention = rulesData.filter(r => r.status === 'Needs Review').length;
+
+      document.getElementById('metricActiveRules').textContent = active;
+      document.getElementById('metricAutoApply').textContent = autoApply;
+      document.getElementById('metricConfirmed').textContent = userConfirmed;
+      document.getElementById('metricMatched').textContent = totalMatched.toLocaleString();
+      document.getElementById('metricReviewOnly').textContent = reviewOnly;
+      document.getElementById('metricAttention').textContent = attention;
+    }
+
+    function getFilteredRules() {
+      const query = (ruleSearch.value || '').trim().toLowerCase();
+      const st = statusFilter.value;
+      const mt = matchTypeFilter.value;
+      const dir = directionFilter.value;
+      const aa = autoApplyFilter.value;
+      const acc = accountFilter.value;
+
+      return rulesData.filter(r => {
+        // Query search
+        if (query) {
+          const matchQuery = 
+            r.name.toLowerCase().includes(query) ||
+            r.pattern.toLowerCase().includes(query) ||
+            r.merchant.toLowerCase().includes(query) ||
+            r.targetCOA.toLowerCase().includes(query) ||
+            r.classification.toLowerCase().includes(query);
+          if (!matchQuery) return false;
+        }
+
+        // Status
+        if (st !== 'all' && r.status !== st) return false;
+
+        // Match Type
+        if (mt !== 'all' && r.matchType !== mt) return false;
+
+        // Direction
+        if (dir !== 'all' && r.direction !== dir) return false;
+
+        // Auto Apply
+        if (aa === 'yes' && !r.autoApply) return false;
+        if (aa === 'no' && r.autoApply) return false;
+
+        // Account
+        if (acc !== 'all') {
+          if (acc === 'none' && r.targetCOA !== 'None') return false;
+          if (acc !== 'none' && !r.targetCOA.startsWith(acc)) return false;
+        }
+
+        // Quick Chips
+        if (currentFilterChip === 'active' && r.status !== 'Active') return false;
+        if (currentFilterChip === 'auto_apply' && !r.autoApply) return false;
+        if (currentFilterChip === 'in_rules' && r.direction !== 'IN') return false;
+        if (currentFilterChip === 'out_rules' && r.direction !== 'OUT') return false;
+        if (currentFilterChip === 'exact_match' && r.matchType !== 'EXACT') return false;
+        if (currentFilterChip === 'merchant_rules' && (!r.merchant || r.merchant === 'None')) return false;
+        if (currentFilterChip === 'recently_used' && (r.timesUsed === 0 || r.lastUsed === 'Never')) return false;
+        if (currentFilterChip === 'unused' && r.timesUsed > 0) return false;
+
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const filtered = getFilteredRules();
+      rulesTableBody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.classList.add('show');
+        document.getElementById('rulesTable').style.display = 'none';
+      } else {
+        emptyState.classList.remove('show');
+        document.getElementById('rulesTable').style.display = 'table';
+
+        filtered.forEach(rule => {
+          const tr = document.createElement('tr');
+          const isChecked = selectedIds.has(rule.id);
+          if (isChecked) tr.classList.add('focused');
+
+          // Status class
+          let statusClass = 'active';
+          if (rule.status === 'Inactive') statusClass = 'inactive';
+          if (rule.status === 'Needs Review') statusClass = 'needs-review';
+
+          // Match type tag style
+          const mtLower = rule.matchType.toLowerCase();
+
+          // Flow badge
+          let flowClass = 'flow any';
+          if (rule.direction === 'IN') flowClass = 'flow in';
+          if (rule.direction === 'OUT') flowClass = 'flow out';
+
+          tr.innerHTML = `
+            <td class="center">
+              <input type="checkbox" class="checkbox row-checkbox" data-id="${rule.id}" ${isChecked ? 'checked' : ''}>
+            </td>
+            <td>
+              <span class="status-pill ${statusClass}">
+                <span style="font-size:10px">&bull;</span> ${rule.status}
+              </span>
+            </td>
+            <td class="center">
+              <span style="font-weight:700;color:var(--muted)">${rule.priority}</span>
+            </td>
+            <td>
+              <a href="classification-rule-detail.html?id=${rule.id}" style="font-weight:700;color:var(--text);display:block" title="View rule detail">
+                ${escapeHtml(rule.name)}
+              </a>
+              <span style="font-size:9px;color:var(--muted)">${escapeHtml(rule.description || 'Deterministic rule')}</span>
+            </td>
+            <td>
+              <span class="match-tag ${mtLower}">${rule.matchType}</span>
+            </td>
+            <td>
+              <span class="pattern-code" title="${escapeHtml(rule.pattern)}">${escapeHtml(rule.pattern)}</span>
+            </td>
+            <td class="center">
+              <span class="${flowClass}">${rule.direction}</span>
+            </td>
+            <td>
+              <span style="font-weight:600">${escapeHtml(rule.merchant || '—')}</span>
+            </td>
+            <td>
+              <span>${escapeHtml(rule.classification)}</span>
+            </td>
+            <td>
+              <span style="font-family:monospace;font-size:10px;font-weight:600;color:${rule.targetCOA === 'None' ? 'var(--amber)' : 'var(--text)'}">
+                ${escapeHtml(rule.targetCOA)}
+              </span>
+            </td>
+            <td class="center">
+              <span style="font-weight:700;color:${rule.confidence >= 95 ? 'var(--green)' : (rule.confidence >= 80 ? 'var(--blue)' : 'var(--amber)')}">
+                ${rule.confidence}%
+              </span>
+            </td>
+            <td class="center">
+              <label class="switch" title="${rule.autoApply ? 'Auto Apply Enabled' : 'Suggestion Only'}">
+                <input type="checkbox" class="auto-apply-switch" data-id="${rule.id}" ${rule.autoApply ? 'checked' : ''}>
+                <span class="slider"></span>
+              </label>
+            </td>
+            <td class="right mono" style="font-weight:700">
+              ${rule.timesUsed}
+            </td>
+            <td style="color:var(--muted);font-size:10px">
+              ${rule.lastUsed}
+            </td>
+            <td class="center">
+              <div class="action-btn-group">
+                <a href="classification-rule-detail.html?id=${rule.id}" class="action-btn">
+                  <span>View</span>
+                </a>
+                <button type="button" class="action-icon-btn row-more-btn" data-id="${rule.id}" title="Rule Options">
+                  <span class="material-symbols-outlined" style="font-size:16px">more_vert</span>
+                </button>
+              </div>
+            </td>
+          `;
+
+          rulesTableBody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('paginationSummary').textContent = 
+        `Showing 1–${filtered.length} of ${filtered.length} rules (Company: Apex Technologies)`;
+
+      updateBulkBar();
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateBulkBar() {
+      const count = selectedIds.size;
+      if (count > 0) {
+        bulkBar.classList.add('show');
+        bulkCount.textContent = `${count} rule${count > 1 ? 's' : ''} selected`;
+      } else {
+        bulkBar.classList.remove('show');
+      }
+      selectAllCheckbox.checked = count > 0 && count === getFilteredRules().length;
+    }
+
+    function setupEventListeners() {
+      // Mobile sidebar menu toggle
+      const menuBtn = document.getElementById('menuBtn');
+      if (menuBtn) {
+        menuBtn.addEventListener('click', () => {
+          document.body.classList.toggle('menu-open');
+        });
+      }
+
+      // Density toggle
+      const denseComfortable = document.getElementById('denseComfortable');
+      const denseCompact = document.getElementById('denseCompact');
+      denseComfortable.addEventListener('click', () => {
+        document.getElementById('rulesTable').classList.remove('compact');
+        denseComfortable.classList.add('active');
+        denseCompact.classList.remove('active');
+      });
+      denseCompact.addEventListener('click', () => {
+        document.getElementById('rulesTable').classList.add('compact');
+        denseCompact.classList.add('active');
+        denseComfortable.classList.remove('active');
+      });
+
+      // Filter changes
+      [ruleSearch, statusFilter, matchTypeFilter, directionFilter, autoApplyFilter, accountFilter, companyFilter].forEach(el => {
+        el.addEventListener('input', () => {
+          selectedIds.clear();
+          renderTable();
+        });
+      });
+
+      resetFiltersBtn.addEventListener('click', resetFilters);
+      emptyResetBtn.addEventListener('click', resetFilters);
+
+      // Quick Chips
+      const chipButtons = document.querySelectorAll('#quickChips .chip');
+      chipButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chipType = btn.getAttribute('data-chip');
+          if (currentFilterChip === chipType) {
+            currentFilterChip = null;
+            btn.classList.remove('active');
+          } else {
+            chipButtons.forEach(b => b.classList.remove('active'));
+            currentFilterChip = chipType;
+            btn.classList.add('active');
+          }
+          selectedIds.clear();
+          renderTable();
+        });
+      });
+
+      // Select All Checkbox
+      selectAllCheckbox.addEventListener('change', (e) => {
+        const filtered = getFilteredRules();
+        if (e.target.checked) {
+          filtered.forEach(r => selectedIds.add(r.id));
+        } else {
+          selectedIds.clear();
+        }
+        renderTable();
+      });
+
+      // Row checkbox & Auto apply toggle delegation
+      rulesTableBody.addEventListener('change', (e) => {
+        if (e.target.classList.contains('row-checkbox')) {
+          const id = parseInt(e.target.getAttribute('data-id'), 10);
+          if (e.target.checked) selectedIds.add(id);
+          else selectedIds.delete(id);
+          updateBulkBar();
+          const tr = e.target.closest('tr');
+          if (tr) tr.classList.toggle('focused', e.target.checked);
+        }
+
+        if (e.target.classList.contains('auto-apply-switch')) {
+          const id = parseInt(e.target.getAttribute('data-id'), 10);
+          const rule = rulesData.find(r => r.id === id);
+          if (!rule) return;
+
+          if (!e.target.checked) {
+            // Turning OFF: Show confirmation modal
+            e.preventDefault();
+            e.target.checked = true; // keep checked until confirmed
+            pendingToggleRule = { rule, input: e.target, newState: false };
+            document.getElementById('disableModalRuleNameText').textContent = 
+              `Disable Auto Apply for "${rule.name}"? Future matching transactions will be suggested but not automatically classified. Existing historical records remain unchanged.`;
+            disableAutoApplyModal.classList.add('show');
+          } else {
+            // Turning ON: Enforce Safety Check
+            if (rule.targetCOA === 'None' || !rule.targetCOA) {
+              e.preventDefault();
+              e.target.checked = false;
+              alert('Safety check: Auto Apply cannot be enabled without a valid Target Chart of Accounts account.');
+              return;
+            }
+            rule.autoApply = true;
+            updateMetrics();
+            showToast(`Auto Apply enabled for "${rule.name}"`);
+          }
+        }
+      });
+
+      // More Options menu button click
+      rulesTableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('.row-more-btn');
+        if (btn) {
+          e.stopPropagation();
+          const id = parseInt(btn.getAttribute('data-id'), 10);
+          activeDropdownRuleId = id;
+          const rect = btn.getBoundingClientRect();
+          rowDropdown.style.top = `${rect.bottom + window.scrollY + 4}px`;
+          rowDropdown.style.left = `${Math.min(rect.left + window.scrollX - 100, window.innerWidth - 180)}px`;
+          rowDropdown.classList.add('show');
+        }
+      });
+
+      // Close dropdown when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#rowDropdown') && !e.target.closest('.row-more-btn')) {
+          rowDropdown.classList.remove('show');
+        }
+      });
+
+      // Dropdown Actions
+      document.getElementById('menuView').addEventListener('click', () => {
+        if (activeDropdownRuleId) window.location.href = `classification-rule-detail.html?id=${activeDropdownRuleId}`;
+      });
+      document.getElementById('menuEdit').addEventListener('click', () => {
+        if (activeDropdownRuleId) openEditRuleModal(activeDropdownRuleId);
+        rowDropdown.classList.remove('show');
+      });
+      document.getElementById('menuDuplicate').addEventListener('click', () => {
+        if (activeDropdownRuleId) duplicateRule(activeDropdownRuleId);
+        rowDropdown.classList.remove('show');
+      });
+      document.getElementById('menuUsage').addEventListener('click', () => {
+        if (activeDropdownRuleId) {
+          const rule = rulesData.find(r => r.id === activeDropdownRuleId);
+          window.location.href = `transactions.html?search=${encodeURIComponent(rule ? rule.pattern : '')}`;
+        }
+      });
+      document.getElementById('menuAudit').addEventListener('click', () => {
+        window.location.href = `audit-log.html`;
+      });
+      document.getElementById('menuDeactivate').addEventListener('click', () => {
+        if (activeDropdownRuleId) openDeactivateModal(activeDropdownRuleId);
+        rowDropdown.classList.remove('show');
+      });
+
+      // Disable Auto Apply Modal Actions
+      document.getElementById('cancelDisableAutoApplyBtn').addEventListener('click', () => {
+        disableAutoApplyModal.classList.remove('show');
+        pendingToggleRule = null;
+      });
+      document.getElementById('confirmDisableAutoApplyBtn').addEventListener('click', () => {
+        if (pendingToggleRule) {
+          pendingToggleRule.rule.autoApply = false;
+          pendingToggleRule.input.checked = false;
+          updateMetrics();
+          showToast(`Auto Apply disabled for "${pendingToggleRule.rule.name}"`);
+        }
+        disableAutoApplyModal.classList.remove('show');
+        pendingToggleRule = null;
+      });
+
+      // Deactivate Modal Actions
+      document.getElementById('cancelDeactivateBtn').addEventListener('click', () => {
+        deactivateRuleModal.classList.remove('show');
+      });
+      document.getElementById('confirmDeactivateBtn').addEventListener('click', () => {
+        if (activeDropdownRuleId) {
+          const rule = rulesData.find(r => r.id === activeDropdownRuleId);
+          if (rule) {
+            rule.status = 'Inactive';
+            rule.autoApply = false;
+            updateMetrics();
+            renderTable();
+            showToast(`Rule "${rule.name}" deactivated.`);
+          }
+        }
+        deactivateRuleModal.classList.remove('show');
+      });
+
+      // Bulk Buttons
+      document.getElementById('bulkClearBtn').addEventListener('click', () => {
+        selectedIds.clear();
+        renderTable();
+      });
+      document.getElementById('bulkEnableBtn').addEventListener('click', () => {
+        selectedIds.forEach(id => {
+          const r = rulesData.find(x => x.id === id);
+          if (r) r.status = 'Active';
+        });
+        updateMetrics();
+        renderTable();
+        showToast(`${selectedIds.size} rules activated`);
+      });
+      document.getElementById('bulkDisableBtn').addEventListener('click', () => {
+        selectedIds.forEach(id => {
+          const r = rulesData.find(x => x.id === id);
+          if (r) {
+            r.status = 'Inactive';
+            r.autoApply = false;
+          }
+        });
+        updateMetrics();
+        renderTable();
+        showToast(`${selectedIds.size} rules deactivated`);
+      });
+      document.getElementById('bulkSuggestionOnlyBtn').addEventListener('click', () => {
+        selectedIds.forEach(id => {
+          const r = rulesData.find(x => x.id === id);
+          if (r) r.autoApply = false;
+        });
+        updateMetrics();
+        renderTable();
+        showToast(`${selectedIds.size} rules set to suggestion only`);
+      });
+      document.getElementById('bulkExportBtn').addEventListener('click', () => {
+        showToast(`Exported ${selectedIds.size} rule definitions to CSV`);
+      });
+
+      // Header Actions
+      document.getElementById('createRuleBtn').addEventListener('click', openCreateRuleModal);
+      document.getElementById('importRulesBtn').addEventListener('click', () => {
+        showToast('Rule CSV/JSON import wizard ready');
+      });
+
+      // Rule Form Modal Controls
+      document.getElementById('modalCloseBtn').addEventListener('click', () => ruleModal.classList.remove('show'));
+      document.getElementById('modalCancelBtn').addEventListener('click', () => ruleModal.classList.remove('show'));
+      document.getElementById('ruleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        saveRuleModal(true);
+      });
+      document.getElementById('modalSaveSuggestionBtn').addEventListener('click', () => {
+        saveRuleModal(false);
+      });
+
+      // Metric Strip filter clicks
+      document.querySelectorAll('#metricsStrip .summary-card').forEach(card => {
+        card.addEventListener('click', () => {
+          document.querySelectorAll('#metricsStrip .summary-card').forEach(c => c.classList.remove('active-metric'));
+          card.classList.add('active-metric');
+          const filterKey = card.getAttribute('data-filter');
+          applyMetricFilter(filterKey);
+        });
+      });
+
+      // Global Search Keyboard Shortcut (Ctrl+K or Cmd+K)
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const gs = document.getElementById('globalSearch');
+          if (gs) gs.focus();
+        }
+      });
+      const globalSearch = document.getElementById('globalSearch');
+      if (globalSearch) {
+        globalSearch.addEventListener('input', (e) => {
+          ruleSearch.value = e.target.value;
+          renderTable();
+        });
+      }
+    }
+
+    function resetFilters() {
+      ruleSearch.value = '';
+      statusFilter.value = 'all';
+      matchTypeFilter.value = 'all';
+      directionFilter.value = 'all';
+      autoApplyFilter.value = 'all';
+      accountFilter.value = 'all';
+      companyFilter.value = 'Apex Technologies Pvt Ltd';
+      currentFilterChip = null;
+      document.querySelectorAll('#quickChips .chip').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#metricsStrip .summary-card').forEach(c => c.classList.remove('active-metric'));
+      document.querySelector('#metricsStrip .summary-card[data-filter="all"]').classList.add('active-metric');
+      selectedIds.clear();
+      renderTable();
+      showToast('Filters reset');
+    }
+
+    function applyMetricFilter(filterKey) {
+      statusFilter.value = 'all';
+      autoApplyFilter.value = 'all';
+      currentFilterChip = null;
+      document.querySelectorAll('#quickChips .chip').forEach(b => b.classList.remove('active'));
+
+      if (filterKey === 'active') {
+        statusFilter.value = 'Active';
+      } else if (filterKey === 'auto_apply') {
+        autoApplyFilter.value = 'yes';
+      } else if (filterKey === 'review_only') {
+        autoApplyFilter.value = 'no';
+      } else if (filterKey === 'needs_attention') {
+        statusFilter.value = 'Needs Review';
+      }
+      renderTable();
+    }
+
+    function openCreateRuleModal() {
+      editingRuleId = null;
+      document.getElementById('modalTitle').textContent = 'Create Classification Rule';
+      document.getElementById('ruleForm').reset();
+      document.getElementById('formPriority').value = '100';
+      document.getElementById('formConfidence').value = '98';
+      document.getElementById('formAutoApply').checked = false;
+      document.getElementById('formActive').checked = true;
+      ruleModal.classList.add('show');
+    }
+
+    function openEditRuleModal(id) {
+      const rule = rulesData.find(r => r.id === id);
+      if (!rule) return;
+      editingRuleId = id;
+      document.getElementById('modalTitle').textContent = `Edit Rule: ${rule.name}`;
+
+      document.getElementById('formRuleName').value = rule.name;
+      document.getElementById('formMatchType').value = rule.matchType;
+      document.getElementById('formPattern').value = rule.pattern;
+      document.getElementById('formDirection').value = rule.direction;
+      document.getElementById('formMerchant').value = rule.merchant === 'None' ? '' : rule.merchant;
+      document.getElementById('formClassificationType').value = rule.classification;
+      document.getElementById('formTargetCOA').value = rule.targetCOA;
+      document.getElementById('formPriority').value = rule.priority || 100;
+      document.getElementById('formConfidence').value = rule.confidence;
+      document.getElementById('formAutoApply').checked = rule.autoApply;
+      document.getElementById('formActive').checked = rule.status === 'Active';
+      document.getElementById('formDescription').value = rule.description || '';
+
+      ruleModal.classList.add('show');
+    }
+
+    function openDeactivateModal(id) {
+      const rule = rulesData.find(r => r.id === id);
+      if (!rule) return;
+      document.getElementById('deactivateModalTitle').textContent = `Deactivate "${rule.name}"?`;
+      document.getElementById('deactivateModalText').textContent = 
+        `This will set "${rule.name}" to Inactive. Future matching transactions will skip this rule and fall back to subsequent patterns or AI. Past transactions are not modified.`;
+      deactivateRuleModal.classList.add('show');
+    }
+
+    function duplicateRule(id) {
+      const src = rulesData.find(r => r.id === id);
+      if (!src) return;
+      const dup = {
+        ...src,
+        id: Date.now(),
+        name: `${src.name} (Copy)`,
+        autoApply: false, // safety
+        timesUsed: 0,
+        lastUsed: "Never",
+        status: "Active",
+        createdDate: "05 Oct 2026"
+      };
+      rulesData.unshift(dup);
+      updateMetrics();
+      renderTable();
+      showToast(`Duplicated as "${dup.name}"`);
+    }
+
+    function saveRuleModal(enableAutoApply) {
+      const name = document.getElementById('formRuleName').value.trim();
+      const matchType = document.getElementById('formMatchType').value;
+      const pattern = document.getElementById('formPattern').value.trim();
+      const direction = document.getElementById('formDirection').value;
+      const merchant = document.getElementById('formMerchant').value.trim() || 'None';
+      const classification = document.getElementById('formClassificationType').value;
+      const targetCOA = document.getElementById('formTargetCOA').value;
+      const priority = parseInt(document.getElementById('formPriority').value, 10) || 100;
+      const confidence = parseInt(document.getElementById('formConfidence').value, 10) || 90;
+      const autoApplyChecked = document.getElementById('formAutoApply').checked;
+      const isActive = document.getElementById('formActive').checked;
+      const description = document.getElementById('formDescription').value.trim();
+
+      // Frontend Validations
+      if (!name) {
+        alert('Rule Name is required.');
+        return;
+      }
+      if (!pattern && matchType !== 'NORMALIZED_MERCHANT') {
+        alert('Match Pattern is required for this match type.');
+        return;
+      }
+      if (confidence < 0 || confidence > 100) {
+        alert('Confidence must be between 0 and 100.');
+        return;
+      }
+
+      const finalAutoApply = enableAutoApply && autoApplyChecked;
+      if (finalAutoApply && (!targetCOA || targetCOA === 'None')) {
+        alert('Validation Guard: Target Chart of Accounts is required when Auto Apply is enabled.');
+        return;
+      }
+
+      if (editingRuleId) {
+        // Edit existing
+        const rule = rulesData.find(r => r.id === editingRuleId);
+        if (rule) {
+          rule.name = name;
+          rule.matchType = matchType;
+          rule.pattern = pattern;
+          rule.direction = direction;
+          rule.merchant = merchant;
+          rule.classification = classification;
+          rule.targetCOA = targetCOA;
+          rule.priority = priority;
+          rule.confidence = confidence;
+          rule.autoApply = finalAutoApply;
+          rule.status = isActive ? 'Active' : 'Inactive';
+          rule.description = description;
+        }
+        showToast(`Rule "${name}" updated successfully.`);
+      } else {
+        // Create new
+        const newRule = {
+          id: Date.now(),
+          name,
+          matchType,
+          pattern,
+          direction,
+          merchant,
+          classification,
+          targetCOA: targetCOA || 'None',
+          secondaryCOA: 'None',
+          confidence,
+          autoApply: finalAutoApply,
+          timesUsed: 0,
+          lastUsed: 'Never',
+          status: isActive ? 'Active' : 'Inactive',
+          priority,
+          company: 'Apex Technologies Pvt Ltd',
+          userConfirmed: true,
+          createdDate: '05 Oct 2026',
+          description
+        };
+        rulesData.unshift(newRule);
+        showToast(`Rule "${name}" created successfully.`);
+      }
+
+      ruleModal.classList.remove('show');
+      updateMetrics();
+      renderTable();
+    }
+
+    // Start application
+    init();
+  </script>
+</body>
+</html>
