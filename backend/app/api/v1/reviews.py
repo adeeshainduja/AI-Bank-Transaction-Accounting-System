@@ -11,16 +11,22 @@ from app.schemas.review_queue import ReviewQueueResponse
 router = APIRouter(prefix="/reviews", tags=["Review Queue"])
 
 
-@router.get("", response_model=List[ReviewQueueResponse], summary="List review items (Placeholder)")
+@router.get("", response_model=List[ReviewQueueResponse], summary="List review items")
 def list_reviews(
     status: Optional[ReviewStatus] = Query(None, description="Filter by review status"),
+    statement_import_id: Optional[int] = Query(None, description="Filter by statement import ID"),
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
 ):
+    from app.models.bank_transaction import BankTransaction
     query = select(TransactionReviewQueue)
     if status is not None:
         query = query.where(TransactionReviewQueue.status == status)
+    if statement_import_id is not None:
+        query = query.join(BankTransaction, BankTransaction.id == TransactionReviewQueue.bank_transaction_id).where(
+            BankTransaction.statement_import_id == statement_import_id
+        )
     query = query.offset(skip).limit(limit)
     return list(db.scalars(query).all())
 
