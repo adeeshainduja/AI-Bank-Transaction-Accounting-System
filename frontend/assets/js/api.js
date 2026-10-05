@@ -1,0 +1,169 @@
+/**
+ * API Client foundation for AI Bank Transaction Accounting System.
+ * Connects to the FastAPI backend.
+ */
+
+const API_BASE_URL = "http://127.0.0.1:8000/api/v1";
+
+/**
+ * Custom application error class that preserves HTTP status and backend message details.
+ */
+class ApiError extends Error {
+  constructor(message, status = 500, details = null) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.details = details;
+  }
+}
+
+/**
+ * Core HTTP request handler wrapping native fetch().
+ *
+ * @param {string} path - API endpoint path (e.g. '/health' or '/companies')
+ * @param {object} options - Fetch options (method, headers, body, etc.)
+ * @returns {Promise<any>} Parsed response data
+ */
+async function request(path, options = {}) {
+  const url = path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
+
+  const defaultHeaders = {
+    "Content-Type": "application/json",
+  };
+
+  const config = {
+    ...options,
+    headers: {
+      ...defaultHeaders,
+      ...(options.headers || {}),
+    },
+  };
+
+  let response;
+  try {
+    response = await fetch(url, config);
+  } catch (networkError) {
+    throw new ApiError(
+      "Unable to communicate with the server. Please check your network connection.",
+      0,
+      networkError.message
+    );
+  }
+
+  // Handle 204 No Content
+  if (response.status === 204) {
+    return null;
+  }
+
+  let data = null;
+  const contentType = response.headers.get("content-type");
+  if (contentType && contentType.includes("application/json")) {
+    try {
+      data = await response.json();
+    } catch {
+      data = null;
+    }
+  } else {
+    try {
+      data = await response.text();
+    } catch {
+      data = null;
+    }
+  }
+
+  if (!response.ok) {
+    let errorMessage = "An unexpected error occurred.";
+    let errorDetails = null;
+
+    if (data && typeof data === "object") {
+      errorMessage = data.message || data.detail || errorMessage;
+      errorDetails = data.details || null;
+    } else if (typeof data === "string" && data.trim()) {
+      errorMessage = data;
+    }
+
+    // Specific status messages
+    switch (response.status) {
+      case 400:
+        errorMessage = errorMessage || "Bad Request.";
+        break;
+      case 401:
+        errorMessage = errorMessage || "Authentication required.";
+        break;
+      case 403:
+        errorMessage = errorMessage || "Permission denied.";
+        break;
+      case 404:
+        errorMessage = errorMessage || "Resource not found.";
+        break;
+      case 422:
+        errorMessage = errorMessage || "Validation failed.";
+        break;
+      case 500:
+        errorMessage = errorMessage || "Internal server error.";
+        break;
+    }
+
+    throw new ApiError(errorMessage, response.status, errorDetails);
+  }
+
+  return data;
+}
+
+/**
+ * GET request helper
+ */
+async function apiGet(path) {
+  return request(path, { method: "GET" });
+}
+
+/**
+ * POST request helper
+ */
+async function apiPost(path, data) {
+  return request(path, {
+    method: "POST",
+    body: data ? JSON.stringify(data) : undefined,
+  });
+}
+
+/**
+ * PUT request helper
+ */
+async function apiPut(path, data) {
+  return request(path, {
+    method: "PUT",
+    body: data ? JSON.stringify(data) : undefined,
+  });
+}
+
+/**
+ * PATCH request helper
+ */
+async function apiPatch(path, data) {
+  return request(path, {
+    method: "PATCH",
+    body: data ? JSON.stringify(data) : undefined,
+  });
+}
+
+/**
+ * DELETE request helper
+ */
+async function apiDelete(path) {
+  return request(path, { method: "DELETE" });
+}
+
+/**
+ * Check backend health status without throwing an unhandled exception.
+ *
+ * @returns {Promise<{ ok: boolean, data?: object, error?: string }>}
+ */
+async function checkBackendHealth() {
+  try {
+    const health = await apiGet("/health");
+    return { ok: true, data: health };
+  } catch (error) {
+    return { ok: false, error: error.message };
+  }
+}
