@@ -452,9 +452,10 @@ document.addEventListener("DOMContentLoaded", () => {
         statusMsg += `<br><span style="color:var(--amber)">⚠ Note: The statement account number differs from the ledger account number. Verified flag set for manual inspection.</span>`;
       }
 
-      statusMsg += `<div style="margin-top:12px;display:flex;gap:10px;">` +
-        `<a href="statement-imports.html" class="btn" style="background:#fff;border:1px solid var(--border);padding:6px 12px;font-size:12px;border-radius:6px;font-weight:600">View Statement Imports</a>` +
-        `<a href="transactions.html?import_id=${response.import_id}" class="btn primary" style="padding:6px 12px;font-size:12px;border-radius:6px;font-weight:600">Review Transactions</a>` +
+      statusMsg += `<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">` +
+        `<a href="statement-import-detail.html?id=${response.import_id}" class="btn primary" style="padding:6px 12px;font-size:12px;border-radius:6px;font-weight:600">View Import Details</a>` +
+        `<a href="transactions.html?statement_import_id=${response.import_id}" class="btn" style="background:#fff;border:1px solid var(--border);padding:6px 12px;font-size:12px;border-radius:6px;font-weight:600">Review Transactions</a>` +
+        `<a href="statement-imports.html" class="btn" style="background:#fff;border:1px solid var(--border);padding:6px 12px;font-size:12px;border-radius:6px;font-weight:600">All Statement Imports</a>` +
         `</div>`;
 
       showMessage(statusMsg, response.reconciliation_passed ? "info" : "error");
