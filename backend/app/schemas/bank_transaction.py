@@ -37,3 +37,29 @@ class BankTransactionResponse(BankTransactionBase):
     id: int
     created_at: datetime
     updated_at: datetime
+
+
+class TransactionSummaryResponse(BaseModel):
+    total_transactions: int
+    total_inflow: str
+    total_outflow: str
+    auto_classified: int
+    needs_review: int
+    user_confirmed: int
+    classification_rate: float
+    possible_duplicates: int
+
+
+class TransactionConfirmClassificationRequest(BaseModel):
+    contact_id: Optional[int] = None
+    merchant_name: Optional[str] = None
+    suggested_account_id: Optional[int] = None
+    classification_type: Optional[str] = None
+    audit_memo: Optional[str] = None
+    user_id: Optional[int] = None
+
+
+class BulkMarkReviewRequest(BaseModel):
+    transaction_ids: list[int]
+    question: Optional[str] = "Marked for review by user"
+
