@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bank Accounts - AI Accounting</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+<style>
+:root{--sidebar:#131b2e;--sidebar-hover:#213145;--primary:#111827;--blue:#0051d5;--green:#069669;--amber:#c97a00;--red:#ba1a1a;--bg:#f8f9ff;--surface:#fff;--soft:#f4f7fb;--muted:#667085;--border:#e1e6ee;--shadow:0 1px 3px rgba(16,24,40,.06);--sidebar-w:240px;--header-h:64px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#0b1c30;font-family:Inter,Arial,sans-serif;font-size:14px}a{text-decoration:none;color:inherit}button,input,select{font:inherit}.material-symbols-outlined{font-size:18px;vertical-align:middle}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar-w);height:100vh;overflow:auto;background:var(--sidebar);color:#d7deea;z-index:100}.brand{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.08)}.brand-row{display:flex;align-items:center;gap:9px;color:#fff;font-weight:700}.brand-icon{width:28px;height:28px;border-radius:7px;background:var(--blue);display:grid;place-items:center}.brand-sub{margin-left:37px;margin-top:2px;font-size:10px;color:#9ca8b9}.side{padding:14px 11px}.group{margin-bottom:18px}.gtitle{padding:0 10px 5px;font-size:10px;color:#7f8a9e;text-transform:uppercase;font-weight:700;letter-spacing:.08em}.nav{min-height:39px;padding:9px 10px;margin:2px 0;border-radius:8px;display:flex;align-items:center;gap:10px;color:#b9c3d2}.nav:hover,.nav.active{background:var(--sidebar-hover);color:#fff}.nav.active{font-weight:600}.badge-count{margin-left:auto;min-width:22px;height:21px;padding:0 6px;border-radius:999px;display:grid;place-items:center;background:#d3e4fe;color:#0b1c30;font-size:10px;font-weight:700}
+.app{margin-left:var(--sidebar-w);min-height:100vh}.header{position:fixed;top:0;left:var(--sidebar-w);right:0;height:var(--header-h);background:#fff;border-bottom:1px solid var(--border);z-index:90;padding:0 22px;display:flex;align-items:center;justify-content:space-between}.header h2{margin:0;font-size:16px}.header p{margin:2px 0 0;color:var(--muted);font-size:11px}.h-actions{display:flex;align-items:center;gap:8px}.control,.iconbtn,.btn{border:1px solid var(--border);background:#fff;color:#0b1c30;border-radius:8px}.control{padding:7px 10px;display:flex;align-items:center;gap:7px;font-size:11px}.iconbtn{width:36px;height:36px;display:grid;place-items:center}.profile{display:flex;align-items:center;gap:8px}.avatar{width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center}.profile strong{display:block;font-size:11px}.profile span{display:block;font-size:10px;color:var(--muted)}
+.main{padding:calc(var(--header-h) + 24px) 24px 40px;max-width:1600px;margin:auto}.pagehead{display:flex;justify-content:space-between;gap:20px;margin-bottom:20px}.crumb{font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--muted)}.crumb b{color:var(--blue)}h1{margin:4px 0 0;font-size:24px}.desc{margin:5px 0 0;color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{min-height:38px;padding:8px 13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:11px;font-weight:600}.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn.danger{color:var(--red)}.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}.metric{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;box-shadow:var(--shadow)}.metric-top{display:flex;justify-content:space-between;gap:10px}.label{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700}.mval{margin-top:9px;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}.msub{margin-top:3px;color:var(--muted);font-size:10px}.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 7px;font-size:9px;font-weight:600;background:var(--soft);color:var(--muted)}.pill.green{background:#ecfdf3;color:#067647}.pill.amber{background:#fffaeb;color:#b54708}
+.panel{background:#fff;border:1px solid var(--border);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}.toolbar{padding:14px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--border)}.tleft{display:flex;align-items:center;gap:10px;flex:1}.search{position:relative;flex:1;max-width:410px}.search input{width:100%;height:38px;border:1px solid var(--border);border-radius:8px;background:var(--soft);padding:8px 40px 8px 35px;outline:none}.search .lead{position:absolute;left:10px;top:10px;color:var(--muted)}.kbd{position:absolute;right:8px;top:9px;background:#fff;border:1px solid var(--border);border-radius:5px;padding:2px 5px;color:var(--muted);font-size:9px}.sel{height:38px;border:1px solid var(--border);border-radius:8px;background:var(--soft);padding:7px 10px}.entity{display:flex;align-items:center;gap:6px;padding:7px 9px;background:var(--soft);border-radius:8px;font-size:10px;font-weight:600}.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:1120px}th{background:var(--soft);color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;text-align:left}td{padding:11px 12px;border-top:1px solid var(--border);font-size:11px}tbody tr:hover{background:#f9fbff}.bankcell{display:flex;align-items:center;gap:10px}.bankicon{width:32px;height:32px;border-radius:8px;background:var(--soft);display:grid;place-items:center;color:var(--blue)}.sub{font-size:10px;color:var(--muted)}.mono{font-variant-numeric:tabular-nums}.right{text-align:right}.center{text-align:center}.coa{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--border);border-radius:7px;padding:5px 7px}.dot{width:6px;height:6px;border-radius:50%;background:var(--blue)}.status{display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:999px;font-size:9px;font-weight:600;background:#ecfdf3;color:#067647}.status.amber{background:#fff8eb;color:#b54708}.link{color:var(--blue);font-weight:600}.rowactions{display:flex;justify-content:flex-end;gap:5px}.small{border:1px solid var(--border);border-radius:7px;background:#fff;padding:5px 8px;font-size:10px;font-weight:600;cursor:pointer}.foot{padding:12px 14px;background:var(--soft);display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px}
+.overlay,.modaloverlay{position:fixed;inset:0;background:rgba(17,24,39,.3);z-index:200;display:none}.overlay.open{display:flex;justify-content:flex-end}.drawer{width:min(520px,100%);height:100%;background:#fff;display:flex;flex-direction:column;box-shadow:0 18px 45px rgba(16,24,40,.16)}.dhead{padding:18px;background:#eef4ff;display:flex;justify-content:space-between;border-bottom:1px solid var(--border)}.dbody{padding:18px;overflow:auto;display:grid;gap:18px;flex:1}.sect{margin:0 0 9px;font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}.ibox{background:var(--soft);border-radius:9px;padding:13px;display:grid;gap:9px}.irow{display:flex;justify-content:space-between;gap:16px;font-size:11px}.irow span:first-child{color:var(--muted)}.dfoot{padding:13px;background:#eef4ff;border-top:1px solid var(--border);display:grid;gap:8px}.modaloverlay.open{display:flex;align-items:center;justify-content:center;padding:18px}.modal{width:min(540px,100%);background:#fff;border-radius:11px;overflow:hidden}.mhead{padding:15px 18px;background:#eef4ff;display:flex;justify-content:space-between}.mbody{padding:18px;display:grid;gap:13px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:10px;font-weight:600;margin-bottom:5px}.field input,.field select{width:100%;height:39px;border:1px solid var(--border);border-radius:8px;background:var(--soft);padding:8px 10px}.mfoot{padding:13px 18px;background:var(--soft);display:flex;justify-content:flex-end;gap:8px}.mobile{display:none}
+.form-error{color:var(--red);background:#fee2e2;border:1px solid #fca5a5;padding:8px 12px;border-radius:6px;font-size:11px;display:none}
+@media(max-width:1200px){.metrics{grid-template-columns:repeat(3,1fr)}}@media(max-width:900px){:root{--sidebar-w:0}.sidebar{width:240px;transform:translateX(-100%);transition:.2s}.menu-open .sidebar{transform:none}.app{margin-left:0}.header{left:0}.mobile{display:grid}.header .control,.profile div:last-child{display:none}.pagehead{flex-direction:column}.metrics{grid-template-columns:repeat(2,1fr)}.toolbar{flex-direction:column;align-items:flex-start}.tleft{width:100%;flex-wrap:wrap}.search{max-width:none}.main{padding-left:14px;padding-right:14px}}@media(max-width:620px){.metrics{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.foot{flex-direction:column}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-row"><div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>AI Accounting</div><div class="brand-sub">Bank Transaction Intelligence</div></div>
+  <div class="side">
+    <div class="group"><a class="nav" href="dashboard.html"><span class="material-symbols-outlined">grid_view</span>Dashboard</a></div>
+    <div class="group"><div class="gtitle">Banking</div>
+      <a class="nav active" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a>
+      <a class="nav" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a>
+      <a class="nav" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a>
+      <a class="nav" href="transactions.html"><span class="material-symbols-outlined">receipt_long</span>Transactions</a>
+    </div>
+    <div class="group"><div class="gtitle">AI Classification</div>
+      <a class="nav" href="review-queue.html"><span class="material-symbols-outlined">rate_review</span>Review Queue<span class="badge-count" id="navReviewBadge">3</span></a>
+      <a class="nav" href="classification-rules.html"><span class="material-symbols-outlined">tune</span>Classification Rules</a>
+      <a class="nav" href="contacts-merchants.html"><span class="material-symbols-outlined">storefront</span>Contacts / Merchants</a>
+    </div>
+    <div class="group"><div class="gtitle">Accounting</div><a class="nav" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a></div>
+    <div class="group"><div class="gtitle">Reports</div><a class="nav" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a><a class="nav-link" href="audit-log.html"><span class="material-symbols-outlined">verified</span>Audit Log</a></div>
+    <div class="group"><div class="gtitle">Management</div><a class="nav" href="companies.html"><span class="material-symbols-outlined">corporate_fare</span>Companies</a><a class="nav" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a><a class="nav" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a></div>
+  </div>
+</aside>
+
+<div class="app">
+<header class="header">
+  <div style="display:flex;align-items:center;gap:10px"><button class="iconbtn mobile" id="menuBtn"><span class="material-symbols-outlined">menu</span></button><div><h2>Bank Accounts</h2><p>Manage linked financial accounts and accounting mappings</p></div></div>
+  <div class="h-actions"><button class="control"><span class="material-symbols-outlined">calendar_today</span>October 2026</button><button class="control" id="headerCompanyBtn"><span class="material-symbols-outlined">business</span>Loading...</button><div class="profile"><div class="avatar"><span class="material-symbols-outlined">person</span></div><div><strong>Sue</strong><span>Operations Lead</span></div></div></div>
+</header>
+
+<main class="main">
+  <section class="pagehead">
+    <div><div class="crumb"><span id="companyCrumb">Company / </span><b>Banking</b></div><h1>Bank Accounts</h1><p class="desc">Manage financial institutions, balances, statement imports, and the Chart of Accounts mappings used by your transaction-processing workflow.</p></div>
+    <div class="actions"><a class="btn" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a><button class="btn primary" id="addBtn"><span class="material-symbols-outlined">add</span>Add Bank Account</button></div>
+  </section>
+
+  <section class="metrics">
+    <div class="metric"><div class="metric-top"><span class="label">Combined Balance</span><span class="material-symbols-outlined" style="color:var(--blue)">account_balance</span></div><div class="mval" id="metricCombinedBalance">—</div><div class="msub" style="color:var(--green)">Active accounts total</div></div>
+    <div class="metric"><div class="metric-top"><span class="label">Total Accounts</span><span class="pill">All Operational</span></div><div class="mval" id="metricTotalAccounts">—</div><div class="msub">Registered bank accounts</div></div>
+    <div class="metric"><div class="metric-top"><span class="label">Active Accounts</span><span class="pill green">Active</span></div><div class="mval" id="metricActiveAccounts">—</div><div class="msub">Available for import</div></div>
+    <div class="metric"><div class="metric-top"><span class="label">Statements This Month</span><span class="material-symbols-outlined">history</span></div><div class="mval" id="metricStatementsMonth">—</div><div class="msub">Uploaded in current month</div></div>
+    <div class="metric"><div class="metric-top"><span class="label">Needs Review</span><span class="pill amber">Action Required</span></div><div class="mval" id="metricNeedsReview">—</div><div class="msub"><a class="link" href="review-queue.html">Open Review Queue →</a></div></div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <div class="tleft">
+        <div class="search"><span class="material-symbols-outlined lead">search</span><input id="search" placeholder="Search accounts or account number..."><span class="kbd">Ctrl K</span></div>
+        <select class="sel" id="status"><option value="">All Statuses</option><option>Active</option><option>Inactive</option></select>
+        <select class="sel" id="currency"><option value="">All Currencies</option><option>LKR</option><option>USD</option></select>
+      </div>
+      <div class="entity" id="entityChip"><span class="material-symbols-outlined" style="color:var(--blue)">business</span>Company</div>
+    </div>
+    <div class="wrap">
+      <table id="table">
+        <thead><tr><th>Bank / Account</th><th>Account Number</th><th>Currency</th><th class="right">Current Balance</th><th>Linked COA Account</th><th>Last Statement</th><th class="right">Transactions</th><th class="center">Status</th><th class="right">Actions</th></tr></thead>
+        <tbody id="bankAccountsTableBody">
+          <tr><td colspan="9" style="text-align:center;padding:28px;color:var(--muted)">Loading bank accounts...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="foot"><span id="count">Showing 0 of 0 accounts</span><div><button class="small" id="refreshBtn">Refresh</button></div></div>
+  </section>
+</main>
+</div>
+
+<!-- View Account Detail Drawer -->
+<div class="overlay" id="drawerOverlay">
+  <div class="drawer">
+    <div class="dhead"><div><strong id="dBank" style="font-size:18px">Bank Name</strong><div class="sub" id="dName">Account Name</div><div class="mono" id="dNumber">Account No: ••••</div></div><button class="iconbtn" id="closeDrawer"><span class="material-symbols-outlined">close</span></button></div>
+    <div class="dbody">
+      <section><h3 class="sect">Account Information</h3><div class="ibox"><div class="irow"><span>Institution</span><strong id="dInstitution">—</strong></div><div class="irow"><span>Branch</span><strong id="dBranch">—</strong></div><div class="irow"><span>Currency</span><strong id="dCurrency">—</strong></div><div class="irow"><span>Opening Balance</span><strong id="dOpening">—</strong></div><div class="irow"><span>Current Balance</span><strong id="dBalance">—</strong></div></div></section>
+      <section><h3 class="sect">Accounting Link (COA)</h3><div class="ibox"><div class="irow"><span>Linked Account</span><strong id="dCoa">—</strong></div></div></section>
+      <section><h3 class="sect">Processing Statistics</h3><div class="ibox"><div class="irow"><span>Statements Imported</span><strong id="dStmts">0</strong></div><div class="irow"><span>Transactions Processed</span><strong id="dTxns">0</strong></div><div class="irow"><span>Auto Classified</span><strong style="color:var(--green)" id="dAutoClassified">0</strong></div><div class="irow"><span>Requires Review</span><strong style="color:var(--amber)" id="dRequiresReview">0</strong></div></div></section>
+    </div>
+    <div class="dfoot"><a class="btn primary" id="dUploadBtn" href="upload-statement.html"><span class="material-symbols-outlined">upload</span>Upload Statement for this Account</a><div style="display:flex;gap:8px"><button class="btn" style="flex:1" id="dEditBtn">Edit Details</button><button class="btn danger" id="dDeactivateBtn">Deactivate</button></div></div>
+  </div>
+</div>
+
+<!-- Add / Edit Bank Account Modal -->
+<div class="modaloverlay" id="modalOverlay">
+  <div class="modal">
+    <div class="mhead"><strong id="modalTitle">Add Bank Account</strong><button class="iconbtn" id="closeModal"><span class="material-symbols-outlined">close</span></button></div>
+    <form id="accountForm">
+      <input type="hidden" id="editAccountId" value="">
+      <div class="mbody">
+        <div id="formErrorMessage" class="form-error"></div>
+        <div class="field"><label>Financial Institution</label><input required id="accountBankName" placeholder="e.g. Commercial Bank of Ceylon"></div>
+        <div class="grid2"><div class="field"><label>Account Name</label><input required id="accountName" placeholder="e.g. Operations Account"></div><div class="field"><label>Account Number</label><input required id="accountNumber" placeholder="e.g. 009210006580"></div></div>
+        <div class="grid2"><div class="field"><label>Currency</label><select id="accountCurrency"><option value="LKR">LKR</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="AUD">AUD</option></select></div><div class="field"><label>Opening Balance</label><input type="number" step="0.01" id="accountOpeningBalance" placeholder="0.00" value="0.00"></div></div>
+        <div class="field"><label>Branch Name (Optional)</label><input id="accountBranchName" placeholder="e.g. Colombo Fort"></div>
+        <div class="field"><label>Map to Chart of Accounts</label><select required id="accountCoa"><option value="">Select account...</option></select></div>
+      </div>
+      <div class="mfoot"><button class="btn" type="button" id="cancelModal">Cancel</button><button class="btn primary" type="submit" id="saveAccountBtn">Save Bank Account</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Deactivate Confirmation Modal -->
+<div class="modaloverlay" id="deactivateModalOverlay">
+  <div class="modal" style="max-width:440px">
+    <div class="mhead"><strong style="color:var(--red)">Deactivate Bank Account?</strong></div>
+    <div class="mbody" style="font-size:12px;color:var(--muted)">
+      <p style="margin:0 0 10px;color:#0b1c30">Are you sure you want to deactivate this account?</p>
+      <p style="margin:0">The account will no longer be available for new statement imports. Historical statements and transactions will remain safely preserved in the database.</p>
+    </div>
+    <div class="mfoot">
+      <button class="btn" type="button" id="cancelDeactivateBtn">Cancel</button>
+      <button class="btn danger" type="button" id="confirmDeactivateBtn">Deactivate</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/bank-accounts.js"></script>
+</body>
+</html>
