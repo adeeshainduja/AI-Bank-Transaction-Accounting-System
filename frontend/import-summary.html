@@ -1,0 +1,1568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Import Summary &amp; Reports - AI Accounting</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --sidebar: #131b2e;
+      --sidebar-hover: #213145;
+      --primary: #111827;
+      --blue: #0051d5;
+      --blue-dark: #003ea8;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --amber: #b54708;
+      --amber-bg: #fffaeb;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --purple: #6941c6;
+      --purple-bg: #f9f5ff;
+      --bg: #f8f9ff;
+      --surface: #ffffff;
+      --soft: #f4f7fb;
+      --soft-blue: #eef4ff;
+      --text: #0b1c30;
+      --muted: #667085;
+      --muted-2: #98a2b3;
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --shadow: 0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg: 0 18px 45px rgba(16,24,40,.14);
+      --sidebar-width: 240px;
+      --header-height: 64px;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .material-symbols-outlined { font-size: 18px; line-height: 1; vertical-align: middle; }
+
+    /* ---------- Shared sidebar ---------- */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      overflow-y: auto;
+      background: var(--sidebar);
+      color: #d7deea;
+      z-index: 100;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand {
+      min-height: 68px;
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0 37px;
+      color: #98a5b7;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .sidebar-body { padding: 14px 11px 28px; }
+    .nav-group { margin-bottom: 18px; }
+    .nav-title {
+      padding: 0 10px 5px;
+      color: #7f8a9e;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .nav-link, .nav-disabled {
+      min-height: 39px;
+      padding: 9px 10px;
+      margin: 2px 0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b9c3d2;
+      transition: .18s ease;
+    }
+
+    .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-link.active { background: var(--sidebar-hover); color: #fff; font-weight: 600; }
+    .nav-between { justify-content: space-between; }
+    .nav-label { display: flex; align-items: center; gap: 10px; }
+
+    .nav-badge {
+      min-width: 22px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #d97706;
+      border: 1px solid #fed7aa;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .coming {
+      margin-left: auto;
+      padding: 2px 5px;
+      border: 1px solid #455166;
+      border-radius: 5px;
+      color: #9eabba;
+      font-size: 8px;
+    }
+    .nav-disabled { opacity: .7; }
+
+    /* ---------- Main Shell ---------- */
+    .app { margin-left: var(--sidebar-width); min-height: 100vh; }
+
+    /* ---------- Fixed Header ---------- */
+    .header {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: var(--header-height);
+      background: rgba(255,255,255,.98);
+      border-bottom: 1px solid var(--border);
+      z-index: 90;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .header-title strong { font-size: 15px; font-weight: 700; display: block; line-height: 1.2; }
+    .header-title span { font-size: 10px; color: var(--muted); display: block; }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .top-search { position: relative; width: 280px; }
+    .top-search input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 58px 8px 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      font-size: 10px;
+      outline: none;
+    }
+    .top-search input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 3px rgba(0,81,213,.08);
+    }
+    .top-search .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+    .kbd {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      padding: 2px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 35px;
+      height: 35px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .icon-btn:hover { background: var(--soft); color: var(--text); }
+    .notify-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .profile {
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-copy { text-align: right; }
+    .profile-copy strong { display: block; font-size: 11px; }
+    .profile-copy span { display: block; color: var(--muted); font-size: 10px; }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .mobile-menu { display: none; }
+
+    /* ---------- Content Layout ---------- */
+    .main {
+      padding: calc(var(--header-height) + 20px) 24px 44px;
+      max-width: 1760px;
+      margin: 0 auto;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .page-head h1 { margin: 0; font-size: 24px; line-height: 1.25; }
+    .page-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; max-width: 760px; }
+
+    .page-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 11px;
+      transition: .15s ease;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border-strong); }
+
+    /* ---------- Summary KPI Cards (8 metrics) ---------- */
+    .summary-8 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 13px 15px;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .kpi-card:hover { background: #fafbfe; }
+    .kpi-label {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .kpi-hint {
+      margin-top: 3px;
+      font-size: 9px;
+      color: var(--muted-2);
+    }
+    .kpi-val.c-blue { color: var(--blue); }
+    .kpi-val.c-green { color: var(--green); }
+    .kpi-val.c-amber { color: var(--amber); }
+
+    /* ---------- Health Strip ---------- */
+    .health-strip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .health-metric-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .health-metric-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .health-progress-bg {
+      height: 6px;
+      background: #eef2f6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .health-progress-bar {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* ---------- Filter Box ---------- */
+    .filter-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-field {
+      position: relative;
+      flex: 1 1 240px;
+      min-width: 220px;
+    }
+    .search-field input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 10px 8px 30px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--soft);
+      font-size: 11px;
+      outline: none;
+    }
+    .search-field input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 2px rgba(0,81,213,.08);
+    }
+    .search-field .material-symbols-outlined {
+      position: absolute;
+      left: 8px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+
+    .select {
+      height: 35px;
+      padding: 0 26px 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff url('data:image/svg+xml;utf8,<svg fill="%23667085" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 5px center;
+      appearance: none;
+      -webkit-appearance: none;
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .select:focus { border-color: #9eb8f8; }
+
+    /* Chips */
+    .chip-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f2f4f7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .chip {
+      height: 25px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: .12s ease;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* ---------- Pure CSS Trend Visuals & Tables ---------- */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 45% 55%;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title .material-symbols-outlined { color: var(--blue); font-size: 18px; }
+    .card-body { padding: 18px; }
+
+    /* Pure CSS Bar Chart */
+    .bar-chart-container {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 160px;
+      padding-top: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bar-chart-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+    }
+    .bar-group {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 120px;
+    }
+    .bar {
+      width: 12px;
+      border-top-left-radius: 3px;
+      border-top-right-radius: 3px;
+      transition: height .2s ease;
+    }
+    .bar.blue { background: var(--blue); }
+    .bar.green { background: var(--green); }
+    .bar.amber { background: var(--amber); }
+    .bar-label {
+      font-size: 9px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .chart-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 12px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .legend-color { width: 9px; height: 9px; border-radius: 2px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 11px;
+    }
+    th {
+      padding: 8px 10px;
+      background: #fafbfd;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: #fbfcfe; }
+
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .mono { font-family: monospace; font-size: 11px; }
+
+    /* Badges & Status */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge.red { background: var(--red-bg); color: var(--red); }
+    .badge.blue { background: var(--soft-blue); color: var(--blue); }
+    .badge.neutral { background: var(--soft); color: var(--muted); border: 1px solid var(--border); }
+
+    .action-btn {
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: .15s ease;
+    }
+    .action-btn:hover { background: var(--soft-blue); border-color: #c7d7fe; }
+
+    /* Dropdown */
+    .dropdown-menu {
+      position: absolute;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      padding: 4px;
+      min-width: 190px;
+      z-index: 150;
+      display: none;
+    }
+    .dropdown-menu.show { display: block; }
+    .dropdown-item {
+      padding: 6px 10px;
+      font-size: 10px;
+      color: var(--text);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .dropdown-item:hover { background: var(--soft); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      font-size: 11px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 300;
+    }
+    .toast.show { display: flex; animation: toastIn .2s ease; }
+    @keyframes toastIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Empty state */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      display: none;
+    }
+    .empty-state.show { display: block; }
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--soft-blue);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+
+    /* Responsive */
+    @media(max-width: 1200px) {
+      .summary-8 { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .health-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media(max-width: 900px) {
+      :root { --sidebar-width: 0px; }
+      .sidebar {
+        width: 240px;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+      }
+      body.menu-open .sidebar { transform: none; }
+      .app { margin-left: 0; }
+      .header { left: 0; padding: 0 14px; }
+      .mobile-menu { display: grid; }
+      .top-search { display: none; }
+      .profile-copy { display: none; }
+      .main { padding-left: 14px; padding-right: 14px; }
+      .page-head { flex-direction: column; }
+    }
+    @media(max-width: 600px) {
+      .summary-8 { grid-template-columns: 1fr; }
+      .health-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Shared Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-row">
+        <div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>
+        <span>AI Accounting</span>
+      </div>
+      <div class="brand-sub">Bank Transaction Intelligence</div>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="nav-group">
+        <a class="nav-link" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Banking</div>
+        <a class="nav-link" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a>
+        <a class="nav-link" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a>
+        <a class="nav-link" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a>
+        <a class="nav-link" href="transactions.html"><span class="material-symbols-outlined">swap_horiz</span>Transactions</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">AI Classification</div>
+        <a class="nav-link nav-between" href="review-queue.html">
+          <span class="nav-label"><span class="material-symbols-outlined">fact_check</span>Review Queue</span>
+          <span class="nav-badge" id="sidebarQueueBadge">96</span>
+        </a>
+        <a class="nav-link" href="classification-rules.html"><span class="material-symbols-outlined">psychology</span>Classification Rules</a>
+        <a class="nav-link" href="contacts-merchants.html"><span class="material-symbols-outlined">store</span>Contacts / Merchants</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Accounting</div>
+        <a class="nav-link" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Reports</div>
+        <a class="nav-link active" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a>
+        <a class="nav-link" href="audit-log.html"><span class="material-symbols-outlined">history</span>Audit Log</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Management</div>
+        <a class="nav-link" href="companies.html"><span class="material-symbols-outlined">apartment</span>Companies</a>
+        <a class="nav-link" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a>
+        <a class="nav-link" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-title">Integrations</div>
+        <div class="nav-disabled nav-between">
+          <span class="nav-label"><span class="material-symbols-outlined">hub</span>Zoho / External</span>
+          <span class="coming">Coming later</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Shell -->
+  <div class="app">
+    <!-- Shared Top Bar -->
+    <header class="header">
+      <div class="header-left">
+        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+        <div class="header-title">
+          <strong>Import Summary &amp; Reports</strong>
+          <span>Operational Health, Reconciliations &amp; Classification Throughput</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="top-search">
+          <span class="material-symbols-outlined search-icon">search</span>
+          <input id="globalSearch" type="text" placeholder="Search imports, bank, file name...">
+          <span class="kbd">Ctrl K</span>
+        </div>
+
+        <button class="icon-btn" type="button" aria-label="Notifications">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="notify-dot"></span>
+        </button>
+
+        <button class="icon-btn" type="button" aria-label="Help">
+          <span class="material-symbols-outlined">help_outline</span>
+        </button>
+
+        <div class="profile">
+          <div class="profile-copy">
+            <strong>Sue</strong>
+            <span>Operations Lead</span>
+          </div>
+          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <!-- Page Header -->
+      <section class="page-head">
+        <div>
+          <h1>Import Summary</h1>
+          <p>Monitor statement imports, reconciliation health, classification progress, and review workload across connected bank accounts.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" id="exportMenuBtn" type="button">
+            <span class="material-symbols-outlined">download</span>Export Report
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">arrow_drop_down</span>
+          </button>
+          <a href="upload-statement.html" class="btn btn-primary">
+            <span class="material-symbols-outlined">upload_file</span>Upload Statement
+          </a>
+        </div>
+      </section>
+
+      <!-- 8 Compact KPI Cards -->
+      <section class="summary-8" id="kpiGrid">
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Statement Imports</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">receipt_long</span>
+          </div>
+          <div class="kpi-val c-blue">18</div>
+          <div class="kpi-hint">Processed statement cycles</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Transactions Extracted</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">swap_horiz</span>
+          </div>
+          <div class="kpi-val">1,428</div>
+          <div class="kpi-hint">Raw bank statement rows</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Total Money In</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">arrow_downward</span>
+          </div>
+          <div class="kpi-val c-green" style="font-size:16px">LKR 8,420,000.00</div>
+          <div class="kpi-hint">Total credit turnover</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Total Money Out</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--red)">arrow_upward</span>
+          </div>
+          <div class="kpi-val" style="font-size:16px">LKR 7,860,000.00</div>
+          <div class="kpi-hint">Total debit disbursements</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Reconciled Imports</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">verified</span>
+          </div>
+          <div class="kpi-val c-green">16 / 18</div>
+          <div class="kpi-hint">Balanced running checks</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Needs Review</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--amber)">rate_review</span>
+          </div>
+          <div class="kpi-val c-amber">96</div>
+          <div class="kpi-hint">Pending reviewer triage</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Classification Rate</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">auto_awesome</span>
+          </div>
+          <div class="kpi-val c-blue">89.9%</div>
+          <div class="kpi-hint">Resolved without escalation</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">
+            <span>Possible Duplicates</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">content_copy</span>
+          </div>
+          <div class="kpi-val">0</div>
+          <div class="kpi-hint">Zero collision incidents</div>
+        </div>
+      </section>
+
+      <!-- Health Strip with Mini Progress Bars -->
+      <section class="health-strip">
+        <div class="health-metric-item">
+          <div class="health-metric-head">
+            <span>Reconciliation Health</span>
+            <strong style="color:var(--green)">88.9%</strong>
+          </div>
+          <div class="health-progress-bg">
+            <div class="health-progress-bar" style="width:88.9%;background:var(--green)"></div>
+          </div>
+        </div>
+
+        <div class="health-metric-item">
+          <div class="health-metric-head">
+            <span>Classification Health</span>
+            <strong style="color:var(--blue)">89.9%</strong>
+          </div>
+          <div class="health-progress-bg">
+            <div class="health-progress-bar" style="width:89.9%;background:var(--blue)"></div>
+          </div>
+        </div>
+
+        <div class="health-metric-item">
+          <div class="health-metric-head">
+            <span>Review Completion</span>
+            <strong style="color:var(--amber)">76.0%</strong>
+          </div>
+          <div class="health-progress-bg">
+            <div class="health-progress-bar" style="width:76%;background:var(--amber)"></div>
+          </div>
+        </div>
+
+        <div class="health-metric-item">
+          <div class="health-metric-head">
+            <span>Import Success</span>
+            <strong style="color:var(--green)">94.4%</strong>
+          </div>
+          <div class="health-progress-bg">
+            <div class="health-progress-bar" style="width:94.4%;background:var(--green)"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter Bar -->
+      <section class="filter-box">
+        <div class="filter-row">
+          <div class="search-field">
+            <span class="material-symbols-outlined">search</span>
+            <input id="summarySearch" type="text" placeholder="Search import ID, bank, account, file name...">
+          </div>
+
+          <select class="select" id="companyFilter">
+            <option value="Apex Technologies Pvt Ltd">Apex Technologies Pvt Ltd</option>
+            <option value="all">All Companies</option>
+          </select>
+
+          <select class="select" id="bankAccountFilter">
+            <option value="all">All Bank Accounts</option>
+            <option value="Commercial Bank •••• 6580">Commercial Bank •••• 6580</option>
+            <option value="Bank of Ceylon •••• 1092">Bank of Ceylon •••• 1092</option>
+          </select>
+
+          <select class="select" id="dateRangeFilter">
+            <option value="current_month">Current Month (Oct 2026)</option>
+            <option value="prev_month">Previous Month (Sep 2026)</option>
+            <option value="last_3" selected>Last 3 Months</option>
+            <option value="last_6">Last 6 Months</option>
+            <option value="year">Current Year (2026)</option>
+          </select>
+
+          <select class="select" id="importStatusFilter">
+            <option value="all">All Import Statuses</option>
+            <option value="Completed">Completed</option>
+            <option value="Needs Review">Needs Review</option>
+            <option value="Parsing">Parsing</option>
+            <option value="Error">Error</option>
+          </select>
+
+          <select class="select" id="reconciliationFilter">
+            <option value="all">All Reconciliations</option>
+            <option value="Matched">Reconciled (Matched)</option>
+            <option value="Mismatch">Mismatch Error</option>
+          </select>
+
+          <button class="btn btn-secondary" id="resetFiltersBtn" type="button" title="Reset all filters">
+            <span class="material-symbols-outlined">restart_alt</span>Reset Filters
+          </button>
+        </div>
+
+        <div class="chip-row">
+          <div class="chips" id="quickChips">
+            <button class="chip" data-chip="needs_review" type="button">Needs Review</button>
+            <button class="chip" data-chip="reconciled" type="button">Reconciled</button>
+            <button class="chip" data-chip="error" type="button">Reconciliation Error</button>
+            <button class="chip" data-chip="completed" type="button">Completed</button>
+            <button class="chip" data-chip="this_month" type="button">This Month</button>
+            <button class="chip" data-chip="duplicates" type="button">Duplicates</button>
+          </div>
+          <div style="font-size:10px;color:var(--muted)">
+            Reporting Scope: <strong>Apex Technologies Pvt Ltd</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2-Column: Trend Chart & Monthly Cash Flow -->
+      <div class="grid-2">
+        <!-- Pure CSS Trend Bar Chart -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="material-symbols-outlined">bar_chart</span>
+              <span>Import &amp; Transaction Activity (Last 6 Months)</span>
+            </div>
+            <span style="font-size:10px;color:var(--muted)">Monthly Volume</span>
+          </div>
+          <div class="card-body">
+            <div class="bar-chart-container">
+              <div class="bar-chart-col">
+                <div class="bar-group">
+                  <div class="bar blue" style="height:65px" title="May: 210 txns"></div>
+                  <div class="bar green" style="height:35px" title="May: 2 statements"></div>
+                  <div class="bar amber" style="height:15px" title="May: 8 review"></div>
+                </div>
+                <span class="bar-label">May</span>
+              </div>
+
+              <div class="bar-chart-col">
+                <div class="bar-group">
+                  <div class="bar blue" style="height:80px" title="Jun: 260 txns"></div>
+                  <div class="bar green" style="height:45px" title="Jun: 3 statements"></div>
+                  <div class="bar amber" style="height:18px" title="Jun: 10 review"></div>
+                </div>
+                <span class="bar-label">Jun</span>
+              </div>
+
+              <div class="bar-chart-col">
+                <div class="bar-group">
+                  <div class="bar blue" style="height:70px" title="Jul: 230 txns"></div>
+                  <div class="bar green" style="height:45px" title="Jul: 3 statements"></div>
+                  <div class="bar amber" style="height:22px" title="Jul: 14 review"></div>
+                </div>
+                <span class="bar-label">Jul</span>
+              </div>
+
+              <div class="bar-chart-col">
+                <div class="bar-group">
+                  <div class="bar blue" style="height:90px" title="Aug: 290 txns"></div>
+                  <div class="bar green" style="height:45px" title="Aug: 3 statements"></div>
+                  <div class="bar amber" style="height:25px" title="Aug: 16 review"></div>
+                </div>
+                <span class="bar-label">Aug</span>
+              </div>
+
+              <div class="bar-chart-col">
+                <div class="bar-group">
+                  <div class="bar blue" style="height:100px" title="Sep: 320 txns"></div>
+                  <div class="bar green" style="height:45px" title="Sep: 3 statements"></div>
+                  <div class="bar amber" style="height:35px" title="Sep: 24 review"></div>
+                </div>
+                <span class="bar-label">Sep</span>
+              </div>
+
+              <div class="bar-chart-col">
+                <div class="bar-group">
+                  <div class="bar blue" style="height:115px" title="Oct: 428 txns"></div>
+                  <div class="bar green" style="height:45px" title="Oct: 3 statements"></div>
+                  <div class="bar amber" style="height:30px" title="Oct: 21 review"></div>
+                </div>
+                <span class="bar-label">Oct</span>
+              </div>
+            </div>
+
+            <div class="chart-legend">
+              <div class="legend-item"><span class="legend-color" style="background:var(--blue)"></span>Transactions</div>
+              <div class="legend-item"><span class="legend-color" style="background:var(--green)"></span>Statements</div>
+              <div class="legend-item"><span class="legend-color" style="background:var(--amber)"></span>Review Items</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cash Flow Summary Table -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="material-symbols-outlined">payments</span>
+              <span>Monthly Cash Movement</span>
+            </div>
+            <span style="font-size:10px;color:var(--muted)">Turnover Summary</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Month</th>
+                  <th class="center">Imports</th>
+                  <th class="right">Txns</th>
+                  <th class="right">Money In</th>
+                  <th class="right">Money Out</th>
+                  <th class="right">Net Movement</th>
+                  <th class="center">Reconciled</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight:700">October 2026</td>
+                  <td class="center mono">3</td>
+                  <td class="right mono">428</td>
+                  <td class="right mono" style="color:var(--green)">LKR 3,420,000</td>
+                  <td class="right mono">LKR 2,860,000</td>
+                  <td class="right mono" style="color:var(--green);font-weight:700">+LKR 560,000</td>
+                  <td class="center"><span class="badge green">3/3</span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:700">September 2026</td>
+                  <td class="center mono">3</td>
+                  <td class="right mono">320</td>
+                  <td class="right mono" style="color:var(--green)">LKR 2,610,000</td>
+                  <td class="right mono">LKR 2,490,000</td>
+                  <td class="right mono" style="color:var(--green);font-weight:700">+LKR 120,000</td>
+                  <td class="center"><span class="badge green">3/3</span></td>
+                </tr>
+                <tr>
+                  <td style="font-weight:700">August 2026</td>
+                  <td class="center mono">3</td>
+                  <td class="right mono">290</td>
+                  <td class="right mono" style="color:var(--green)">LKR 2,390,000</td>
+                  <td class="right mono">LKR 2,510,000</td>
+                  <td class="right mono" style="color:var(--red);font-weight:700">-LKR 120,000</td>
+                  <td class="center"><span class="badge amber">2/3</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bank Account Import Health -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="material-symbols-outlined">account_balance</span>
+            <span>Bank Account Import Health</span>
+          </div>
+          <span style="font-size:10px;color:var(--muted)">Operational Status per Account</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bank Account</th>
+                <th>Last Import</th>
+                <th class="center">Statements</th>
+                <th class="right">Transactions</th>
+                <th class="right">Money In</th>
+                <th class="right">Money Out</th>
+                <th class="center">Reconciled</th>
+                <th class="center">Needs Review</th>
+                <th class="center">Classification Rate</th>
+                <th>Status</th>
+                <th class="center">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>
+                  <strong style="display:block">Commercial Bank •••• 6580</strong>
+                  <span style="font-size:9px;color:var(--muted)">Corporate Current Account</span>
+                </td>
+                <td style="color:var(--muted);font-size:10px">05 Oct 2026</td>
+                <td class="center mono">6</td>
+                <td class="right mono">642</td>
+                <td class="right mono" style="color:var(--green)">LKR 4,912,400.00</td>
+                <td class="right mono">LKR 4,210,180.00</td>
+                <td class="center"><span class="badge green">6/6</span></td>
+                <td class="center mono" style="font-weight:700;color:var(--amber)">12</td>
+                <td class="center" style="font-weight:700;color:var(--blue)">95.2%</td>
+                <td><span class="badge green">Healthy</span></td>
+                <td class="center">
+                  <a href="bank-accounts.html" class="action-btn">View Account</a>
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <strong style="display:block">Bank of Ceylon •••• 1092</strong>
+                  <span style="font-size:9px;color:var(--muted)">Operating Current Account</span>
+                </td>
+                <td style="color:var(--muted);font-size:10px">02 Oct 2026</td>
+                <td class="center mono">6</td>
+                <td class="right mono">486</td>
+                <td class="right mono" style="color:var(--green)">LKR 3,507,600.00</td>
+                <td class="right mono">LKR 3,649,820.00</td>
+                <td class="center"><span class="badge green">5/6</span></td>
+                <td class="center mono" style="font-weight:700;color:var(--amber)">18</td>
+                <td class="center" style="font-weight:700;color:var(--blue)">91.4%</td>
+                <td><span class="badge green">Healthy</span></td>
+                <td class="center">
+                  <a href="bank-accounts.html" class="action-btn">View Account</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Detailed Statement Imports Table -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="material-symbols-outlined">table_view</span>
+            <span>Statement Import Performance Log</span>
+          </div>
+          <span style="font-size:10px;color:var(--muted)">18 total imports logged</span>
+        </div>
+        <div class="table-wrap">
+          <table id="importsTable">
+            <thead>
+              <tr>
+                <th>Import ID</th>
+                <th>Statement Period</th>
+                <th>Bank Account</th>
+                <th>File Name</th>
+                <th class="right">Txns</th>
+                <th class="right">Money In</th>
+                <th class="right">Money Out</th>
+                <th class="right">Opening</th>
+                <th class="right">Closing</th>
+                <th class="center">Reconciliation</th>
+                <th class="center">Classification</th>
+                <th class="center">Review</th>
+                <th class="center">Duplicates</th>
+                <th>Status</th>
+                <th>Imported At</th>
+                <th class="center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="importsTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon"><span class="material-symbols-outlined">receipt_long</span></div>
+          <h3>No statement imports found</h3>
+          <p>No imports matched your filter criteria.</p>
+          <a href="upload-statement.html" class="btn btn-primary" style="margin-top:8px">Upload Statement</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Export Dropdown Menu -->
+  <div class="dropdown-menu" id="exportDropdown">
+    <div class="dropdown-item" id="exportSummaryCSV"><span class="material-symbols-outlined">table_chart</span>Export Summary CSV</div>
+    <div class="dropdown-item" id="exportDetailCSV"><span class="material-symbols-outlined">receipt_long</span>Export Import Detail CSV</div>
+    <div class="dropdown-item" id="exportReconReport"><span class="material-symbols-outlined">verified</span>Export Reconciliation Report</div>
+    <div class="dropdown-item" id="exportReviewSummary"><span class="material-symbols-outlined">rate_review</span>Export Review Summary</div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toastNotification">
+    <span class="material-symbols-outlined" style="font-size:16px;color:#a6f4c5">check_circle</span>
+    <span id="toastMessage">Report exported successfully</span>
+  </div>
+
+  <script>
+    // Realistic Import Performance Dataset
+    const importsData = [
+      {
+        id: 45,
+        period: "October 2026",
+        account: "Commercial Bank •••• 6580",
+        file: "Commercial_Bank_Oct_2026.pdf",
+        txnCount: 42,
+        moneyIn: 761583.35,
+        moneyOut: 997627.00,
+        opening: 463214.35,
+        closing: 227170.70,
+        reconciliation: "Matched",
+        classRate: "71.4%",
+        reviewCount: 12,
+        duplicates: 0,
+        status: "Needs Review",
+        importedAt: "05 Oct 2026 10:30"
+      },
+      {
+        id: 44,
+        period: "September 2026",
+        account: "Commercial Bank •••• 6580",
+        file: "Commercial_Bank_Sep_2026.pdf",
+        txnCount: 68,
+        moneyIn: 1120400.00,
+        moneyOut: 980150.00,
+        opening: 322964.35,
+        closing: 463214.35,
+        reconciliation: "Matched",
+        classRate: "97.1%",
+        reviewCount: 2,
+        duplicates: 0,
+        status: "Completed",
+        importedAt: "01 Oct 2026 09:15"
+      },
+      {
+        id: 43,
+        period: "September 2026",
+        account: "Bank of Ceylon •••• 1092",
+        file: "BOC_Sep_2026.xlsx",
+        txnCount: 54,
+        moneyIn: 840200.00,
+        moneyOut: 910400.00,
+        opening: 510000.00,
+        closing: 439800.00,
+        reconciliation: "Matched",
+        classRate: "94.4%",
+        reviewCount: 3,
+        duplicates: 0,
+        status: "Completed",
+        importedAt: "28 Sep 2026 14:20"
+      },
+      {
+        id: 42,
+        period: "August 2026",
+        account: "Commercial Bank •••• 6580",
+        file: "Commercial_Bank_Aug_2026.pdf",
+        txnCount: 72,
+        moneyIn: 980500.00,
+        moneyOut: 1040200.00,
+        opening: 382664.35,
+        closing: 322964.35,
+        reconciliation: "Matched",
+        classRate: "98.6%",
+        reviewCount: 1,
+        duplicates: 0,
+        status: "Completed",
+        importedAt: "01 Sep 2026 11:00"
+      },
+      {
+        id: 41,
+        period: "August 2026",
+        account: "Bank of Ceylon •••• 1092",
+        file: "BOC_Aug_2026.xlsx",
+        txnCount: 48,
+        moneyIn: 750000.00,
+        moneyOut: 730000.00,
+        opening: 490000.00,
+        closing: 510000.00,
+        reconciliation: "Matched",
+        classRate: "100%",
+        reviewCount: 0,
+        duplicates: 0,
+        status: "Completed",
+        importedAt: "25 Aug 2026 16:40"
+      }
+    ];
+
+    let currentChip = null;
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    function formatLKR(val) {
+      return 'LKR ' + val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getFilteredImports() {
+      const query = document.getElementById('summarySearch').value.toLowerCase().trim();
+      const bank = document.getElementById('bankAccountFilter').value;
+      const status = document.getElementById('importStatusFilter').value;
+      const recon = document.getElementById('reconciliationFilter').value;
+
+      return importsData.filter(i => {
+        if (query) {
+          const match = 
+            i.id.toString().includes(query) ||
+            i.period.toLowerCase().includes(query) ||
+            i.account.toLowerCase().includes(query) ||
+            i.file.toLowerCase().includes(query);
+          if (!match) return false;
+        }
+
+        if (bank !== 'all' && i.account !== bank) return false;
+        if (status !== 'all' && i.status !== status) return false;
+        if (recon !== 'all' && i.reconciliation !== recon) return false;
+
+        if (currentChip === 'needs_review' && i.status !== 'Needs Review') return false;
+        if (currentChip === 'reconciled' && i.reconciliation !== 'Matched') return false;
+        if (currentChip === 'completed' && i.status !== 'Completed') return false;
+        if (currentChip === 'this_month' && !i.period.includes('October 2026')) return false;
+
+        return true;
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('importsTableBody');
+      const empty = document.getElementById('emptyState');
+      const filtered = getFilteredImports();
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        document.getElementById('importsTable').style.display = 'none';
+        empty.classList.add('show');
+        return;
+      }
+
+      document.getElementById('importsTable').style.display = 'table';
+      empty.classList.remove('show');
+
+      filtered.forEach(i => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="mono" style="font-weight:700">
+            <a href="import-summary-detail.html?id=${i.id}" style="color:var(--blue)">#${i.id}</a>
+          </td>
+          <td style="font-weight:600">${i.period}</td>
+          <td>${i.account}</td>
+          <td style="font-family:monospace;font-size:10px">${i.file}</td>
+          <td class="right mono" style="font-weight:700">${i.txnCount}</td>
+          <td class="right mono" style="color:var(--green)">${formatLKR(i.moneyIn)}</td>
+          <td class="right mono" style="color:var(--text)">${formatLKR(i.moneyOut)}</td>
+          <td class="right mono" style="color:var(--muted)">${formatLKR(i.opening)}</td>
+          <td class="right mono" style="color:var(--text);font-weight:600">${formatLKR(i.closing)}</td>
+          <td class="center">
+            <span class="badge green">&bull; ${i.reconciliation}</span>
+          </td>
+          <td class="center mono" style="font-weight:700;color:var(--blue)">${i.classRate}</td>
+          <td class="center mono" style="font-weight:700;color:${i.reviewCount > 0 ? 'var(--amber)' : 'var(--muted)'}">
+            ${i.reviewCount}
+          </td>
+          <td class="center mono">${i.duplicates}</td>
+          <td>
+            <span class="badge ${i.status === 'Completed' ? 'green' : 'amber'}">${i.status}</span>
+          </td>
+          <td style="color:var(--muted);font-size:10px">${i.importedAt}</td>
+          <td class="center">
+            <a href="import-summary-detail.html?id=${i.id}" class="action-btn">
+              <span>View</span>
+            </a>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function setupEventListeners() {
+      // Mobile menu
+      const menuBtn = document.getElementById('menuBtn');
+      if (menuBtn) {
+        menuBtn.addEventListener('click', () => {
+          document.body.classList.toggle('menu-open');
+        });
+      }
+
+      // Search & Filters
+      ['summarySearch', 'bankAccountFilter', 'importStatusFilter', 'reconciliationFilter', 'companyFilter'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderTable);
+      });
+
+      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+        document.getElementById('summarySearch').value = '';
+        document.getElementById('bankAccountFilter').value = 'all';
+        document.getElementById('importStatusFilter').value = 'all';
+        document.getElementById('reconciliationFilter').value = 'all';
+        currentChip = null;
+        document.querySelectorAll('#quickChips .chip').forEach(b => b.classList.remove('active'));
+        renderTable();
+        showToast('Filters reset');
+      });
+
+      // Quick Chips
+      const chipButtons = document.querySelectorAll('#quickChips .chip');
+      chipButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const chipType = btn.getAttribute('data-chip');
+          if (currentChip === chipType) {
+            currentChip = null;
+            btn.classList.remove('active');
+          } else {
+            chipButtons.forEach(b => b.classList.remove('active'));
+            currentChip = chipType;
+            btn.classList.add('active');
+          }
+          renderTable();
+        });
+      });
+
+      // Export Menu
+      const exportMenuBtn = document.getElementById('exportMenuBtn');
+      const exportDropdown = document.getElementById('exportDropdown');
+
+      exportMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const rect = exportMenuBtn.getBoundingClientRect();
+        exportDropdown.style.top = `${rect.bottom + window.scrollY + 4}px`;
+        exportDropdown.style.left = `${Math.min(rect.left + window.scrollX - 40, window.innerWidth - 210)}px`;
+        exportDropdown.classList.toggle('show');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#exportDropdown') && !e.target.closest('#exportMenuBtn')) {
+          exportDropdown.classList.remove('show');
+        }
+      });
+
+      // CSV Export Handlers
+      document.getElementById('exportSummaryCSV').addEventListener('click', () => {
+        exportDropdown.classList.remove('show');
+        downloadCSV('import_summary_oct_2026.csv', 'Import ID,Period,Bank Account,Transactions,Money In,Money Out,Reconciliation,Status\n45,Oct 2026,Commercial Bank 6580,42,761583.35,997627.00,Matched,Needs Review\n44,Sep 2026,Commercial Bank 6580,68,1120400.00,980150.00,Matched,Completed');
+        showToast('Import Summary CSV exported');
+      });
+
+      document.getElementById('exportDetailCSV').addEventListener('click', () => {
+        exportDropdown.classList.remove('show');
+        downloadCSV('import_details.csv', 'Import ID,Period,File,Transactions,Status\n45,Oct 2026,Commercial_Bank_Oct_2026.pdf,42,Needs Review');
+        showToast('Import Detail CSV exported');
+      });
+
+      document.getElementById('exportReconReport').addEventListener('click', () => {
+        exportDropdown.classList.remove('show');
+        showToast('Reconciliation Health Report exported');
+      });
+
+      document.getElementById('exportReviewSummary').addEventListener('click', () => {
+        exportDropdown.classList.remove('show');
+        showToast('Review Queue Summary exported');
+      });
+
+      // Global search & shortcuts
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          const gs = document.getElementById('globalSearch');
+          if (gs) gs.focus();
+        }
+      });
+      const globalSearch = document.getElementById('globalSearch');
+      if (globalSearch) {
+        globalSearch.addEventListener('input', (e) => {
+          document.getElementById('summarySearch').value = e.target.value;
+          renderTable();
+        });
+      }
+    }
+
+    function downloadCSV(filename, text) {
+      const blob = new Blob([text], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    renderTable();
+    setupEventListeners();
+  </script>
+</body>
+</html>
