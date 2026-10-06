@@ -7,18 +7,30 @@
  * - GET /api/v1/transactions?statement_import_id={id}&page=...
  */
 
-document.addEventListener("DOMContentLoaded", async () => {
+console.log("DETAIL_PAGE_BUILD: 2026-10-06-FIX-01");
+console.log("[StatementImportDetail] script loaded", window.location.href);
+
+(function () {
+  "use strict";
+
+  // Configuration
+  const BASE_URL = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "http://127.0.0.1:8000/api/v1";
+
+  // Query Parameter (Requirement 1)
   const params = new URLSearchParams(window.location.search);
   const importId = params.get("id");
 
   // DOM Elements - Shell & State
+  const pageState = document.getElementById("pageState");
+  const statementContent = document.getElementById("statementContent");
   const loadingState = document.getElementById("loadingState");
   const errorState = document.getElementById("errorState");
+  const errorHeading = document.getElementById("errorHeading");
   const errorMessage = document.getElementById("errorMessage");
   const retryBtn = document.getElementById("retryBtn");
   const mainContentArea = document.getElementById("mainContentArea");
 
-  // Header & Metadata
+  // Header & Context
   const headerImportTitle = document.getElementById("headerImportTitle");
   const breadcrumbPeriod = document.getElementById("breadcrumbPeriod");
   const batchPillText = document.getElementById("batchPillText");
@@ -46,7 +58,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const attentionBadge = document.getElementById("attentionBadge");
   const attentionCopy = document.getElementById("attentionCopy");
 
-  // Metrics (Top Summary)
+  // Top Summary Metrics
   const metricTotalExtracted = document.getElementById("metricTotalExtracted");
   const metricImportStatus = document.getElementById("metricImportStatus");
   const metricTotalCredits = document.getElementById("metricTotalCredits");
@@ -58,10 +70,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   const metricNeedsConfirmation = document.getElementById("metricNeedsConfirmation");
   const metricNeedsConfirmationPct = document.getElementById("metricNeedsConfirmationPct");
   const metricDuplicates = document.getElementById("metricDuplicates");
-  const metricDuplicatesIcon = document.getElementById("metricDuplicatesIcon");
   const metricDuplicatesSub = document.getElementById("metricDuplicatesSub");
 
-  // Statement Information Card
+  // Information & Reconciliation Cards
   const infoHash = document.getElementById("infoHash");
   const infoBank = document.getElementById("infoBank");
   const infoAccount = document.getElementById("infoAccount");
@@ -70,7 +81,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const infoCoa = document.getElementById("infoCoa");
   const infoUploadedBy = document.getElementById("infoUploadedBy");
 
-  // Reconciliation Card
   const reconStatusBadge = document.getElementById("reconStatusBadge");
   const reconDesc = document.getElementById("reconDesc");
   const eqOpening = document.getElementById("eqOpening");
@@ -117,15 +127,16 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Overflow Menu
   const overflowTrigger = document.getElementById("overflowTrigger");
   const overflowMenu = document.getElementById("overflowMenu");
+  const menuBtn = document.getElementById("menuBtn");
 
   // State
   let currentDetail = null;
   let activeStatusFilter = "all";
   let currentPage = 1;
-  let pageSize = 25;
+  const pageSize = 25;
   let searchTimeout = null;
 
-  // Safe Render Helpers (Requirement 4)
+  // Safe Rendering Helpers (Requirement 4 & 9)
   function displayValue(value, fallback = "—") {
     if (value === null || value === undefined || value === "") {
       return fallback;
@@ -153,7 +164,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       }).format(numeric);
-    } catch {
+    } catch (_) {
       return `${currency} ${numeric.toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
@@ -161,7 +172,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  // Friendly status formatter (Requirement 14)
   function formatStatus(status) {
     const map = {
       "NEW": "New",
@@ -184,7 +194,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     return "tag extracted";
   }
 
-  // Safe confidence formatter (Requirement 15)
   function formatConfidenceHtml(confidence) {
     if (confidence === null || confidence === undefined || confidence === "") {
       return "—";
@@ -202,84 +211,238 @@ document.addEventListener("DOMContentLoaded", async () => {
     `;
   }
 
-  // Check URL ID parameter (Requirement 19)
-  if (!importId) {
-    if (loadingState) loadingState.style.display = "none";
-    if (errorState) {
-      errorState.style.display = "flex";
-      if (errorMessage) errorMessage.textContent = "Statement Import ID is missing in the URL (?id=...). Please navigate from Statement Imports.";
+  // Loading, Error & Content UI Handlers (Step 7)
+  function showLoading() {
+    if (pageState) pageState.style.display = "block";
+    if (loadingState) loadingState.style.display = "flex";
+    if (errorState) errorState.style.display = "none";
+    if (statementContent) {
+      statementContent.hidden = true;
+      statementContent.style.display = "none";
     }
-    return;
+    if (mainContentArea) mainContentArea.style.display = "none";
   }
 
-  // Setup static links with dynamic ID
-  const queueUrl = `review-queue.html?statement_import_id=${importId}`;
-  if (reviewBatchBtn) reviewBatchBtn.href = queueUrl;
-  if (reviewAttentionBtn) reviewAttentionBtn.href = queueUrl;
-  if (bottomReviewBtn) bottomReviewBtn.href = queueUrl;
+  function showError(message, heading = "Unable to load statement import") {
+    if (loadingState) loadingState.style.display = "none";
+    if (pageState) pageState.style.display = "block";
+    if (errorHeading) errorHeading.textContent = heading;
+    if (errorMessage) errorMessage.textContent = message;
+    if (errorState) errorState.style.display = "flex";
+    if (statementContent) {
+      statementContent.hidden = true;
+      statementContent.style.display = "none";
+    }
+    if (mainContentArea) mainContentArea.style.display = "none";
+  }
 
-  if (viewOriginalFileBtn) {
-    viewOriginalFileBtn.addEventListener("click", () => {
-      window.open(`${API_BASE_URL}/statement-imports/${importId}/file`, "_blank");
+  function showContent() {
+    if (pageState) pageState.style.display = "none";
+    if (loadingState) loadingState.style.display = "none";
+    if (errorState) errorState.style.display = "none";
+    if (statementContent) {
+      statementContent.hidden = false;
+      statementContent.style.display = "block";
+    }
+    if (mainContentArea) mainContentArea.style.display = "block";
+  }
+
+  function renderLoadError(message, heading = "Unable to load statement import") {
+    showError(message, heading);
+  }
+
+  // Network Fetch with Timeout (Step 10)
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const response = await fetch(url, {
+        ...options,
+        signal: controller.signal,
+      });
+      return response;
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  // Setup Static Event Listeners
+  function initEvents() {
+    if (retryBtn) {
+      retryBtn.addEventListener("click", () => {
+        loadStatementImport();
+      });
+    }
+
+    if (viewOriginalFileBtn) {
+      viewOriginalFileBtn.addEventListener("click", () => {
+        window.open(`${BASE_URL}/statement-imports/${encodeURIComponent(importId)}/file`, "_blank");
+      });
+    }
+
+    if (downloadOriginalFileBtn) {
+      downloadOriginalFileBtn.addEventListener("click", () => {
+        window.location.href = `${BASE_URL}/statement-imports/${encodeURIComponent(importId)}/file?download=true`;
+      });
+    }
+
+    if (exportCsvBtn) {
+      exportCsvBtn.addEventListener("click", () => {
+        window.location.href = `${BASE_URL}/statement-imports/${encodeURIComponent(importId)}/transactions/export`;
+      });
+    }
+
+    if (auditHashBtn) {
+      auditHashBtn.addEventListener("click", () => {
+        if (currentDetail?.file_hash) {
+          alert(`Audit SHA-256 Fingerprint:\n${currentDetail.file_hash}`);
+        } else {
+          alert("No cryptographic hash recorded for this import.");
+        }
+      });
+    }
+
+    if (overflowTrigger && overflowMenu) {
+      overflowTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        overflowMenu.classList.toggle("open");
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!overflowMenu.contains(e.target) && !overflowTrigger.contains(e.target)) {
+          overflowMenu.classList.remove("open");
+        }
+      });
+    }
+
+    if (menuBtn) {
+      menuBtn.addEventListener("click", () => {
+        document.body.classList.toggle("menu-open");
+      });
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeStatusFilter = btn.dataset.filter;
+        filterButtons.forEach((b) => b.classList.toggle("active", b === btn));
+        currentPage = 1;
+        loadTransactions();
+      });
     });
+
+    if (searchInput) {
+      searchInput.addEventListener("input", () => {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+          currentPage = 1;
+          loadTransactions();
+        }, 300);
+      });
+    }
+
+    if (directionFilter) {
+      directionFilter.addEventListener("change", () => {
+        currentPage = 1;
+        loadTransactions();
+      });
+    }
   }
 
-  if (downloadOriginalFileBtn) {
-    downloadOriginalFileBtn.addEventListener("click", () => {
-      window.location.href = `${API_BASE_URL}/statement-imports/${importId}/file?download=true`;
-    });
-  }
+  // Main Loader (Requirements 2, 3, 4, 6, 7, 8, 10, 11)
+  async function loadStatementImport() {
+    // 1. Validate Query Parameter
+    if (!importId) {
+      console.warn("[StatementImportDetail] Statement import ID is missing from URL parameters.");
+      showError("Statement import ID is missing in the URL query parameter (?id=...).", "Missing Parameter");
+      return;
+    }
 
-  if (exportCsvBtn) {
-    exportCsvBtn.addEventListener("click", () => {
-      window.location.href = `${API_BASE_URL}/statement-imports/${importId}/transactions/export`;
-    });
-  }
+    const apiUrl = `${BASE_URL}/statement-imports/${encodeURIComponent(importId)}/detail`;
 
-  if (auditHashBtn) {
-    auditHashBtn.addEventListener("click", () => {
-      if (currentDetail?.file_hash) {
-        alert(`Audit SHA-256 Fingerprint:\n${currentDetail.file_hash}`);
+    // Debug logging during development
+    console.log("[StatementImportDetail] requesting:", apiUrl);
+    console.log("Loading import:", importId);
+    console.log("API URL:", apiUrl);
+
+    showLoading();
+
+    try {
+      const response = await fetchWithTimeout(apiUrl, {
+        headers: { "Accept": "application/json" },
+      }, 15000);
+
+      console.log("[StatementImportDetail] response status:", response.status);
+      console.log("Status:", response.status);
+
+      if (!response.ok) {
+        if (response.status === 404) {
+          showError(`Statement import #${importId} was not found.`, "Import Not Found (404)");
+          return;
+        }
+
+        if (response.status >= 500) {
+          showError("The server could not load this statement import.", "Server Error (500)");
+          return;
+        }
+
+        let message = `Request failed (${response.status})`;
+        try {
+          const errorData = await response.json();
+          message = errorData.detail || errorData.message || message;
+        } catch (_) {}
+
+        throw new Error(message);
+      }
+
+      const data = await response.json();
+      console.log("[StatementImportDetail] data received:", data);
+      console.log("Import response:", data);
+
+      currentDetail = data;
+
+      // Render the primary statement detail immediately
+      renderStatementImport(data);
+
+      // Unhide content and switch from loading state
+      showContent();
+
+      // Step 11: Decouple secondary background loads so they don't block the page
+      Promise.allSettled([
+        loadTransactions()
+      ]).then((results) => {
+        results.forEach((res) => {
+          if (res.status === "rejected") {
+            console.warn("[StatementImportDetail] Secondary background load failed:", res.reason);
+          }
+        });
+      });
+
+    } catch (error) {
+      console.error("[StatementImportDetail] Statement import load failed:", error);
+
+      if (error.name === "AbortError") {
+        showError("The server took too long to respond. Please check that the backend is running.", "Request Timeout");
       } else {
-        alert("No cryptographic hash recorded for this import.");
+        showError(error.message || "Unable to communicate with the server.");
       }
-    });
+    }
   }
 
-  if (retryBtn) {
-    retryBtn.addEventListener("click", () => {
-      loadAll();
-    });
-  }
-
-  // Overflow menu toggle
-  if (overflowTrigger && overflowMenu) {
-    overflowTrigger.addEventListener("click", (e) => {
-      e.stopPropagation();
-      overflowMenu.classList.toggle("open");
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!overflowMenu.contains(e.target) && !overflowTrigger.contains(e.target)) {
-        overflowMenu.classList.remove("open");
-      }
-    });
-  }
-
-  // Load Main Detail
-  async function loadDetail() {
-    currentDetail = await apiGet(`/statement-imports/${importId}/detail`);
-    renderDetail(currentDetail);
-  }
-
-  function renderDetail(data) {
-    const imp = data.import;
-    const bank = data.bank_account;
-    const coa = data.chart_account;
-    const summ = data.summary;
-    const recon = data.reconciliation;
-    const conf = data.classification;
+  // Render Statement Detail Data (Requirements 8 & 9)
+  function renderStatementImport(data) {
+    const imp = data.import ?? data.data?.import ?? data;
+    const bank = data.bank_account ?? data.data?.bank_account ?? {};
+    const coa = data.chart_account ?? data.data?.chart_account ?? null;
+    const summ = data.summary ?? data.data?.summary ?? {};
+    const recon = data.reconciliation ?? data.data?.reconciliation ?? {};
+    const conf = data.classification ?? data.data?.classification ?? {};
     const currency = bank?.currency || "LKR";
+
+    // Setup Review Queue Links with current Import ID
+    const queueUrl = `review-queue.html?statement_import_id=${encodeURIComponent(importId)}`;
+    if (reviewBatchBtn) reviewBatchBtn.href = queueUrl;
+    if (reviewAttentionBtn) reviewAttentionBtn.href = queueUrl;
+    if (bottomReviewBtn) bottomReviewBtn.href = queueUrl;
 
     // Header & Context
     const periodLabel = imp.statement_start_date
@@ -291,7 +454,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (batchPillText) batchPillText.textContent = `Batch #${imp.id} · ${formatStatus(imp.import_status)}`;
     if (statementTitle) statementTitle.textContent = imp.period_title || `${periodLabel} Statement`;
 
-    // Days calculation
+    // Day count calculation
     if (imp.statement_start_date && imp.statement_end_date) {
       const s = new Date(imp.statement_start_date);
       const e = new Date(imp.statement_end_date);
@@ -317,7 +480,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (metaFile) metaFile.textContent = `${displayValue(imp.file_name)}${fileSizeStr}`;
 
     // Update Action Button texts
-    const reviewCount = summ.needs_review || 0;
+    const reviewCount = Number(summ.needs_review ?? 0);
     if (reviewBatchBtnText) {
       reviewBatchBtnText.textContent = reviewCount > 0 ? `Review Queue (${reviewCount})` : "Review Queue";
     }
@@ -325,12 +488,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       bottomReviewBtnText.textContent = reviewCount > 0 ? `Review Remaining ${reviewCount} Items` : "Open Review Queue";
     }
 
-    // Attention Section (Requirement 9)
+    // Attention Section
     if (reviewCount > 0) {
       if (attentionSection) attentionSection.style.display = "flex";
       if (attentionBadge) attentionBadge.textContent = `${reviewCount} Queue Items`;
       if (attentionCopy) {
-        attentionCopy.innerHTML = `<strong>${summ.auto_classified} of ${summ.total_transactions}</strong> transactions classified automatically (${summ.classification_rate}%). ${reviewCount} items require human review in this import before final accounting actions.`;
+        attentionCopy.innerHTML = `<strong>${summ.auto_classified ?? 0} of ${summ.total_transactions ?? 0}</strong> transactions classified automatically (${summ.classification_rate ?? 0}%). ${reviewCount} items require human review in this import before final accounting actions.`;
       }
       if (dockReadinessText) {
         dockReadinessText.innerHTML = `<strong>Batch Readiness:</strong> ${reviewCount} transactions pending triage in this import before journal posting.`;
@@ -342,24 +505,26 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
 
-    // Metrics Cards (Requirements 8, 9, 17)
-    if (metricTotalExtracted) metricTotalExtracted.textContent = summ.total_transactions;
+    // Metrics Cards
+    if (metricTotalExtracted) metricTotalExtracted.textContent = displayValue(summ.total_transactions, "0");
     if (metricImportStatus) metricImportStatus.textContent = `Status: ${formatStatus(imp.import_status)}`;
     if (metricTotalCredits) metricTotalCredits.textContent = `+${formatMoney(recon.total_credit, currency)}`;
-    if (metricCreditsCount) metricCreditsCount.textContent = `${summ.credit_count || 0} incoming entries`;
+    if (metricCreditsCount) metricCreditsCount.textContent = `${summ.credit_count ?? 0} incoming entries`;
     if (metricTotalDebits) metricTotalDebits.textContent = `-${formatMoney(recon.total_debit, currency)}`;
-    if (metricDebitsCount) metricDebitsCount.textContent = `${summ.debit_count || 0} outgoing entries`;
-    if (metricAutoClassified) metricAutoClassified.textContent = summ.auto_classified;
-    if (metricAutoClassifiedPct) metricAutoClassifiedPct.textContent = `${summ.classification_rate}%`;
-    if (metricNeedsConfirmation) metricNeedsConfirmation.textContent = reviewCount;
-    const reviewPct = summ.total_transactions > 0 ? ((reviewCount / summ.total_transactions) * 100).toFixed(1) : "0.0";
+    if (metricDebitsCount) metricDebitsCount.textContent = `${summ.debit_count ?? 0} outgoing entries`;
+    if (metricAutoClassified) metricAutoClassified.textContent = displayValue(summ.auto_classified, "0");
+    if (metricAutoClassifiedPct) metricAutoClassifiedPct.textContent = `${summ.classification_rate ?? 0}%`;
+    if (metricNeedsConfirmation) metricNeedsConfirmation.textContent = displayValue(reviewCount, "0");
+    const reviewPct = (summ.total_transactions && Number(summ.total_transactions) > 0)
+      ? ((reviewCount / Number(summ.total_transactions)) * 100).toFixed(1)
+      : "0.0";
     if (metricNeedsConfirmationPct) metricNeedsConfirmationPct.textContent = `${reviewPct}%`;
-    if (metricDuplicates) metricDuplicates.textContent = summ.possible_duplicates ?? 0;
+    if (metricDuplicates) metricDuplicates.textContent = displayValue(summ.possible_duplicates, "0");
     if (metricDuplicatesSub) {
       if (recon.is_reconciled) {
         metricDuplicatesSub.textContent = "Balance fully reconciled";
       } else {
-        metricDuplicatesSub.textContent = `Variance: ${recon.difference} ${currency}`;
+        metricDuplicatesSub.textContent = `Variance: ${displayValue(recon.difference, "0.00")} ${currency}`;
       }
     }
 
@@ -405,41 +570,42 @@ document.addEventListener("DOMContentLoaded", async () => {
         reconStatusBadge.className = "recon-status";
         reconStatusBadge.style.background = "var(--red-bg)";
         reconStatusBadge.style.color = "var(--red)";
-        reconStatusBadge.innerHTML = `<span class="dot" style="background:var(--red)"></span>Discrepancy: ${recon.difference} ${currency}`;
+        reconStatusBadge.innerHTML = `<span class="dot" style="background:var(--red)"></span>Discrepancy: ${displayValue(recon.difference, "0.00")} ${currency}`;
       }
       if (reconDesc) {
-        reconDesc.textContent = `Reconciliation variance detected! Difference: ${recon.difference} ${currency}.`;
+        reconDesc.textContent = `Reconciliation variance detected! Difference: ${displayValue(recon.difference, "0.00")} ${currency}.`;
       }
     }
 
-    if (eqOpening) eqOpening.textContent = formatMoney(recon.opening_balance || 0, currency);
-    if (eqOpeningDate) eqOpeningDate.textContent = imp.statement_start_date || "Start Date";
+    if (eqOpening) eqOpening.textContent = formatMoney(recon.opening_balance ?? 0, currency);
+    if (eqOpeningDate) eqOpeningDate.textContent = displayValue(imp.statement_start_date, "Start Date");
     if (eqCredits) eqCredits.textContent = `+${formatMoney(recon.total_credit, currency)}`;
-    if (eqCreditsSub) eqCreditsSub.textContent = `${summ.credit_count || 0} Transactions`;
+    if (eqCreditsSub) eqCreditsSub.textContent = `${summ.credit_count ?? 0} Transactions`;
     if (eqDebits) eqDebits.textContent = `-${formatMoney(recon.total_debit, currency)}`;
-    if (eqDebitsSub) eqDebitsSub.textContent = `${summ.debit_count || 0} Transactions`;
-    if (eqCalculated) eqCalculated.textContent = formatMoney(recon.statement_closing_balance || recon.calculated_closing_balance, currency);
-    if (eqDifference) eqDifference.textContent = `Variance: ${recon.difference} ${currency}`;
+    if (eqDebitsSub) eqDebitsSub.textContent = `${summ.debit_count ?? 0} Transactions`;
+    if (eqCalculated) eqCalculated.textContent = formatMoney(recon.statement_closing_balance ?? recon.calculated_closing_balance, currency);
+    if (eqDifference) eqDifference.textContent = `Variance: ${displayValue(recon.difference, "0.00")} ${currency}`;
 
-    if (integrityMatched) integrityMatched.textContent = `${recon.running_balance_rows_matched} of ${recon.running_balance_rows_checked}`;
+    if (integrityMatched) integrityMatched.textContent = `${recon.running_balance_rows_matched ?? 0} of ${recon.running_balance_rows_checked ?? 0}`;
     if (integrityGapText) {
       integrityGapText.textContent = recon.running_balance_rows_matched === recon.running_balance_rows_checked ? "Zero Gaps" : "Discrepancy in Rows";
     }
 
-    // Classification Engine Card
-    if (classProgressMeta) classProgressMeta.textContent = `${summ.total_transactions} Transactions`;
+    // Classification Progress Card
+    if (classProgressMeta) classProgressMeta.textContent = `${displayValue(summ.total_transactions, "0")} Transactions`;
+    const classRate = Number(summ.classification_rate ?? 0);
     if (segmentedBar) {
       segmentedBar.innerHTML = `
-        <div class="auto" style="width:${summ.classification_rate}%"></div>
-        <div class="review" style="width:${100 - summ.classification_rate}%"></div>
+        <div class="auto" style="width:${classRate}%"></div>
+        <div class="review" style="width:${100 - classRate}%"></div>
       `;
     }
-    if (legendAuto) legendAuto.innerHTML = `<span class="dot"></span>Auto Classified (${summ.auto_classified} / ${summ.classification_rate}%)`;
-    if (legendReview) legendReview.innerHTML = `<span class="dot"></span>Needs Review (${reviewCount} / ${(100 - summ.classification_rate).toFixed(1)}%)`;
+    if (legendAuto) legendAuto.innerHTML = `<span class="dot"></span>Auto Classified (${summ.auto_classified ?? 0} / ${classRate}%)`;
+    if (legendReview) legendReview.innerHTML = `<span class="dot"></span>Needs Review (${reviewCount} / ${(100 - classRate).toFixed(1)}%)`;
 
-    if (confHigh) confHigh.textContent = conf.high_confidence;
-    if (confMed) confMed.textContent = conf.medium_confidence;
-    if (confLow) confLow.textContent = conf.low_confidence;
+    if (confHigh) confHigh.textContent = displayValue(conf.high_confidence, "0");
+    if (confMed) confMed.textContent = displayValue(conf.medium_confidence, "0");
+    if (confLow) confLow.textContent = displayValue(conf.low_confidence, "0");
 
     // Top Categories
     if (topCategoriesCurrency) topCategoriesCurrency.textContent = `${currency} Total`;
@@ -449,7 +615,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       } else {
         topCategoriesContainer.innerHTML = data.top_categories
           .map((cat) => {
-            const isUnresolved = cat.name.toLowerCase().includes("unresolved");
+            const isUnresolved = (cat.name || "").toLowerCase().includes("unresolved");
             const barClass = isUnresolved ? "bar-fill amber" : "bar-fill";
             const textStyle = isUnresolved ? 'style="color:var(--amber)"' : "";
             return `
@@ -458,7 +624,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                   <strong ${textStyle}>${escapeHtml(cat.name)} (${cat.transaction_count} txns)</strong>
                   <span ${textStyle}>${formatMoney(cat.amount, currency)}</span>
                 </div>
-                <div class="bar"><div class="${barClass}" style="width:${Math.min(cat.percentage, 100)}%"></div></div>
+                <div class="bar"><div class="${barClass}" style="width:${Math.min(cat.percentage ?? 0, 100)}%"></div></div>
               </div>
             `;
           })
@@ -482,23 +648,25 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
 
-    // Review Section - Dynamic State & Compact Empty State (Requirements 7, 9, 10)
+    // Review Section - Dynamic State & Compact Empty State
     renderReviewSection(reviewCount, data.review_preview, currency);
 
-    // Filter Buttons counts (Requirement 8)
-    const extractedCount = summ.extracted ?? (summ.total_transactions - summ.auto_classified - reviewCount);
-    if (filterBtnAll) filterBtnAll.textContent = `All (${summ.total_transactions})`;
+    // Filter Buttons counts
+    const totalTx = Number(summ.total_transactions ?? 0);
+    const autoTx = Number(summ.auto_classified ?? 0);
+    const extractedCount = Number(summ.extracted ?? (totalTx - autoTx - reviewCount));
+    if (filterBtnAll) filterBtnAll.textContent = `All (${totalTx})`;
     if (filterBtnReview) filterBtnReview.textContent = `Needs Review (${reviewCount})`;
-    if (filterBtnAuto) filterBtnAuto.textContent = `Auto Classified (${summ.auto_classified})`;
+    if (filterBtnAuto) filterBtnAuto.textContent = `Auto Classified (${autoTx})`;
     if (filterBtnExtracted) filterBtnExtracted.textContent = `Extracted (${extractedCount})`;
   }
 
-  // Render Review Section (Requirements 7, 9, 10)
+  // Render Review Section
   function renderReviewSection(reviewCount, reviewPreviewItems, currency) {
     if (!reviewSection) return;
 
     if (reviewCount === 0 || !reviewPreviewItems || reviewPreviewItems.length === 0) {
-      // Compact Empty State (Requirement 10)
+      // Compact Empty State
       reviewSection.innerHTML = `
         <div class="compact-review-empty">
           <div class="compact-empty-left">
@@ -512,7 +680,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>
       `;
     } else {
-      // Active Review Table (Requirement 7 & 9)
+      // Active Review Table
       const rowsHtml = reviewPreviewItems.map((r) => {
         const isCredit = r.direction === "IN";
         const amtClass = isCredit ? "amount-in" : "amount-out";
@@ -539,7 +707,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             </div>
             <p>Transactions flagged for counterparty, account purpose, or split resolution.</p>
           </div>
-          <a class="btn primary" href="review-queue.html?statement_import_id=${importId}">
+          <a class="btn primary" href="review-queue.html?statement_import_id=${encodeURIComponent(importId)}">
             Launch Batch Review Queue
             <span class="material-symbols-outlined">arrow_forward</span>
           </a>
@@ -566,7 +734,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  // Load Paginated Ledger Transactions (Requirements 3, 4, 5, 6, 8, 11, 12, 13, 14, 15, 16)
+  // Load Paginated Ledger Transactions
   async function loadTransactions() {
     if (!ledgerTableBody) return;
     ledgerTableBody.innerHTML = `
@@ -595,8 +763,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         queryParams.append("direction", directionFilter.value);
       }
 
-      const res = await apiGet(`/transactions?${queryParams.toString()}`);
-      renderTransactions(res);
+      const txUrl = `${BASE_URL}/transactions?${queryParams.toString()}`;
+      const res = await fetch(txUrl, { headers: { "Accept": "application/json" } });
+      if (!res.ok) {
+        throw new Error(`Failed to load transactions (${res.status})`);
+      }
+      const data = await res.json();
+      renderTransactions(data);
     } catch (err) {
       console.error("Failed to load transactions:", err);
       ledgerTableBody.innerHTML = `
@@ -635,44 +808,38 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     ledgerTableBody.innerHTML = items
       .map((t) => {
-        // Flow / Direction Mapping (Requirement 6)
         const isCredit = t.direction === "IN" || t.flow === "IN";
         const flowValue = isCredit ? "IN" : "OUT";
         const flowTagClass = isCredit ? "tag in" : "tag out";
 
-        // Amount, Debit, Credit Mapping (Requirement 5)
         const currency = t.currency || "LKR";
         const amtNumeric = Math.abs(Number(t.amount || 0));
         const formattedAmount = `${isCredit ? "+" : "-"}${currency} ${amtNumeric.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
         const amountClass = isCredit ? "amount-in" : "amount-out";
 
-        // OUT goes under Debit; IN goes under Credit
-        const debitDisplay = !isCredit && t.amount
-          ? `${currency} ${Number(t.debit_amount || t.amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        const debitDisplay = !isCredit && (t.debit_amount != null || t.amount != null)
+          ? `${currency} ${Number(t.debit_amount ?? t.amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
           : "—";
 
-        const creditDisplay = isCredit && t.amount
-          ? `${currency} ${Number(t.credit_amount || t.amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        const creditDisplay = isCredit && (t.credit_amount != null || t.amount != null)
+          ? `${currency} ${Number(t.credit_amount ?? t.amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
           : "—";
 
         const balanceDisplay = (t.balance !== null && t.balance !== undefined && t.balance !== "—")
           ? `${currency} ${Number(t.balance).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
           : "—";
 
-        // Status mapping (Requirement 14)
         const rawStatus = t.processing_status || t.raw_status || (t.requires_review ? "NEEDS_REVIEW" : "EXTRACTED");
         const statusText = formatStatus(rawStatus);
         const statusTagClass = getStatusTagClass(rawStatus);
         const isReviewRow = rawStatus === "NEEDS_REVIEW";
         const rowClass = isReviewRow ? 'class="review-row"' : "";
 
-        // Safe type & reference (Requirement 4)
-        const typeDisplay = displayValue(t.transaction_type);
-        const refDisplay = displayValue(t.transaction_reference);
-        const merchantDisplay = displayValue(t.merchant_name || t.normalized_entity);
+        const typeDisplay = displayValue(t.transaction_type ?? t.type);
+        const refDisplay = displayValue(t.transaction_reference ?? t.reference);
+        const merchantDisplay = displayValue(t.merchant_name ?? t.normalized_entity);
         const classificationDisplay = displayValue(t.classification, "Unclassified");
 
-        // Action button (Requirement 16)
         const actionHtml = `
           <a class="btn-table-action" href="transaction-audit-detail.html?id=${t.id}">
             View Details
@@ -691,7 +858,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             <td class="right mono" style="white-space:nowrap;">${balanceDisplay}</td>
             <td class="center">${escapeHtml(typeDisplay)}</td>
             <td class="mono" style="white-space:nowrap;">${escapeHtml(refDisplay)}</td>
-            <!-- AI Classification Data (Requirement 13) -->
+            <!-- AI Classification Data -->
             <td class="cell-divider">${escapeHtml(merchantDisplay)}</td>
             <td><span class="tag">${escapeHtml(classificationDisplay)}</span></td>
             <td>${formatConfidenceHtml(t.confidence)}</td>
@@ -746,64 +913,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     paginationControls.appendChild(nextBtn);
   }
 
-  // Filter Buttons
-  filterButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      activeStatusFilter = btn.dataset.filter;
-      filterButtons.forEach((b) => b.classList.toggle("active", b === btn));
-      currentPage = 1;
-      loadTransactions();
-    });
-  });
-
-  // Search Debounce
-  if (searchInput) {
-    searchInput.addEventListener("input", () => {
-      clearTimeout(searchTimeout);
-      searchTimeout = setTimeout(() => {
-        currentPage = 1;
-        loadTransactions();
-      }, 300);
-    });
+  // Application Entry Point
+  function init() {
+    console.log("[StatementImportDetail] DOM ready, initializing page...");
+    initEvents();
+    loadStatementImport();
   }
 
-  // Direction Filter
-  if (directionFilter) {
-    directionFilter.addEventListener("change", () => {
-      currentPage = 1;
-      loadTransactions();
+  // Robust readyState handling: Execute immediately if DOM is already ready
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      console.log("[StatementImportDetail] DOMContentLoaded fired");
+      init();
     });
+  } else {
+    console.log("[StatementImportDetail] DOM already ready (readyState: " + document.readyState + ")");
+    init();
   }
-
-  // Mobile menu button
-  const menuBtn = document.getElementById("menuBtn");
-  if (menuBtn) {
-    menuBtn.addEventListener("click", () => {
-      document.body.classList.toggle("menu-open");
-    });
-  }
-
-  // Initial Load Coordinator (Requirements 20 & 21)
-  async function loadAll() {
-    try {
-      if (loadingState) loadingState.style.display = "flex";
-      if (errorState) errorState.style.display = "none";
-      if (mainContentArea) mainContentArea.style.display = "none";
-
-      await loadDetail();
-      await loadTransactions();
-
-      if (loadingState) loadingState.style.display = "none";
-      if (mainContentArea) mainContentArea.style.display = "block";
-    } catch (err) {
-      console.error("Failed to initialize statement import detail:", err);
-      if (loadingState) loadingState.style.display = "none";
-      if (errorState) {
-        errorState.style.display = "flex";
-        if (errorMessage) errorMessage.textContent = `Unable to load statement import: ${err.message || "Server error"}`;
-      }
-    }
-  }
-
-  await loadAll();
-});
+})();
