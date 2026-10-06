@@ -845,68 +845,124 @@
       .summary-card:last-child{border-bottom:0}
     }
   </style>
+  <link rel="stylesheet" href="assets/css/app-shell.css">
 </head>
 
-<body>
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-row">
-        <div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>
-        <span>AI Accounting</span>
+<body data-page="transactions">
+  <!-- Standard Master Sidebar Partial -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand brand">
+    <div class="brand-row">
+      <div class="brand-icon">
+        <span class="material-symbols-outlined">account_balance</span>
       </div>
-      <div class="brand-sub">Bank Transaction Intelligence</div>
+      <span>AI Accounting</span>
+    </div>
+    <div class="brand-sub">Bank Transaction Intelligence</div>
+  </div>
+
+  <div class="sidebar-body">
+    <!-- Main -->
+    <div class="nav-group">
+      <a class="nav-link" data-nav="dashboard" href="dashboard.html">
+        <span class="material-symbols-outlined">grid_view</span>
+        <span>Dashboard</span>
+      </a>
     </div>
 
-    <div class="sidebar-body">
-      <div class="nav-group">
-        <a class="nav-link" href="dashboard.html"><span class="material-symbols-outlined">dashboard</span>Dashboard</a>
-      </div>
+    <!-- Banking -->
+    <div class="nav-group">
+      <div class="nav-title">Banking</div>
+      <a class="nav-link" data-nav="bank-accounts" href="bank-accounts.html">
+        <span class="material-symbols-outlined">account_balance_wallet</span>
+        <span>Bank Accounts</span>
+      </a>
+      <a class="nav-link" data-nav="upload-statement" href="upload-statement.html">
+        <span class="material-symbols-outlined">upload_file</span>
+        <span>Upload Statement</span>
+      </a>
+      <a class="nav-link" data-nav="statement-imports" href="statement-imports.html">
+        <span class="material-symbols-outlined">history</span>
+        <span>Statement Imports</span>
+      </a>
+      <a class="nav-link active" data-nav="transactions" href="transactions.html">
+        <span class="material-symbols-outlined">receipt_long</span>
+        <span>Transactions</span>
+      </a>
+    </div>
 
-      <div class="nav-group">
-        <div class="nav-title">Banking</div>
-        <a class="nav-link" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a>
-        <a class="nav-link" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a>
-        <a class="nav-link" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a>
-        <a class="nav-link active" href="transactions.html"><span class="material-symbols-outlined">swap_horiz</span>Transactions</a>
-      </div>
+    <!-- AI Classification -->
+    <div class="nav-group">
+      <div class="nav-title">AI Classification</div>
+      <a class="nav-link nav-between" data-nav="review-queue" href="review-queue.html">
+        <span class="nav-label">
+          <span class="material-symbols-outlined">rate_review</span>
+          <span>Review Queue</span>
+        </span>
+        <span id="reviewQueueBadge" class="nav-badge" title="Pending reviews"></span>
+      </a>
+      <a class="nav-link" data-nav="classification-rules" href="classification-rules.html">
+        <span class="material-symbols-outlined">tune</span>
+        <span>Classification Rules</span>
+      </a>
+      <a class="nav-link" data-nav="contacts-merchants" href="contacts-merchants.html">
+        <span class="material-symbols-outlined">storefront</span>
+        <span>Contacts / Merchants</span>
+      </a>
+    </div>
 
-      <div class="nav-group">
-        <div class="nav-title">AI Classification</div>
-        <a class="nav-link nav-between" href="review-queue.html">
-          <span class="nav-label"><span class="material-symbols-outlined">fact_check</span>Review Queue</span>
-          <span class="nav-badge">21</span>
-        </a>
-        <a class="nav-link" href="classification-rules.html"><span class="material-symbols-outlined">psychology</span>Classification Rules</a>
-        <a class="nav-link" href="contacts-merchants.html"><span class="material-symbols-outlined">store</span>Contacts / Merchants</a>
-      </div>
+    <!-- Accounting -->
+    <div class="nav-group">
+      <div class="nav-title">Accounting</div>
+      <a class="nav-link" data-nav="chart-of-accounts" href="chart-of-accounts.html">
+        <span class="material-symbols-outlined">account_tree</span>
+        <span>Chart of Accounts</span>
+      </a>
+    </div>
 
-      <div class="nav-group">
-        <div class="nav-title">Accounting</div>
-        <a class="nav-link" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a>
-      </div>
+    <!-- Reports -->
+    <div class="nav-group">
+      <div class="nav-title">Reports</div>
+      <a class="nav-link" data-nav="import-summary" href="import-summary.html">
+        <span class="material-symbols-outlined">summarize</span>
+        <span>Import Summary</span>
+      </a>
+      <a class="nav-link" data-nav="audit-log" href="audit-log.html">
+        <span class="material-symbols-outlined">verified</span>
+        <span>Audit Log</span>
+      </a>
+    </div>
 
-      <div class="nav-group">
-        <div class="nav-title">Reports</div>
-        <a class="nav-link" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a>
-        <a class="nav-link" href="audit-log.html"><span class="material-symbols-outlined">history</span>Audit Log</a>
-      </div>
+    <!-- Management -->
+    <div class="nav-group">
+      <div class="nav-title">Management</div>
+      <a class="nav-link" data-nav="companies" href="companies.html">
+        <span class="material-symbols-outlined">corporate_fare</span>
+        <span>Companies</span>
+      </a>
+      <a class="nav-link" data-nav="users-roles" href="users-roles.html">
+        <span class="material-symbols-outlined">group</span>
+        <span>Users & Roles</span>
+      </a>
+      <a class="nav-link" data-nav="settings" href="settings.html">
+        <span class="material-symbols-outlined">settings</span>
+        <span>Settings</span>
+      </a>
+    </div>
 
-      <div class="nav-group">
-        <div class="nav-title">Management</div>
-        <a class="nav-link" href="companies.html"><span class="material-symbols-outlined">apartment</span>Companies</a>
-        <a class="nav-link" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a>
-        <a class="nav-link" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a>
-      </div>
-
-      <div class="nav-group">
-        <div class="nav-title">Integrations</div>
-        <div class="nav-disabled nav-between">
-          <span class="nav-label"><span class="material-symbols-outlined">hub</span>Zoho / External</span>
-          <span class="coming">Coming later</span>
-        </div>
+    <!-- Integrations -->
+    <div class="nav-group">
+      <div class="nav-title">Integrations</div>
+      <div class="nav-disabled nav-between">
+        <span class="nav-label">
+          <span class="material-symbols-outlined">sync_alt</span>
+          <span>Zoho / External</span>
+        </span>
+        <span class="coming">Coming later</span>
       </div>
     </div>
-  </aside>
+  </div>
+</aside>
 
   <div class="app">
     <header class="header">
@@ -1152,5 +1208,6 @@
   <script src="assets/js/api.js"></script>
   <script src="assets/js/app.js"></script>
   <script src="assets/js/transactions.js"></script>
+  <script src="assets/js/app-shell.js"></script>
 </body>
 </html>
