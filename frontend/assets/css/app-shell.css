@@ -1,0 +1,486 @@
+/* ==========================================================================
+   AI Bank Transaction Accounting System - Standard Master Application Shell
+   Consistent across all frontend pages and detail views.
+   ========================================================================== */
+
+:root {
+  --sidebar-bg: #131b2e;
+  --sidebar-hover: rgba(255, 255, 255, 0.08);
+  --sidebar-active: #213145;
+  --sidebar-text: #b9c3d2;
+  --sidebar-title: #7f8a9e;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+
+  --topbar-bg: #ffffff;
+  --topbar-border: #e4e7ec;
+  --topbar-height: 72px;
+  --sidebar-width: 260px;
+
+  --app-bg: #f8f9ff;
+  --app-text: #0b1c30;
+  --app-muted: #667085;
+  --app-muted-2: #98a2b3;
+  --app-border: #e4e7ec;
+  --app-radius: 10px;
+
+  --primary: #111827;
+  --blue: #0051d5;
+  --green: #067647;
+  --amber: #b54708;
+  --red: #b42318;
+}
+
+/* Base resets & layout */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: Inter, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   STANDARD SIDEBAR (STEP 3 & STEP 9)
+   ========================================================================== */
+.sidebar,
+#sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--sidebar-bg);
+  color: #d7deea;
+  z-index: 100;
+  border-right: 1px solid var(--sidebar-border);
+  transition: transform 0.2s ease;
+}
+
+/* Brand Area */
+.sidebar-brand,
+.brand {
+  min-height: var(--topbar-height);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.brand-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--blue);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-sub {
+  margin: 3px 0 0 40px;
+  color: #98a5b7;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
+/* Navigation Lists */
+.sidebar-body,
+.nav-wrap,
+.side {
+  padding: 14px 12px 32px;
+}
+
+.nav-group,
+.nav-section,
+.group {
+  margin-bottom: 18px;
+}
+
+.nav-title,
+.gtitle {
+  padding: 0 10px 6px;
+  color: var(--sidebar-title);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.nav-link,
+.nav-item,
+.nav,
+.nav-disabled {
+  min-height: 40px;
+  padding: 9px 12px;
+  margin: 2px 0;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--sidebar-text);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover,
+.nav-item:hover,
+.nav:hover {
+  background: var(--sidebar-hover);
+  color: #ffffff;
+}
+
+.nav-link.active,
+.nav-item.active,
+.nav.active {
+  background: var(--sidebar-active) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}
+
+.nav-link .material-symbols-outlined,
+.nav-item .material-symbols-outlined,
+.nav .material-symbols-outlined,
+.nav-disabled .material-symbols-outlined {
+  font-size: 19px;
+  line-height: 1;
+  vertical-align: middle;
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.nav-between {
+  justify-content: space-between;
+}
+
+.nav-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Step 5: Review Queue Badge */
+.nav-badge,
+.badge-count {
+  margin-left: auto;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.nav-badge:empty,
+.badge-count:empty,
+.nav-badge.hidden,
+.badge-count.hidden {
+  display: none !important;
+}
+
+.coming {
+  margin-left: auto;
+  font-size: 9px;
+  color: #94a3b8;
+  border: 1px solid #475569;
+  padding: 2px 6px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.nav-disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   STANDARD TOPBAR (STEP 6)
+   ========================================================================== */
+.topbar,
+.header {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-width);
+  right: 0;
+  height: var(--topbar-height);
+  background: var(--topbar-bg);
+  border-bottom: 1px solid var(--topbar-border);
+  z-index: 90;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.topbar-left,
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.topbar-actions,
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Global search command input */
+.topbar-search,
+.top-search {
+  position: relative;
+  width: 280px;
+}
+
+.topbar-search input,
+.top-search input {
+  width: 100%;
+  height: 38px;
+  padding: 8px 46px 8px 36px;
+  border: 1px solid var(--topbar-border);
+  border-radius: 8px;
+  background: #f4f7fb;
+  color: var(--app-text);
+  outline: none;
+  font-size: 12px;
+  transition: all 0.15s ease;
+}
+
+.topbar-search input:focus,
+.top-search input:focus {
+  background: #ffffff;
+  border-color: #9eb8f8;
+  box-shadow: 0 0 0 3px rgba(0, 81, 213, 0.08);
+}
+
+.topbar-search .search-icon,
+.top-search .search-icon {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  color: var(--app-muted-2);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.topbar-search .kbd,
+.top-search .kbd {
+  position: absolute;
+  right: 8px;
+  top: 9px;
+  padding: 2px 5px;
+  border: 1px solid var(--topbar-border);
+  border-radius: 5px;
+  background: #ffffff;
+  color: var(--app-muted);
+  font-size: 9px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* Control buttons in header */
+.icon-btn,
+.iconbtn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--topbar-border);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--app-muted);
+  display: grid;
+  place-items: center;
+  position: relative;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.icon-btn:hover,
+.iconbtn:hover {
+  background: #f4f7fb;
+  color: var(--app-text);
+  border-color: #d0d5dd;
+}
+
+.icon-btn .notify-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 2px solid #ffffff;
+}
+
+/* User profile */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 8px;
+  border-left: 1px solid var(--topbar-border);
+}
+
+.profile-copy {
+  text-align: right;
+  line-height: 1.25;
+}
+
+.profile-copy strong {
+  display: block;
+  font-size: 12px;
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.profile-copy span {
+  display: block;
+  color: var(--app-muted);
+  font-size: 10px;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.mobile-menu-btn,
+.mobile-menu,
+.mobile {
+  display: none;
+}
+
+/* ==========================================================================
+   APP MAIN & CONTENT WRAPPER (STEP 7)
+   ========================================================================== */
+.app-main,
+.app,
+.main-shell {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  min-width: 0;
+  background: var(--app-bg);
+}
+
+.page-content,
+.main,
+.main-content {
+  padding: calc(var(--topbar-height) + 24px) 32px 48px;
+  max-width: 1720px;
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* Sidebar Backdrop for mobile drawer */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.45);
+  z-index: 95;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.sidebar-backdrop.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ==========================================================================
+   RESPONSIVE MOBILE SHELL (STEP 10)
+   ========================================================================== */
+@media (max-width: 900px) {
+  :root {
+    --sidebar-width: 260px;
+  }
+
+  .sidebar,
+  #sidebar {
+    transform: translateX(-100%);
+  }
+
+  .sidebar.open,
+  #sidebar.open,
+  body.menu-open .sidebar,
+  body.menu-open #sidebar {
+    transform: translateX(0);
+    box-shadow: 0 18px 45px rgba(16, 24, 40, 0.25);
+  }
+
+  .topbar,
+  .header {
+    left: 0;
+    padding: 0 16px;
+  }
+
+  .app-main,
+  .app,
+  .main-shell {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .page-content,
+  .main,
+  .main-content {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .mobile-menu-btn,
+  .mobile-menu,
+  .mobile {
+    display: grid !important;
+  }
+
+  .topbar-search,
+  .top-search,
+  .profile-copy {
+    display: none;
+  }
+}
