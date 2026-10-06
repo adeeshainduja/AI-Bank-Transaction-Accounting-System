@@ -11,7 +11,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   const params = new URLSearchParams(window.location.search);
   const importId = params.get("id");
 
-  // DOM Elements
+  // DOM Elements - Shell & State
+  const loadingState = document.getElementById("loadingState");
+  const errorState = document.getElementById("errorState");
+  const errorMessage = document.getElementById("errorMessage");
+  const retryBtn = document.getElementById("retryBtn");
+  const mainContentArea = document.getElementById("mainContentArea");
+
+  // Header & Metadata
+  const headerImportTitle = document.getElementById("headerImportTitle");
   const breadcrumbPeriod = document.getElementById("breadcrumbPeriod");
   const batchPillText = document.getElementById("batchPillText");
   const statementTitle = document.getElementById("statementTitle");
@@ -21,28 +29,37 @@ document.addEventListener("DOMContentLoaded", async () => {
   const metaUpload = document.getElementById("metaUpload");
   const metaFile = document.getElementById("metaFile");
 
+  // Action Buttons
   const viewOriginalFileBtn = document.getElementById("viewOriginalFileBtn");
   const downloadOriginalFileBtn = document.getElementById("downloadOriginalFileBtn");
   const exportCsvBtn = document.getElementById("exportCsvBtn");
   const auditHashBtn = document.getElementById("auditHashBtn");
   const reviewBatchBtn = document.getElementById("reviewBatchBtn");
+  const reviewBatchBtnText = document.getElementById("reviewBatchBtnText");
   const reviewAttentionBtn = document.getElementById("reviewAttentionBtn");
   const bottomReviewBtn = document.getElementById("bottomReviewBtn");
+  const bottomReviewBtnText = document.getElementById("bottomReviewBtnText");
 
+  // Attention Section
   const attentionSection = document.getElementById("attentionSection");
   const attentionTitle = document.getElementById("attentionTitle");
   const attentionBadge = document.getElementById("attentionBadge");
   const attentionCopy = document.getElementById("attentionCopy");
 
-  // Metrics
+  // Metrics (Top Summary)
   const metricTotalExtracted = document.getElementById("metricTotalExtracted");
+  const metricImportStatus = document.getElementById("metricImportStatus");
   const metricTotalCredits = document.getElementById("metricTotalCredits");
+  const metricCreditsCount = document.getElementById("metricCreditsCount");
   const metricTotalDebits = document.getElementById("metricTotalDebits");
+  const metricDebitsCount = document.getElementById("metricDebitsCount");
   const metricAutoClassified = document.getElementById("metricAutoClassified");
   const metricAutoClassifiedPct = document.getElementById("metricAutoClassifiedPct");
   const metricNeedsConfirmation = document.getElementById("metricNeedsConfirmation");
   const metricNeedsConfirmationPct = document.getElementById("metricNeedsConfirmationPct");
   const metricDuplicates = document.getElementById("metricDuplicates");
+  const metricDuplicatesIcon = document.getElementById("metricDuplicatesIcon");
+  const metricDuplicatesSub = document.getElementById("metricDuplicatesSub");
 
   // Statement Information Card
   const infoHash = document.getElementById("infoHash");
@@ -77,23 +94,27 @@ document.addEventListener("DOMContentLoaded", async () => {
   const confLow = document.getElementById("confLow");
 
   // Top Categories & History
+  const topCategoriesCurrency = document.getElementById("topCategoriesCurrency");
   const topCategoriesContainer = document.getElementById("topCategoriesContainer");
   const historyListContainer = document.getElementById("historyListContainer");
 
-  // Review Queue Preview
-  const reviewCountHeading = document.getElementById("reviewCountHeading");
-  const reviewTableBody = document.querySelector(".review-section tbody");
+  // Review Section
+  const reviewSection = document.getElementById("reviewSection");
 
-  // Ledger Table
+  // Ledger Table & Filters
   const searchInput = document.getElementById("transactionSearch");
   const directionFilter = document.getElementById("directionFilter");
+  const filterBtnAll = document.getElementById("filterBtnAll");
+  const filterBtnReview = document.getElementById("filterBtnReview");
+  const filterBtnAuto = document.getElementById("filterBtnAuto");
+  const filterBtnExtracted = document.getElementById("filterBtnExtracted");
   const filterButtons = Array.from(document.querySelectorAll(".filter-btn[data-filter]"));
   const ledgerTableBody = document.querySelector("#ledgerTable tbody");
   const paginationText = document.getElementById("paginationText");
   const paginationControls = document.getElementById("paginationControls");
   const dockReadinessText = document.getElementById("dockReadinessText");
 
-  // Overflow menu
+  // Overflow Menu
   const overflowTrigger = document.getElementById("overflowTrigger");
   const overflowMenu = document.getElementById("overflowMenu");
 
@@ -103,6 +124,23 @@ document.addEventListener("DOMContentLoaded", async () => {
   let currentPage = 1;
   let pageSize = 25;
   let searchTimeout = null;
+
+  // Safe Render Helpers (Requirement 4)
+  function displayValue(value, fallback = "—") {
+    if (value === null || value === undefined || value === "") {
+      return fallback;
+    }
+    return String(value);
+  }
+
+  function escapeHtml(val) {
+    return String(val ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
 
   function formatMoney(value, currency = "LKR") {
     const numeric = Number(value ?? 0);
@@ -123,25 +161,62 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
-  function escapeHtml(val) {
-    return String(val ?? "")
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#039;");
+  // Friendly status formatter (Requirement 14)
+  function formatStatus(status) {
+    const map = {
+      "NEW": "New",
+      "EXTRACTED": "Extracted",
+      "AUTO_CLASSIFIED": "Auto Classified",
+      "NEEDS_REVIEW": "Needs Review",
+      "CONFIRMED": "Confirmed",
+      "DUPLICATE": "Duplicate",
+      "ERROR": "Error"
+    };
+    return map[status] || displayValue(status, "Extracted");
   }
 
+  function getStatusTagClass(status) {
+    const s = String(status || "").toUpperCase();
+    if (s === "AUTO_CLASSIFIED") return "tag auto";
+    if (s === "NEEDS_REVIEW") return "tag review";
+    if (s === "CONFIRMED") return "tag confirmed";
+    if (s === "DUPLICATE") return "tag duplicate";
+    return "tag extracted";
+  }
+
+  // Safe confidence formatter (Requirement 15)
+  function formatConfidenceHtml(confidence) {
+    if (confidence === null || confidence === undefined || confidence === "") {
+      return "—";
+    }
+    const val = Number(confidence);
+    if (isNaN(val)) return "—";
+    const pct = Math.round(val);
+    const color = pct >= 90 ? "green" : (pct >= 70 ? "amber" : "red");
+    const label = pct >= 90 ? "High" : (pct >= 70 ? "Medium" : "Low");
+    return `
+      <div class="confidence" title="${label} confidence (${pct}%)">
+        <div class="confidence-track"><div class="confidence-fill ${color}" style="width:${Math.min(pct, 100)}%"></div></div>
+        <span style="color:var(--${color});font-weight:600;">${pct}%</span>
+      </div>
+    `;
+  }
+
+  // Check URL ID parameter (Requirement 19)
   if (!importId) {
-    if (statementTitle) statementTitle.textContent = "Statement Import ID is missing";
-    alert("Statement import ID is missing in URL parameter (?id=...).");
+    if (loadingState) loadingState.style.display = "none";
+    if (errorState) {
+      errorState.style.display = "flex";
+      if (errorMessage) errorMessage.textContent = "Statement Import ID is missing in the URL (?id=...). Please navigate from Statement Imports.";
+    }
     return;
   }
 
-  // Setup static links with ID
-  if (reviewBatchBtn) reviewBatchBtn.href = `review-queue.html?statement_import_id=${importId}`;
-  if (reviewAttentionBtn) reviewAttentionBtn.href = `review-queue.html?statement_import_id=${importId}`;
-  if (bottomReviewBtn) bottomReviewBtn.href = `review-queue.html?statement_import_id=${importId}`;
+  // Setup static links with dynamic ID
+  const queueUrl = `review-queue.html?statement_import_id=${importId}`;
+  if (reviewBatchBtn) reviewBatchBtn.href = queueUrl;
+  if (reviewAttentionBtn) reviewAttentionBtn.href = queueUrl;
+  if (bottomReviewBtn) bottomReviewBtn.href = queueUrl;
 
   if (viewOriginalFileBtn) {
     viewOriginalFileBtn.addEventListener("click", () => {
@@ -171,6 +246,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  if (retryBtn) {
+    retryBtn.addEventListener("click", () => {
+      loadAll();
+    });
+  }
+
   // Overflow menu toggle
   if (overflowTrigger && overflowMenu) {
     overflowTrigger.addEventListener("click", (e) => {
@@ -187,14 +268,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   // Load Main Detail
   async function loadDetail() {
-    try {
-      currentDetail = await apiGet(`/statement-imports/${importId}/detail`);
-      renderDetail(currentDetail);
-    } catch (err) {
-      console.error("Failed to load statement import detail:", err);
-      if (statementTitle) statementTitle.textContent = "Unable to load statement import";
-      alert(`Error loading statement import: ${err.message}`);
-    }
+    currentDetail = await apiGet(`/statement-imports/${importId}/detail`);
+    renderDetail(currentDetail);
   }
 
   function renderDetail(data) {
@@ -204,15 +279,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     const summ = data.summary;
     const recon = data.reconciliation;
     const conf = data.classification;
-    const currency = bank.currency || "LKR";
+    const currency = bank?.currency || "LKR";
 
     // Header & Context
     const periodLabel = imp.statement_start_date
       ? new Date(imp.statement_start_date).toLocaleDateString("en-GB", { month: "long", year: "numeric" })
       : "Statement";
 
+    if (headerImportTitle) headerImportTitle.textContent = imp.period_title || `${periodLabel} Statement #${imp.id}`;
     if (breadcrumbPeriod) breadcrumbPeriod.textContent = periodLabel;
-    if (batchPillText) batchPillText.textContent = `Batch #${imp.id} · ${imp.import_status}`;
+    if (batchPillText) batchPillText.textContent = `Batch #${imp.id} · ${formatStatus(imp.import_status)}`;
     if (statementTitle) statementTitle.textContent = imp.period_title || `${periodLabel} Statement`;
 
     // Days calculation
@@ -225,63 +301,67 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (dayPill) dayPill.textContent = "Period";
     }
 
-    if (metaBank) metaBank.textContent = bank.bank_name;
-    if (metaAccount) metaAccount.innerHTML = `${bank.account_name} <strong>${bank.masked_account_number}</strong>`;
+    if (metaBank) metaBank.textContent = displayValue(bank?.bank_name);
+    if (metaAccount) metaAccount.innerHTML = `${displayValue(bank?.account_name)} <strong>${displayValue(bank?.masked_account_number)}</strong>`;
 
-    const uploadDateFormatted = new Date(imp.uploaded_at).toLocaleDateString("en-GB", {
+    const uploadDateFormatted = imp.uploaded_at ? new Date(imp.uploaded_at).toLocaleDateString("en-GB", {
       day: "2-digit",
       month: "short",
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
-    });
-    if (metaUpload) metaUpload.innerHTML = `Uploaded ${uploadDateFormatted} by <strong>${data.uploaded_by_name || "Finance Lead"}</strong>`;
+    }) : "—";
+    if (metaUpload) metaUpload.innerHTML = `Uploaded ${uploadDateFormatted} by <strong>${displayValue(data.uploaded_by_name, "Finance Lead")}</strong>`;
 
     const fileSizeStr = data.file_size_formatted ? ` (${data.file_size_formatted})` : "";
-    if (metaFile) metaFile.textContent = `${imp.file_name}${fileSizeStr}`;
+    if (metaFile) metaFile.textContent = `${displayValue(imp.file_name)}${fileSizeStr}`;
 
-    // Attention Section
-    if (summ.needs_review > 0) {
+    // Update Action Button texts
+    const reviewCount = summ.needs_review || 0;
+    if (reviewBatchBtnText) {
+      reviewBatchBtnText.textContent = reviewCount > 0 ? `Review Queue (${reviewCount})` : "Review Queue";
+    }
+    if (bottomReviewBtnText) {
+      bottomReviewBtnText.textContent = reviewCount > 0 ? `Review Remaining ${reviewCount} Items` : "Open Review Queue";
+    }
+
+    // Attention Section (Requirement 9)
+    if (reviewCount > 0) {
       if (attentionSection) attentionSection.style.display = "flex";
-      if (attentionBadge) attentionBadge.textContent = `${summ.needs_review} Queue Items`;
+      if (attentionBadge) attentionBadge.textContent = `${reviewCount} Queue Items`;
       if (attentionCopy) {
-        attentionCopy.innerHTML = `<strong>${summ.auto_classified} of ${summ.total_transactions}</strong> transactions classified automatically (${summ.classification_rate}%). ${summ.needs_review} items require human confirmation before downstream accounting actions.`;
+        attentionCopy.innerHTML = `<strong>${summ.auto_classified} of ${summ.total_transactions}</strong> transactions classified automatically (${summ.classification_rate}%). ${reviewCount} items require human review in this import before final accounting actions.`;
       }
       if (dockReadinessText) {
-        dockReadinessText.innerHTML = `<strong>Batch Readiness:</strong> ${summ.needs_review} transactions pending confirmation before final accounting actions.`;
+        dockReadinessText.innerHTML = `<strong>Batch Readiness:</strong> ${reviewCount} transactions pending triage in this import before journal posting.`;
       }
     } else {
-      if (attentionSection) {
-        attentionSection.style.display = "flex";
-        attentionSection.style.background = "var(--green-bg)";
-        attentionSection.style.borderColor = "#abefc6";
-      }
-      if (attentionTitle) {
-        attentionTitle.innerHTML = `<span style="color:var(--green)">Extraction & Classification Complete</span>`;
-      }
-      if (attentionBadge) {
-        attentionBadge.textContent = "Reconciled";
-        attentionBadge.style.background = "#abefc6";
-        attentionBadge.style.color = "var(--green)";
-      }
-      if (attentionCopy) {
-        attentionCopy.innerHTML = `All <strong>${summ.total_transactions}</strong> transactions have been fully extracted and classified. No manual review is required.`;
-      }
+      if (attentionSection) attentionSection.style.display = "none";
       if (dockReadinessText) {
         dockReadinessText.innerHTML = `<strong>Batch Readiness:</strong> All transactions verified and ready for accounting workflow.`;
       }
     }
 
-    // Metrics Cards
+    // Metrics Cards (Requirements 8, 9, 17)
     if (metricTotalExtracted) metricTotalExtracted.textContent = summ.total_transactions;
+    if (metricImportStatus) metricImportStatus.textContent = `Status: ${formatStatus(imp.import_status)}`;
     if (metricTotalCredits) metricTotalCredits.textContent = `+${formatMoney(recon.total_credit, currency)}`;
+    if (metricCreditsCount) metricCreditsCount.textContent = `${summ.credit_count || 0} incoming entries`;
     if (metricTotalDebits) metricTotalDebits.textContent = `-${formatMoney(recon.total_debit, currency)}`;
+    if (metricDebitsCount) metricDebitsCount.textContent = `${summ.debit_count || 0} outgoing entries`;
     if (metricAutoClassified) metricAutoClassified.textContent = summ.auto_classified;
     if (metricAutoClassifiedPct) metricAutoClassifiedPct.textContent = `${summ.classification_rate}%`;
-    if (metricNeedsConfirmation) metricNeedsConfirmation.textContent = summ.needs_review;
-    const reviewPct = summ.total_transactions > 0 ? (summ.needs_review / summ.total_transactions * 100).toFixed(1) : 0;
+    if (metricNeedsConfirmation) metricNeedsConfirmation.textContent = reviewCount;
+    const reviewPct = summ.total_transactions > 0 ? ((reviewCount / summ.total_transactions) * 100).toFixed(1) : "0.0";
     if (metricNeedsConfirmationPct) metricNeedsConfirmationPct.textContent = `${reviewPct}%`;
-    if (metricDuplicates) metricDuplicates.textContent = summ.possible_duplicates;
+    if (metricDuplicates) metricDuplicates.textContent = summ.possible_duplicates ?? 0;
+    if (metricDuplicatesSub) {
+      if (recon.is_reconciled) {
+        metricDuplicatesSub.textContent = "Balance fully reconciled";
+      } else {
+        metricDuplicatesSub.textContent = `Variance: ${recon.difference} ${currency}`;
+      }
+    }
 
     // Statement Info Card
     if (infoHash) {
@@ -292,8 +372,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         infoHash.style.display = "none";
       }
     }
-    if (infoBank) infoBank.textContent = bank.bank_name;
-    if (infoAccount) infoAccount.textContent = `${bank.account_name} ${bank.masked_account_number}`;
+    if (infoBank) infoBank.textContent = displayValue(bank?.bank_name);
+    if (infoAccount) infoAccount.textContent = `${displayValue(bank?.account_name)} ${displayValue(bank?.masked_account_number)}`;
     if (infoCurrency) infoCurrency.textContent = `${currency}`;
     if (infoPeriod) {
       infoPeriod.textContent = imp.statement_start_date && imp.statement_end_date
@@ -307,13 +387,15 @@ document.addEventListener("DOMContentLoaded", async () => {
         infoCoa.textContent = "Not mapped";
       }
     }
-    if (infoUploadedBy) infoUploadedBy.textContent = data.uploaded_by_name || "Finance Lead";
+    if (infoUploadedBy) infoUploadedBy.textContent = displayValue(data.uploaded_by_name, "Finance Lead");
 
     // Reconciliation Card
     if (recon.is_reconciled) {
       if (reconStatusBadge) {
         reconStatusBadge.className = "recon-status";
-        reconStatusBadge.innerHTML = '<span class="dot"></span>100% Math Match';
+        reconStatusBadge.style.background = "var(--green-bg)";
+        reconStatusBadge.style.color = "var(--green)";
+        reconStatusBadge.innerHTML = '<span class="dot"></span>100% Math Match (0.00 Variance)';
       }
       if (reconDesc) {
         reconDesc.textContent = "Opening balance plus total credits minus total debits matches the extracted closing balance.";
@@ -323,21 +405,21 @@ document.addEventListener("DOMContentLoaded", async () => {
         reconStatusBadge.className = "recon-status";
         reconStatusBadge.style.background = "var(--red-bg)";
         reconStatusBadge.style.color = "var(--red)";
-        reconStatusBadge.innerHTML = `<span class="dot" style="background:var(--red)"></span>Reconciliation Error (${recon.difference} ${currency})`;
+        reconStatusBadge.innerHTML = `<span class="dot" style="background:var(--red)"></span>Discrepancy: ${recon.difference} ${currency}`;
       }
       if (reconDesc) {
-        reconDesc.textContent = `Reconciliation discrepancy detected! Difference: ${recon.difference} ${currency}.`;
+        reconDesc.textContent = `Reconciliation variance detected! Difference: ${recon.difference} ${currency}.`;
       }
     }
 
     if (eqOpening) eqOpening.textContent = formatMoney(recon.opening_balance || 0, currency);
     if (eqOpeningDate) eqOpeningDate.textContent = imp.statement_start_date || "Start Date";
     if (eqCredits) eqCredits.textContent = `+${formatMoney(recon.total_credit, currency)}`;
-    if (eqCreditsSub) eqCreditsSub.textContent = `${summ.credit_count} Transactions`;
+    if (eqCreditsSub) eqCreditsSub.textContent = `${summ.credit_count || 0} Transactions`;
     if (eqDebits) eqDebits.textContent = `-${formatMoney(recon.total_debit, currency)}`;
-    if (eqDebitsSub) eqDebitsSub.textContent = `${summ.debit_count} Transactions`;
-    if (eqCalculated) eqCalculated.textContent = formatMoney(recon.calculated_closing_balance || recon.statement_closing_balance, currency);
-    if (eqDifference) eqDifference.textContent = `Difference: ${recon.difference} ${currency}`;
+    if (eqDebitsSub) eqDebitsSub.textContent = `${summ.debit_count || 0} Transactions`;
+    if (eqCalculated) eqCalculated.textContent = formatMoney(recon.statement_closing_balance || recon.calculated_closing_balance, currency);
+    if (eqDifference) eqDifference.textContent = `Variance: ${recon.difference} ${currency}`;
 
     if (integrityMatched) integrityMatched.textContent = `${recon.running_balance_rows_matched} of ${recon.running_balance_rows_checked}`;
     if (integrityGapText) {
@@ -353,16 +435,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       `;
     }
     if (legendAuto) legendAuto.innerHTML = `<span class="dot"></span>Auto Classified (${summ.auto_classified} / ${summ.classification_rate}%)`;
-    if (legendReview) legendReview.innerHTML = `<span class="dot"></span>Needs Review (${summ.needs_review} / ${(100 - summ.classification_rate).toFixed(1)}%)`;
+    if (legendReview) legendReview.innerHTML = `<span class="dot"></span>Needs Review (${reviewCount} / ${(100 - summ.classification_rate).toFixed(1)}%)`;
 
     if (confHigh) confHigh.textContent = conf.high_confidence;
     if (confMed) confMed.textContent = conf.medium_confidence;
     if (confLow) confLow.textContent = conf.low_confidence;
 
     // Top Categories
+    if (topCategoriesCurrency) topCategoriesCurrency.textContent = `${currency} Total`;
     if (topCategoriesContainer) {
       if (!data.top_categories || data.top_categories.length === 0) {
-        topCategoriesContainer.innerHTML = '<div style="color:var(--muted);font-size:10px;">No categorized entries yet.</div>';
+        topCategoriesContainer.innerHTML = '<div style="color:var(--muted);font-size:12px;">No categorized entries yet.</div>';
       } else {
         topCategoriesContainer.innerHTML = data.top_categories
           .map((cat) => {
@@ -386,7 +469,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Processing History
     if (historyListContainer) {
       if (!data.processing_history || data.processing_history.length === 0) {
-        historyListContainer.innerHTML = '<div style="color:var(--muted);font-size:10px;">No processing history available.</div>';
+        historyListContainer.innerHTML = '<div style="color:var(--muted);font-size:12px;">No processing history available.</div>';
       } else {
         historyListContainer.innerHTML = data.processing_history
           .map((h) => `
@@ -399,52 +482,97 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
 
-    // Review Preview Section
-    if (reviewCountHeading) reviewCountHeading.textContent = `Items Needing Review (${summ.needs_review} Transactions)`;
-    if (reviewTableBody) {
-      if (!data.review_preview || data.review_preview.length === 0) {
-        reviewTableBody.innerHTML = `
-          <tr>
-            <td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">
-              All transactions have been classified or confirmed. No items require review.
-            </td>
+    // Review Section - Dynamic State & Compact Empty State (Requirements 7, 9, 10)
+    renderReviewSection(reviewCount, data.review_preview, currency);
+
+    // Filter Buttons counts (Requirement 8)
+    const extractedCount = summ.extracted ?? (summ.total_transactions - summ.auto_classified - reviewCount);
+    if (filterBtnAll) filterBtnAll.textContent = `All (${summ.total_transactions})`;
+    if (filterBtnReview) filterBtnReview.textContent = `Needs Review (${reviewCount})`;
+    if (filterBtnAuto) filterBtnAuto.textContent = `Auto Classified (${summ.auto_classified})`;
+    if (filterBtnExtracted) filterBtnExtracted.textContent = `Extracted (${extractedCount})`;
+  }
+
+  // Render Review Section (Requirements 7, 9, 10)
+  function renderReviewSection(reviewCount, reviewPreviewItems, currency) {
+    if (!reviewSection) return;
+
+    if (reviewCount === 0 || !reviewPreviewItems || reviewPreviewItems.length === 0) {
+      // Compact Empty State (Requirement 10)
+      reviewSection.innerHTML = `
+        <div class="compact-review-empty">
+          <div class="compact-empty-left">
+            <span class="material-symbols-outlined check-icon">check_circle</span>
+            <div>
+              <strong>✓ No transactions in this import currently require review.</strong>
+              <p>All extracted transactions have been auto-classified or verified.</p>
+            </div>
+          </div>
+          <a class="btn" href="review-queue.html">Open Review Queue</a>
+        </div>
+      `;
+    } else {
+      // Active Review Table (Requirement 7 & 9)
+      const rowsHtml = reviewPreviewItems.map((r) => {
+        const isCredit = r.direction === "IN";
+        const amtClass = isCredit ? "amount-in" : "amount-out";
+        const amtSign = isCredit ? "+" : "-";
+        return `
+          <tr class="review-row">
+            <td class="mono">${escapeHtml(r.transaction_date)}</td>
+            <td><strong>${escapeHtml(r.original_description)}</strong></td>
+            <td class="right ${amtClass} mono">${amtSign}${formatMoney(r.amount, currency)}</td>
+            <td><span class="tag review">${escapeHtml(r.suggested_classification || "Unclassified")}</span></td>
+            <td>${formatConfidenceHtml(r.confidence)}</td>
+            <td>${escapeHtml(r.review_reason || r.question || "Pending triage")}</td>
+            <td class="right"><a class="btn-table-action review" href="review-queue.html?transaction_id=${r.transaction_id}">Triage</a></td>
           </tr>
         `;
-      } else {
-        reviewTableBody.innerHTML = data.review_preview
-          .map((r) => {
-            const isCredit = r.direction === "IN";
-            const amtClass = isCredit ? "amount-in" : "amount-out";
-            const amtSign = isCredit ? "+" : "-";
-            const fillWidth = Math.min(Math.max(r.confidence || 40, 5), 100);
-            return `
-              <tr class="review-row">
-                <td class="mono">${escapeHtml(r.transaction_date)}</td>
-                <td><strong>${escapeHtml(r.original_description)}</strong></td>
-                <td class="right ${amtClass}">${amtSign}${formatMoney(r.amount, currency)}</td>
-                <td><span class="tag review">${escapeHtml(r.suggested_classification || "Unclassified")}</span></td>
-                <td>
-                  <div class="confidence">
-                    <div class="confidence-track"><div class="confidence-fill ${r.confidence_color}" style="width:${fillWidth}%"></div></div>
-                    <span style="color:var(--${r.confidence_color})">${Math.round(r.confidence)}%</span>
-                  </div>
-                </td>
-                <td>${escapeHtml(r.review_reason || r.question || "Pending triage")}</td>
-                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=${r.transaction_id}">Resolve</a></td>
+      }).join("");
+
+      reviewSection.innerHTML = `
+        <div class="section-head-row">
+          <div>
+            <div class="section-title-with-dot">
+              <span class="amber-dot"></span>
+              <h2>Items Needing Review in This Import (${reviewCount})</h2>
+            </div>
+            <p>Transactions flagged for counterparty, account purpose, or split resolution.</p>
+          </div>
+          <a class="btn primary" href="review-queue.html?statement_import_id=${importId}">
+            Launch Batch Review Queue
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </a>
+        </div>
+        <div class="table-scroll">
+          <table class="transaction-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Bank Narrative</th>
+                <th class="right">Amount</th>
+                <th>Suggestion</th>
+                <th>Confidence</th>
+                <th>Review Reason</th>
+                <th class="right">Action</th>
               </tr>
-            `;
-          })
-          .join("");
-      }
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
     }
   }
 
-  // Load Paginated Ledger Transactions
+  // Load Paginated Ledger Transactions (Requirements 3, 4, 5, 6, 8, 11, 12, 13, 14, 15, 16)
   async function loadTransactions() {
     if (!ledgerTableBody) return;
     ledgerTableBody.innerHTML = `
       <tr>
-        <td colspan="11" style="text-align:center;color:var(--muted);padding:20px;">
+        <td colspan="14" style="text-align:center;color:var(--muted);padding:24px;">
+          <div class="loading-spinner" style="margin:0 auto 10px;"></div>
           Loading transactions...
         </td>
       </tr>
@@ -473,7 +601,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       console.error("Failed to load transactions:", err);
       ledgerTableBody.innerHTML = `
         <tr>
-          <td colspan="11" style="text-align:center;color:var(--red);padding:20px;">
+          <td colspan="14" style="text-align:center;color:var(--red);padding:24px;">
             Unable to load transactions: ${escapeHtml(err.message)}
           </td>
         </tr>
@@ -489,7 +617,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (items.length === 0) {
       ledgerTableBody.innerHTML = `
         <tr>
-          <td colspan="11" style="text-align:center;color:var(--muted);padding:20px;">
+          <td colspan="14" style="text-align:center;color:var(--muted);padding:28px;">
             No transactions found matching the selected criteria.
           </td>
         </tr>
@@ -507,43 +635,67 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     ledgerTableBody.innerHTML = items
       .map((t) => {
-        const isCredit = t.direction === "IN";
-        const dirTagClass = isCredit ? "tag in" : "tag out";
-        const isReview = t.processing_status === "NEEDS_REVIEW";
-        const rowClass = isReview ? 'class="review-row"' : "";
-        const statusTagClass = isReview ? "tag review" : (t.processing_status === "AUTO_CLASSIFIED" ? "tag auto" : "tag");
-        const statusText = isReview ? "Review" : (t.processing_status === "AUTO_CLASSIFIED" ? "Auto" : "Extracted");
+        // Flow / Direction Mapping (Requirement 6)
+        const isCredit = t.direction === "IN" || t.flow === "IN";
+        const flowValue = isCredit ? "IN" : "OUT";
+        const flowTagClass = isCredit ? "tag in" : "tag out";
 
-        const debitStr = Number(t.debit_amount) > 0 ? formatMoney(t.debit_amount, t.currency) : "—";
-        const creditStr = Number(t.credit_amount) > 0 ? formatMoney(t.credit_amount, t.currency) : "—";
+        // Amount, Debit, Credit Mapping (Requirement 5)
+        const currency = t.currency || "LKR";
+        const amtNumeric = Math.abs(Number(t.amount || 0));
+        const formattedAmount = `${isCredit ? "+" : "-"}${currency} ${amtNumeric.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const amountClass = isCredit ? "amount-in" : "amount-out";
 
-        const confVal = t.confidence != null ? Math.round(t.confidence) : null;
-        let confHtml = "—";
-        if (confVal != null) {
-          confHtml = `
-            <div class="confidence">
-              <div class="confidence-track"><div class="confidence-fill ${t.confidence_color}" style="width:${confVal}%"></div></div>
-              <span style="color:var(--${t.confidence_color})">${confVal}%</span>
-            </div>
-          `;
-        }
+        // OUT goes under Debit; IN goes under Credit
+        const debitDisplay = !isCredit && t.amount
+          ? `${currency} ${Number(t.debit_amount || t.amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          : "—";
 
-        const actionHtml = isReview
-          ? `<a class="table-action review" href="review-queue.html?transaction_id=${t.id}">Review</a>`
-          : `<a class="table-action" href="transaction-detail.html?id=${t.id}">View</a>`;
+        const creditDisplay = isCredit && t.amount
+          ? `${currency} ${Number(t.credit_amount || t.amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          : "—";
+
+        const balanceDisplay = (t.balance !== null && t.balance !== undefined && t.balance !== "—")
+          ? `${currency} ${Number(t.balance).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+          : "—";
+
+        // Status mapping (Requirement 14)
+        const rawStatus = t.processing_status || t.raw_status || (t.requires_review ? "NEEDS_REVIEW" : "EXTRACTED");
+        const statusText = formatStatus(rawStatus);
+        const statusTagClass = getStatusTagClass(rawStatus);
+        const isReviewRow = rawStatus === "NEEDS_REVIEW";
+        const rowClass = isReviewRow ? 'class="review-row"' : "";
+
+        // Safe type & reference (Requirement 4)
+        const typeDisplay = displayValue(t.transaction_type);
+        const refDisplay = displayValue(t.transaction_reference);
+        const merchantDisplay = displayValue(t.merchant_name || t.normalized_entity);
+        const classificationDisplay = displayValue(t.classification, "Unclassified");
+
+        // Action button (Requirement 16)
+        const actionHtml = `
+          <a class="btn-table-action" href="transaction-audit-detail.html?id=${t.id}">
+            View Details
+          </a>
+        `;
 
         return `
           <tr ${rowClass}>
-            <td class="mono">${escapeHtml(t.transaction_date)}</td>
-            <td><strong>${escapeHtml(t.original_description)}</strong></td>
-            <td class="mono">${escapeHtml(t.transaction_reference || "—")}</td>
-            <td class="center"><span class="${dirTagClass}">${t.direction}</span></td>
-            <td class="right amount-out mono">${debitStr}</td>
-            <td class="right amount-in mono">${creditStr}</td>
-            <td>${escapeHtml(t.merchant_name || "—")}</td>
-            <td><span class="tag">${escapeHtml(t.classification || "Unclassified")}</span></td>
-            <td>${confHtml}</td>
-            <td><span class="${statusTagClass}">${statusText}</span></td>
+            <!-- Source Bank Data -->
+            <td class="mono" style="white-space:nowrap;">${escapeHtml(t.transaction_date)}</td>
+            <td style="max-width:260px;"><strong>${escapeHtml(t.original_description)}</strong></td>
+            <td class="center"><span class="${flowTagClass}">${flowValue}</span></td>
+            <td class="right ${amountClass} mono" style="white-space:nowrap;">${formattedAmount}</td>
+            <td class="right amount-out mono" style="white-space:nowrap;">${debitDisplay}</td>
+            <td class="right amount-in mono" style="white-space:nowrap;">${creditDisplay}</td>
+            <td class="right mono" style="white-space:nowrap;">${balanceDisplay}</td>
+            <td class="center">${escapeHtml(typeDisplay)}</td>
+            <td class="mono" style="white-space:nowrap;">${escapeHtml(refDisplay)}</td>
+            <!-- AI Classification Data (Requirement 13) -->
+            <td class="cell-divider">${escapeHtml(merchantDisplay)}</td>
+            <td><span class="tag">${escapeHtml(classificationDisplay)}</span></td>
+            <td>${formatConfidenceHtml(t.confidence)}</td>
+            <td><span class="${statusTagClass}">${escapeHtml(statusText)}</span></td>
             <td class="right">${actionHtml}</td>
           </tr>
         `;
@@ -556,6 +708,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   function renderPaginationControls(pages) {
     if (!paginationControls) return;
     paginationControls.innerHTML = "";
+    if (pages <= 1) return;
 
     const prevBtn = document.createElement("button");
     prevBtn.className = "page-btn";
@@ -630,15 +783,27 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
-  // Keyboard shortcut Ctrl+K to search
-  window.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      if (searchInput) searchInput.focus();
-    }
-  });
+  // Initial Load Coordinator (Requirements 20 & 21)
+  async function loadAll() {
+    try {
+      if (loadingState) loadingState.style.display = "flex";
+      if (errorState) errorState.style.display = "none";
+      if (mainContentArea) mainContentArea.style.display = "none";
 
-  // Initial load
-  await loadDetail();
-  await loadTransactions();
+      await loadDetail();
+      await loadTransactions();
+
+      if (loadingState) loadingState.style.display = "none";
+      if (mainContentArea) mainContentArea.style.display = "block";
+    } catch (err) {
+      console.error("Failed to initialize statement import detail:", err);
+      if (loadingState) loadingState.style.display = "none";
+      if (errorState) {
+        errorState.style.display = "flex";
+        if (errorMessage) errorMessage.textContent = `Unable to load statement import: ${err.message || "Server error"}`;
+      }
+    }
+  }
+
+  await loadAll();
 });
