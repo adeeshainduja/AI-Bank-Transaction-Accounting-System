@@ -193,3 +193,15 @@ def get_import(
     else:
         stmt.period = stmt.uploaded_at.strftime('%B %Y')
     return stmt
+
+
+@router.post("/{id}/classify", summary="Execute classification pipeline for all transactions in an import")
+def classify_import_transactions(
+    id: int,
+    db: Session = Depends(get_db),
+):
+    from app.services.classification_pipeline import ClassificationPipeline
+    stmt = db.get(BankStatementImport, id)
+    if not stmt:
+        raise EntityNotFoundException("BankStatementImport", id)
+    return ClassificationPipeline.classify_import_transactions(db=db, statement_import_id=id)

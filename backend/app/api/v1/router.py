@@ -11,6 +11,7 @@ from app.api.v1.transactions import router as transactions_router
 from app.api.v1.reviews import router as reviews_router
 from app.api.v1.rules import router as rules_router
 from app.api.v1.audit_logs import router as audit_logs_router
+from app.api.v1.ai import router as ai_router
 
 api_v1_router = APIRouter()
 
@@ -26,3 +27,4 @@ api_v1_router.include_router(transactions_router)
 api_v1_router.include_router(reviews_router)
 api_v1_router.include_router(rules_router)
 api_v1_router.include_router(audit_logs_router)
+api_v1_router.include_router(ai_router)
