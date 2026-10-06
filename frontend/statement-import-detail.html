@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -10,568 +10,990 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
 
   <style>
-    :root{
-      --sidebar:#131b2e;
-      --sidebar-hover:#213145;
-      --primary:#111827;
-      --blue:#0051d5;
-      --blue-dark:#003ea8;
-      --green:#067647;
-      --green-bg:#ecfdf3;
-      --amber:#b54708;
-      --amber-bg:#fffaeb;
-      --red:#b42318;
-      --red-bg:#fef3f2;
-      --bg:#f8f9ff;
-      --surface:#ffffff;
-      --soft:#f4f7fb;
-      --soft-blue:#eef4ff;
-      --text:#0b1c30;
-      --muted:#667085;
-      --muted-2:#98a2b3;
-      --border:#e4e7ec;
-      --border-strong:#d0d5dd;
-      --shadow:0 1px 3px rgba(16,24,40,.06);
-      --shadow-lg:0 18px 45px rgba(16,24,40,.14);
-      --sidebar-width:240px;
-      --header-height:64px;
-      --radius:10px;
+    :root {
+      --sidebar: #131b2e;
+      --sidebar-hover: #213145;
+      --primary: #111827;
+      --blue: #0051d5;
+      --blue-dark: #003ea8;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --amber: #b54708;
+      --amber-bg: #fffaeb;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --bg: #f8f9ff;
+      --surface: #ffffff;
+      --soft: #f4f7fb;
+      --soft-blue: #eef4ff;
+      --text: #0b1c30;
+      --muted: #667085;
+      --muted-2: #98a2b3;
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --shadow: 0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg: 0 18px 45px rgba(16,24,40,.14);
+      --sidebar-width: 260px;
+      --topbar-height: 72px;
+      --radius: 10px;
     }
 
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-    body{
-      margin:0;
-      min-height:100vh;
-      background:var(--bg);
-      color:var(--text);
-      font-family:Inter,Arial,sans-serif;
-      font-size:14px;
-      line-height:1.5;
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: hidden;
     }
 
-    a{color:inherit;text-decoration:none}
-    button,input,select{font:inherit}
-    button{cursor:pointer}
-    .material-symbols-outlined{font-size:18px;line-height:1;vertical-align:middle}
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .material-symbols-outlined { font-size: 18px; line-height: 1; vertical-align: middle; }
 
-    .sidebar{
-      position:fixed;
-      top:0;left:0;bottom:0;
-      width:var(--sidebar-width);
-      overflow-y:auto;
-      background:var(--sidebar);
-      color:#d7deea;
-      z-index:100;
-      border-right:1px solid rgba(255,255,255,.08);
-    }
-
-    .brand{
-      min-height:68px;
-      padding:15px 18px;
-      border-bottom:1px solid rgba(255,255,255,.08);
+    /* ---------- Fixed Sidebar (Requirement 1 & 22) ---------- */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-width);
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--sidebar);
+      color: #d7deea;
+      z-index: 100;
+      border-right: 1px solid rgba(255,255,255,.08);
     }
 
-    .brand-row{
-      display:flex;
-      align-items:center;
-      gap:9px;
-      color:#fff;
-      font-size:16px;
-      font-weight:700;
+    .brand {
+      min-height: 68px;
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
     }
 
-    .brand-icon{
-      width:28px;height:28px;border-radius:7px;
-      background:var(--blue);color:#fff;
-      display:grid;place-items:center;
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
     }
 
-    .brand-sub{
-      margin:3px 0 0 37px;
-      color:#98a5b7;
-      font-size:10px;
-      text-transform:uppercase;
-      letter-spacing:.05em;
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
     }
 
-    .sidebar-body{padding:14px 11px 28px}
-    .nav-group{margin-bottom:18px}
-    .nav-title{
-      padding:0 10px 5px;
-      color:#7f8a9e;
-      font-size:10px;
-      font-weight:700;
-      text-transform:uppercase;
-      letter-spacing:.08em;
+    .brand-sub {
+      margin: 3px 0 0 37px;
+      color: #98a5b7;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
     }
 
-    .nav-link,.nav-disabled{
-      min-height:39px;
-      padding:9px 10px;
-      margin:2px 0;
-      border-radius:8px;
-      display:flex;
-      align-items:center;
-      gap:10px;
-      color:#b9c3d2;
-      transition:.18s ease;
+    .sidebar-body { padding: 14px 11px 28px; }
+    .nav-group { margin-bottom: 18px; }
+    .nav-title {
+      padding: 0 10px 5px;
+      color: #7f8a9e;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
     }
 
-    .nav-link:hover{background:rgba(255,255,255,.07);color:#fff}
-    .nav-link.active{background:var(--sidebar-hover);color:#fff;font-weight:600}
-    .nav-between{justify-content:space-between}
-    .nav-label{display:flex;align-items:center;gap:10px}
-    .nav-badge{
-      min-width:22px;height:21px;padding:0 6px;
-      border-radius:999px;
-      background:#fff7ed;color:#d97706;
-      border:1px solid #fed7aa;
-      display:grid;place-items:center;
-      font-size:10px;font-weight:700;
-    }
-    .coming{
-      margin-left:auto;padding:2px 5px;
-      border:1px solid #455166;border-radius:5px;
-      color:#9eabba;font-size:8px;
-    }
-    .nav-disabled{opacity:.7}
-
-    .app{margin-left:var(--sidebar-width);min-height:100vh}
-
-    .header{
-      position:fixed;
-      top:0;left:var(--sidebar-width);right:0;
-      height:var(--header-height);
-      background:rgba(255,255,255,.98);
-      border-bottom:1px solid var(--border);
-      z-index:90;
-      padding:0 22px;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:16px;
+    .nav-link, .nav-disabled {
+      min-height: 39px;
+      padding: 9px 10px;
+      margin: 2px 0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b9c3d2;
+      transition: .18s ease;
     }
 
-    .breadcrumb{
-      display:flex;align-items:center;gap:7px;
-      color:var(--muted);font-size:11px;
+    .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-link.active { background: var(--sidebar-hover); color: #fff; font-weight: 600; }
+    .nav-between { justify-content: space-between; }
+    .nav-label { display: flex; align-items: center; gap: 10px; }
+    .nav-badge {
+      min-width: 22px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #d97706;
+      border: 1px solid #fed7aa;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
     }
-    .breadcrumb strong{color:var(--text)}
-    .header-actions{display:flex;align-items:center;gap:8px}
-    .icon-btn{
-      width:35px;height:35px;border:0;border-radius:8px;
-      background:transparent;color:var(--muted);
-      display:grid;place-items:center;
+    .coming {
+      margin-left: auto;
+      padding: 2px 5px;
+      border: 1px solid #455166;
+      border-radius: 5px;
+      color: #9eabba;
+      font-size: 8px;
     }
-    .icon-btn:hover{background:var(--soft);color:var(--text)}
-    .profile{
-      padding-left:10px;border-left:1px solid var(--border);
-      display:flex;align-items:center;gap:8px;
-    }
-    .profile-copy{text-align:right}
-    .profile-copy strong{display:block;font-size:11px}
-    .profile-copy span{display:block;color:var(--muted);font-size:10px}
-    .avatar{
-      width:32px;height:32px;border-radius:50%;
-      background:var(--primary);color:#fff;
-      display:grid;place-items:center;
-    }
-    .mobile-menu{display:none}
+    .nav-disabled { opacity: .7; }
 
-    .main{
-      padding:calc(var(--header-height) + 20px) 24px 48px;
-      max-width:1700px;
-      margin:0 auto;
-    }
-
-    .context-row{
-      display:flex;align-items:center;justify-content:space-between;
-      gap:12px;margin-bottom:14px;
-    }
-    .context-crumb{
-      display:flex;align-items:center;gap:6px;
-      color:var(--muted);font-size:10px;
-    }
-    .batch-pill{
-      display:inline-flex;align-items:center;gap:6px;
-      padding:5px 8px;border-radius:7px;
-      background:var(--soft);color:var(--muted);
-      font-size:9px;
-    }
-    .batch-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--blue)}
-
-    .page-head{
-      display:flex;align-items:flex-start;justify-content:space-between;
-      gap:18px;margin-bottom:18px;
-    }
-    .page-title-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .page-title-row h1{margin:0;font-size:24px;line-height:1.25}
-    .day-pill{
-      padding:3px 7px;border-radius:999px;
-      background:var(--soft-blue);color:var(--text);
-      font-size:9px;font-weight:700;
-    }
-    .page-meta{
-      margin-top:5px;
-      display:flex;flex-wrap:wrap;align-items:center;
-      gap:7px;color:var(--muted);font-size:10px;
-    }
-    .page-meta strong{color:var(--text)}
-    .page-actions{display:flex;gap:7px;flex-wrap:wrap}
-    .btn{
-      min-height:36px;padding:7px 11px;
-      border:1px solid var(--border);border-radius:8px;
-      background:#fff;color:var(--text);
-      display:inline-flex;align-items:center;justify-content:center;gap:6px;
-      font-size:10px;font-weight:600;
-    }
-    .btn:hover{background:var(--soft)}
-    .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
-    .btn.primary:hover{background:#273244}
-    .btn.amber{background:var(--amber);border-color:var(--amber);color:#fff}
-    .btn.amber:hover{background:#92400e}
-    .btn.danger{color:var(--red)}
-
-    .overflow{position:relative}
-    .overflow-menu{
-      position:absolute;right:0;top:42px;
-      width:210px;
-      padding:5px;
-      background:#fff;border:1px solid var(--border);
-      border-radius:8px;box-shadow:var(--shadow-lg);
-      display:none;z-index:30;
-    }
-    .overflow-menu.open{display:block}
-    .overflow-item{
-      width:100%;padding:8px 9px;border:0;background:transparent;
-      border-radius:7px;text-align:left;
-      display:flex;align-items:center;gap:8px;
-      color:var(--text);font-size:10px;
-    }
-    .overflow-item:hover{background:var(--soft)}
-    .overflow-item.danger{color:var(--red)}
-    .overflow-sep{height:1px;background:var(--border);margin:4px 0}
-
-    .attention{
-      margin-bottom:18px;
-      padding:12px 14px;
-      background:var(--amber-bg);
-      border:1px solid #fedf89;
-      border-radius:9px;
-      display:flex;align-items:center;justify-content:space-between;
-      gap:14px;
-    }
-    .attention-left{display:flex;align-items:center;gap:10px}
-    .attention-icon{
-      width:34px;height:34px;border-radius:50%;
-      background:#fef3c7;color:var(--amber);
-      display:grid;place-items:center;flex:0 0 auto;
-    }
-    .attention-label{
-      display:flex;align-items:center;gap:7px;flex-wrap:wrap;
-      color:var(--amber);font-size:9px;font-weight:700;text-transform:uppercase;
-      letter-spacing:.05em;
-    }
-    .attention-badge{
-      padding:2px 6px;border-radius:999px;
-      background:#fef3c7;color:#92400e;
-      font-size:8px;font-weight:700;
-    }
-    .attention p{margin:3px 0 0;color:#92400e;font-size:10px}
-
-    .metrics{
-      display:grid;
-      grid-template-columns:repeat(6,minmax(0,1fr));
-      gap:10px;
-      margin-bottom:18px;
-    }
-    .metric{
-      background:#fff;border:1px solid var(--border);
-      border-radius:9px;padding:13px;box-shadow:var(--shadow);
-    }
-    .metric-label{
-      color:var(--muted);font-size:9px;font-weight:700;
-      text-transform:uppercase;letter-spacing:.06em;
-    }
-    .metric-main{
-      margin-top:8px;
-      display:flex;align-items:flex-end;justify-content:space-between;gap:7px;
-    }
-    .metric-value{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
-    .metric-value.green{color:var(--green)}
-    .metric-value.red{color:var(--red)}
-    .metric-value.amber{color:var(--amber)}
-    .metric-sub{margin-top:4px;color:var(--muted);font-size:9px}
-
-    .top-grid{
-      display:grid;
-      grid-template-columns:minmax(0,7fr) minmax(0,5fr);
-      gap:18px;
-      margin-bottom:18px;
-    }
-    .stack{display:grid;gap:14px}
-    .card{
-      background:#fff;border:1px solid var(--border);
-      border-radius:9px;box-shadow:var(--shadow);
-    }
-    .card-pad{padding:15px}
-    .card-head{
-      display:flex;align-items:center;justify-content:space-between;
-      gap:10px;margin-bottom:12px;
-    }
-    .card-title{
-      display:flex;align-items:center;gap:7px;
-    }
-    .card-title h2,.card-title h3{margin:0;font-size:14px}
-    .hash{
-      padding:3px 6px;border-radius:6px;background:var(--soft);
-      color:var(--muted);font-size:8px;
-      max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    /* ---------- Main Shell & Fixed Header (Requirements 1 & 2) ---------- */
+    .main-shell {
+      margin-left: var(--sidebar-width);
+      width: calc(100% - var(--sidebar-width));
+      min-width: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
 
-    .info-grid{
-      display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;
+    .header {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: var(--topbar-height);
+      background: rgba(255,255,255,.98);
+      border-bottom: 1px solid var(--border);
+      z-index: 90;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-sizing: border-box;
     }
-    .info-item{
-      padding:9px;border-radius:7px;background:var(--soft);
-    }
-    .info-item span{
-      display:block;color:var(--muted);font-size:8px;
-      text-transform:uppercase;letter-spacing:.05em;font-weight:700;
-    }
-    .info-item strong{
-      display:block;margin-top:3px;font-size:10px;
-    }
-    .info-item strong.blue{color:var(--blue)}
 
-    .recon-desc{margin:0 0 11px;color:var(--muted);font-size:9px}
-    .recon-status{
-      display:inline-flex;align-items:center;gap:5px;
-      padding:3px 7px;border-radius:999px;
-      background:var(--green-bg);color:var(--green);
-      font-size:8px;font-weight:700;
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 12px;
     }
-    .recon-status .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
-    .equation{
-      display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+    .breadcrumb strong { color: var(--text); }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
     }
-    .eq-box{
-      padding:9px;border-radius:7px;background:var(--soft);
+    .icon-btn:hover { background: var(--soft); color: var(--text); }
+    .profile {
+      padding-left: 12px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .eq-box.final{background:var(--soft-blue)}
-    .eq-box span{display:block;color:var(--muted);font-size:8px;text-transform:uppercase;font-weight:700}
-    .eq-box strong{display:block;margin-top:4px;font-size:10px;font-variant-numeric:tabular-nums}
-    .eq-box small{display:block;margin-top:2px;color:var(--muted-2);font-size:8px}
-    .integrity{
-      margin-top:11px;padding:9px 10px;border-radius:7px;background:var(--soft);
-      display:flex;align-items:center;justify-content:space-between;gap:10px;
-      color:var(--muted);font-size:9px;
+    .profile-copy { text-align: right; }
+    .profile-copy strong { display: block; font-size: 12px; }
+    .profile-copy span { display: block; color: var(--muted); font-size: 11px; }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
     }
-    .integrity strong{color:var(--text)}
+    .mobile-menu { display: none; }
 
-    .progress-meta{
-      display:flex;justify-content:space-between;gap:10px;font-size:9px;
+    /* ---------- Page Main Content Container ---------- */
+    .main-content {
+      margin-top: var(--topbar-height);
+      padding: 24px;
+      width: 100%;
+      max-width: 1700px;
+      margin-left: auto;
+      margin-right: auto;
+      box-sizing: border-box;
+      min-width: 0;
     }
-    .segmented{
-      margin-top:6px;height:10px;border-radius:999px;overflow:hidden;
-      display:flex;background:#e4e7ec;
-    }
-    .segmented .auto{background:var(--green);width:71.4%}
-    .segmented .review{background:#f59e0b;width:28.6%}
-    .progress-legend{
-      margin-top:6px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;
-      font-size:8px;
-    }
-    .legend{
-      display:flex;align-items:center;gap:5px;
-    }
-    .legend .dot{width:7px;height:7px;border-radius:50%}
-    .legend.green{color:var(--green)}
-    .legend.green .dot{background:var(--green)}
-    .legend.amber{color:var(--amber)}
-    .legend.amber .dot{background:#f59e0b}
 
-    .confidence-grid{
-      display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:11px;
+    /* Loading & Error States (Requirements 20 & 21) */
+    .loading-state {
+      padding: 48px 24px;
+      text-align: center;
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 14px;
     }
-    .confidence-card{
-      padding:8px;border-radius:7px;background:var(--soft);text-align:center;
+    .loading-spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #e4e7ec;
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
     }
-    .confidence-card span{display:block;color:var(--muted);font-size:8px;text-transform:uppercase}
-    .confidence-card strong{display:block;margin-top:3px;font-size:15px}
-    .confidence-card small{display:block;margin-top:2px;color:var(--muted);font-size:8px}
-    .confidence-card.high strong{color:var(--green)}
-    .confidence-card.med strong{color:var(--amber)}
-    .confidence-card.low strong{color:var(--red)}
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    .category-list{display:grid;gap:9px}
-    .category-head{
-      display:flex;align-items:center;justify-content:space-between;gap:10px;
-      font-size:9px;
+    .error-state {
+      padding: 40px 24px;
+      text-align: center;
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px solid #fee4e2;
+      color: var(--red);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
     }
-    .category-head strong{font-weight:600}
-    .bar{
-      margin-top:4px;height:6px;border-radius:999px;background:#e4e7ec;overflow:hidden;
-    }
-    .bar-fill{height:100%;border-radius:999px;background:var(--blue)}
-    .bar-fill.amber{background:var(--amber)}
+    .error-state .material-symbols-outlined { font-size: 40px; }
 
-    details summary{
-      list-style:none;cursor:pointer;
-      display:flex;align-items:center;justify-content:space-between;gap:10px;
+    .context-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    details summary::-webkit-details-marker{display:none}
-    .history-list{margin-top:11px;display:grid;gap:7px}
-    .history-item{
-      display:grid;grid-template-columns:90px 1fr;gap:9px;font-size:9px;
+    .context-crumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
     }
-    .history-time{color:var(--muted-2);font-variant-numeric:tabular-nums}
+    .batch-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .batch-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
 
-    .review-section,.ledger-section{
-      margin-bottom:18px;
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 20px;
     }
-    .section-card{padding:15px}
-    .section-head-row{
-      display:flex;align-items:center;justify-content:space-between;
-      gap:12px;margin-bottom:12px;
+    .page-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .page-title-row h1 { margin: 0; font-size: 24px; line-height: 1.25; font-weight: 700; color: var(--text); }
+    .day-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--soft-blue);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
     }
-    .section-head-row h2{margin:0;font-size:14px}
-    .section-head-row p{margin:3px 0 0;color:var(--muted);font-size:9px}
-    .section-title-with-dot{display:flex;align-items:center;gap:7px}
-    .amber-dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}
+    .page-meta {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .page-meta strong { color: var(--text); }
+    .page-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      min-height: 38px;
+      padding: 8px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all .15s ease;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.primary:hover { background: #273244; }
+    .btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.blue:hover { background: var(--blue-dark); }
+    .btn.amber { background: var(--amber); border-color: var(--amber); color: #fff; }
+    .btn.amber:hover { background: #92400e; }
+    .btn.danger { color: var(--red); }
 
-    .table-wrap{overflow-x:auto}
-    table{width:100%;border-collapse:collapse;min-width:1000px}
-    th{
-      padding:9px 10px;
-      text-align:left;
-      background:var(--soft);
-      color:var(--muted);
-      font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
-      border-bottom:1px solid var(--border);
-      white-space:nowrap;
+    .overflow { position: relative; }
+    .overflow-menu {
+      position: absolute;
+      right: 0;
+      top: 42px;
+      width: 220px;
+      padding: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      z-index: 30;
     }
-    td{
-      padding:9px 10px;
-      border-bottom:1px solid var(--border);
-      font-size:9px;
-      vertical-align:middle;
+    .overflow-menu.open { display: block; }
+    .overflow-item {
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-size: 12px;
     }
-    tbody tr:hover{background:#fafcff}
-    tbody tr.review-row{background:#fffbeb}
-    tbody tr.review-row:hover{background:#fff7d6}
-    .right{text-align:right}
-    .center{text-align:center}
-    .mono{font-variant-numeric:tabular-nums}
-    .amount-in{color:var(--green);font-weight:700}
-    .amount-out{color:var(--red);font-weight:700}
-    .tag{
-      display:inline-flex;align-items:center;gap:4px;
-      padding:3px 6px;border-radius:6px;
-      background:var(--soft);color:var(--text);
-      font-size:8px;font-weight:600;
-      white-space:nowrap;
-    }
-    .tag.in{background:var(--green-bg);color:var(--green)}
-    .tag.out{background:var(--red-bg);color:var(--red)}
-    .tag.review{background:#fef3c7;color:#92400e}
-    .tag.auto{background:var(--green-bg);color:var(--green)}
-    .confidence{
-      display:flex;align-items:center;gap:6px;min-width:72px;
-    }
-    .confidence-track{
-      width:36px;height:5px;border-radius:99px;background:#e4e7ec;overflow:hidden;
-    }
-    .confidence-fill{height:100%;background:var(--green)}
-    .confidence-fill.amber{background:var(--amber)}
-    .confidence-fill.red{background:var(--red)}
-    .table-action{
-      border:0;background:transparent;padding:0;
-      color:var(--blue);font-size:8px;font-weight:700;
-    }
-    .table-action.review{color:var(--amber)}
+    .overflow-item:hover { background: var(--soft); }
+    .overflow-item.danger { color: var(--red); }
+    .overflow-sep { height: 1px; background: var(--border); margin: 4px 0; }
 
-    .ledger-toolbar{
-      display:flex;align-items:center;justify-content:space-between;
-      gap:12px;margin-bottom:12px;
+    /* Attention Banner */
+    .attention {
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      background: var(--amber-bg);
+      border: 1px solid #fedf89;
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
     }
-    .search{
-      position:relative;flex:1;max-width:420px;
+    .attention-left { display: flex; align-items: center; gap: 12px; }
+    .attention-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #fef3c7;
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
     }
-    .search input{
-      width:100%;height:36px;padding:8px 10px 8px 34px;
-      border:1px solid var(--border);border-radius:8px;
-      background:var(--soft);outline:none;
+    .attention-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--amber);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
     }
-    .search input:focus{background:#fff;border-color:#9eb8f8;box-shadow:0 0 0 3px rgba(0,81,213,.08)}
-    .search .material-symbols-outlined{
-      position:absolute;left:10px;top:9px;color:var(--muted-2)
+    .attention-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 10px;
+      font-weight: 700;
     }
-    .quick-filters{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
-    .filter-btn{
-      min-height:30px;padding:5px 8px;
-      border:1px solid transparent;border-radius:7px;
-      background:var(--soft);color:var(--muted);
-      font-size:8px;font-weight:600;
-    }
-    .filter-btn:hover{background:#eaf0f8}
-    .filter-btn.active{background:var(--primary);color:#fff}
+    .attention p { margin: 3px 0 0; color: #92400e; font-size: 12px; }
 
-    .pagination{
-      padding-top:11px;
-      display:flex;align-items:center;justify-content:space-between;
-      gap:10px;color:var(--muted);font-size:9px;
+    /* Metrics Grid (Requirement 17) */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
     }
-    .pagination-buttons{display:flex;gap:5px}
-    .page-btn{
-      min-height:29px;padding:5px 8px;
-      border:1px solid var(--border);border-radius:7px;
-      background:var(--soft);font-size:8px;
+    .metric {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
     }
-    .page-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-    .page-btn:disabled{opacity:.5;cursor:not-allowed}
+    .metric-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .metric-main {
+      margin-top: 8px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 7px;
+    }
+    .metric-value { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .metric-value.green { color: var(--green); }
+    .metric-value.red { color: var(--red); }
+    .metric-value.amber { color: var(--amber); }
+    .metric-sub { margin-top: 4px; color: var(--muted); font-size: 11px; }
 
-    .bottom-dock{
-      padding:12px 14px;
-      display:flex;align-items:center;justify-content:space-between;
-      gap:12px;
+    .top-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 20px;
+      margin-bottom: 20px;
     }
-    .dock-left{display:flex;align-items:center;gap:8px;font-size:9px}
-    .dock-actions{display:flex;gap:7px;flex-wrap:wrap}
+    .stack { display: grid; gap: 16px; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .card-pad { padding: 18px; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-title h2, .card-title h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+    .hash {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 10px;
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
 
-    @media(max-width:1280px){
-      .metrics{grid-template-columns:repeat(3,1fr)}
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
     }
-    @media(max-width:1080px){
-      .top-grid{grid-template-columns:1fr}
+    .info-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--soft);
     }
-    @media(max-width:900px){
-      :root{--sidebar-width:0px}
-      .sidebar{width:240px;transform:translateX(-100%);transition:transform .2s ease}
-      body.menu-open .sidebar{transform:none}
-      .app{margin-left:0}
-      .header{left:0;padding:0 14px}
-      .mobile-menu{display:grid}
-      .profile-copy{display:none}
-      .main{padding-left:14px;padding-right:14px}
-      .page-head,.attention,.ledger-toolbar,.bottom-dock{align-items:flex-start;flex-direction:column}
-      .page-actions,.dock-actions{width:100%}
+    .info-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      font-weight: 700;
     }
-    @media(max-width:680px){
-      .metrics{grid-template-columns:1fr 1fr}
-      .info-grid,.equation,.confidence-grid{grid-template-columns:1fr}
-      .context-row{align-items:flex-start;flex-direction:column}
-      .pagination{align-items:flex-start;flex-direction:column}
+    .info-item strong {
+      display: block;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--text);
     }
-    @media(max-width:480px){
-      .metrics{grid-template-columns:1fr}
-      .page-actions .btn,.dock-actions .btn{width:100%}
+    .info-item strong.blue { color: var(--blue); }
+
+    .recon-desc { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+    .recon-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--green-bg);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .recon-status .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .equation {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .eq-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--soft);
+    }
+    .eq-box.final { background: var(--soft-blue); border: 1px solid #d1e0ff; }
+    .eq-box span { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; font-weight: 700; }
+    .eq-box strong { display: block; margin-top: 4px; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .eq-box small { display: block; margin-top: 2px; color: var(--muted-2); font-size: 10px; }
+    .integrity {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .integrity strong { color: var(--text); }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+    }
+    .segmented {
+      margin-top: 8px;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #e4e7ec;
+    }
+    .segmented .auto { background: var(--green); }
+    .segmented .review { background: #f59e0b; }
+    .progress-legend {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+    }
+    .legend { display: flex; align-items: center; gap: 6px; }
+    .legend .dot { width: 7px; height: 7px; border-radius: 50%; }
+    .legend.green { color: var(--green); }
+    .legend.green .dot { background: var(--green); }
+    .legend.amber { color: var(--amber); }
+    .legend.amber .dot { background: #f59e0b; }
+
+    .confidence-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .confidence-card {
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--soft);
+      text-align: center;
+    }
+    .confidence-card span { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; font-weight: 600; }
+    .confidence-card strong { display: block; margin-top: 3px; font-size: 16px; }
+    .confidence-card small { display: block; margin-top: 2px; color: var(--muted); font-size: 10px; }
+    .confidence-card.high strong { color: var(--green); }
+    .confidence-card.med strong { color: var(--amber); }
+    .confidence-card.low strong { color: var(--red); }
+
+    .category-list { display: grid; gap: 10px; }
+    .category-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 11px;
+    }
+    .category-head strong { font-weight: 600; }
+    .bar {
+      margin-top: 5px;
+      height: 6px;
+      border-radius: 999px;
+      background: #e4e7ec;
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--blue); }
+    .bar-fill.amber { background: var(--amber); }
+
+    details summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    .history-list { margin-top: 12px; display: grid; gap: 8px; }
+    .history-item {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      gap: 10px;
+      font-size: 11px;
+    }
+    .history-time { color: var(--muted-2); font-variant-numeric: tabular-nums; }
+
+    /* ---------- Review Section & Compact Empty State (Requirements 7, 9, 10) ---------- */
+    .review-section, .ledger-section { margin-bottom: 24px; }
+    .section-card { padding: 18px; }
+    .section-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .section-head-row h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
+    .section-head-row p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+    .section-title-with-dot { display: flex; align-items: center; gap: 8px; }
+    .amber-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); }
+
+    .compact-review-empty {
+      padding: 16px 20px;
+      border-radius: var(--radius);
+      background: var(--green-bg);
+      border: 1px solid #abefc6;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .compact-empty-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .compact-empty-left .check-icon {
+      font-size: 26px;
+      color: var(--green);
+    }
+    .compact-empty-left strong {
+      display: block;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .compact-empty-left p {
+      margin: 2px 0 0;
+      color: #05603a;
+      font-size: 12px;
+    }
+
+    /* ---------- Table Container & Scrolling (Requirements 3, 11, 12, 13) ---------- */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .transaction-table {
+      width: 100%;
+      min-width: 1200px;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    .transaction-table th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      border-bottom: 2px solid var(--border);
+      white-space: nowrap;
+      background: var(--soft);
+    }
+
+    /* Source Bank Data vs AI Classification Data Separation (Requirement 13) */
+    .th-source {
+      background: #f8fafc !important;
+      color: #334155 !important;
+    }
+    .th-classification {
+      background: #f0f7ff !important;
+      color: #0051d5 !important;
+    }
+    .th-divider, .cell-divider {
+      border-left: 2px solid #cbd5e1 !important;
+    }
+
+    .transaction-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      vertical-align: middle;
+    }
+
+    .transaction-table tbody tr:hover { background: #f8faff; }
+    .transaction-table tbody tr.review-row { background: #fffdf5; }
+    .transaction-table tbody tr.review-row:hover { background: #fff9e6; }
+
+    .right { text-align: right; }
+    .center { text-align: center; }
+    .mono { font-variant-numeric: tabular-nums; font-family: monospace, Inter, sans-serif; }
+    .amount-in { color: var(--green); font-weight: 700; }
+    .amount-out { color: var(--red); font-weight: 700; }
+
+    /* Flow & Status Tags (Requirements 6 & 14) */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--soft);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tag.in {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid #abefc6;
+    }
+    .tag.out {
+      background: #f2f4f7;
+      color: #344054;
+      border: 1px solid var(--border);
+    }
+    .tag.auto {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid #abefc6;
+    }
+    .tag.review {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border: 1px solid #fedf89;
+    }
+    .tag.confirmed {
+      background: #eff8ff;
+      color: #175cd3;
+      border: 1px solid #b2ddff;
+    }
+    .tag.extracted, .tag.new {
+      background: #f8f9fc;
+      color: #475467;
+      border: 1px solid var(--border);
+    }
+    .tag.duplicate {
+      background: #fdf2fa;
+      color: #c11574;
+      border: 1px solid #fccdcf;
+    }
+
+    /* Confidence Bar (Requirement 15) */
+    .confidence {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 80px;
+    }
+    .confidence-track {
+      width: 44px;
+      height: 6px;
+      border-radius: 99px;
+      background: #e4e7ec;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .confidence-fill { height: 100%; border-radius: 99px; }
+    .confidence-fill.green { background: var(--green); }
+    .confidence-fill.amber { background: var(--amber); }
+    .confidence-fill.red { background: var(--red); }
+
+    /* View Button (Requirement 16) */
+    .btn-table-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all .15s ease;
+      white-space: nowrap;
+    }
+    .btn-table-action:hover {
+      background: var(--soft-blue);
+      border-color: #b2ccff;
+      color: var(--blue);
+    }
+    .btn-table-action.review {
+      background: var(--amber-bg);
+      border-color: #fedf89;
+      color: var(--amber);
+    }
+    .btn-table-action.review:hover {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    /* Ledger Toolbar */
+    .ledger-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .search {
+      position: relative;
+      flex: 1;
+      max-width: 420px;
+      min-width: 240px;
+    }
+    .search input {
+      width: 100%;
+      height: 38px;
+      padding: 8px 12px 8px 36px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      outline: none;
+      font-size: 13px;
+    }
+    .search input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 3px rgba(0,81,213,.08);
+    }
+    .search .material-symbols-outlined {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      color: var(--muted-2);
+    }
+    .quick-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      min-height: 34px;
+      padding: 6px 12px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      transition: all .15s ease;
+    }
+    .filter-btn:hover { background: #eaf0f8; color: var(--text); }
+    .filter-btn.active { background: var(--primary); color: #fff; }
+
+    .pagination {
+      padding-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .pagination-buttons { display: flex; gap: 6px; }
+    .page-btn {
+      min-height: 32px;
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--soft);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .page-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .page-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    .bottom-dock {
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 24px;
+    }
+    .dock-left { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .dock-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ---------- Responsive Styles (Requirement 22) ---------- */
+    @media (max-width: 1280px) {
+      .metrics { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 1080px) {
+      .top-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      .sidebar {
+        width: 260px;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+      }
+      body.menu-open .sidebar { transform: none; }
+      .main-shell {
+        margin-left: 0;
+        width: 100%;
+      }
+      .header {
+        left: 0;
+        padding: 0 16px;
+      }
+      .mobile-menu { display: grid; }
+      .profile-copy { display: none; }
+      .main-content { padding: 16px; }
+      .page-head, .attention, .ledger-toolbar, .bottom-dock {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+      .page-actions, .dock-actions { width: 100%; }
+    }
+    @media (max-width: 680px) {
+      .metrics { grid-template-columns: 1fr 1fr; }
+      .info-grid, .equation, .confidence-grid { grid-template-columns: 1fr; }
+      .context-row { align-items: flex-start; flex-direction: column; }
+      .pagination { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 480px) {
+      .metrics { grid-template-columns: 1fr; }
+      .page-actions .btn, .dock-actions .btn { width: 100%; }
     }
   </style>
 </head>
 
 <body>
+  <!-- Fixed Sidebar (Requirements 1 & 9) -->
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-row">
@@ -598,7 +1020,7 @@
         <div class="nav-title">AI Classification</div>
         <a class="nav-link nav-between" href="review-queue.html">
           <span class="nav-label"><span class="material-symbols-outlined">auto_awesome</span>Review Queue</span>
-          <span class="nav-badge">21</span>
+          <span class="nav-badge" id="globalReviewBadge" title="Global Review Queue count">21</span>
         </a>
         <a class="nav-link" href="classification-rules.html"><span class="material-symbols-outlined">rule</span>Classification Rules</a>
         <a class="nav-link" href="contacts-merchants.html"><span class="material-symbols-outlined">store</span>Contacts / Merchants</a>
@@ -632,21 +1054,24 @@
     </div>
   </aside>
 
-  <div class="app">
+  <!-- Main Application Shell (Requirement 1 & 2) -->
+  <div class="main-shell">
     <header class="header">
       <div style="display:flex;align-items:center;gap:10px">
-        <button class="icon-btn mobile-menu" id="menuBtn" type="button"><span class="material-symbols-outlined">menu</span></button>
+        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Toggle menu"><span class="material-symbols-outlined">menu</span></button>
         <div class="breadcrumb">
           <span class="material-symbols-outlined" style="font-size:17px">grid_view</span>
-          <span>Banking</span>
+          <a href="statement-imports.html">Banking</a>
           <span class="material-symbols-outlined" style="font-size:14px">chevron_right</span>
-          <strong>Statement Imports</strong>
+          <a href="statement-imports.html">Statement Imports</a>
+          <span class="material-symbols-outlined" style="font-size:14px">chevron_right</span>
+          <strong id="headerImportTitle">Statement Detail</strong>
         </div>
       </div>
 
       <div class="header-actions">
-        <button class="icon-btn" type="button"><span class="material-symbols-outlined">notifications</span></button>
-        <button class="icon-btn" type="button"><span class="material-symbols-outlined">help_outline</span></button>
+        <button class="icon-btn" type="button" title="Notifications"><span class="material-symbols-outlined">notifications</span></button>
+        <button class="icon-btn" type="button" title="Help"><span class="material-symbols-outlined">help_outline</span></button>
         <div class="profile">
           <div class="profile-copy">
             <strong>Sue</strong>
@@ -657,536 +1082,372 @@
       </div>
     </header>
 
-    <main class="main">
-      <div class="context-row">
-        <div class="context-crumb">
-          <span>Banking</span>
-          <span class="material-symbols-outlined" style="font-size:13px">chevron_right</span>
-          <span>Statement Imports</span>
-          <span class="material-symbols-outlined" style="font-size:13px">chevron_right</span>
-          <strong id="breadcrumbPeriod" style="color:var(--text)">Statement</strong>
-        </div>
-
-        <div class="batch-pill">
-          <span class="dot"></span>
-          <span id="batchPillText">Loading batch...</span>
-        </div>
+    <main class="main-content">
+      <!-- Loading State (Requirement 20) -->
+      <div id="loadingState" class="loading-state">
+        <div class="loading-spinner"></div>
+        <div>Loading statement import...</div>
       </div>
 
-      <section class="page-head">
-        <div>
-          <div class="page-title-row">
-            <h1 id="statementTitle">Loading statement...</h1>
-            <span class="day-pill" id="dayPill">—</span>
+      <!-- Error State (Requirement 21) -->
+      <div id="errorState" class="error-state" style="display:none;">
+        <span class="material-symbols-outlined">error_outline</span>
+        <div style="font-size:16px;font-weight:600;" id="errorMessage">Unable to load statement import.</div>
+        <button class="btn primary" id="retryBtn" type="button">Retry</button>
+      </div>
+
+      <!-- Main Loaded Content Container -->
+      <div id="mainContentArea" style="display:none;">
+        <div class="context-row">
+          <div class="context-crumb">
+            <span>Banking</span>
+            <span class="material-symbols-outlined" style="font-size:13px">chevron_right</span>
+            <span>Statement Imports</span>
+            <span class="material-symbols-outlined" style="font-size:13px">chevron_right</span>
+            <strong id="breadcrumbPeriod" style="color:var(--text)">—</strong>
           </div>
 
-          <div class="page-meta">
-            <strong id="metaBank">—</strong>
-            <span>/</span>
-            <span id="metaAccount">Loading account...</span>
-            <span>/</span>
-            <span id="metaUpload">Loading timestamp...</span>
-            <span>/</span>
-            <span id="metaFile">Loading file...</span>
-          </div>
-        </div>
-
-        <div class="page-actions">
-          <button class="btn" id="viewOriginalFileBtn" type="button"><span class="material-symbols-outlined" style="color:var(--red)">picture_as_pdf</span>View Original File</button>
-
-          <a class="btn primary" id="reviewBatchBtn" href="review-queue.html">
-            <span class="material-symbols-outlined">rate_review</span>
-            Review 12 Transactions
-          </a>
-
-          <div class="overflow">
-            <button class="icon-btn" id="overflowTrigger" type="button">
-              <span class="material-symbols-outlined">more_horiz</span>
-            </button>
-
-            <div class="overflow-menu" id="overflowMenu">
-              <button class="overflow-item" type="button"><span class="material-symbols-outlined">sync</span>Reprocess Statement</button>
-              <button class="overflow-item" id="downloadOriginalFileBtn" type="button"><span class="material-symbols-outlined">download</span>Download Original File</button>
-              <a class="overflow-item" href="audit-log.html"><span class="material-symbols-outlined">history</span>View Audit History</a>
-              <div class="overflow-sep"></div>
-              <button class="overflow-item danger" type="button"><span class="material-symbols-outlined">delete</span>Delete Import</button>
-            </div>
+          <div class="batch-pill">
+            <span class="dot"></span>
+            <span id="batchPillText">—</span>
           </div>
         </div>
-      </section>
 
-      <section class="attention" id="attentionSection">
-        <div class="attention-left">
-          <div class="attention-icon"><span class="material-symbols-outlined">pending_actions</span></div>
+        <section class="page-head">
           <div>
-            <div class="attention-label" id="attentionTitle">
-              Needs Confirmation
-              <span class="attention-badge" id="attentionBadge">—</span>
-            </div>
-            <p id="attentionCopy">Loading classification status...</p>
-          </div>
-        </div>
-
-        <a class="btn amber" id="reviewAttentionBtn" href="review-queue.html">
-          Triage 12 Items
-          <span class="material-symbols-outlined">arrow_forward</span>
-        </a>
-      </section>
-
-      <section class="metrics">
-        <div class="metric">
-          <div class="metric-label">Total Extracted</div>
-          <div class="metric-main"><span class="metric-value" id="metricTotalExtracted">—</span><span class="metric-sub">txns</span></div>
-          <div class="metric-sub">Extraction completed</div>
-        </div>
-
-        <div class="metric">
-          <div class="metric-label">Total Credits (In)</div>
-          <div class="metric-main"><span class="metric-value green" id="metricTotalCredits">—</span></div>
-          <div class="metric-sub">14 incoming entries</div>
-        </div>
-
-        <div class="metric">
-          <div class="metric-label">Total Debits (Out)</div>
-          <div class="metric-main"><span class="metric-value red" id="metricTotalDebits">—</span></div>
-          <div class="metric-sub">28 outgoing entries</div>
-        </div>
-
-        <div class="metric">
-          <div class="metric-label">Auto Classified</div>
-          <div class="metric-main"><span class="metric-value green" id="metricAutoClassified">—</span><span class="metric-sub" id="metricAutoClassifiedPct">—</span></div>
-          <div class="metric-sub">Rules/history/AI result</div>
-        </div>
-
-        <div class="metric">
-          <div class="metric-label">Needs Confirmation</div>
-          <div class="metric-main"><span class="metric-value amber" id="metricNeedsConfirmation">—</span><span class="metric-sub" id="metricNeedsConfirmationPct">—</span></div>
-          <div class="metric-sub">Requires user review</div>
-        </div>
-
-        <div class="metric">
-          <div class="metric-label">Possible Duplicates</div>
-          <div class="metric-main"><span class="metric-value" id="metricDuplicates">—</span><span class="material-symbols-outlined" style="color:var(--green)">verified</span></div>
-          <div class="metric-sub">No duplicates detected</div>
-        </div>
-      </section>
-
-      <section class="top-grid">
-        <div class="stack">
-          <div class="card card-pad">
-            <div class="card-head">
-              <div class="card-title">
-                <span class="material-symbols-outlined" style="color:var(--blue)">account_balance</span>
-                <h2>Statement Information</h2>
-              </div>
-              <span class="hash" id="infoHash" style="display:none;"></span>
+            <div class="page-title-row">
+              <h1 id="statementTitle">—</h1>
+              <span class="day-pill" id="dayPill">—</span>
             </div>
 
-            <div class="info-grid">
-              <div class="info-item">
-                <span>Bank Institution</span>
-                <strong id="infoBank">—</strong>
-              </div>
-              <div class="info-item">
-                <span>Account Number</span>
-                <strong id="infoAccount">—</strong>
-              </div>
-              <div class="info-item">
-                <span>Operating Currency</span>
-                <strong id="infoCurrency">—</strong>
-              </div>
-              <div class="info-item">
-                <span>Statement Period</span>
-                <strong id="infoPeriod">—</strong>
-              </div>
-              <div class="info-item">
-                <span>General Ledger Link (COA)</span>
-                <strong class="blue" id="infoCoa">—</strong>
-              </div>
-              <div class="info-item">
-                <span>Uploaded By</span>
-                <strong id="infoUploadedBy">—</strong>
-              </div>
+            <div class="page-meta">
+              <strong id="metaBank">—</strong>
+              <span>/</span>
+              <span id="metaAccount">—</span>
+              <span>/</span>
+              <span id="metaUpload">—</span>
+              <span>/</span>
+              <span id="metaFile">—</span>
             </div>
           </div>
 
-          <div class="card card-pad">
-            <div class="card-head">
-              <div class="card-title">
-                <span class="material-symbols-outlined" style="color:var(--green)">calculate</span>
-                <h2>Mathematical Reconciliation</h2>
-              </div>
-              <span class="recon-status" id="reconStatusBadge"><span class="dot"></span>Math Match</span>
-            </div>
+          <div class="page-actions">
+            <button class="btn" id="viewOriginalFileBtn" type="button"><span class="material-symbols-outlined" style="color:var(--red)">picture_as_pdf</span>View Original File</button>
 
-            <p class="recon-desc" id="reconDesc">Reconciling opening and closing balances...</p>
+            <a class="btn primary" id="reviewBatchBtn" href="review-queue.html">
+              <span class="material-symbols-outlined">rate_review</span>
+              <span id="reviewBatchBtnText">Review Queue</span>
+            </a>
 
-            <div class="equation">
-              <div class="eq-box">
-                <span>Opening Balance</span>
-                <strong id="eqOpening">—</strong>
-                <small id="eqOpeningDate">—</small>
-              </div>
+            <div class="overflow">
+              <button class="icon-btn" id="overflowTrigger" type="button" aria-label="More options">
+                <span class="material-symbols-outlined">more_horiz</span>
+              </button>
 
-              <div class="eq-box">
-                <span>(+) Total Credits</span>
-                <strong style="color:var(--green)" id="eqCredits">—</strong>
-                <small id="eqCreditsSub">—</small>
-              </div>
-
-              <div class="eq-box">
-                <span>(âˆ’) Total Debits</span>
-                <strong style="color:var(--red)" id="eqDebits">—</strong>
-                <small id="eqDebitsSub">—</small>
-              </div>
-
-              <div class="eq-box final">
-                <span>(=) Calculated Balance</span>
-                <strong id="eqCalculated">—</strong>
-                <small id="eqDifference">—</small>
-              </div>
-            </div>
-
-            <div class="integrity">
-              <span><span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">task_alt</span> Running Balance Integrity: <strong id="integrityMatched">—</strong> rows matched.</span>
-              <span id="integrityGapText">—</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="stack">
-          <div class="card card-pad">
-            <div class="card-head">
-              <div class="card-title">
-                <span class="material-symbols-outlined" style="color:var(--blue)">psychology</span>
-                <h2>Classification Engine</h2>
-              </div>
-              <span class="section-chip">Hybrid Pipeline</span>
-            </div>
-
-            <div class="progress-meta">
-              <strong>Classification Progress</strong>
-              <span id="classProgressMeta">—</span>
-            </div>
-
-            <div class="segmented" id="segmentedBar"><div class="auto" style="width:0%"></div><div class="review" style="width:0%"></div></div>
-
-            <div class="progress-legend">
-              <span class="legend green" id="legendAuto"><span class="dot"></span>Auto Classified</span>
-              <span class="legend amber" id="legendReview"><span class="dot"></span>Needs Review</span>
-            </div>
-
-            <div class="confidence-grid">
-              <div class="confidence-card high">
-                <span>High ≥ 90%</span>
-                <strong id="confHigh">—</strong>
-                <small>Auto classified</small>
-              </div>
-              <div class="confidence-card med">
-                <span>Medium 70–89%</span>
-                <strong id="confMed">—</strong>
-                <small>Review recommended</small>
-              </div>
-              <div class="confidence-card low">
-                <span>Low &lt; 70%</span>
-                <strong id="confLow">—</strong>
-                <small>Needs clarification</small>
+              <div class="overflow-menu" id="overflowMenu">
+                <button class="overflow-item" id="downloadOriginalFileBtn" type="button"><span class="material-symbols-outlined">download</span>Download Original File</button>
+                <button class="overflow-item" id="auditHashBtn" type="button"><span class="material-symbols-outlined">fingerprint</span>Audit SHA-256 Hash</button>
+                <a class="overflow-item" href="audit-log.html"><span class="material-symbols-outlined">history</span>View Audit History</a>
               </div>
             </div>
           </div>
+        </section>
 
-          <div class="card card-pad">
-            <div class="card-head">
-              <div class="card-title"><h3>Top Categories</h3></div>
-              <span class="metric-sub">LKR Total</span>
+        <!-- Attention Banner (Requirement 9) -->
+        <section class="attention" id="attentionSection" style="display:none;">
+          <div class="attention-left">
+            <div class="attention-icon"><span class="material-symbols-outlined">pending_actions</span></div>
+            <div>
+              <div class="attention-label" id="attentionTitle">
+                Needs Review in This Import
+                <span class="attention-badge" id="attentionBadge">0</span>
+              </div>
+              <p id="attentionCopy">—</p>
             </div>
-
-            <div class="category-list" id="topCategoriesContainer">Loading categories...</div></div>
           </div>
 
-          <div class="card card-pad">
-            <details>
-              <summary>
+          <a class="btn amber" id="reviewAttentionBtn" href="review-queue.html">
+            Triage Items
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </a>
+        </section>
+
+        <!-- Import Summary Metrics (Requirements 8, 9, 17) -->
+        <section class="metrics">
+          <div class="metric">
+            <div class="metric-label">Total Transactions</div>
+            <div class="metric-main"><span class="metric-value" id="metricTotalExtracted">—</span><span class="metric-sub">txns</span></div>
+            <div class="metric-sub" id="metricImportStatus">Status: —</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Money In (Credits)</div>
+            <div class="metric-main"><span class="metric-value green" id="metricTotalCredits">—</span></div>
+            <div class="metric-sub" id="metricCreditsCount">—</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Money Out (Debits)</div>
+            <div class="metric-main"><span class="metric-value red" id="metricTotalDebits">—</span></div>
+            <div class="metric-sub" id="metricDebitsCount">—</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Auto Classified</div>
+            <div class="metric-main"><span class="metric-value green" id="metricAutoClassified">—</span><span class="metric-sub" id="metricAutoClassifiedPct">—</span></div>
+            <div class="metric-sub">Rules & pattern match</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Needs Review in This Import</div>
+            <div class="metric-main"><span class="metric-value amber" id="metricNeedsConfirmation">—</span><span class="metric-sub" id="metricNeedsConfirmationPct">—</span></div>
+            <div class="metric-sub">Requires triage</div>
+          </div>
+
+          <div class="metric">
+            <div class="metric-label">Duplicates / Reconciled</div>
+            <div class="metric-main"><span class="metric-value" id="metricDuplicates">—</span><span class="material-symbols-outlined" id="metricDuplicatesIcon" style="color:var(--green)">verified</span></div>
+            <div class="metric-sub" id="metricDuplicatesSub">—</div>
+          </div>
+        </section>
+
+        <!-- Top Information & Reconciliation Cards (Requirement 17) -->
+        <section class="top-grid">
+          <div class="stack">
+            <div class="card card-pad">
+              <div class="card-head">
                 <div class="card-title">
-                  <span class="material-symbols-outlined" style="color:var(--muted)">history</span>
-                  <h3>Processing History & Engine Logs</h3>
+                  <span class="material-symbols-outlined" style="color:var(--blue)">account_balance</span>
+                  <h2>Statement Information</h2>
                 </div>
-                <span class="material-symbols-outlined" style="color:var(--muted)">expand_more</span>
-              </summary>
+                <span class="hash" id="infoHash" style="display:none;"></span>
+              </div>
 
-              <div class="history-list" id="historyListContainer">Loading history...</div></div>
-            </details>
-          </div>
-        </div>
-      </section>
-
-      <section class="card section-card review-section">
-        <div class="section-head-row">
-          <div>
-            <div class="section-title-with-dot">
-              <span class="amber-dot"></span>
-              <h2 id="reviewCountHeading">Items Needing Review</h2>
+              <div class="info-grid">
+                <div class="info-item">
+                  <span>Bank Institution</span>
+                  <strong id="infoBank">—</strong>
+                </div>
+                <div class="info-item">
+                  <span>Account Number</span>
+                  <strong id="infoAccount">—</strong>
+                </div>
+                <div class="info-item">
+                  <span>Operating Currency</span>
+                  <strong id="infoCurrency">—</strong>
+                </div>
+                <div class="info-item">
+                  <span>Statement Period</span>
+                  <strong id="infoPeriod">—</strong>
+                </div>
+                <div class="info-item">
+                  <span>General Ledger Link (COA)</span>
+                  <strong class="blue" id="infoCoa">—</strong>
+                </div>
+                <div class="info-item">
+                  <span>Uploaded By</span>
+                  <strong id="infoUploadedBy">—</strong>
+                </div>
+              </div>
             </div>
-            <p>Flagged transactions requiring user confirmation due to low confidence, split treatment, or unknown counterparties.</p>
+
+            <div class="card card-pad">
+              <div class="card-head">
+                <div class="card-title">
+                  <span class="material-symbols-outlined" style="color:var(--green)">calculate</span>
+                  <h2>Mathematical Reconciliation</h2>
+                </div>
+                <span class="recon-status" id="reconStatusBadge"><span class="dot"></span>Math Match</span>
+              </div>
+
+              <p class="recon-desc" id="reconDesc">Reconciling opening and closing balances...</p>
+
+              <div class="equation">
+                <div class="eq-box">
+                  <span>Opening Balance</span>
+                  <strong id="eqOpening">—</strong>
+                  <small id="eqOpeningDate">—</small>
+                </div>
+
+                <div class="eq-box">
+                  <span>(+) Total Credits</span>
+                  <strong style="color:var(--green)" id="eqCredits">—</strong>
+                  <small id="eqCreditsSub">—</small>
+                </div>
+
+                <div class="eq-box">
+                  <span>(−) Total Debits</span>
+                  <strong style="color:var(--red)" id="eqDebits">—</strong>
+                  <small id="eqDebitsSub">—</small>
+                </div>
+
+                <div class="eq-box final">
+                  <span>(=) Closing Balance</span>
+                  <strong id="eqCalculated">—</strong>
+                  <small id="eqDifference">—</small>
+                </div>
+              </div>
+
+              <div class="integrity">
+                <span><span class="material-symbols-outlined" style="font-size:15px;color:var(--green)">task_alt</span> Running Balance Integrity: <strong id="integrityMatched">—</strong> rows checked.</span>
+                <span id="integrityGapText">—</span>
+              </div>
+            </div>
           </div>
 
-          <a class="btn primary" id="reviewBatchBtn" href="review-queue.html">
-            Launch Full Batch Queue
-            <span class="material-symbols-outlined">arrow_forward</span>
-          </a>
-        </div>
+          <div class="stack">
+            <div class="card card-pad">
+              <div class="card-head">
+                <div class="card-title">
+                  <span class="material-symbols-outlined" style="color:var(--blue)">psychology</span>
+                  <h2>Classification Engine</h2>
+                </div>
+                <span class="tag" style="background:var(--soft-blue);color:var(--blue);font-weight:700;">Hybrid Pipeline</span>
+              </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Bank Narrative</th>
-                <th class="right">Amount (LKR)</th>
-                <th>Suggestion</th>
-                <th>Confidence</th>
-                <th>Review Reason</th>
-                <th class="right">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr class="review-row">
-                <td class="mono">01 Oct 2026</td>
-                <td><strong>ERM1279007695 WIRE INWARD</strong></td>
-                <td class="right amount-in">+91,512.72</td>
-                <td><span class="tag review">Unclassified</span></td>
-                <td>
-                  <div class="confidence">
-                    <div class="confidence-track"><div class="confidence-fill red" style="width:22%"></div></div>
-                    <span style="color:var(--red)">22%</span>
+              <div class="progress-meta">
+                <strong>Classification Progress</strong>
+                <span id="classProgressMeta">—</span>
+              </div>
+
+              <div class="segmented" id="segmentedBar">
+                <div class="auto" style="width:0%"></div>
+                <div class="review" style="width:0%"></div>
+              </div>
+
+              <div class="progress-legend">
+                <span class="legend green" id="legendAuto"><span class="dot"></span>Auto Classified</span>
+                <span class="legend amber" id="legendReview"><span class="dot"></span>Needs Review</span>
+              </div>
+
+              <div class="confidence-grid">
+                <div class="confidence-card high">
+                  <span>High ≥ 90%</span>
+                  <strong id="confHigh">—</strong>
+                  <small>Auto classified</small>
+                </div>
+                <div class="confidence-card med">
+                  <span>Medium 70–89%</span>
+                  <strong id="confMed">—</strong>
+                  <small>Review recommended</small>
+                </div>
+                <div class="confidence-card low">
+                  <span>Low &lt; 70%</span>
+                  <strong id="confLow">—</strong>
+                  <small>Needs triage</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="card card-pad">
+              <div class="card-head">
+                <div class="card-title"><h3>Top Categories</h3></div>
+                <span class="metric-sub" id="topCategoriesCurrency">Total</span>
+              </div>
+
+              <div class="category-list" id="topCategoriesContainer">Loading categories...</div>
+            </div>
+
+            <div class="card card-pad">
+              <details>
+                <summary>
+                  <div class="card-title">
+                    <span class="material-symbols-outlined" style="color:var(--muted)">history</span>
+                    <h3>Processing History & Audit Logs</h3>
                   </div>
-                </td>
-                <td>Reference transfer with no reliable counterparty match.</td>
-                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=1052">Resolve</a></td>
-              </tr>
+                  <span class="material-symbols-outlined" style="color:var(--muted)">expand_more</span>
+                </summary>
 
-              <tr class="review-row">
-                <td class="mono">02 Oct 2026</td>
-                <td><strong>Cash Deposit 099 Fort Branch</strong></td>
-                <td class="right amount-in">+2,000.00</td>
-                <td><span class="tag review">Cash Deposit</span></td>
-                <td>
-                  <div class="confidence">
-                    <div class="confidence-track"><div class="confidence-fill amber" style="width:48%"></div></div>
-                    <span style="color:var(--amber)">48%</span>
-                  </div>
-                </td>
-                <td>Cash source is unknown and requires confirmation.</td>
-                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=1053">Resolve</a></td>
-              </tr>
+                <div class="history-list" id="historyListContainer">Loading history...</div>
+              </details>
+            </div>
+          </div>
+        </section>
 
-              <tr class="review-row">
-                <td class="mono">03 Oct 2026</td>
-                <td><strong>japan loan int facility 04 installment</strong></td>
-                <td class="right amount-out">-63,000.00</td>
-                <td><span class="tag review">Loan Related</span></td>
-                <td>
-                  <div class="confidence">
-                    <div class="confidence-track"><div class="confidence-fill amber" style="width:41%"></div></div>
-                    <span style="color:var(--amber)">41%</span>
-                  </div>
-                </td>
-                <td>Principal and interest treatment cannot be determined from the narrative alone.</td>
-                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=1054">Resolve</a></td>
-              </tr>
+        <!-- Review Section (Requirements 7, 9, 10) -->
+        <section class="card section-card review-section" id="reviewSection">
+          <!-- Dynamically populated: compact empty state or review list -->
+        </section>
 
-              <tr class="review-row">
-                <td class="mono">04 Oct 2026</td>
-                <td><strong>fuel keels graphics nicol combined pos</strong></td>
-                <td class="right amount-out">-26,000.00</td>
-                <td><span class="tag review">Mixed Expense</span></td>
-                <td>
-                  <div class="confidence">
-                    <div class="confidence-track"><div class="confidence-fill amber" style="width:52%"></div></div>
-                    <span style="color:var(--amber)">52%</span>
-                  </div>
-                </td>
-                <td>Multiple expense purposes detected; may require a split.</td>
-                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=1055">Resolve</a></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="card section-card ledger-section">
-        <div class="ledger-toolbar">
-          <div class="search">
-            <span class="material-symbols-outlined">search</span>
-            <input id="transactionSearch" type="text" placeholder="Search narrative, merchant, reference...">
+        <!-- Transaction Ledger Section (Requirements 3, 4, 5, 6, 8, 11, 12, 13, 14, 15, 16) -->
+        <section class="card section-card ledger-section">
+          <div class="section-head-row">
+            <div>
+              <h2>Imported Transactions</h2>
+              <p>Raw source bank transaction records and their AI classification status.</p>
+            </div>
           </div>
 
-          <div class="quick-filters">
-            <button class="filter-btn active" type="button" data-filter="all">All (8)</button>
-            <button class="filter-btn" type="button" data-filter="review">Needs Review (3)</button>
-            <button class="filter-btn" type="button" data-filter="auto">Auto Classified (5)</button>
-            <select class="filter-btn" id="directionFilter">
-              <option value="">Direction</option>
-              <option value="IN">IN</option>
-              <option value="OUT">OUT</option>
-            </select>
+          <div class="ledger-toolbar">
+            <div class="search">
+              <span class="material-symbols-outlined">search</span>
+              <input id="transactionSearch" type="text" placeholder="Search narrative, merchant, reference...">
+            </div>
+
+            <div class="quick-filters">
+              <button class="filter-btn active" type="button" data-filter="all" id="filterBtnAll">All (0)</button>
+              <button class="filter-btn" type="button" data-filter="review" id="filterBtnReview">Needs Review (0)</button>
+              <button class="filter-btn" type="button" data-filter="auto" id="filterBtnAuto">Auto Classified (0)</button>
+              <button class="filter-btn" type="button" data-filter="extracted" id="filterBtnExtracted">Extracted (0)</button>
+              <select class="filter-btn" id="directionFilter" aria-label="Filter by direction">
+                <option value="">All Flows</option>
+                <option value="IN">Flow: IN (Credits)</option>
+                <option value="OUT">Flow: OUT (Debits)</option>
+              </select>
+            </div>
           </div>
-        </div>
 
-        <div class="table-wrap">
-          <table id="ledgerTable">
-            <thead>
-              <tr>
-                <th>Date</th>
-                <th>Original Bank Narrative</th>
-                <th>Reference</th>
-                <th class="center">Type</th>
-                <th class="right">Debit (-)</th>
-                <th class="right">Credit (+)</th>
-                <th>Normalized Merchant</th>
-                <th>Category</th>
-                <th>Confidence</th>
-                <th>Status</th>
-                <th class="right">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr data-status="auto" data-direction="OUT">
-                <td class="mono">01 Oct 2026</td>
-                <td><strong>SVC-0024726117-reshanti salary march</strong></td>
-                <td class="mono">0024726117</td>
-                <td class="center"><span class="tag out">OUT</span></td>
-                <td class="right amount-out">98,450.00</td>
-                <td class="right">â€”</td>
-                <td>Reshanthi Silva</td>
-                <td><span class="tag">Salary</span></td>
-                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill" style="width:98%"></div></div><span style="color:var(--green)">98%</span></div></td>
-                <td><span class="tag auto">Auto</span></td>
-                <td class="right"><a class="table-action" href="transaction-detail.html?id=1">View</a></td>
-              </tr>
+          <!-- Transaction Table Scroll Container (Requirement 3 & 12) -->
+          <div class="table-scroll">
+            <table class="transaction-table" id="ledgerTable">
+              <thead>
+                <tr>
+                  <!-- Source Bank Data Columns (Requirement 13) -->
+                  <th class="th-source">Date</th>
+                  <th class="th-source">Raw Bank Narrative</th>
+                  <th class="th-source center">Flow</th>
+                  <th class="th-source right">Amount</th>
+                  <th class="th-source right">Debit (-)</th>
+                  <th class="th-source right">Credit (+)</th>
+                  <th class="th-source right">Balance</th>
+                  <th class="th-source center">Type</th>
+                  <th class="th-source">Reference</th>
+                  <!-- AI Classification Data Columns (Requirement 13) -->
+                  <th class="th-classification th-divider">Normalized Merchant</th>
+                  <th class="th-classification">Classification</th>
+                  <th class="th-classification">Confidence</th>
+                  <th class="th-classification">Status</th>
+                  <th class="th-classification right">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Rows dynamically rendered by JS -->
+              </tbody>
+            </table>
+          </div>
 
-              <tr data-status="auto" data-direction="IN">
-                <td class="mono">01 Oct 2026</td>
-                <td><strong>PAYHERE_FT250410193156357</strong></td>
-                <td class="mono">FT25041019</td>
-                <td class="center"><span class="tag in">IN</span></td>
-                <td class="right">â€”</td>
-                <td class="right amount-in">5,318.50</td>
-                <td>PayHere (PVT) Ltd</td>
-                <td><span class="tag">Gateway Settlement</span></td>
-                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill" style="width:96%"></div></div><span style="color:var(--green)">96%</span></div></td>
-                <td><span class="tag auto">Auto</span></td>
-                <td class="right"><a class="table-action" href="transaction-detail.html?id=2">View</a></td>
-              </tr>
+          <div class="pagination">
+            <div id="paginationText">Showing transactions...</div>
+            <div class="pagination-buttons" id="paginationControls"></div>
+          </div>
+        </section>
 
-              <tr class="review-row" data-status="review" data-direction="IN">
-                <td class="mono">01 Oct 2026</td>
-                <td><strong>ERM1279007695</strong></td>
-                <td class="mono">ERM1279007695</td>
-                <td class="center"><span class="tag in">IN</span></td>
-                <td class="right">â€”</td>
-                <td class="right amount-in">91,512.72</td>
-                <td><em style="color:var(--muted)">Unknown Counterparty</em></td>
-                <td><span class="tag review">Unclassified</span></td>
-                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill red" style="width:22%"></div></div><span style="color:var(--red)">22%</span></div></td>
-                <td><span class="tag review">Review</span></td>
-                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=3">Review</a></td>
-              </tr>
+        <!-- Bottom Action Dock -->
+        <section class="card bottom-dock">
+          <div class="dock-left">
+            <span class="material-symbols-outlined" style="color:var(--blue)">shield</span>
+            <span id="dockReadinessText"><strong>Batch Readiness:</strong> Assessing statement...</span>
+          </div>
 
-              <tr data-status="auto" data-direction="OUT">
-                <td class="mono">02 Oct 2026</td>
-                <td><strong>AWS EMEA 93729104 cloud</strong></td>
-                <td class="mono">93729104</td>
-                <td class="center"><span class="tag out">OUT</span></td>
-                <td class="right amount-out">12,500.00</td>
-                <td class="right">â€”</td>
-                <td>Amazon Web Services</td>
-                <td><span class="tag">Cloud Hosting</span></td>
-                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill" style="width:97%"></div></div><span style="color:var(--green)">97%</span></div></td>
-                <td><span class="tag auto">Auto</span></td>
-                <td class="right"><a class="table-action" href="transaction-detail.html?id=4">View</a></td>
-              </tr>
-
-              <tr class="review-row" data-status="review" data-direction="IN">
-                <td class="mono">02 Oct 2026</td>
-                <td><strong>Cash Deposit 099 Fort Br</strong></td>
-                <td class="mono">BR099-DEP</td>
-                <td class="center"><span class="tag in">IN</span></td>
-                <td class="right">â€”</td>
-                <td class="right amount-in">2,000.00</td>
-                <td><em style="color:var(--muted)">Counter Cash</em></td>
-                <td><span class="tag review">Cash Deposit</span></td>
-                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill amber" style="width:48%"></div></div><span style="color:var(--amber)">48%</span></div></td>
-                <td><span class="tag review">Review</span></td>
-                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=5">Review</a></td>
-              </tr>
-
-              <tr class="review-row" data-status="review" data-direction="OUT">
-                <td class="mono">03 Oct 2026</td>
-                <td><strong>japan loan int facility 04</strong></td>
-                <td class="mono">LN-JP-04</td>
-                <td class="center"><span class="tag out">OUT</span></td>
-                <td class="right amount-out">63,000.00</td>
-                <td class="right">â€”</td>
-                <td><em style="color:var(--muted)">JICA / Commercial Bank</em></td>
-                <td><span class="tag review">Loan Related</span></td>
-                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill amber" style="width:41%"></div></div><span style="color:var(--amber)">41%</span></div></td>
-                <td><span class="tag review">Review</span></td>
-                <td class="right"><a class="table-action review" href="review-queue.html?transaction_id=6">Review</a></td>
-              </tr>
-
-              <tr data-status="auto" data-direction="OUT">
-                <td class="mono">04 Oct 2026</td>
-                <td><strong>Dialog Axiata PLC corporate bill</strong></td>
-                <td class="mono">DIALOG-CORP</td>
-                <td class="center"><span class="tag out">OUT</span></td>
-                <td class="right amount-out">44,195.00</td>
-                <td class="right">â€”</td>
-                <td>Dialog Axiata PLC</td>
-                <td><span class="tag">Utilities</span></td>
-                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill" style="width:94%"></div></div><span style="color:var(--green)">94%</span></div></td>
-                <td><span class="tag auto">Auto</span></td>
-                <td class="right"><a class="table-action" href="transaction-detail.html?id=7">View</a></td>
-              </tr>
-
-              <tr data-status="auto" data-direction="OUT">
-                <td class="mono">05 Oct 2026</td>
-                <td><strong>rent ruwan property holding oct</strong></td>
-                <td class="mono">RUWAN-OCT</td>
-                <td class="center"><span class="tag out">OUT</span></td>
-                <td class="right amount-out">75,000.00</td>
-                <td class="right">â€”</td>
-                <td>Ruwan Property Holdings</td>
-                <td><span class="tag">Rent</span></td>
-                <td><div class="confidence"><div class="confidence-track"><div class="confidence-fill" style="width:99%"></div></div><span style="color:var(--green)">99%</span></div></td>
-                <td><span class="tag auto">Auto</span></td>
-                <td class="right"><a class="table-action" href="transaction-detail.html?id=8">View</a></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="pagination">
-          <div id="paginationText">Showing transactions...</div>
-          <div class="pagination-buttons" id="paginationControls"></div>
-        </div>
-      </section>
-
-      <section class="card bottom-dock">
-        <div class="dock-left">
-          <span class="material-symbols-outlined" style="color:var(--blue)">shield</span>
-          <span id="dockReadinessText"><strong>Batch Readiness:</strong> Assessing statement...</span>
-        </div>
-
-        <div class="dock-actions">
-          <button class="btn" id="exportCsvBtn" type="button"><span class="material-symbols-outlined">file_download</span>Export CSV</button>
-          <button class="btn" id="auditHashBtn" type="button"><span class="material-symbols-outlined">fingerprint</span>Audit Hash</button>
-          <a class="btn primary" id="reviewBatchBtn" href="review-queue.html">
-            Review Remaining 12 Transactions
-            <span class="material-symbols-outlined">arrow_forward</span>
-          </a>
-        </div>
-      </section>
+          <div class="dock-actions">
+            <button class="btn" id="exportCsvBtn" type="button"><span class="material-symbols-outlined">file_download</span>Export CSV</button>
+            <a class="btn primary" id="bottomReviewBtn" href="review-queue.html">
+              <span class="material-symbols-outlined">rate_review</span>
+              <span id="bottomReviewBtnText">Review Queue</span>
+            </a>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 
