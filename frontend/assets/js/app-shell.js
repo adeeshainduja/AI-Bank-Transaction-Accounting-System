@@ -1,6 +1,6 @@
 /**
  * Standard Master Application Shell Controller (app-shell.js)
- * Provides consistent sidebar, topbar, active states, mobile drawer, and review badge loading.
+ * Master controller for active sidebar item, Review Queue badge, and mobile drawer.
  */
 
 (function () {
@@ -35,9 +35,6 @@
     "settings": "settings"
   };
 
-  /**
-   * Determine the current page identifier from data-page or location path.
-   */
   function getCurrentPageKey() {
     const bodyPage = document.body.getAttribute("data-page");
     if (bodyPage && PAGE_MAP[bodyPage]) {
@@ -47,9 +44,6 @@
     return PAGE_MAP[path] || path;
   }
 
-  /**
-   * Highlight the active sidebar navigation item.
-   */
   function updateActiveNavigation() {
     const activeKey = getCurrentPageKey();
     const navLinks = document.querySelectorAll(".sidebar .nav-link[data-nav], #sidebar .nav-link[data-nav]");
@@ -63,9 +57,6 @@
     });
   }
 
-  /**
-   * Initialize mobile drawer and backdrop controls.
-   */
   function initMobileMenu() {
     let backdrop = document.querySelector(".sidebar-backdrop");
     if (!backdrop) {
@@ -110,9 +101,6 @@
     });
   }
 
-  /**
-   * Initialize global keyboard shortcut (Ctrl/Cmd + K) for search fields.
-   */
   function initGlobalKeyboard() {
     window.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -129,11 +117,8 @@
     });
   }
 
-  /**
-   * Fetch and display the actual pending Review Queue count from the backend.
-   */
   async function loadReviewQueueBadge() {
-    const badgeElements = document.querySelectorAll("#reviewQueueBadge, #navReviewBadge, .nav-badge[data-badge='review']");
+    const badgeElements = document.querySelectorAll("#dashboard-review-badge, #reviewQueueBadge, .sidebar .nav-badge");
     if (!badgeElements.length) return;
 
     try {
@@ -147,21 +132,18 @@
         badgeElements.forEach((el) => {
           if (count > 0) {
             el.textContent = count > 99 ? "99+" : String(count);
-            el.style.display = "inline-flex";
+            el.style.display = "grid";
           } else {
-            el.textContent = "";
-            el.style.display = "none";
+            el.textContent = "0";
+            el.style.display = "grid";
           }
         });
       }
     } catch (_) {
-      // Graceful fallback: hide badge on network/offline error
+      // Fallback: keep current value or "0"
     }
   }
 
-  /**
-   * Main shell initialization routine.
-   */
   function initShell() {
     updateActiveNavigation();
     initMobileMenu();
