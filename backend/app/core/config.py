@@ -27,6 +27,28 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "uploads"
     ALLOWED_ORIGINS: Union[str, List[str]] = "http://localhost:5500,http://127.0.0.1:5500,http://localhost:3000"
 
+    # Gemini AI configuration
+    GEMINI_API_KEY: str | None = None
+    GEMINI_MODEL: str = "gemini-3.8-flash"
+    GEMINI_CLASSIFICATION_ENABLED: bool = True
+    GEMINI_TIMEOUT_SECONDS: int = 20
+
+    @property
+    def gemini_api_key(self) -> str | None:
+        return self.GEMINI_API_KEY
+
+    @property
+    def gemini_model(self) -> str:
+        return self.GEMINI_MODEL
+
+    @property
+    def gemini_classification_enabled(self) -> bool:
+        return self.GEMINI_CLASSIFICATION_ENABLED
+
+    @property
+    def gemini_timeout_seconds(self) -> int:
+        return self.GEMINI_TIMEOUT_SECONDS
+
     @property
     def database_url(self) -> str:
         # PyMySQL connection string
