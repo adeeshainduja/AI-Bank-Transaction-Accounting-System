@@ -1,19 +1,19 @@
 from datetime import datetime, timedelta, timezone
 from typing import Optional, Any, Union
 import jwt
-from passlib.context import CryptContext
+from pwdlib import PasswordHash
 from app.core.config import settings
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+pwd_context = PasswordHash.recommended()
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verify a plain password against the stored bcrypt hash."""
+    """Verify a plain password against the stored password hash."""
     return pwd_context.verify(plain_password, hashed_password)
 
 
 def get_password_hash(password: str) -> str:
-    """Generate bcrypt password hash."""
+    """Generate password hash using pwdlib."""
     return pwd_context.hash(password)
 
 

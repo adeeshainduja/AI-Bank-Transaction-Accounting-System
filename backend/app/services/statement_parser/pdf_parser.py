@@ -1,18 +1,27 @@
 import re
+import io
 from datetime import date
 from decimal import Decimal
-from typing import List, Optional
+from typing import List, Optional, Union
 import pypdf
+
 from app.core.enums import Direction
 from app.core.exceptions import AppException
 from app.services.statement_parser.base import BaseStatementParser, ParsedStatement, ParsedTransaction
 from app.services.statement_parser.csv_parser import clean_decimal, parse_date
+from app.services.statement_parser.banks.commercial_bank import CommercialBankPdfParser
 
 
 class PdfStatementParser(BaseStatementParser):
-    def parse(self, file_path: str, password: Optional[str] = None) -> ParsedStatement:
+    """
+    Extensible PDF statement parser supporting bank-specific engines (e.g. Commercial Bank)
+    with a graceful generic tabular/line-matching fallback.
+    """
+
+    def parse(self, file_path: Union[str, bytes, io.BytesIO], password: Optional[str] = None) -> ParsedStatement:
         try:
-            reader = pypdf.PdfReader(file_path)
+            stream = io.BytesIO(file_path) if isinstance(file_path, bytes) else file_path
+            reader = pypdf.PdfReader(stream)
             if reader.is_encrypted:
                 if not password:
                     raise AppException("This PDF statement is password-protected. Please provide the statement password.")
@@ -29,9 +38,23 @@ class PdfStatementParser(BaseStatementParser):
             page_text = page.extract_text() or ""
             all_text += page_text + "\n"
 
+        if not all_text.strip():
+            raise AppException(
+                "Unable to extract text from the PDF statement. Scanned or image-only statements require OCR processing."
+            )
+
+        # 1. Specialized Bank Layout Detection
+        # Check Commercial Bank of Ceylon layout
+        if CommercialBankPdfParser.can_parse(all_text):
+            try:
+                return CommercialBankPdfParser.parse(reader)
+            except AppException:
+                raise
+            except Exception as e:
+                raise AppException(f"Failed to parse Commercial Bank statement layout: {str(e)}")
+
+        # 2. Generic PDF Parser Fallback (For single-line transaction tabular layouts)
         lines = [line.strip() for line in all_text.splitlines() if line.strip()]
-        if not lines:
-            raise AppException("Unable to extract text from the PDF statement. Scanned or image-only statements require OCR.")
 
         parsed_statement = ParsedStatement()
 
@@ -47,15 +70,13 @@ class PdfStatementParser(BaseStatementParser):
             op_match = open_bal_regex.search(line)
             if op_match and parsed_statement.opening_balance is None:
                 parsed_statement.opening_balance = clean_decimal(op_match.group(1))
-                parsed_statement.opening_balance_source = "parsed"
+                parsed_statement.opening_balance_source = "PRINTED"
 
             cl_match = close_bal_regex.search(line)
             if cl_match and parsed_statement.closing_balance is None:
                 parsed_statement.closing_balance = clean_decimal(cl_match.group(1))
 
-        # Line pattern regex: Date (e.g. 2026-10-01 or 01/10/2026) followed by description and amounts
         date_pattern = r"^(\d{4}[-/]\d{2}[-/]\d{2}|\d{2}[-/]\d{2}[-/]\d{4}|\d{2}\s+[A-Za-z]{3}\s+\d{4})"
-        # At least one monetary amount: (\d{1,3}(?:,\d{3})*\.\d{2})
         tx_line_regex = re.compile(
             rf"{date_pattern}\s+(.+?)\s+([\d,]+\.\d{2})(?:\s+([\d,]+\.\d{2}))?(?:\s+([\d,]+\.\d{2}))?$"
         )
@@ -88,12 +109,10 @@ class PdfStatementParser(BaseStatementParser):
             balance = None
 
             if amt1 is not None and amt2 is not None and amt3 is not None:
-                # Debit, Credit, Balance
                 debit_amt = amt1
                 credit_amt = amt2
                 balance = amt3
             elif amt1 is not None and amt2 is not None:
-                # Amount, Balance or Debit/Credit
                 if "cr" in desc.lower() or "deposit" in desc.lower():
                     credit_amt = amt1
                     balance = amt2
@@ -101,7 +120,6 @@ class PdfStatementParser(BaseStatementParser):
                     debit_amt = amt1
                     balance = amt2
                 else:
-                    # Treat first as debit, second as balance, or vice-versa
                     debit_amt = amt1
                     balance = amt2
             elif amt1 is not None:
@@ -134,7 +152,9 @@ class PdfStatementParser(BaseStatementParser):
             transactions.append(tx)
 
         if not transactions:
-            raise AppException("No transaction rows could be parsed from the PDF statement text.")
+            raise AppException(
+                "PDF text was extracted, but the bank statement layout is not currently supported or no transaction rows could be parsed."
+            )
 
         dates = [t.transaction_date for t in transactions]
         parsed_statement.transactions = transactions
