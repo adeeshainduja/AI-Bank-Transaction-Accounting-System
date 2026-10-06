@@ -225,6 +225,17 @@ class StatementImportService:
             ai_or_user="USER",
         )
 
+        auto_count = 0
+        needs_review_count = 0
+        if start_classification:
+            from app.services.classification_pipeline import ClassificationPipeline
+            clf_res = ClassificationPipeline.classify_import_transactions(
+                db=db,
+                statement_import_id=statement_import.id,
+            )
+            auto_count = clf_res.get("auto_classified", 0)
+            needs_review_count = clf_res.get("needs_review", 0)
+
         return {
             "success": True,
             "import_id": statement_import.id,
@@ -254,6 +265,7 @@ class StatementImportService:
                 "total_debit": str(statement_import.total_debit),
                 "total_credit": str(statement_import.total_credit),
                 "possible_duplicates": possible_duplicates_count,
-                "needs_review": 0,
+                "auto_classified": auto_count,
+                "needs_review": needs_review_count,
             },
         }
