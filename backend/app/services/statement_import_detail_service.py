@@ -73,6 +73,8 @@ class StatementImportDetailService:
                 func.coalesce(func.sum(case((BankTransaction.direction == Direction.OUT, 1), else_=0)), 0).label("debit_count"),
                 func.coalesce(func.sum(case((BankTransaction.processing_status == TransactionStatus.AUTO_CLASSIFIED, 1), else_=0)), 0).label("auto_classified"),
                 func.coalesce(func.sum(case((BankTransaction.processing_status == TransactionStatus.NEEDS_REVIEW, 1), else_=0)), 0).label("needs_review"),
+                func.coalesce(func.sum(case((BankTransaction.processing_status == TransactionStatus.CONFIRMED, 1), else_=0)), 0).label("confirmed"),
+                func.coalesce(func.sum(case((BankTransaction.processing_status.in_([TransactionStatus.NEW, TransactionStatus.EXTRACTED]), 1), else_=0)), 0).label("extracted"),
                 func.coalesce(func.sum(case((BankTransaction.duplicate_status == DuplicateStatus.POSSIBLE_DUPLICATE, 1), else_=0)), 0).label("possible_duplicates"),
                 func.coalesce(func.sum(case((BankTransaction.direction == Direction.IN, BankTransaction.credit_amount), else_=Decimal("0.00"))), Decimal("0.00")).label("agg_credit"),
                 func.coalesce(func.sum(case((BankTransaction.direction == Direction.OUT, BankTransaction.debit_amount), else_=Decimal("0.00"))), Decimal("0.00")).label("agg_debit"),
@@ -88,6 +90,8 @@ class StatementImportDetailService:
         debit_count = int(tx_agg.debit_count)
         auto_classified = int(tx_agg.auto_classified)
         needs_review = int(tx_agg.needs_review)
+        confirmed = int(tx_agg.confirmed)
+        extracted = int(tx_agg.extracted)
         possible_duplicates = int(tx_agg.possible_duplicates)
         agg_credit = tx_agg.agg_credit
         agg_debit = tx_agg.agg_debit
@@ -357,6 +361,8 @@ class StatementImportDetailService:
                 "debit_count": debit_count,
                 "auto_classified": auto_classified,
                 "needs_review": needs_review,
+                "confirmed": confirmed,
+                "extracted": extracted,
                 "possible_duplicates": possible_duplicates,
                 "classification_rate": classification_rate,
             },
