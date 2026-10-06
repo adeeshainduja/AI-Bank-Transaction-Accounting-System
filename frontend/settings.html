@@ -1288,6 +1288,39 @@
                     </label>
                   </div>
 
+                  <!-- AI Intelligence Provider Info -->
+                  <div style="background:var(--soft);border:1px solid var(--border);border-radius:8px;padding:14px;margin:12px 0 16px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                      <div style="display:flex;align-items:center;gap:8px;">
+                        <span class="material-symbols-outlined" style="color:var(--blue);font-size:20px;">psychology</span>
+                        <strong style="font-size:12px;">AI Provider Integration</strong>
+                      </div>
+                      <span class="badge" id="aiStatusBadge" style="background:#e0f2fe;color:#0369a1;">Checking...</span>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:12px;font-size:11px;">
+                      <div>
+                        <span style="color:var(--muted);display:block;font-size:10px;text-transform:uppercase;">AI Provider</span>
+                        <strong id="aiProviderName">Google Gemini</strong>
+                      </div>
+                      <div>
+                        <span style="color:var(--muted);display:block;font-size:10px;text-transform:uppercase;">Model</span>
+                        <strong id="aiModelName">gemini-3.8-flash</strong>
+                      </div>
+                      <div>
+                        <span style="color:var(--muted);display:block;font-size:10px;text-transform:uppercase;">Status</span>
+                        <strong id="aiConfiguredStatus">Connected / Not Configured</strong>
+                      </div>
+                      <div>
+                        <span style="color:var(--muted);display:block;font-size:10px;text-transform:uppercase;">AI Fallback</span>
+                        <strong id="aiFallbackStatus">Enabled</strong>
+                      </div>
+                    </div>
+                    <p style="margin:8px 0 0;font-size:10px;color:var(--muted);">
+                      <span class="material-symbols-outlined" style="font-size:13px;vertical-align:middle;">security</span>
+                      Managed via server environment variables. API keys are never exposed to client-side code.
+                    </p>
+                  </div>
+
                   <div class="toggle-row">
                     <div class="toggle-text">
                       <strong>Use confirmed classifications as future historical evidence</strong>
@@ -2874,6 +2907,49 @@
           if (searchInput) searchInput.focus();
         }
       });
+
+      // -------------------------------------------------------------
+      // 12. Load AI Status
+      // -------------------------------------------------------------
+      async function loadAiStatus() {
+        try {
+          const res = await fetch("http://127.0.0.1:8000/api/v1/ai/status");
+          if (res.ok) {
+            const data = await res.json();
+            const providerEl = document.getElementById("aiProviderName");
+            if (providerEl) providerEl.textContent = data.provider || "Google Gemini";
+            const modelEl = document.getElementById("aiModelName");
+            if (modelEl) modelEl.textContent = data.model || "gemini-3.8-flash";
+            const statusEl = document.getElementById("aiConfiguredStatus");
+            if (statusEl) statusEl.textContent = data.status || (data.configured ? "Connected" : "Not Configured");
+            const fbEl = document.getElementById("aiFallbackStatus");
+            if (fbEl) fbEl.textContent = data.ai_fallback || (data.enabled ? "Enabled" : "Disabled");
+
+            const badge = document.getElementById("aiStatusBadge");
+            if (badge) {
+              if (data.configured) {
+                badge.textContent = "Connected";
+                badge.className = "badge badge-active";
+                badge.style.background = "#ecfdf3";
+                badge.style.color = "#027a48";
+              } else {
+                badge.textContent = "Not Configured";
+                badge.className = "badge badge-amber";
+                badge.style.background = "#fffaeb";
+                badge.style.color = "#b54708";
+              }
+            }
+          }
+        } catch (_) {
+          const badge = document.getElementById("aiStatusBadge");
+          if (badge) {
+            badge.textContent = "Offline / Server Disconnected";
+            badge.style.background = "#fef3f2";
+            badge.style.color = "#b42318";
+          }
+        }
+      }
+      loadAiStatus();
     });
   </script>
   <script src="assets/js/app-shell.js"></script>

@@ -1,1 +1,11 @@
-backend/.env.example
+.env
+*.env
+backend/.env
+__pycache__/
+*.pyc
+venv/
+backend/venv/
+uploads/*
+!uploads/.gitkeep
+backend/uploads/*
+!backend/uploads/.gitkeep
