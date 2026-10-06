@@ -1,0 +1,42 @@
+<!-- Standard Master Topbar Partial -->
+<header class="topbar header" id="masterTopbar">
+  <div class="topbar-left header-left">
+    <button class="icon-btn mobile-menu-btn mobile-menu" id="menuBtn" type="button" aria-label="Toggle navigation menu">
+      <span class="material-symbols-outlined">menu</span>
+    </button>
+    <div class="topbar-context" id="topbarContextSlot">
+      <!-- Page-specific breadcrumbs or context can be injected here -->
+    </div>
+  </div>
+
+  <div class="topbar-actions header-actions">
+    <!-- Optional Global Search -->
+    <div class="topbar-search top-search">
+      <span class="material-symbols-outlined search-icon">search</span>
+      <input id="globalSearchInput" type="text" placeholder="Search accounts, ledgers, txns..." aria-label="Global search">
+      <span class="kbd">Ctrl K</span>
+    </div>
+
+    <!-- Notification Button -->
+    <button class="icon-btn" id="topbarNotifyBtn" type="button" title="Notifications" aria-label="Notifications">
+      <span class="material-symbols-outlined">notifications</span>
+      <span class="notify-dot"></span>
+    </button>
+
+    <!-- Help Button -->
+    <button class="icon-btn" id="topbarHelpBtn" type="button" title="Documentation & Help" aria-label="Help">
+      <span class="material-symbols-outlined">help_outline</span>
+    </button>
+
+    <!-- User Profile Area -->
+    <div class="profile" id="topbarProfile">
+      <div class="profile-copy">
+        <strong id="topbarUserName">Sue</strong>
+        <span id="topbarUserRole">Operations Lead</span>
+      </div>
+      <div class="avatar" id="topbarUserAvatar">
+        <span class="material-symbols-outlined">person</span>
+      </div>
+    </div>
+  </div>
+</header>
