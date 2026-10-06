@@ -154,3 +154,16 @@ def get_transaction(
     if not tx:
         raise EntityNotFoundException("BankTransaction", id)
     return tx
+
+
+@router.post("/{id}/classify", summary="Execute classification pipeline for a single transaction")
+def classify_transaction(
+    id: int,
+    force: bool = Query(False, description="Force re-classification even if previously classified"),
+    db: Session = Depends(get_db),
+):
+    from app.services.classification_pipeline import ClassificationPipeline
+    tx = db.get(BankTransaction, id)
+    if not tx:
+        raise EntityNotFoundException("BankTransaction", id)
+    return ClassificationPipeline.classify_transaction(db=db, transaction=tx, force_reclassify=force)

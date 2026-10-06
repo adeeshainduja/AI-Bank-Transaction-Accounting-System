@@ -6,6 +6,7 @@ from app.services.similarity_engine import SimilarityEngine
 from app.services.confidence_engine import ConfidenceEngine
 from app.services.reconciliation_service import ReconciliationService
 from app.services.ai_classifier import AIClassifier
+from app.services.classification_pipeline import ClassificationPipeline
 
 __all__ = [
     "AuditService",
@@ -16,4 +17,5 @@ __all__ = [
     "ConfidenceEngine",
     "ReconciliationService",
     "AIClassifier",
+    "ClassificationPipeline",
 ]
