@@ -15,8 +15,32 @@ class CompanyBase(BaseModel):
     timezone: str = Field("UTC", max_length=50)
 
 
+from pydantic import EmailStr
+
+
 class CompanyCreate(CompanyBase):
-    pass
+    enabled_modules: Optional[list[str]] = Field(
+        None,
+        description="List of module keys enabled for this company by the System Admin",
+    )
+    admin_email: Optional[EmailStr] = Field(
+        None,
+        description="Optional initial company administrator email",
+    )
+    admin_name: Optional[str] = Field(
+        None,
+        max_length=255,
+        description="Optional initial company administrator name",
+    )
+    admin_password: Optional[str] = Field(
+        None,
+        min_length=8,
+        description="Optional initial company administrator password",
+    )
+    admin_phone: Optional[str] = Field(
+        None,
+        max_length=50,
+    )
 
 
 class CompanyUpdate(BaseModel):
@@ -32,6 +56,28 @@ class CompanyUpdate(BaseModel):
     is_active: Optional[bool] = None
 
 
+class CompanyModuleItem(BaseModel):
+    key: str
+    name: str
+    description: Optional[str] = None
+    category: Optional[str] = None
+    enabled: bool
+    updated_at: Optional[datetime] = None
+    updated_by: Optional[str] = None
+
+
+class CompanyModulesUpdateRequest(BaseModel):
+    modules: list[str] = Field(..., description="List of module keys to be enabled for this company")
+
+
+class CompanyAssignAdminRequest(BaseModel):
+    user_id: Optional[int] = Field(None, description="Assign existing user as Company Admin")
+    email: Optional[EmailStr] = Field(None, description="Create or find user by email")
+    name: Optional[str] = Field(None, max_length=255)
+    password: Optional[str] = Field(None, min_length=8)
+    phone: Optional[str] = Field(None, max_length=50)
+
+
 class CompanyResponse(CompanyBase):
     model_config = ConfigDict(from_attributes=True)
 
@@ -39,3 +85,5 @@ class CompanyResponse(CompanyBase):
     is_active: bool
     created_at: datetime
     updated_at: datetime
+    enabled_modules: Optional[list[str]] = None
+
