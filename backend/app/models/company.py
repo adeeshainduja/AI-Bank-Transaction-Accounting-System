@@ -12,6 +12,7 @@ if TYPE_CHECKING:
     from app.models.chart_of_account import ChartOfAccount
     from app.models.contact import Contact
     from app.models.transaction_rule import TransactionRule
+    from app.models.company_module_access import CompanyModuleAccess
 
 
 class Company(Base, TimestampMixin):
@@ -37,3 +38,4 @@ class Company(Base, TimestampMixin):
     chart_of_accounts: Mapped[List["ChartOfAccount"]] = relationship("ChartOfAccount", back_populates="company")
     contacts: Mapped[List["Contact"]] = relationship("Contact", back_populates="company")
     rules: Mapped[List["TransactionRule"]] = relationship("TransactionRule", back_populates="company")
+    module_accesses: Mapped[List["CompanyModuleAccess"]] = relationship("CompanyModuleAccess", back_populates="company", cascade="all, delete-orphan")
