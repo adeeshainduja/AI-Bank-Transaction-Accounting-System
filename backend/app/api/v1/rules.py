@@ -13,7 +13,13 @@ from app.schemas.transaction_rule import (
     TransactionRuleResponse,
 )
 
-router = APIRouter(prefix="/rules", tags=["Classification Rules"])
+from app.api.deps import require_company_module
+
+router = APIRouter(
+    prefix="/rules",
+    tags=["Classification Rules"],
+    dependencies=[Depends(require_company_module("classification_rules"))],
+)
 
 
 @router.post("", response_model=TransactionRuleResponse, status_code=status.HTTP_201_CREATED, summary="Create classification rule")

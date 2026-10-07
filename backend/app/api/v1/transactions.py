@@ -1,9 +1,10 @@
 from typing import List, Optional
-from fastapi import APIRouter, Depends, Query, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status, HTTPException
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.exceptions import EntityNotFoundException
 from app.models.bank_transaction import BankTransaction
+from app.models.user import User
 from app.schemas.bank_transaction import (
     BankTransactionResponse,
     TransactionSummaryResponse,
@@ -12,7 +13,13 @@ from app.schemas.bank_transaction import (
 )
 from app.services.transaction_service import TransactionService
 
-router = APIRouter(prefix="/transactions", tags=["Bank Transactions"])
+from app.api.deps import require_company_module, get_current_user, get_current_company_id
+
+router = APIRouter(
+    prefix="/transactions",
+    tags=["Bank Transactions"],
+    dependencies=[Depends(require_company_module("transactions"))],
+)
 
 
 @router.get("/summary", response_model=TransactionSummaryResponse, summary="Get aggregated metrics for transactions")
@@ -25,8 +32,13 @@ def get_transactions_summary(
     direction: Optional[str] = Query(None, description="Filter by direction (IN, OUT)"),
     chip: Optional[str] = Query(None, description="Quick filter chip (review, high, medium, unclassified, in, out, confirmed, duplicates)"),
     period: Optional[str] = Query(None, description="Period filter (YYYY-MM)"),
+    user: User = Depends(get_current_user),
+    active_cid: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
 ):
+    if not user.is_super_admin:
+        company_id = active_cid or user.company_id
+
     return TransactionService.get_summary(
         db=db,
         company_id=company_id,
@@ -54,8 +66,13 @@ def list_transactions(
     page_size: int = Query(50, ge=1, le=500, description="Page size"),
     skip: Optional[int] = Query(None, ge=0),
     limit: Optional[int] = Query(None, ge=1, le=500),
+    user: User = Depends(get_current_user),
+    active_cid: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
 ):
+    if not user.is_super_admin:
+        company_id = active_cid or user.company_id
+
     actual_page = page
     actual_size = page_size
     if skip is not None and limit is not None:
@@ -122,8 +139,19 @@ def bulk_mark_review(
 @router.get("/{id}/detail", summary="Get complete transaction detail for audit drawer")
 def get_transaction_detail(
     id: int,
+    user: User = Depends(get_current_user),
+    company_id: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
 ):
+    tx = db.get(BankTransaction, id)
+    if not tx:
+        raise EntityNotFoundException("BankTransaction", id)
+    effective_cid = company_id or user.company_id
+    if not user.is_super_admin and effective_cid and tx.company_id != effective_cid:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: You do not have access to this transaction.",
+        )
     return TransactionService.get_transaction_detail(db=db, transaction_id=id)
 
 
@@ -148,11 +176,19 @@ def confirm_classification(
 @router.get("/{id}", response_model=BankTransactionResponse, summary="Get raw transaction by ID")
 def get_transaction(
     id: int,
+    user: User = Depends(get_current_user),
+    company_id: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
 ):
     tx = db.get(BankTransaction, id)
     if not tx:
         raise EntityNotFoundException("BankTransaction", id)
+    effective_cid = company_id or user.company_id
+    if not user.is_super_admin and effective_cid and tx.company_id != effective_cid:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: You do not have access to this transaction.",
+        )
     return tx
 
 
