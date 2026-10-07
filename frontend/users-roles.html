@@ -820,59 +820,12 @@
 <body data-page="users-roles">
   <!-- Shared Sidebar -->
   <!-- Standard Master Sidebar Partial -->
-<!-- Exact Master Sidebar from frontend/dashboard.html -->
-<aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-row"><div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>AI Accounting</div><div class="brand-sub">Bank Transaction Intelligence</div></div>
-  <div class="nav-wrap">
-    <div class="nav-section"><a class="nav-link" data-nav="dashboard" href="dashboard.html"><span class="material-symbols-outlined">grid_view</span>Dashboard</a></div>
-    <div class="nav-section"><div class="nav-title">Banking</div><a class="nav-link" data-nav="bank-accounts" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a><a class="nav-link" data-nav="upload-statement" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a><a class="nav-link" data-nav="statement-imports" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a><a class="nav-link" data-nav="transactions" href="transactions.html"><span class="material-symbols-outlined">receipt_long</span>Transactions</a></div>
-    <div class="nav-section"><div class="nav-title">AI Classification</div><a class="nav-link" data-nav="review-queue" href="review-queue.html"><span class="material-symbols-outlined">rate_review</span>Review Queue<span class="nav-badge" id="dashboard-review-badge">0</span></a><a class="nav-link" data-nav="classification-rules" href="classification-rules.html"><span class="material-symbols-outlined">tune</span>Classification Rules</a><a class="nav-link" data-nav="contacts-merchants" href="contacts-merchants.html"><span class="material-symbols-outlined">storefront</span>Contacts / Merchants</a></div>
-    <div class="nav-section"><div class="nav-title">Accounting</div><a class="nav-link" data-nav="chart-of-accounts" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a></div>
-    <div class="nav-section"><div class="nav-title">Reports</div><a class="nav-link" data-nav="import-summary" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a><a class="nav-link" data-nav="audit-log" href="audit-log.html"><span class="material-symbols-outlined">verified</span>Audit Log</a></div>
-    <div class="nav-section"><div class="nav-title">Management</div><a class="nav-link" data-nav="companies" href="companies.html"><span class="material-symbols-outlined">corporate_fare</span>Companies</a><a class="nav-link active" data-nav="users-roles" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a><a class="nav-link" data-nav="settings" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a></div>
-    <div class="nav-section"><div class="nav-title">Integrations</div><div class="nav-disabled"><span class="material-symbols-outlined">sync_alt</span>Zoho / External<span class="coming">Coming later</span></div></div>
-  </div>
-</aside>
+<div id="appSidebar"></div>
 
   <!-- Shell -->
   <div class="app">
     <!-- Shared Top Bar -->
-    <header class="header">
-      <div class="header-left">
-        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
-          <span class="material-symbols-outlined">menu</span>
-        </button>
-        <div class="header-title">
-          <strong>Users &amp; Roles</strong>
-          <span>Access Control &bull; Scoped Company Permissions &bull; Segregation of Duties</span>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <div class="top-search">
-          <span class="material-symbols-outlined search-icon">search</span>
-          <input id="globalSearch" type="text" placeholder="Search user name, email, role...">
-          <span class="kbd">Ctrl K</span>
-        </div>
-
-        <button class="icon-btn" type="button" aria-label="Notifications">
-          <span class="material-symbols-outlined">notifications</span>
-          <span class="notify-dot"></span>
-        </button>
-
-        <button class="icon-btn" type="button" aria-label="Help">
-          <span class="material-symbols-outlined">help_outline</span>
-        </button>
-
-        <div class="profile">
-          <div class="profile-copy">
-            <strong>Sue</strong>
-            <span>Operations Lead</span>
-          </div>
-          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
-        </div>
-      </div>
-    </header>
+    <div id="appTopbar"></div>
 
     <!-- Main Content -->
     <main class="main">
@@ -898,7 +851,7 @@
       <!-- Tab Switcher -->
       <div class="tab-bar">
         <button class="tab-btn active" id="tabUsersBtn" type="button" onclick="switchTab('users')">
-          <span class="material-symbols-outlined">people</span>Users <span class="tab-pill" id="tabUsersCount">8</span>
+          <span class="material-symbols-outlined">people</span>Users <span class="tab-pill" id="tabUsersCount">0</span>
         </button>
         <button class="tab-btn" id="tabRolesBtn" type="button" onclick="switchTab('roles')">
           <span class="material-symbols-outlined">admin_panel_settings</span>Roles &amp; Permissions <span class="tab-pill" id="tabRolesCount">5</span>
@@ -920,32 +873,32 @@
         <div class="summary-6">
           <div class="kpi-card" onclick="filterByChip('all')">
             <div class="kpi-label"><span>Total Users</span><span class="material-symbols-outlined c-blue">group</span></div>
-            <div class="kpi-val"><span id="metricTotalUsers">8</span></div>
+            <div class="kpi-val"><span id="metricTotalUsers">0</span></div>
             <div class="kpi-hint">Across all companies</div>
           </div>
           <div class="kpi-card" onclick="filterByChip('Active')">
             <div class="kpi-label"><span>Active Users</span><span class="material-symbols-outlined c-green">check_circle</span></div>
-            <div class="kpi-val"><span class="c-green" id="metricActiveUsers">6</span></div>
+            <div class="kpi-val"><span class="c-green" id="metricActiveUsers">0</span></div>
             <div class="kpi-hint">Verified &amp; active</div>
           </div>
           <div class="kpi-card" onclick="filterByChip('Administrator')">
             <div class="kpi-label"><span>Administrators</span><span class="material-symbols-outlined">shield_person</span></div>
-            <div class="kpi-val"><span id="metricAdmins">2</span></div>
+            <div class="kpi-val"><span id="metricAdmins">0</span></div>
             <div class="kpi-hint">System &amp; entity admins</div>
           </div>
           <div class="kpi-card" onclick="filterByChip('Accountant')">
             <div class="kpi-label"><span>Finance Users</span><span class="material-symbols-outlined c-blue">payments</span></div>
-            <div class="kpi-val"><span id="metricFinance">2</span></div>
+            <div class="kpi-val"><span id="metricFinance">0</span></div>
             <div class="kpi-hint">COA &amp; ledger operators</div>
           </div>
           <div class="kpi-card" onclick="filterByChip('Reviewer')">
             <div class="kpi-label"><span>Reviewers</span><span class="material-symbols-outlined c-amber">fact_check</span></div>
-            <div class="kpi-val"><span id="metricReviewers">2</span></div>
+            <div class="kpi-val"><span id="metricReviewers">0</span></div>
             <div class="kpi-hint">Queue verification staff</div>
           </div>
           <div class="kpi-card" onclick="filterByChip('Invited')">
             <div class="kpi-label"><span>Inactive / Invited</span><span class="material-symbols-outlined c-red">mail</span></div>
-            <div class="kpi-val"><span class="c-red" id="metricInactive">2</span></div>
+            <div class="kpi-val"><span class="c-red" id="metricInactive">0</span></div>
             <div class="kpi-hint">1 invited, 1 locked</div>
           </div>
         </div>
@@ -957,12 +910,7 @@
               <span class="material-symbols-outlined">search</span>
               <input type="text" id="userSearchInput" placeholder="Search user name, email, role..." oninput="handleUserSearch()">
             </div>
-            <select class="filter-select" id="companyFilter" onchange="handleUserSearch()">
-              <option value="All">All Companies</option>
-              <option value="DKS Techno Holdings">DKS Techno Holdings</option>
-              <option value="QMINIMORE Pty Ltd">QMINIMORE Pty Ltd</option>
-              <option value="SDK IT Solutions Pvt Ltd">SDK IT Solutions Pvt Ltd</option>
-            </select>
+            <select class="filter-select" id="companyFilter" onchange="handleUserSearch()"><option value="All">All Companies</option></select>
             <select class="filter-select" id="roleFilter" onchange="handleUserSearch()">
               <option value="All">All Roles</option>
               <option value="Administrator">Administrator</option>
@@ -1393,142 +1341,15 @@
     <span class="material-symbols-outlined" id="toastIcon">check_circle</span>
     <span id="toastMsg">Action completed successfully</span>
   </div>
-
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
   <script>
-    // Sample Users Database
-    const initialUsers = [
-      {
-        id: 4,
-        name: "Sue",
-        email: "sue@example.com",
-        phone: "+94 77 234 5678",
-        company: "DKS Techno Holdings",
-        role: "Operations Lead",
-        status: "Active",
-        reviewAccess: "Yes",
-        accountingAccess: "Yes",
-        postingPermission: "No",
-        lastLogin: "05 Oct 2026 16:42",
-        mfa: "Enabled",
-        reviews: 124,
-        classificationChanges: 82
-      },
-      {
-        id: 1,
-        name: "Sahan",
-        email: "sahan@example.com",
-        phone: "+94 71 888 9900",
-        company: "DKS Techno Holdings",
-        role: "Administrator",
-        status: "Active",
-        reviewAccess: "Yes",
-        accountingAccess: "Yes",
-        postingPermission: "Yes",
-        lastLogin: "05 Oct 2026 15:30",
-        mfa: "Enabled",
-        reviews: 42,
-        classificationChanges: 18
-      },
-      {
-        id: 2,
-        name: "Priyantha Perera",
-        email: "finance@example.com",
-        phone: "+94 76 543 2109",
-        company: "DKS Techno Holdings",
-        role: "Accountant",
-        status: "Active",
-        reviewAccess: "Yes",
-        accountingAccess: "Full",
-        postingPermission: "No",
-        lastLogin: "05 Oct 2026 14:10",
-        mfa: "Enabled",
-        reviews: 215,
-        classificationChanges: 140
-      },
-      {
-        id: 3,
-        name: "Kaveen Silva",
-        email: "review@example.com",
-        phone: "+94 75 111 2233",
-        company: "DKS Techno Holdings",
-        role: "Reviewer",
-        status: "Active",
-        reviewAccess: "Yes",
-        accountingAccess: "Limited",
-        postingPermission: "No",
-        lastLogin: "05 Oct 2026 11:20",
-        mfa: "Enabled",
-        reviews: 310,
-        classificationChanges: 195
-      },
-      {
-        id: 5,
-        name: "Niluka Fernando",
-        email: "audit@example.com",
-        phone: "+94 77 999 0011",
-        company: "DKS Techno Holdings",
-        role: "Read Only",
-        status: "Active",
-        reviewAccess: "No",
-        accountingAccess: "View Only",
-        postingPermission: "No",
-        lastLogin: "04 Oct 2026 09:15",
-        mfa: "Enabled",
-        reviews: 0,
-        classificationChanges: 0
-      },
-      {
-        id: 6,
-        name: "Anura Jayasuriya",
-        email: "anura@qminimore.com.au",
-        phone: "+61 412 345 678",
-        company: "QMINIMORE Pty Ltd",
-        role: "Administrator",
-        status: "Active",
-        reviewAccess: "Yes",
-        accountingAccess: "Yes",
-        postingPermission: "Yes",
-        lastLogin: "05 Oct 2026 13:05",
-        mfa: "Enabled",
-        reviews: 36,
-        classificationChanges: 14
-      },
-      {
-        id: 7,
-        name: "Dilani Wickrama",
-        email: "dilani@sdkitsolutions.lk",
-        phone: "+94 70 333 4455",
-        company: "SDK IT Solutions Pvt Ltd",
-        role: "Accountant",
-        status: "Invited",
-        reviewAccess: "Yes",
-        accountingAccess: "Full",
-        postingPermission: "No",
-        lastLogin: "Never",
-        mfa: "Pending",
-        reviews: 0,
-        classificationChanges: 0
-      },
-      {
-        id: 8,
-        name: "Malith Bandara",
-        email: "malith@example.com",
-        phone: "+94 78 777 6655",
-        company: "DKS Techno Holdings",
-        role: "Reviewer",
-        status: "Locked",
-        reviewAccess: "No",
-        accountingAccess: "No",
-        postingPermission: "No",
-        lastLogin: "28 Sep 2026 14:02",
-        mfa: "Disabled",
-        reviews: 18,
-        classificationChanges: 9
-      }
-    ];
+    // Live Users Database from API
+    let initialUsers = [];
 
     // Defined Roles Matrix
-    const initialRoles = [
+    let initialRoles = [
       {
         id: 1,
         name: "Administrator",
@@ -1605,11 +1426,66 @@
     let selectedUserIds = new Set();
     let currentChip = "all";
 
-    // Initialize UI
-    document.addEventListener("DOMContentLoaded", function() {
+    async function loadData() {
+      try {
+        if (typeof apiGet === "function") {
+          const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || 1;
+          const [resUsers, resRoles] = await Promise.allSettled([
+            apiGet('/users'),
+            apiGet('/permissions/roles')
+          ]);
+
+          if (resUsers.status === "fulfilled" && Array.isArray(resUsers.value)) {
+            users = resUsers.value.map(u => ({
+              id: u.id,
+              name: u.name,
+              email: u.email,
+              phone: u.phone || "—",
+              company: "Current Company",
+              role: u.role || (u.is_super_admin ? "Administrator" : "User"),
+              status: u.is_active ? "Active" : "Inactive",
+              reviewAccess: "Yes",
+              accountingAccess: "Full",
+              postingPermission: u.is_super_admin ? "Yes" : "No",
+              lastLogin: u.last_login_at ? u.last_login_at.replace("T", " ").slice(0, 16) : "Never",
+              mfa: u.mfa_required ? "Enabled" : "Disabled",
+              reviews: 0,
+              classificationChanges: 0
+            }));
+          } else {
+            users = [];
+          }
+
+          if (resRoles.status === "fulfilled" && Array.isArray(resRoles.value)) {
+            initialRoles = resRoles.value.map(r => ({
+              id: r.id,
+              name: r.name,
+              users: users.filter(u => u.role === r.name).length,
+              companies: "All",
+              review: "Full",
+              rules: "Full",
+              coa: "Full",
+              reports: "Full",
+              userManagement: r.is_system_role ? "Yes" : "No",
+              posting: r.name === "Administrator" ? "Authorized" : "Disabled",
+              status: "Active",
+              desc: r.description || ""
+            }));
+            document.getElementById("tabRolesCount").textContent = initialRoles.length;
+          }
+        }
+      } catch (e) {
+        console.warn("Unable to load users & roles from API", e);
+        users = [];
+      }
       renderUsersTable();
       renderRolesTable();
       updateMetrics();
+    }
+
+    // Initialize UI
+    document.addEventListener("DOMContentLoaded", function() {
+      loadData();
       setupKeyboardShortcuts();
       setupMobileMenu();
     });
