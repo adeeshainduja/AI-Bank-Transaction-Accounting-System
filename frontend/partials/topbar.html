@@ -1,42 +1,62 @@
 <!-- Standard Master Topbar Partial -->
-<header class="topbar header" id="masterTopbar">
-  <div class="topbar-left header-left">
-    <button class="icon-btn mobile-menu-btn mobile-menu" id="menuBtn" type="button" aria-label="Toggle navigation menu">
+<header class="topbar" id="masterTopbar">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Toggle navigation menu">
       <span class="material-symbols-outlined">menu</span>
     </button>
-    <div class="topbar-context" id="topbarContextSlot">
-      <!-- Page-specific breadcrumbs or context can be injected here -->
+    <div class="top-title" id="topbarTitleArea">
+      <h1 id="topbarPageTitle">Dashboard</h1>
+      <p id="topbarSubtitle">Overview of bank transactions and classification performance</p>
+      <div class="breadcrumb" id="topbarBreadcrumb" style="display:none;">
+        <span id="topBreadcrumb"></span>
+        <span id="crumbTxId"></span>
+        <span id="crumbCompanyName"></span>
+        <span id="breadUserName"></span>
+        <span id="breadRoleName"></span>
+        <span id="crumbEventId"></span>
+        <span id="headerImportTitle"></span>
+        <span id="breadcrumbRuleName"></span>
+        <span id="breadcrumbContactName"></span>
+        <span id="breadcrumbAccountTitle"></span>
+      </div>
     </div>
   </div>
 
-  <div class="topbar-actions header-actions">
-    <!-- Optional Global Search -->
-    <div class="topbar-search top-search">
-      <span class="material-symbols-outlined search-icon">search</span>
-      <input id="globalSearchInput" type="text" placeholder="Search accounts, ledgers, txns..." aria-label="Global search">
-      <span class="kbd">Ctrl K</span>
+  <div class="top-actions">
+    <!-- Slot for page-specific custom topbar controls (e.g. Month / Bank account selects on dashboard) -->
+    <div id="topbarCustomControls" class="topbar-custom-controls" style="display:flex;align-items:center;gap:8px;"></div>
+
+    <!-- Shared Search box -->
+    <div class="top-search" id="topbarSearchContainer" style="position:relative;display:flex;align-items:center;">
+      <span class="material-symbols-outlined" style="position:absolute;left:10px;color:var(--muted,#667085);font-size:18px;pointer-events:none;">search</span>
+      <input type="text" id="globalSearch" placeholder="Search transactions, accounts..." aria-label="Search" style="padding:7px 32px 7px 34px;border:1px solid #d0d5dd;border-radius:8px;font-size:12px;background:#fff;outline:none;width:220px;color:var(--text,#172033);">
+      <span class="kbd" style="position:absolute;right:8px;font-size:9px;background:#f2f4f7;border:1px solid #d0d5dd;border-radius:4px;padding:1px 4px;color:var(--muted,#667085);font-weight:600;pointer-events:none;">Ctrl K</span>
     </div>
 
     <!-- Notification Button -->
-    <button class="icon-btn" id="topbarNotifyBtn" type="button" title="Notifications" aria-label="Notifications">
+    <button class="icon-btn" id="topbarNotifyBtn" type="button" aria-label="Notifications" title="Notifications">
       <span class="material-symbols-outlined">notifications</span>
       <span class="notify-dot"></span>
     </button>
 
     <!-- Help Button -->
-    <button class="icon-btn" id="topbarHelpBtn" type="button" title="Documentation & Help" aria-label="Help">
+    <button class="icon-btn" id="topbarHelpBtn" type="button" aria-label="Help" title="Help">
       <span class="material-symbols-outlined">help_outline</span>
     </button>
 
-    <!-- User Profile Area -->
+    <!-- User Profile & Company Context -->
     <div class="profile" id="topbarProfile">
-      <div class="profile-copy">
-        <strong id="topbarUserName">Sue</strong>
-        <span id="topbarUserRole">Operations Lead</span>
-      </div>
       <div class="avatar" id="topbarUserAvatar">
         <span class="material-symbols-outlined">person</span>
       </div>
+      <div>
+        <strong id="topbarUserName">Loading...</strong>
+        <span id="topbarUserRole">Loading...</span>
+        <span id="topbarCompanyName" style="display:block;color:var(--blue,#2563eb);font-size:10px;font-weight:600;line-height:1.2;"></span>
+      </div>
+      <button class="icon-btn" id="topbarLogoutBtn" title="Logout" style="width:30px;height:30px;margin-left:4px;border:none;background:transparent;cursor:pointer;" aria-label="Logout">
+        <span class="material-symbols-outlined" style="font-size:17px;color:var(--muted,#667085);">logout</span>
+      </button>
     </div>
   </div>
 </header>
