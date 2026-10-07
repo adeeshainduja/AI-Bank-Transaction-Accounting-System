@@ -19,18 +19,38 @@ from app.schemas.auth import (
     UserOverrideUpdate,
 )
 from app.services.permission_service import PermissionService
-from app.api.deps import get_current_user, get_current_company_id, require_permission
+from app.api.deps import get_current_user, get_current_company_id, require_permission, require_company_module
+from app.services.module_access_service import ModuleAccessService
+from app.core.module_catalog import PERMISSION_REQUIRED_MODULES
 
-router = APIRouter(prefix="/permissions", tags=["Permissions & Roles"])
+router = APIRouter(
+    prefix="/permissions",
+    tags=["Permissions & Roles"],
+    dependencies=[Depends(require_company_module("users_roles"))],
+)
 
 
 @router.get("", response_model=List[PermissionResponse], summary="List all permissions in catalog")
 def list_permissions(
+    company_id: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_permission("permissions.manage")),
 ):
     perms = db.scalars(select(Permission).where(Permission.is_active.is_(True)).order_by(Permission.module, Permission.key)).all()
-    return list(perms)
+    if current_user.is_super_admin:
+        return list(perms)
+
+    target_company_id = company_id or current_user.company_id
+    if not target_company_id:
+        return []
+
+    enabled_modules = ModuleAccessService.get_company_enabled_modules(db, target_company_id)
+    filtered = []
+    for p in perms:
+        req_mods = PERMISSION_REQUIRED_MODULES.get(p.key)
+        if not req_mods or any(m in enabled_modules for m in req_mods):
+            filtered.append(p)
+    return filtered
 
 
 @router.get("/roles", response_model=List[RoleResponse], summary="List roles with permissions")
@@ -77,6 +97,16 @@ def create_role(
     current_user: User = Depends(require_permission("roles.manage")),
 ):
     target_company_id = role_in.company_id or company_id
+    if not current_user.is_super_admin and role_in.permission_keys:
+        enabled_modules = ModuleAccessService.get_company_enabled_modules(db, target_company_id)
+        for key in role_in.permission_keys:
+            req_mods = PERMISSION_REQUIRED_MODULES.get(key)
+            if req_mods and not any(m in enabled_modules for m in req_mods):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"Cannot assign permission '{key}': module '{req_mods[0]}' is not enabled for this company.",
+                )
+
     role = Role(
         company_id=target_company_id,
         name=role_in.name,
@@ -111,12 +141,24 @@ def create_role(
 def update_role(
     role_id: int,
     role_in: RoleUpdate,
+    company_id: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_permission("roles.manage")),
 ):
     role = db.get(Role, role_id)
     if not role:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
+
+    target_company_id = role.company_id or company_id or current_user.company_id
+    if not current_user.is_super_admin and role_in.permission_keys:
+        enabled_modules = ModuleAccessService.get_company_enabled_modules(db, target_company_id)
+        for key in role_in.permission_keys:
+            req_mods = PERMISSION_REQUIRED_MODULES.get(key)
+            if req_mods and not any(m in enabled_modules for m in req_mods):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"Cannot assign permission '{key}': module '{req_mods[0]}' is not enabled for this company.",
+                )
 
     if role_in.name is not None:
         role.name = role_in.name
@@ -249,6 +291,15 @@ def update_user_overrides(
         perm = db.get(Permission, ovr.permission_id)
         if not perm:
             continue
+
+        if not current_user.is_super_admin and ovr.effect == "ALLOW":
+            enabled_modules = ModuleAccessService.get_company_enabled_modules(db, target_company_id)
+            req_mods = PERMISSION_REQUIRED_MODULES.get(perm.key)
+            if req_mods and not any(m in enabled_modules for m in req_mods):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"Cannot grant permission override '{perm.key}': module '{req_mods[0]}' is not enabled for this company.",
+                )
 
         # Prevent removing last admin's permissions.manage
         if perm.key == "permissions.manage" and ovr.effect == "DENY":
