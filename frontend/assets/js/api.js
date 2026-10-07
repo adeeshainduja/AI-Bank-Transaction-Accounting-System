@@ -32,6 +32,17 @@ async function request(path, options = {}) {
     "Content-Type": "application/json",
   };
 
+  try {
+    const token = localStorage.getItem("ai_accounting_access_token");
+    if (token) {
+      defaultHeaders["Authorization"] = `Bearer ${token}`;
+    }
+    const companyId = localStorage.getItem("ai_accounting_company_id");
+    if (companyId) {
+      defaultHeaders["X-Company-ID"] = String(companyId);
+    }
+  } catch (_) {}
+
   const config = {
     ...options,
     headers: {
