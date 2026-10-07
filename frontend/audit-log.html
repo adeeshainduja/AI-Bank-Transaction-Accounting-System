@@ -745,59 +745,12 @@
 <body data-page="audit-log">
   <!-- Shared Sidebar -->
   <!-- Standard Master Sidebar Partial -->
-<!-- Exact Master Sidebar from frontend/dashboard.html -->
-<aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-row"><div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>AI Accounting</div><div class="brand-sub">Bank Transaction Intelligence</div></div>
-  <div class="nav-wrap">
-    <div class="nav-section"><a class="nav-link" data-nav="dashboard" href="dashboard.html"><span class="material-symbols-outlined">grid_view</span>Dashboard</a></div>
-    <div class="nav-section"><div class="nav-title">Banking</div><a class="nav-link" data-nav="bank-accounts" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a><a class="nav-link" data-nav="upload-statement" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a><a class="nav-link" data-nav="statement-imports" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a><a class="nav-link" data-nav="transactions" href="transactions.html"><span class="material-symbols-outlined">receipt_long</span>Transactions</a></div>
-    <div class="nav-section"><div class="nav-title">AI Classification</div><a class="nav-link" data-nav="review-queue" href="review-queue.html"><span class="material-symbols-outlined">rate_review</span>Review Queue<span class="nav-badge" id="dashboard-review-badge">0</span></a><a class="nav-link" data-nav="classification-rules" href="classification-rules.html"><span class="material-symbols-outlined">tune</span>Classification Rules</a><a class="nav-link" data-nav="contacts-merchants" href="contacts-merchants.html"><span class="material-symbols-outlined">storefront</span>Contacts / Merchants</a></div>
-    <div class="nav-section"><div class="nav-title">Accounting</div><a class="nav-link" data-nav="chart-of-accounts" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a></div>
-    <div class="nav-section"><div class="nav-title">Reports</div><a class="nav-link" data-nav="import-summary" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a><a class="nav-link active" data-nav="audit-log" href="audit-log.html"><span class="material-symbols-outlined">verified</span>Audit Log</a></div>
-    <div class="nav-section"><div class="nav-title">Management</div><a class="nav-link" data-nav="companies" href="companies.html"><span class="material-symbols-outlined">corporate_fare</span>Companies</a><a class="nav-link" data-nav="users-roles" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a><a class="nav-link" data-nav="settings" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a></div>
-    <div class="nav-section"><div class="nav-title">Integrations</div><div class="nav-disabled"><span class="material-symbols-outlined">sync_alt</span>Zoho / External<span class="coming">Coming later</span></div></div>
-  </div>
-</aside>
+<div id="appSidebar"></div>
 
   <!-- Shell -->
   <div class="app">
     <!-- Shared Top Bar -->
-    <header class="header">
-      <div class="header-left">
-        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
-          <span class="material-symbols-outlined">menu</span>
-        </button>
-        <div class="header-title">
-          <strong>Audit Log</strong>
-          <span>Immutable System, User &amp; Classification Activity History</span>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <div class="top-search">
-          <span class="material-symbols-outlined search-icon">search</span>
-          <input id="globalSearch" type="text" placeholder="Search event, transaction ID, user, rule...">
-          <span class="kbd">Ctrl K</span>
-        </div>
-
-        <button class="icon-btn" type="button" aria-label="Notifications">
-          <span class="material-symbols-outlined">notifications</span>
-          <span class="notify-dot"></span>
-        </button>
-
-        <button class="icon-btn" type="button" aria-label="Help">
-          <span class="material-symbols-outlined">help_outline</span>
-        </button>
-
-        <div class="profile">
-          <div class="profile-copy">
-            <strong>Sue</strong>
-            <span>Operations Lead</span>
-          </div>
-          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
-        </div>
-      </div>
-    </header>
+    <div id="appTopbar"></div>
 
     <!-- Main Workspace -->
     <main class="main">
@@ -833,7 +786,7 @@
             <span>Events Today</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">event</span>
           </div>
-          <div class="kpi-val c-blue" id="kpiToday">184</div>
+          <div class="kpi-val c-blue" id="kpiToday">0</div>
           <div class="kpi-hint">Past 24 hours recorded</div>
         </div>
 
@@ -842,7 +795,7 @@
             <span>User Actions</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">person</span>
           </div>
-          <div class="kpi-val c-green" id="kpiUser">42</div>
+          <div class="kpi-val c-green" id="kpiUser">0</div>
           <div class="kpi-hint">Manual human actions</div>
         </div>
 
@@ -851,7 +804,7 @@
             <span>System Events</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">memory</span>
           </div>
-          <div class="kpi-val" id="kpiSystem">119</div>
+          <div class="kpi-val" id="kpiSystem">0</div>
           <div class="kpi-hint">Background &amp; parser runs</div>
         </div>
 
@@ -860,7 +813,7 @@
             <span>Classification Changes</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--purple)">psychology</span>
           </div>
-          <div class="kpi-val c-purple" id="kpiClassification">18</div>
+          <div class="kpi-val c-purple" id="kpiClassification">0</div>
           <div class="kpi-hint">Rules, reviews, AI mappings</div>
         </div>
 
@@ -869,7 +822,7 @@
             <span>Security Events</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--amber)">shield</span>
           </div>
-          <div class="kpi-val c-amber" id="kpiSecurity">3</div>
+          <div class="kpi-val c-amber" id="kpiSecurity">0</div>
           <div class="kpi-hint">Logins, auth, permission</div>
         </div>
 
@@ -878,7 +831,7 @@
             <span>Errors / Warnings</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--red)">warning</span>
           </div>
-          <div class="kpi-val c-red" id="kpiErrors">2</div>
+          <div class="kpi-val c-red" id="kpiErrors">0</div>
           <div class="kpi-hint">System alerts &amp; balance issues</div>
         </div>
       </section>
@@ -891,12 +844,7 @@
             <input type="text" id="searchInput" placeholder="Search event, transaction ID, rule, user, account, description...">
           </div>
 
-          <select class="select" id="companyFilter">
-            <option value="all">All Companies</option>
-            <option value="DKS Techno Holdings">DKS Techno Holdings</option>
-            <option value="Ceylon Eco Agro">Ceylon Eco Agro</option>
-            <option value="Apex Logistics">Apex Logistics</option>
-          </select>
+          <select class="select" id="companyFilter"><option value="all">All Companies</option></select>
 
           <select class="select" id="actorFilter">
             <option value="all">All Actors</option>
@@ -1031,7 +979,7 @@
 
         <!-- Pagination Bar -->
         <div class="pagination-bar">
-          <div id="pageInfo">Showing 1–10 of 4,281 audit events</div>
+          <div id="pageInfo">Showing 1–10 of ${AUDIT_EVENTS.length} audit events</div>
           <div class="pager-controls">
             <button class="page-btn" id="prevPageBtn" title="Previous page" disabled>
               <span class="material-symbols-outlined" style="font-size:15px;">chevron_left</span>
@@ -1064,305 +1012,12 @@
     <span class="material-symbols-outlined" id="toastIcon">check_circle</span>
     <span id="toastMsg">Action completed successfully</span>
   </div>
-
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
   <script>
-    // Sample Immutable Audit Events Data
-    const AUDIT_EVENTS = [
-      {
-        id: 8821,
-        timestamp: "05 Oct 2026 10:16:42",
-        timeRaw: "2026-10-05T10:16:42",
-        severity: "Success",
-        source: "USER",
-        event: "CLASSIFICATION_CONFIRMED",
-        actor: "Sue",
-        actorId: "usr_491",
-        entity: "Bank Transaction",
-        entityId: "#1052",
-        entityRawId: 1052,
-        entityType: "Bank Transaction",
-        description: "Classification confirmed as 6700 · Cloud Hosting",
-        company: "DKS Techno Holdings",
-        origin: "192.168.1.42 (Web App)",
-        category: "Classification",
-        oldValue: "status: NEEDS_REVIEW, coa: null",
-        newValue: "status: CONFIRMED, coa: 6700 · Cloud Hosting",
-        metadata: { review_id: 12, statement_import_id: 45, classification_source: "USER", previous_source: "AI" }
-      },
-      {
-        id: 8820,
-        timestamp: "05 Oct 2026 10:15:05",
-        timeRaw: "2026-10-05T10:15:05",
-        severity: "Info",
-        source: "RULE",
-        event: "RULE_MATCHED",
-        actor: "Rule Engine",
-        actorId: "system_rule",
-        entity: "Bank Transaction",
-        entityId: "#1052",
-        entityRawId: 1052,
-        entityType: "Bank Transaction",
-        description: "Rule #R-104 matched pattern AWS EMEA with 98% confidence",
-        company: "DKS Techno Holdings",
-        origin: "internal_worker",
-        category: "Rule",
-        oldValue: "rule_id: null",
-        newValue: "rule_id: R-104 (AWS Cloud Services)",
-        metadata: { pattern: "AWS EMEA", rule_id: 104, auto_apply: false }
-      },
-      {
-        id: 8819,
-        timestamp: "05 Oct 2026 10:14:50",
-        timeRaw: "2026-10-05T10:14:50",
-        severity: "Info",
-        source: "AI",
-        event: "CLASSIFICATION_SUGGESTED",
-        actor: "AI Classifier",
-        actorId: "ai_model_v2",
-        entity: "Bank Transaction",
-        entityId: "#1052",
-        entityRawId: 1052,
-        entityType: "Bank Transaction",
-        description: "AI suggested COA 6700 · Cloud Hosting (confidence 0.94)",
-        company: "DKS Techno Holdings",
-        origin: "ml_inference_svc",
-        category: "Classification",
-        oldValue: "classification_type: UNCLASSIFIED",
-        newValue: "classification_type: CLOUD_HOSTING (suggested)",
-        metadata: { model: "accounting-transformer-v2", confidence: 0.94 }
-      },
-      {
-        id: 8818,
-        timestamp: "05 Oct 2026 10:14:12",
-        timeRaw: "2026-10-05T10:14:12",
-        severity: "Success",
-        source: "SYSTEM",
-        event: "RECONCILIATION_COMPLETED",
-        actor: "System",
-        actorId: "recon_service",
-        entity: "Statement Import",
-        entityId: "#45",
-        entityRawId: 45,
-        entityType: "Statement Import",
-        description: "Opening + Credits - Debits matched closing balance exactly ($0.00 variance)",
-        company: "DKS Techno Holdings",
-        origin: "recon_job_45",
-        category: "Import",
-        oldValue: "recon_status: PENDING",
-        newValue: "recon_status: RECONCILED (Variance: 0.00)",
-        metadata: { opening: 463214.35, closing: 227170.70, credits: 761583.35, debits: 997627.00 }
-      },
-      {
-        id: 8817,
-        timestamp: "05 Oct 2026 10:13:30",
-        timeRaw: "2026-10-05T10:13:30",
-        severity: "Info",
-        source: "PARSER",
-        event: "STATEMENT_EXTRACTED",
-        actor: "Statement Parser",
-        actorId: "pdf_parser_worker",
-        entity: "Statement Import",
-        entityId: "#45",
-        entityRawId: 45,
-        entityType: "Statement Import",
-        description: "42 transactions extracted from Import #45 with zero parsing errors",
-        company: "DKS Techno Holdings",
-        origin: "doc_extractor_srv",
-        category: "Import",
-        oldValue: "extraction_status: IN_PROGRESS",
-        newValue: "extraction_status: COMPLETED (42 rows)",
-        metadata: { pages: 2, raw_lines: 48, rows_parsed: 42, parser: "CommercialBankSriLankaPDF" }
-      },
-      {
-        id: 8816,
-        timestamp: "05 Oct 2026 10:12:01",
-        timeRaw: "2026-10-05T10:12:01",
-        severity: "Success",
-        source: "USER",
-        event: "STATEMENT_UPLOADED",
-        actor: "Sue",
-        actorId: "usr_491",
-        entity: "Statement Import",
-        entityId: "#45",
-        entityRawId: 45,
-        entityType: "Statement Import",
-        description: "Commercial_Bank_Oct_2026.pdf uploaded (SHA256 recorded)",
-        company: "DKS Techno Holdings",
-        origin: "192.168.1.42 (Web App)",
-        category: "Import",
-        oldValue: "none",
-        newValue: "import_id: 45, file: Commercial_Bank_Oct_2026.pdf",
-        metadata: { size_bytes: 412984, file_hash: "sha256:8f4b23...", bank_account_id: 12 }
-      },
-      {
-        id: 8815,
-        timestamp: "05 Oct 2026 09:44:20",
-        timeRaw: "2026-10-05T09:44:20",
-        severity: "Warning",
-        source: "RULE",
-        event: "TRANSACTION_MARKED_FOR_REVIEW",
-        actor: "Rule Engine",
-        actorId: "system_rule",
-        entity: "Bank Transaction",
-        entityId: "#1098",
-        entityRawId: 1098,
-        entityType: "Bank Transaction",
-        description: "Transaction #1098 moved to review queue (Ambiguous Cash Deposit Source)",
-        company: "DKS Techno Holdings",
-        origin: "classification_pipeline",
-        category: "Review",
-        oldValue: "status: EXTRACTED",
-        newValue: "status: NEEDS_REVIEW (Reason: Cash Deposit Source)",
-        metadata: { amount: 50000.00, direction: "CREDIT", review_reason: "UNKNOWN_CASH_DEPOSIT" }
-      },
-      {
-        id: 8814,
-        timestamp: "05 Oct 2026 09:30:15",
-        timeRaw: "2026-10-05T09:30:15",
-        severity: "Info",
-        source: "USER",
-        event: "RULE_UPDATED",
-        actor: "Sue",
-        actorId: "usr_491",
-        entity: "Classification Rule",
-        entityId: "#R-104",
-        entityRawId: 104,
-        entityType: "Classification Rule",
-        description: "Rule #R-104 Auto Apply enabled and confidence threshold adjusted to 95%",
-        company: "DKS Techno Holdings",
-        origin: "192.168.1.42 (Web App)",
-        category: "Rule",
-        oldValue: "auto_apply: false, threshold: 0.90",
-        newValue: "auto_apply: true, threshold: 0.95",
-        metadata: { rule_id: 104, name: "Amazon Web Services Hosting" }
-      },
-      {
-        id: 8813,
-        timestamp: "05 Oct 2026 09:12:00",
-        timeRaw: "2026-10-05T09:12:00",
-        severity: "Info",
-        source: "USER",
-        event: "CONTACT_MAPPING_CHANGED",
-        actor: "Sue",
-        actorId: "usr_491",
-        entity: "Contact",
-        entityId: "#CNT-82",
-        entityRawId: 82,
-        entityType: "Contact",
-        description: "Amazon Web Services mapped to COA 6700 · Cloud Hosting",
-        company: "DKS Techno Holdings",
-        origin: "192.168.1.42 (Web App)",
-        category: "Contact",
-        oldValue: "default_coa_id: null",
-        newValue: "default_coa_id: 6700",
-        metadata: { contact_id: 82, contact_name: "Amazon Web Services EMEA" }
-      },
-      {
-        id: 8812,
-        timestamp: "05 Oct 2026 08:55:18",
-        timeRaw: "2026-10-05T08:55:18",
-        severity: "Info",
-        source: "USER",
-        event: "COA_MAPPING_CHANGED",
-        actor: "Sue",
-        actorId: "usr_491",
-        entity: "Bank Account",
-        entityId: "#BA-12",
-        entityRawId: 12,
-        entityType: "Bank Account",
-        description: "Bank account Commercial Bank •••• 6580 mapped to COA 1101 · Commercial Bank Primary",
-        company: "DKS Techno Holdings",
-        origin: "192.168.1.42 (Web App)",
-        category: "Chart of Accounts",
-        oldValue: "ledger_account_id: 1100",
-        newValue: "ledger_account_id: 1101",
-        metadata: { bank_account_id: 12, account_name: "Commercial Bank Main Operating" }
-      },
-      {
-        id: 8811,
-        timestamp: "05 Oct 2026 08:14:02",
-        timeRaw: "2026-10-05T08:14:02",
-        severity: "Security",
-        source: "SYSTEM",
-        event: "LOGIN_FAILED",
-        actor: "System",
-        actorId: "auth_service",
-        entity: "User",
-        entityId: "#usr_guest",
-        entityRawId: 999,
-        entityType: "User",
-        description: "Failed login attempt from IP 203.115.24.19 (Invalid credentials, rate limit checked)",
-        company: "DKS Techno Holdings",
-        origin: "203.115.24.19",
-        category: "Security",
-        oldValue: "failed_attempts: 1",
-        newValue: "failed_attempts: 2",
-        metadata: { ip_address: "203.115.24.19", user_agent: "Mozilla/5.0", reason: "BAD_PASSWORD" }
-      },
-      {
-        id: 8810,
-        timestamp: "04 Oct 2026 18:22:11",
-        timeRaw: "2026-10-04T18:22:11",
-        severity: "Success",
-        source: "USER",
-        event: "REVIEW_RESOLVED",
-        actor: "Sue",
-        actorId: "usr_491",
-        entity: "Review Item",
-        entityId: "#REV-88",
-        entityRawId: 88,
-        entityType: "Review Item",
-        description: "Manual split review accepted for Transaction #1040",
-        company: "DKS Techno Holdings",
-        origin: "192.168.1.42 (Web App)",
-        category: "Review",
-        oldValue: "review_status: PENDING",
-        newValue: "review_status: RESOLVED",
-        metadata: { review_id: 88, resolved_action: "SPLIT_ALLOCATION" }
-      },
-      {
-        id: 8809,
-        timestamp: "04 Oct 2026 16:05:44",
-        timeRaw: "2026-10-04T16:05:44",
-        severity: "Info",
-        source: "API",
-        event: "BANK_ACCOUNT_CREATED",
-        actor: "Admin",
-        actorId: "usr_admin",
-        entity: "Bank Account",
-        entityId: "#BA-14",
-        entityRawId: 14,
-        entityType: "Bank Account",
-        description: "Sampath Bank Corporate •••• 8812 registered for Ceylon Eco Agro",
-        company: "Ceylon Eco Agro",
-        origin: "API Client (Token ID: tok_981)",
-        category: "Bank Account",
-        oldValue: "none",
-        newValue: "account_number: •••• 8812, bank: Sampath Bank",
-        metadata: { currency: "LKR", bank_name: "Sampath Bank" }
-      },
-      {
-        id: 8808,
-        timestamp: "04 Oct 2026 14:10:00",
-        timeRaw: "2026-10-04T14:10:00",
-        severity: "Error",
-        source: "SYSTEM",
-        event: "RECONCILIATION_ERROR",
-        actor: "System",
-        actorId: "recon_service",
-        entity: "Statement Import",
-        entityId: "#42",
-        entityRawId: 42,
-        entityType: "Statement Import",
-        description: "Reconciliation discrepancy detected: computed closing variance of LKR 1,250.00",
-        company: "Apex Logistics",
-        origin: "recon_worker",
-        category: "Import",
-        oldValue: "recon_status: IN_PROGRESS",
-        newValue: "recon_status: FAILED (Variance: 1250.00)",
-        metadata: { calculated_diff: 1250.00, statement_closing: 85200.00, computed: 83950.00 }
-      }
-    ];
+    // Live Audit Events loaded from API
+    let AUDIT_EVENTS = [];
 
     let currentFilters = {
       search: "",
@@ -1464,6 +1119,54 @@
     }
 
     // Render Table
+    function updateMetricCounts() {
+      document.getElementById("kpiToday").textContent = AUDIT_EVENTS.filter(e => e.timeRaw && e.timeRaw.slice(0, 10) === new Date().toISOString().slice(0, 10)).length;
+      document.getElementById("kpiUser").textContent = AUDIT_EVENTS.filter(e => e.source === "USER").length;
+      document.getElementById("kpiSystem").textContent = AUDIT_EVENTS.filter(e => e.source === "SYSTEM").length;
+      document.getElementById("kpiClassification").textContent = AUDIT_EVENTS.filter(e => e.category === "Classification").length;
+      document.getElementById("kpiSecurity").textContent = AUDIT_EVENTS.filter(e => e.severity === "Security").length;
+      document.getElementById("kpiErrors").textContent = AUDIT_EVENTS.filter(e => e.severity === "Error" || e.severity === "Warning").length;
+    }
+
+    async function loadData() {
+      try {
+        if (typeof apiGet === "function") {
+          const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || 1;
+          const res = await apiGet(`/audit-logs?company_id=${companyId}`);
+          if (Array.isArray(res)) {
+            AUDIT_EVENTS = res.map(a => ({
+              id: a.id,
+              timestamp: a.timestamp ? a.timestamp.replace('T', ' ').slice(0, 19) : "—",
+              timeRaw: a.timestamp || "",
+              severity: "Info",
+              source: a.ai_or_user || "USER",
+              event: a.action,
+              actor: a.ai_or_user === "AI" ? "AI Engine" : "User",
+              actorId: a.user_id ? String(a.user_id) : "system",
+              entity: a.entity_type,
+              entityId: `#${a.entity_id}`,
+              entityRawId: a.entity_id,
+              entityType: a.entity_type,
+              description: `${a.action} on ${a.entity_type} #${a.entity_id}`,
+              company: "Current Company",
+              origin: "Web App",
+              category: a.entity_type,
+              oldValue: JSON.stringify(a.old_value || {}),
+              newValue: JSON.stringify(a.new_value || {}),
+              metadata: {}
+            }));
+          } else {
+            AUDIT_EVENTS = [];
+          }
+        }
+      } catch (e) {
+        console.warn("Unable to load audit logs from API", e);
+        AUDIT_EVENTS = [];
+      }
+      updateMetricCounts();
+      renderAuditTable();
+    }
+
     function renderAuditTable() {
       const filtered = getFilteredEvents();
       const tbody = document.getElementById("auditTbody");
@@ -1471,7 +1174,7 @@
       const activeCountLabel = document.getElementById("activeCountLabel");
       const pageInfo = document.getElementById("pageInfo");
 
-      activeCountLabel.textContent = `Showing ${filtered.length} of 4,281 events`;
+      activeCountLabel.textContent = `Showing ${filtered.length} of ${AUDIT_EVENTS.length} events`;
 
       if (filtered.length === 0) {
         tbody.innerHTML = "";
@@ -1481,7 +1184,7 @@
       }
 
       emptyState.classList.remove("show");
-      pageInfo.textContent = `Showing 1–${Math.min(filtered.length, perPage)} of 4,281 audit events`;
+      pageInfo.textContent = `Showing 1–${Math.min(filtered.length, perPage)} of ${AUDIT_EVENTS.length} audit events`;
 
       const rowsHtml = filtered.map(item => {
         const entityUrl = getEntityUrl(item.entityType, item.entityRawId);
@@ -1616,7 +1319,7 @@
 
     // DOM Ready Setup
     document.addEventListener("DOMContentLoaded", () => {
-      renderAuditTable();
+      loadData();
 
       // Search input
       const searchInput = document.getElementById("searchInput");
