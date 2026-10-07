@@ -11,10 +11,21 @@ from app.core.exceptions import AppException
 from app.api.v1.router import api_v1_router
 
 
+from app.core.database import SessionLocal
+from app.services.permission_seeder import seed_permissions_and_roles
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Ensure upload directory exists
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+    # Automatically seed permission catalog and default roles
+    try:
+        with SessionLocal() as db:
+            seed_permissions_and_roles(db)
+    except Exception as e:
+        # If database connection is not up or tables not yet migrated, do not crash lifespan
+        pass
     yield
 
 
