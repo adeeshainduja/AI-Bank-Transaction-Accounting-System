@@ -89,3 +89,16 @@ class RuleMatchType(str, Enum):
     REGEX = "REGEX"
     NORMALIZED_MERCHANT = "NORMALIZED_MERCHANT"
     SIMILARITY = "SIMILARITY"
+
+
+class UserStatus(str, Enum):
+    ACTIVE = "ACTIVE"
+    INVITED = "INVITED"
+    INACTIVE = "INACTIVE"
+    LOCKED = "LOCKED"
+
+
+class OverrideEffect(str, Enum):
+    ALLOW = "ALLOW"
+    DENY = "DENY"
+
