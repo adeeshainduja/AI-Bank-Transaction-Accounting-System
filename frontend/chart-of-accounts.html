@@ -1025,59 +1025,12 @@
 <body data-page="chart-of-accounts">
   <!-- Shared Sidebar -->
   <!-- Standard Master Sidebar Partial -->
-<!-- Exact Master Sidebar from frontend/dashboard.html -->
-<aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-row"><div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>AI Accounting</div><div class="brand-sub">Bank Transaction Intelligence</div></div>
-  <div class="nav-wrap">
-    <div class="nav-section"><a class="nav-link" data-nav="dashboard" href="dashboard.html"><span class="material-symbols-outlined">grid_view</span>Dashboard</a></div>
-    <div class="nav-section"><div class="nav-title">Banking</div><a class="nav-link" data-nav="bank-accounts" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a><a class="nav-link" data-nav="upload-statement" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a><a class="nav-link" data-nav="statement-imports" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a><a class="nav-link" data-nav="transactions" href="transactions.html"><span class="material-symbols-outlined">receipt_long</span>Transactions</a></div>
-    <div class="nav-section"><div class="nav-title">AI Classification</div><a class="nav-link" data-nav="review-queue" href="review-queue.html"><span class="material-symbols-outlined">rate_review</span>Review Queue<span class="nav-badge" id="dashboard-review-badge">0</span></a><a class="nav-link" data-nav="classification-rules" href="classification-rules.html"><span class="material-symbols-outlined">tune</span>Classification Rules</a><a class="nav-link" data-nav="contacts-merchants" href="contacts-merchants.html"><span class="material-symbols-outlined">storefront</span>Contacts / Merchants</a></div>
-    <div class="nav-section"><div class="nav-title">Accounting</div><a class="nav-link active" data-nav="chart-of-accounts" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a></div>
-    <div class="nav-section"><div class="nav-title">Reports</div><a class="nav-link" data-nav="import-summary" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a><a class="nav-link" data-nav="audit-log" href="audit-log.html"><span class="material-symbols-outlined">verified</span>Audit Log</a></div>
-    <div class="nav-section"><div class="nav-title">Management</div><a class="nav-link" data-nav="companies" href="companies.html"><span class="material-symbols-outlined">corporate_fare</span>Companies</a><a class="nav-link" data-nav="users-roles" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a><a class="nav-link" data-nav="settings" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a></div>
-    <div class="nav-section"><div class="nav-title">Integrations</div><div class="nav-disabled"><span class="material-symbols-outlined">sync_alt</span>Zoho / External<span class="coming">Coming later</span></div></div>
-  </div>
-</aside>
+<div id="appSidebar"></div>
 
   <!-- Shell -->
   <div class="app">
     <!-- Shared Top Bar -->
-    <header class="header">
-      <div class="header-left">
-        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
-          <span class="material-symbols-outlined">menu</span>
-        </button>
-        <div class="header-title">
-          <strong>Chart of Accounts</strong>
-          <span>Accounting / Controlled Financial Structure</span>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <div class="top-search">
-          <span class="material-symbols-outlined search-icon">search</span>
-          <input id="globalSearch" type="text" placeholder="Search account code, name, parent...">
-          <span class="kbd">Ctrl K</span>
-        </div>
-
-        <button class="icon-btn" type="button" aria-label="Notifications">
-          <span class="material-symbols-outlined">notifications</span>
-          <span class="notify-dot"></span>
-        </button>
-
-        <button class="icon-btn" type="button" aria-label="Help">
-          <span class="material-symbols-outlined">help_outline</span>
-        </button>
-
-        <div class="profile">
-          <div class="profile-copy">
-            <strong>Sue</strong>
-            <span>Operations Lead</span>
-          </div>
-          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
-        </div>
-      </div>
-    </header>
+    <div id="appTopbar"></div>
 
     <!-- Main Workspace -->
     <main class="main">
@@ -1104,7 +1057,7 @@
             <span>Total Accounts</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">format_list_numbered</span>
           </div>
-          <div class="summary-val c-blue" id="metricTotal">32</div>
+          <div class="summary-val c-blue" id="metricTotal">0</div>
           <div class="summary-hint">Configured company accounts</div>
         </div>
 
@@ -1113,7 +1066,7 @@
             <span>Assets</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">account_balance</span>
           </div>
-          <div class="summary-val c-blue" id="metricAssets">8</div>
+          <div class="summary-val c-blue" id="metricAssets">0</div>
           <div class="summary-hint">1000 series (Bank, cash, rec.)</div>
         </div>
 
@@ -1122,7 +1075,7 @@
             <span>Liabilities</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--amber)">payments</span>
           </div>
-          <div class="summary-val c-amber" id="metricLiabilities">6</div>
+          <div class="summary-val c-amber" id="metricLiabilities">0</div>
           <div class="summary-hint">2000 series (Payables, loans)</div>
         </div>
 
@@ -1131,7 +1084,7 @@
             <span>Equity</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--purple)">pie_chart</span>
           </div>
-          <div class="summary-val c-purple" id="metricEquity">3</div>
+          <div class="summary-val c-purple" id="metricEquity">0</div>
           <div class="summary-hint">3000 series (Capital, drawings)</div>
         </div>
 
@@ -1140,7 +1093,7 @@
             <span>Income</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">trending_up</span>
           </div>
-          <div class="summary-val c-green" id="metricIncome">4</div>
+          <div class="summary-val c-green" id="metricIncome">0</div>
           <div class="summary-hint">4000 series (Revenues)</div>
         </div>
 
@@ -1149,7 +1102,7 @@
             <span>Expenses</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--red)">trending_down</span>
           </div>
-          <div class="summary-val c-red" id="metricExpenses">11</div>
+          <div class="summary-val c-red" id="metricExpenses">0</div>
           <div class="summary-hint">6000 &amp; 7000 operating series</div>
         </div>
       </section>
@@ -1159,15 +1112,15 @@
         <div class="status-strip-items">
           <div class="status-strip-item">
             <span class="status-dot active"></span>
-            <span>Active Accounts: <strong id="stripActiveCount">30</strong></span>
+            <span>Active Accounts: <strong id="stripActiveCount">0</strong></span>
           </div>
           <div class="status-strip-item">
             <span class="status-dot inactive"></span>
-            <span>Inactive: <strong id="stripInactiveCount">1</strong></span>
+            <span>Inactive: <strong id="stripInactiveCount">0</strong></span>
           </div>
           <div class="status-strip-item">
             <span class="status-dot suggested"></span>
-            <span>Suggested: <strong id="stripSuggestedCount">1</strong></span>
+            <span>Suggested: <strong id="stripSuggestedCount">0</strong></span>
           </div>
           <div class="status-strip-item">
             <span class="status-dot pending"></span>
@@ -1517,56 +1470,12 @@
     <span class="material-symbols-outlined" style="font-size:16px;color:#a6f4c5">check_circle</span>
     <span id="toastMessage">Action completed successfully</span>
   </div>
-
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
   <script>
-    // System Data: Full Controlled Accounting Hierarchy
-    let accountsData = [
-      // Assets
-      { id: 1, code: "1000", name: "Assets", type: "ASSET", parent: null, level: 0, status: "ACTIVE", normal: "DEBIT", directMapping: false, txnCount: 0, rulesCount: 0, bankAccountsCount: 0, lastUsed: "—" },
-      { id: 2, code: "1100", name: "Bank Accounts", type: "ASSET", parent: "1000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: false, txnCount: 0, rulesCount: 0, bankAccountsCount: 2, lastUsed: "—" },
-      { id: 3, code: "1101", name: "Commercial Bank Current", type: "ASSET", parent: "1100", level: 2, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 96, rulesCount: 0, bankAccountsCount: 1, lastUsed: "05 Oct 2026" },
-      { id: 4, code: "1102", name: "Bank of Ceylon Current", type: "ASSET", parent: "1100", level: 2, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 28, rulesCount: 0, bankAccountsCount: 1, lastUsed: "02 Oct 2026" },
-      { id: 5, code: "1150", name: "Cash on Hand", type: "ASSET", parent: "1000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 4, rulesCount: 0, bankAccountsCount: 0, lastUsed: "18 Sep 2026" },
-      { id: 6, code: "1200", name: "Accounts Receivable", type: "ASSET", parent: "1000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 14, rulesCount: 0, bankAccountsCount: 0, lastUsed: "28 Sep 2026" },
-      { id: 7, code: "1250", name: "Payment Gateway Clearing", type: "ASSET", parent: "1000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 48, rulesCount: 1, bankAccountsCount: 0, lastUsed: "04 Oct 2026" },
-      { id: 8, code: "1300", name: "Loans / Advances Receivable", type: "ASSET", parent: "1000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 2, rulesCount: 0, bankAccountsCount: 0, lastUsed: "15 Aug 2026" },
-
-      // Liabilities
-      { id: 9, code: "2000", name: "Liabilities", type: "LIABILITY", parent: null, level: 0, status: "ACTIVE", normal: "CREDIT", directMapping: false, txnCount: 0, rulesCount: 0, bankAccountsCount: 0, lastUsed: "—" },
-      { id: 10, code: "2100", name: "Accounts Payable", type: "LIABILITY", parent: "2000", level: 1, status: "ACTIVE", normal: "CREDIT", directMapping: true, txnCount: 19, rulesCount: 0, bankAccountsCount: 0, lastUsed: "01 Oct 2026" },
-      { id: 11, code: "2200", name: "Loans Payable", type: "LIABILITY", parent: "2000", level: 1, status: "ACTIVE", normal: "CREDIT", directMapping: true, txnCount: 6, rulesCount: 0, bankAccountsCount: 0, lastUsed: "20 Sep 2026" },
-      { id: 12, code: "2300", name: "Tax Payable", type: "LIABILITY", parent: "2000", level: 1, status: "ACTIVE", normal: "CREDIT", directMapping: true, txnCount: 3, rulesCount: 0, bankAccountsCount: 0, lastUsed: "10 Sep 2026" },
-      { id: 13, code: "2400", name: "Salaries Payable / Accrued", type: "LIABILITY", parent: "2000", level: 1, status: "ACTIVE", normal: "CREDIT", directMapping: true, txnCount: 12, rulesCount: 0, bankAccountsCount: 0, lastUsed: "28 Sep 2026" },
-      { id: 14, code: "2500", name: "Inactive Credit Facility", type: "LIABILITY", parent: "2000", level: 1, status: "INACTIVE", normal: "CREDIT", directMapping: false, txnCount: 0, rulesCount: 0, bankAccountsCount: 0, lastUsed: "Never" },
-
-      // Equity
-      { id: 15, code: "3000", name: "Equity", type: "EQUITY", parent: null, level: 0, status: "ACTIVE", normal: "CREDIT", directMapping: false, txnCount: 0, rulesCount: 0, bankAccountsCount: 0, lastUsed: "—" },
-      { id: 16, code: "3100", name: "Share Capital", type: "EQUITY", parent: "3000", level: 1, status: "ACTIVE", normal: "CREDIT", directMapping: true, txnCount: 1, rulesCount: 0, bankAccountsCount: 0, lastUsed: "01 Jan 2026" },
-      { id: 17, code: "3200", name: "Director Current Account", type: "EQUITY", parent: "3000", level: 1, status: "ACTIVE", normal: "CREDIT", directMapping: true, txnCount: 3, rulesCount: 0, bankAccountsCount: 0, lastUsed: "15 Sep 2026" },
-
-      // Income
-      { id: 18, code: "4000", name: "Income", type: "INCOME", parent: null, level: 0, status: "ACTIVE", normal: "CREDIT", directMapping: false, txnCount: 0, rulesCount: 0, bankAccountsCount: 0, lastUsed: "—" },
-      { id: 19, code: "4100", name: "Sales Revenue", type: "INCOME", parent: "4000", level: 1, status: "ACTIVE", normal: "CREDIT", directMapping: true, txnCount: 84, rulesCount: 0, bankAccountsCount: 0, lastUsed: "05 Oct 2026" },
-      { id: 20, code: "4200", name: "Service Revenue", type: "INCOME", parent: "4000", level: 1, status: "ACTIVE", normal: "CREDIT", directMapping: true, txnCount: 32, rulesCount: 0, bankAccountsCount: 0, lastUsed: "03 Oct 2026" },
-      { id: 21, code: "4300", name: "Other Income", type: "INCOME", parent: "4000", level: 1, status: "ACTIVE", normal: "CREDIT", directMapping: true, txnCount: 5, rulesCount: 0, bankAccountsCount: 0, lastUsed: "12 Sep 2026" },
-
-      // Expenses
-      { id: 22, code: "6000", name: "Expenses", type: "EXPENSE", parent: null, level: 0, status: "ACTIVE", normal: "DEBIT", directMapping: false, txnCount: 0, rulesCount: 0, bankAccountsCount: 0, lastUsed: "—" },
-      { id: 23, code: "6100", name: "Salary Expense", type: "EXPENSE", parent: "6000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 12, rulesCount: 1, bankAccountsCount: 0, lastUsed: "28 Sep 2026" },
-      { id: 24, code: "6200", name: "Freelancer / Contractor", type: "EXPENSE", parent: "6000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 4, rulesCount: 0, bankAccountsCount: 0, lastUsed: "20 Sep 2026" },
-      { id: 25, code: "6300", name: "Rent", type: "EXPENSE", parent: "6000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 4, rulesCount: 0, bankAccountsCount: 0, lastUsed: "01 Oct 2026" },
-      { id: 26, code: "6400", name: "Utilities", type: "EXPENSE", parent: "6000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: false, txnCount: 0, rulesCount: 0, bankAccountsCount: 0, lastUsed: "—" },
-      { id: 27, code: "6410", name: "Electricity", type: "EXPENSE", parent: "6400", level: 2, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 5, rulesCount: 0, bankAccountsCount: 0, lastUsed: "18 Sep 2026" },
-      { id: 28, code: "6420", name: "Water", type: "EXPENSE", parent: "6400", level: 2, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 3, rulesCount: 0, bankAccountsCount: 0, lastUsed: "15 Sep 2026" },
-      { id: 29, code: "6430", name: "Telephone / Internet", type: "EXPENSE", parent: "6400", level: 2, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 9, rulesCount: 1, bankAccountsCount: 0, lastUsed: "22 Sep 2026" },
-      { id: 30, code: "6500", name: "Fuel / Transport", type: "EXPENSE", parent: "6000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 28, rulesCount: 1, bankAccountsCount: 0, lastUsed: "01 Oct 2026" },
-      { id: 31, code: "6600", name: "Software Subscriptions", type: "EXPENSE", parent: "6000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 14, rulesCount: 0, bankAccountsCount: 0, lastUsed: "04 Oct 2026" },
-      { id: 32, code: "6700", name: "Cloud Hosting", type: "EXPENSE", parent: "6000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 17, rulesCount: 1, bankAccountsCount: 0, lastUsed: "05 Oct 2026" },
-      { id: 33, code: "6800", name: "Bank Charges", type: "EXPENSE", parent: "6000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 53, rulesCount: 1, bankAccountsCount: 0, lastUsed: "03 Oct 2026" },
-      { id: 34, code: "6810", name: "Payment Gateway Fees", type: "EXPENSE", parent: "6000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 48, rulesCount: 0, bankAccountsCount: 0, lastUsed: "04 Oct 2026" },
-      { id: 35, code: "6900", name: "Marketing", type: "EXPENSE", parent: "6000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 8, rulesCount: 0, bankAccountsCount: 0, lastUsed: "29 Sep 2026" },
-      { id: 36, code: "7000", name: "Interest Expense", type: "EXPENSE", parent: "6000", level: 1, status: "ACTIVE", normal: "DEBIT", directMapping: true, txnCount: 6, rulesCount: 0, bankAccountsCount: 0, lastUsed: "30 Sep 2026" }
-    ];
+    // Live Chart of Accounts loaded from API
+    let accountsData = [];
 
     let currentView = 'tree'; // 'tree' or 'table'
     let currentFilterChip = null;
@@ -1599,10 +1508,42 @@
     const deactivateModal = document.getElementById('deactivateModal');
     const rowDropdown = document.getElementById('rowDropdown');
 
-    function init() {
+    async function loadData() {
+      try {
+        if (typeof apiGet === "function") {
+          const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || 1;
+          const res = await apiGet(`/chart-of-accounts?company_id=${companyId}`);
+          if (Array.isArray(res)) {
+            accountsData = res.map(a => ({
+              id: a.id,
+              code: a.account_code,
+              name: a.account_name,
+              type: a.account_type,
+              parent: a.parent_account_id ? String(a.parent_account_id) : null,
+              level: a.parent_account_id ? 1 : 0,
+              status: a.is_active ? "ACTIVE" : "INACTIVE",
+              normal: ["ASSET", "EXPENSE"].includes(a.account_type) ? "DEBIT" : "CREDIT",
+              directMapping: true,
+              txnCount: 0,
+              rulesCount: 0,
+              bankAccountsCount: 0,
+              lastUsed: "—"
+            }));
+          } else {
+            accountsData = [];
+          }
+        }
+      } catch (e) {
+        console.warn("Unable to load COA from API", e);
+        accountsData = [];
+      }
       updateMetrics();
       renderViews();
+    }
+
+    async function init() {
       setupEventListeners();
+      await loadData();
     }
 
     function showToast(msg) {

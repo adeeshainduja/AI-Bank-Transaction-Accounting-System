@@ -659,6 +659,72 @@
     .toast.show { display: flex; animation: toastIn .2s ease; }
     @keyframes toastIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
+    /* Module Access Grid */
+    .mod-cat-section {
+      background: #f8fafd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .mod-cat-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mod-list-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .mod-item-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: .15s ease;
+    }
+    .mod-item-card:hover { border-color: #b9d2fd; }
+    .mod-item-card input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      cursor: pointer;
+    }
+    .mod-item-card input[type="checkbox"]:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    .mod-item-body { flex: 1; }
+    .mod-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .mod-item-top strong { font-size: 11px; color: var(--text); }
+    .mod-item-desc {
+      font-size: 9px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .mod-item-meta {
+      font-size: 8px;
+      color: var(--muted-2);
+      margin-top: 4px;
+      font-family: monospace;
+    }
+
     @media(max-width: 1250px) {
       .summary-8 { grid-template-columns: repeat(4, 1fr); }
       .detail-grid { grid-template-columns: 1fr; }
@@ -691,62 +757,12 @@
 <body data-page="companies">
   <!-- Shared Sidebar -->
   <!-- Standard Master Sidebar Partial -->
-<!-- Exact Master Sidebar from frontend/dashboard.html -->
-<aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-row"><div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>AI Accounting</div><div class="brand-sub">Bank Transaction Intelligence</div></div>
-  <div class="nav-wrap">
-    <div class="nav-section"><a class="nav-link" data-nav="dashboard" href="dashboard.html"><span class="material-symbols-outlined">grid_view</span>Dashboard</a></div>
-    <div class="nav-section"><div class="nav-title">Banking</div><a class="nav-link" data-nav="bank-accounts" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a><a class="nav-link" data-nav="upload-statement" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a><a class="nav-link" data-nav="statement-imports" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a><a class="nav-link" data-nav="transactions" href="transactions.html"><span class="material-symbols-outlined">receipt_long</span>Transactions</a></div>
-    <div class="nav-section"><div class="nav-title">AI Classification</div><a class="nav-link" data-nav="review-queue" href="review-queue.html"><span class="material-symbols-outlined">rate_review</span>Review Queue<span class="nav-badge" id="dashboard-review-badge">0</span></a><a class="nav-link" data-nav="classification-rules" href="classification-rules.html"><span class="material-symbols-outlined">tune</span>Classification Rules</a><a class="nav-link" data-nav="contacts-merchants" href="contacts-merchants.html"><span class="material-symbols-outlined">storefront</span>Contacts / Merchants</a></div>
-    <div class="nav-section"><div class="nav-title">Accounting</div><a class="nav-link" data-nav="chart-of-accounts" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a></div>
-    <div class="nav-section"><div class="nav-title">Reports</div><a class="nav-link" data-nav="import-summary" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a><a class="nav-link" data-nav="audit-log" href="audit-log.html"><span class="material-symbols-outlined">verified</span>Audit Log</a></div>
-    <div class="nav-section"><div class="nav-title">Management</div><a class="nav-link active" data-nav="companies" href="companies.html"><span class="material-symbols-outlined">corporate_fare</span>Companies</a><a class="nav-link" data-nav="users-roles" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a><a class="nav-link" data-nav="settings" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a></div>
-    <div class="nav-section"><div class="nav-title">Integrations</div><div class="nav-disabled"><span class="material-symbols-outlined">sync_alt</span>Zoho / External<span class="coming">Coming later</span></div></div>
-  </div>
-</aside>
+<div id="appSidebar"></div>
 
   <!-- Shell -->
   <div class="app">
     <!-- Shared Top Bar -->
-    <header class="header">
-      <div class="header-left">
-        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
-          <span class="material-symbols-outlined">menu</span>
-        </button>
-        <div class="breadcrumb">
-          <a href="companies.html">Management</a>
-          <span>/</span>
-          <a href="companies.html">Companies</a>
-          <span>/</span>
-          <strong id="crumbCompanyName">DKS Techno Holdings</strong>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <div class="top-search">
-          <span class="material-symbols-outlined search-icon">search</span>
-          <input id="globalSearch" type="text" placeholder="Search accounts, ledgers, transactions...">
-          <span class="kbd">Ctrl K</span>
-        </div>
-
-        <button class="icon-btn" type="button" aria-label="Notifications">
-          <span class="material-symbols-outlined">notifications</span>
-          <span class="notify-dot"></span>
-        </button>
-
-        <button class="icon-btn" type="button" aria-label="Help">
-          <span class="material-symbols-outlined">help_outline</span>
-        </button>
-
-        <div class="profile">
-          <div class="profile-copy">
-            <strong>Sue</strong>
-            <span>Operations Lead</span>
-          </div>
-          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
-        </div>
-      </div>
-    </header>
+    <div id="appTopbar"></div>
 
     <!-- Main Workspace -->
     <main class="main">
@@ -798,35 +814,35 @@
       <section class="summary-8">
         <div class="summary-item">
           <div class="summary-label">Bank Accounts</div>
-          <div class="summary-val c-blue">3</div>
+          <div class="summary-val c-blue" id="metricBankAccounts">0</div>
         </div>
         <div class="summary-item">
           <div class="summary-label">Statement Imports</div>
-          <div class="summary-val">12</div>
+          <div class="summary-val" id="metricImports">0</div>
         </div>
         <div class="summary-item">
           <div class="summary-label">Transactions</div>
-          <div class="summary-val">1,128</div>
+          <div class="summary-val" id="metricTransactions">0</div>
         </div>
         <div class="summary-item">
           <div class="summary-label">Needs Review</div>
-          <div class="summary-val c-amber">21</div>
+          <div class="summary-val c-amber" id="metricNeedsReview">0</div>
         </div>
         <div class="summary-item">
           <div class="summary-label">Classification Rate</div>
-          <div class="summary-val c-green">95.2%</div>
+          <div class="summary-val c-green" id="metricClassRate">0.0%</div>
         </div>
         <div class="summary-item">
           <div class="summary-label">Chart of Accounts</div>
-          <div class="summary-val">32</div>
+          <div class="summary-val" id="metricCoa">0</div>
         </div>
         <div class="summary-item">
           <div class="summary-label">Users</div>
-          <div class="summary-val">4</div>
+          <div class="summary-val" id="metricUsers">1</div>
         </div>
         <div class="summary-item">
           <div class="summary-label">Last Activity</div>
-          <div class="summary-val" style="font-family:monospace;font-size:11px;">05 Oct 2026</div>
+          <div class="summary-val" style="font-family:monospace;font-size:11px;" id="metricLastActivity">—</div>
         </div>
       </section>
 
@@ -844,15 +860,15 @@
               <div class="info-grid">
                 <div class="info-cell">
                   <span class="info-k">Company Display Name</span>
-                  <span class="info-v">DKS Techno Holdings</span>
+                  <span class="info-v" id="infoDisplayName">DKS Techno Holdings</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Full Legal Name</span>
-                  <span class="info-v">DKS Techno Holdings (PVT) LTD</span>
+                  <span class="info-v" id="infoLegalName">DKS Techno Holdings (PVT) LTD</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Registration Number</span>
-                  <span class="info-v mono">PV 000000</span>
+                  <span class="info-v mono" id="infoRegNo">PV 000000</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Country Jurisdiction</span>
@@ -864,7 +880,7 @@
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Tax / VAT Number</span>
-                  <span class="info-v mono">TAX-778899</span>
+                  <span class="info-v mono" id="infoTaxNo">—</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Financial Year Period</span>
@@ -880,15 +896,64 @@
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Finance Contact Email</span>
-                  <span class="info-v">operations@dkstechno.com</span>
+                  <span class="info-v" id="infoEmail">—</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Contact Phone</span>
-                  <span class="info-v">+94 11 234 5678</span>
+                  <span class="info-v" id="infoPhone">—</span>
                 </div>
                 <div class="info-cell" style="grid-column:span 2;">
                   <span class="info-k">Registered Address</span>
-                  <span class="info-v">No. 45, Level 4, Galle Road, Colombo 03, Sri Lanka</span>
+                  <span class="info-v" id="infoAddress">—</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card: Company Module Access Control (Super Admin Controlled) -->
+          <section class="card" id="moduleAccessCard">
+            <div class="card-head">
+              <div>
+                <h2>
+                  <span class="material-symbols-outlined" style="color:var(--blue)">verified_user</span>
+                  Company Module Access Control
+                </h2>
+                <div style="font-size:10px;color:var(--muted);margin-top:2px;">
+                  Super Admin Platform Governance &bull; Tenant Page &amp; API Endpoint Availability
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge badge-active" id="superAdminBadge">Super Admin Mode</span>
+                <div id="moduleAdminActions" style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:10px;" id="detailModSelectAll">Enable All</button>
+                  <button type="button" class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:10px;" id="detailModStandard">Standard Default</button>
+                  <button type="button" class="btn btn-primary" style="height:26px;padding:0 10px;font-size:10px;" id="saveModulesBtn">
+                    <span class="material-symbols-outlined" style="font-size:13px;">save</span>Save Modules
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div style="padding:9px 12px;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:6px;font-size:10px;color:#1e40af;margin-bottom:14px;display:flex;align-items:center;gap:8px;">
+                <span class="material-symbols-outlined" style="font-size:18px;color:#2563eb;">shield</span>
+                <div>
+                  <strong>Layer 1 Access Restriction:</strong>
+                  When a module is disabled here by the System Admin, all associated frontend pages and backend API routes return <strong>403 Forbidden</strong> for this company, regardless of user roles or direct permission grants.
+                </div>
+              </div>
+
+              <div id="moduleCategoriesList">
+                <div class="mod-cat-section">
+                  <div class="mod-cat-title"><span class="material-symbols-outlined" style="font-size:13px;">account_balance</span>Core &amp; Banking Modules</div>
+                  <div class="mod-list-grid" id="gridCoreBanking"></div>
+                </div>
+                <div class="mod-cat-section">
+                  <div class="mod-cat-title"><span class="material-symbols-outlined" style="font-size:13px;">psychology</span>AI Classification &amp; Accounting</div>
+                  <div class="mod-list-grid" id="gridAiAccounting"></div>
+                </div>
+                <div class="mod-cat-section">
+                  <div class="mod-cat-title"><span class="material-symbols-outlined" style="font-size:13px;">manage_accounts</span>Reports &amp; Governance</div>
+                  <div class="mod-list-grid" id="gridReportsGov"></div>
                 </div>
               </div>
             </div>
@@ -973,43 +1038,8 @@
                     <th style="text-align:right;">Action</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Commercial Bank of Ceylon</strong></td>
-                    <td style="font-family:monospace;">•••• 6580</td>
-                    <td>LKR</td>
-                    <td style="text-align:right;font-weight:700;">LKR 542,300.00</td>
-                    <td style="font-family:monospace;font-size:10px;">05 Oct 2026</td>
-                    <td style="text-align:right;font-weight:700;">642</td>
-                    <td style="text-align:center;"><span class="badge badge-active">Active</span></td>
-                    <td style="text-align:right;">
-                      <a href="bank-accounts.html?id=1" class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;">View</a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Hatton National Bank</strong></td>
-                    <td style="font-family:monospace;">•••• 4419</td>
-                    <td>LKR</td>
-                    <td style="text-align:right;font-weight:700;">LKR 1,890,200.00</td>
-                    <td style="font-family:monospace;font-size:10px;">04 Oct 2026</td>
-                    <td style="text-align:right;font-weight:700;">384</td>
-                    <td style="text-align:center;"><span class="badge badge-active">Active</span></td>
-                    <td style="text-align:right;">
-                      <a href="bank-accounts.html?id=2" class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;">View</a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><strong>Sampath Bank PLC</strong></td>
-                    <td style="font-family:monospace;">•••• 9021</td>
-                    <td>LKR</td>
-                    <td style="text-align:right;font-weight:700;">LKR 320,150.00</td>
-                    <td style="font-family:monospace;font-size:10px;">28 Sep 2026</td>
-                    <td style="text-align:right;font-weight:700;">102</td>
-                    <td style="text-align:center;"><span class="badge badge-active">Active</span></td>
-                    <td style="text-align:right;">
-                      <a href="bank-accounts.html?id=3" class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;">View</a>
-                    </td>
-                  </tr>
+                <tbody id="companyBankAccountsBody">
+                  <tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted)">No bank accounts connected yet.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1034,29 +1064,8 @@
                     <th style="text-align:right;">Action</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <td><a href="statement-import-detail.html?id=45" style="color:var(--blue);font-weight:700;">Import #45</a></td>
-                    <td>October 2026</td>
-                    <td>Commercial Bank •••• 6580</td>
-                    <td style="text-align:right;font-weight:700;">42</td>
-                    <td style="text-align:center;"><span class="badge badge-active">Reconciled</span></td>
-                    <td style="text-align:center;"><span class="badge badge-review">12 Pending</span></td>
-                    <td style="text-align:right;">
-                      <a href="statement-import-detail.html?id=45" class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;">View</a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td><a href="statement-import-detail.html?id=44" style="color:var(--blue);font-weight:700;">Import #44</a></td>
-                    <td>September 2026</td>
-                    <td>HNB •••• 4419</td>
-                    <td style="text-align:right;font-weight:700;">118</td>
-                    <td style="text-align:center;"><span class="badge badge-active">Reconciled</span></td>
-                    <td style="text-align:center;"><span class="badge badge-active">Complete</span></td>
-                    <td style="text-align:right;">
-                      <a href="statement-import-detail.html?id=44" class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;">View</a>
-                    </td>
-                  </tr>
+                <tbody id="companyImportsBody">
+                  <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">No statement imports recorded.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1081,40 +1090,8 @@
                     <th style="text-align:right;">Action</th>
                   </tr>
                 </thead>
-                <tbody>
-                  <tr>
-                    <td style="font-family:monospace;font-size:10px;">04 Oct 2026</td>
-                    <td>ERM1279007695 WIRE INWARD</td>
-                    <td><span style="background:var(--green-bg);color:var(--green);padding:1px 5px;border-radius:3px;font-weight:700;font-size:9px;">IN</span></td>
-                    <td style="text-align:right;color:var(--green);font-weight:700;">+LKR 91,512.72</td>
-                    <td>Unclassified</td>
-                    <td><span style="color:var(--red);font-weight:700;">22%</span></td>
-                    <td style="text-align:right;">
-                      <a href="transaction-audit-detail.html?id=1052" class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;color:var(--red);">Review</a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td style="font-family:monospace;font-size:10px;">03 Oct 2026</td>
-                    <td>PAYHERE SETTLEMENT BATCH 912</td>
-                    <td><span style="background:var(--green-bg);color:var(--green);padding:1px 5px;border-radius:3px;font-weight:700;font-size:9px;">IN</span></td>
-                    <td style="text-align:right;color:var(--green);font-weight:700;">+LKR 248,900.00</td>
-                    <td>Gateway Settlement (1250)</td>
-                    <td><span style="color:var(--green);font-weight:700;">98%</span></td>
-                    <td style="text-align:right;">
-                      <a href="transaction-audit-detail.html?id=1051" class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;">View</a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td style="font-family:monospace;font-size:10px;">02 Oct 2026</td>
-                    <td>AWS EMEA 937291 CLOUD HOSTING</td>
-                    <td><span style="background:#eef2f6;color:var(--text);padding:1px 5px;border-radius:3px;font-weight:700;font-size:9px;">OUT</span></td>
-                    <td style="text-align:right;color:var(--text);font-weight:700;">-LKR 42,500.00</td>
-                    <td>Cloud Hosting (6700)</td>
-                    <td><span style="color:var(--green);font-weight:700;">94%</span></td>
-                    <td style="text-align:right;">
-                      <a href="transaction-audit-detail.html?id=1050" class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;">View</a>
-                    </td>
-                  </tr>
+                <tbody id="companyTransactionsBody">
+                  <tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">No recent transactions recorded.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -1346,7 +1323,9 @@
   </div>
 
   <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
   <script src="assets/js/app.js"></script>
+  
   <script>
     function showToast(msg, icon = "check_circle") {
       const toast = document.getElementById("toast");
@@ -1356,54 +1335,212 @@
       setTimeout(() => toast.classList.remove("show"), 3200);
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       const params = new URLSearchParams(window.location.search);
-      const companyId = params.get("id") || "1";
+      const companyId = params.get("id") || (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || "1";
 
-      // More menu dropdown
-      const moreBtn = document.getElementById("moreBtn");
-      const moreMenu = document.getElementById("moreMenu");
-      moreBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        moreMenu.classList.toggle("show");
-      });
-      document.addEventListener("click", () => moreMenu.classList.remove("show"));
-
-      // Export Company Data demo
-      document.getElementById("exportCompanyBtn").addEventListener("click", () => {
-        showToast("Company accounting metadata exported successfully");
-      });
-
-      // Deactivate Company demo
-      document.getElementById("deactivateCompanyBtn").addEventListener("click", () => {
-        if (confirm("Deactivate DKS Techno Holdings? Historical bank records and rules will be safely preserved.")) {
-          document.getElementById("badgeStatus").className = "badge badge-danger";
-          document.getElementById("badgeStatus").innerHTML = `<span class="material-symbols-outlined" style="font-size:12px;">pause</span>Inactive`;
-          showToast("Company deactivated. Historical records preserved.", "pause");
+      try {
+        const company = await apiGet(`/companies/${companyId}`);
+        if (!company || !company.id) {
+          renderDetailEmptyState(".main", "Company Not Found", `Company #${companyId} was not found in the database.`, "companies.html", "Return to Companies");
+          return;
         }
-      });
 
-      // Edit Company handler
-      document.getElementById("editCompanyBtn").addEventListener("click", () => {
-        window.location.href = `companies.html?edit_id=${companyId}`;
-      });
+        // Populate Company Info
+        const headerTitle = document.getElementById("headerCompanyTitle");
+        if (headerTitle) headerTitle.textContent = company.name;
+        const pageTitle = document.getElementById("pageCompanyTitle");
+        if (pageTitle) pageTitle.textContent = company.name;
+        const crumb = document.getElementById("crumbCompanyName");
+        if (crumb) crumb.textContent = company.name;
 
-      // Mobile Menu Toggle
-      const menuBtn = document.getElementById("menuBtn");
-      if (menuBtn) {
-        menuBtn.addEventListener("click", () => document.body.classList.toggle("menu-open"));
+        const infoDisp = document.getElementById("infoDisplayName");
+        if (infoDisp) infoDisp.textContent = company.display_name || company.name;
+        const infoLegal = document.getElementById("infoLegalName");
+        if (infoLegal) infoLegal.textContent = company.name;
+        const infoReg = document.getElementById("infoRegNo");
+        if (infoReg) infoReg.textContent = company.registration_number || "—";
+        const infoTax = document.getElementById("infoTaxNo");
+        if (infoTax) infoTax.textContent = company.tax_number || "—";
+
+        // Load Bank Accounts
+        try {
+          const banks = await apiGet(`/bank-accounts?company_id=${companyId}`);
+          const bankBody = document.getElementById("companyBankAccountsBody");
+          const metricBanks = document.getElementById("metricBankAccounts");
+          if (metricBanks) metricBanks.textContent = (banks || []).length;
+          if (banks && banks.length > 0 && bankBody) {
+            bankBody.innerHTML = banks.map(b => `
+              <tr>
+                <td><strong>${b.bank_name}</strong></td>
+                <td style="font-family:monospace;">${b.masked_account_number || '•••• ' + String(b.account_number).slice(-4)}</td>
+                <td>${b.currency || 'LKR'}</td>
+                <td style="text-align:right;font-weight:700;">${formatCurrency(b.balance || 0, b.currency || 'LKR')}</td>
+                <td style="font-family:monospace;font-size:10px;">—</td>
+                <td style="text-align:right;font-weight:700;">0</td>
+                <td style="text-align:center;"><span class="badge badge-active">${b.is_active ? 'Active' : 'Inactive'}</span></td>
+                <td style="text-align:right;"><a href="bank-accounts.html?id=${b.id}" class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;">View</a></td>
+              </tr>
+            `).join('');
+          }
+        } catch (_) {}
+
+        // Load Statement Imports
+        try {
+          const imports = await apiGet(`/statement-imports?company_id=${companyId}`);
+          const impBody = document.getElementById("companyImportsBody");
+          const metricImp = document.getElementById("metricImports");
+          if (metricImp) metricImp.textContent = (imports || []).length;
+          if (imports && imports.length > 0 && impBody) {
+            impBody.innerHTML = imports.map(i => `
+              <tr>
+                <td><a href="statement-import-detail.html?id=${i.id}" style="color:var(--blue);font-weight:700;">Import #${i.id}</a></td>
+                <td>${i.period || 'Current Cycle'}</td>
+                <td>${i.file_name}</td>
+                <td style="text-align:right;font-weight:700;">${i.transaction_count || 0}</td>
+                <td style="text-align:center;"><span class="badge badge-active">${i.import_status}</span></td>
+                <td style="text-align:center;"><span class="badge badge-review">0</span></td>
+                <td style="text-align:right;"><a href="statement-import-detail.html?id=${i.id}" class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;">View</a></td>
+              </tr>
+            `).join('');
+          }
+        } catch (_) {}
+
+        // Load Transactions
+        try {
+          const txRes = await apiGet(`/transactions?company_id=${companyId}&page_size=5`);
+          const txList = (txRes && txRes.items) || (Array.isArray(txRes) ? txRes : []);
+          const txBody = document.getElementById("companyTransactionsBody");
+          const metricTx = document.getElementById("metricTransactions");
+          if (metricTx) metricTx.textContent = (txRes && txRes.total) || txList.length;
+          if (txList && txList.length > 0 && txBody) {
+            txBody.innerHTML = txList.map(t => `
+              <tr>
+                <td style="font-family:monospace;font-size:10px;">${t.transaction_date || t.date || '—'}</td>
+                <td>${t.original_description || '—'}</td>
+                <td><span style="background:var(--green-bg);color:var(--green);padding:1px 5px;border-radius:3px;font-weight:700;font-size:9px;">${t.direction || 'OUT'}</span></td>
+                <td>${t.confidence ? t.confidence + '%' : '—'}</td>
+                <td style="text-align:right;"><a href="transaction-detail.html?id=${t.id}" class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;">View</a></td>
+              </tr>
+            `).join('');
+          }
+        } catch (_) {}
+
+        // Load Company Module Access Control
+        try {
+          let currentUser = null;
+          if (typeof Auth !== "undefined" && typeof Auth.getCurrentUser === "function") {
+            currentUser = Auth.getCurrentUser();
+          }
+          const isSuperAdmin = currentUser && !!currentUser.is_super_admin;
+
+          const superBadge = document.getElementById("superAdminBadge");
+          const adminActions = document.getElementById("moduleAdminActions");
+          if (superBadge) {
+            superBadge.textContent = isSuperAdmin ? "Super Admin Mode" : "Tenant Scoped (Read-Only)";
+            superBadge.className = isSuperAdmin ? "badge badge-active" : "badge badge-info";
+          }
+          if (adminActions && !isSuperAdmin) {
+            adminActions.style.display = "none";
+          }
+
+          async function loadModuleStatus() {
+            const modules = await apiGet(`/companies/${companyId}/modules`);
+            if (Array.isArray(modules)) {
+              const coreList = ["dashboard", "bank_accounts", "upload_statement", "statement_imports", "transactions"];
+              const classList = ["review_queue", "classification_rules", "contacts_merchants", "chart_of_accounts"];
+              const reportList = ["import_summary", "audit_log", "users_roles", "settings"];
+
+              function renderModCard(m) {
+                return `
+                  <div class="mod-item-card">
+                    <input type="checkbox" data-mod="${m.key}" ${m.enabled ? 'checked' : ''} ${!isSuperAdmin ? 'disabled' : ''}>
+                    <div class="mod-item-body">
+                      <div class="mod-item-top">
+                        <strong>${m.name}</strong>
+                        <span class="badge ${m.enabled ? 'badge-active' : 'badge-inactive'}" style="font-size:9px;">
+                          ${m.enabled ? 'Enabled' : 'Disabled'}
+                        </span>
+                      </div>
+                      <div class="mod-item-desc">${m.description || ''}</div>
+                      ${m.updated_at ? `<div class="mod-item-meta">Updated: ${m.updated_at.slice(0, 10)} ${m.updated_by ? 'by ' + m.updated_by : ''}</div>` : ''}
+                    </div>
+                  </div>
+                `;
+              }
+
+              const gridCore = document.getElementById("gridCoreBanking");
+              const gridAi = document.getElementById("gridAiAccounting");
+              const gridReports = document.getElementById("gridReportsGov");
+
+              if (gridCore) gridCore.innerHTML = modules.filter(m => coreList.includes(m.key)).map(renderModCard).join('');
+              if (gridAi) gridAi.innerHTML = modules.filter(m => classList.includes(m.key)).map(renderModCard).join('');
+              if (gridReports) gridReports.innerHTML = modules.filter(m => reportList.includes(m.key)).map(renderModCard).join('');
+            }
+          }
+
+          await loadModuleStatus();
+
+          // Preset Buttons
+          const selectAllBtn = document.getElementById("detailModSelectAll");
+          const standardBtn = document.getElementById("detailModStandard");
+          const saveBtn = document.getElementById("saveModulesBtn");
+
+          if (selectAllBtn) {
+            selectAllBtn.addEventListener("click", () => {
+              document.querySelectorAll('#moduleAccessCard input[type="checkbox"]').forEach(cb => {
+                if (!cb.disabled) cb.checked = true;
+              });
+            });
+          }
+
+          if (standardBtn) {
+            standardBtn.addEventListener("click", () => {
+              const stdKeys = ["dashboard", "bank_accounts", "upload_statement", "statement_imports", "transactions", "review_queue", "classification_rules", "contacts_merchants"];
+              document.querySelectorAll('#moduleAccessCard input[type="checkbox"]').forEach(cb => {
+                if (!cb.disabled) cb.checked = stdKeys.includes(cb.getAttribute("data-mod"));
+              });
+            });
+          }
+
+          if (saveBtn) {
+            saveBtn.addEventListener("click", async () => {
+              const checkedKeys = [];
+              document.querySelectorAll('#moduleAccessCard input[type="checkbox"]:checked').forEach(cb => {
+                checkedKeys.push(cb.getAttribute("data-mod"));
+              });
+
+              try {
+                await apiPut(`/companies/${companyId}/modules`, { modules: checkedKeys });
+                showToast("Company module access updated successfully!");
+                await loadModuleStatus();
+              } catch (err) {
+                showToast(err.message || "Failed to update module access", "error");
+              }
+            });
+          }
+
+        } catch (mErr) {
+          console.warn("Unable to load company modules:", mErr);
+        }
+
+      } catch (err) {
+        renderDetailEmptyState(".main", "Company Not Found", `Company #${companyId} was not found in the database.`, "companies.html", "Return to Companies");
       }
 
-      // Keyboard shortcut
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") moreMenu.classList.remove("show");
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-          e.preventDefault();
-          document.getElementById("globalSearch").focus();
-        }
-      });
+      // Dropdown & UI handlers
+      const moreBtn = document.getElementById("moreBtn");
+      const moreMenu = document.getElementById("moreMenu");
+      if (moreBtn && moreMenu) {
+        moreBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          moreMenu.classList.toggle("show");
+        });
+        document.addEventListener("click", () => moreMenu.classList.remove("show"));
+      }
     });
   </script>
+
   <script src="assets/js/app-shell.js"></script>
 </body>
 </html>

@@ -669,6 +669,123 @@
     }
     .empty-state.show { display: block; }
 
+    /* Tabs Bar */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2px;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    .tab-btn:hover { color: var(--text); background: rgba(0,81,213,.04); }
+    .tab-btn.active {
+      color: var(--blue);
+      background: #fff;
+      border-color: var(--border);
+      border-bottom: 2px solid var(--blue);
+      margin-bottom: -3px;
+    }
+
+    /* Modules Checklist Grid in Modal */
+    .modal-card { max-width: 780px !important; }
+    .module-category-block {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .module-cat-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .modules-check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .module-check-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+    .module-check-card:hover { border-color: var(--blue); }
+    .module-check-card input[type="checkbox"] {
+      margin-top: 2px;
+      cursor: pointer;
+      width: 15px;
+      height: 15px;
+    }
+    .module-check-info strong { display: block; font-size: 11px; line-height: 1.2; }
+    .module-check-info span { display: block; font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+    /* Matrix Table */
+    .matrix-container {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    .matrix-table th {
+      background: #f8fafd;
+      padding: 10px 8px;
+      text-align: center;
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      border: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .matrix-table th.col-comp { text-align: left; min-width: 180px; }
+    .matrix-table th.col-stat { width: 80px; }
+    .matrix-table td {
+      padding: 8px 6px;
+      border: 1px solid var(--border);
+      text-align: center;
+      vertical-align: middle;
+      background: #fff;
+    }
+    .matrix-table td.col-comp { text-align: left; }
+    .matrix-toggle {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
     @media(max-width: 1400px) {
       .summary-6 { grid-template-columns: repeat(3, 1fr); }
     }
@@ -701,59 +818,12 @@
 <body data-page="companies">
   <!-- Shared Sidebar -->
   <!-- Standard Master Sidebar Partial -->
-<!-- Exact Master Sidebar from frontend/dashboard.html -->
-<aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-row"><div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>AI Accounting</div><div class="brand-sub">Bank Transaction Intelligence</div></div>
-  <div class="nav-wrap">
-    <div class="nav-section"><a class="nav-link" data-nav="dashboard" href="dashboard.html"><span class="material-symbols-outlined">grid_view</span>Dashboard</a></div>
-    <div class="nav-section"><div class="nav-title">Banking</div><a class="nav-link" data-nav="bank-accounts" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a><a class="nav-link" data-nav="upload-statement" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a><a class="nav-link" data-nav="statement-imports" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a><a class="nav-link" data-nav="transactions" href="transactions.html"><span class="material-symbols-outlined">receipt_long</span>Transactions</a></div>
-    <div class="nav-section"><div class="nav-title">AI Classification</div><a class="nav-link" data-nav="review-queue" href="review-queue.html"><span class="material-symbols-outlined">rate_review</span>Review Queue<span class="nav-badge" id="dashboard-review-badge">0</span></a><a class="nav-link" data-nav="classification-rules" href="classification-rules.html"><span class="material-symbols-outlined">tune</span>Classification Rules</a><a class="nav-link" data-nav="contacts-merchants" href="contacts-merchants.html"><span class="material-symbols-outlined">storefront</span>Contacts / Merchants</a></div>
-    <div class="nav-section"><div class="nav-title">Accounting</div><a class="nav-link" data-nav="chart-of-accounts" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a></div>
-    <div class="nav-section"><div class="nav-title">Reports</div><a class="nav-link" data-nav="import-summary" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a><a class="nav-link" data-nav="audit-log" href="audit-log.html"><span class="material-symbols-outlined">verified</span>Audit Log</a></div>
-    <div class="nav-section"><div class="nav-title">Management</div><a class="nav-link active" data-nav="companies" href="companies.html"><span class="material-symbols-outlined">corporate_fare</span>Companies</a><a class="nav-link" data-nav="users-roles" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a><a class="nav-link" data-nav="settings" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a></div>
-    <div class="nav-section"><div class="nav-title">Integrations</div><div class="nav-disabled"><span class="material-symbols-outlined">sync_alt</span>Zoho / External<span class="coming">Coming later</span></div></div>
-  </div>
-</aside>
+<div id="appSidebar"></div>
 
   <!-- Shell -->
   <div class="app">
     <!-- Shared Top Bar -->
-    <header class="header">
-      <div class="header-left">
-        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
-          <span class="material-symbols-outlined">menu</span>
-        </button>
-        <div class="header-title">
-          <strong>Companies</strong>
-          <span>Entity Management &bull; Primary Accounting Isolation Boundary</span>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <div class="top-search">
-          <span class="material-symbols-outlined search-icon">search</span>
-          <input id="globalSearch" type="text" placeholder="Search companies, registration, tax...">
-          <span class="kbd">Ctrl K</span>
-        </div>
-
-        <button class="icon-btn" type="button" aria-label="Notifications">
-          <span class="material-symbols-outlined">notifications</span>
-          <span class="notify-dot"></span>
-        </button>
-
-        <button class="icon-btn" type="button" aria-label="Help">
-          <span class="material-symbols-outlined">help_outline</span>
-        </button>
-
-        <div class="profile">
-          <div class="profile-copy">
-            <strong>Sue</strong>
-            <span>Operations Lead</span>
-          </div>
-          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
-        </div>
-      </div>
-    </header>
+    <div id="appTopbar"></div>
 
     <!-- Main Workspace -->
     <main class="main">
@@ -779,6 +849,17 @@
         </div>
       </section>
 
+      <!-- Views Tab Bar -->
+      <div class="tabs-bar">
+        <button class="tab-btn active" id="tabBtnDirectory" type="button">
+          <span class="material-symbols-outlined">apartment</span>Registered Entities
+        </button>
+        <button class="tab-btn" id="tabBtnMatrix" type="button">
+          <span class="material-symbols-outlined">grid_view</span>Company Access Matrix
+        </button>
+      </div>
+
+      <div id="viewDirectory">
       <!-- 6 Summary Cards -->
       <section class="summary-6">
         <div class="kpi-card" data-chip="all">
@@ -786,7 +867,7 @@
             <span>Total Companies</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">apartment</span>
           </div>
-          <div class="kpi-val c-blue" id="kpiTotalCompanies">3</div>
+          <div class="kpi-val c-blue" id="kpiTotalCompanies">0</div>
           <div class="kpi-hint">Isolated legal entities</div>
         </div>
 
@@ -795,7 +876,7 @@
             <span>Active Companies</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">check_circle</span>
           </div>
-          <div class="kpi-val c-green" id="kpiActiveCompanies">2</div>
+          <div class="kpi-val c-green" id="kpiActiveCompanies">0</div>
           <div class="kpi-hint">Operational workspaces</div>
         </div>
 
@@ -804,7 +885,7 @@
             <span>Bank Accounts</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">account_balance</span>
           </div>
-          <div class="kpi-val" id="kpiBankAccounts">5</div>
+          <div class="kpi-val" id="kpiBankAccounts">0</div>
           <div class="kpi-hint">Connected accounts total</div>
         </div>
 
@@ -813,7 +894,7 @@
             <span>Statement Imports</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">receipt_long</span>
           </div>
-          <div class="kpi-val" id="kpiImports">16</div>
+          <div class="kpi-val" id="kpiImports">0</div>
           <div class="kpi-hint">Processed batches</div>
         </div>
 
@@ -822,7 +903,7 @@
             <span>Users</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">group</span>
           </div>
-          <div class="kpi-val" id="kpiUsers">8</div>
+          <div class="kpi-val" id="kpiUsers">0</div>
           <div class="kpi-hint">Assigned operators</div>
         </div>
 
@@ -831,7 +912,7 @@
             <span>Pending Setup</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--amber)">pending_actions</span>
           </div>
-          <div class="kpi-val c-amber" id="kpiPendingSetup">1</div>
+          <div class="kpi-val c-amber" id="kpiPendingSetup">0</div>
           <div class="kpi-hint">Incomplete configuration</div>
         </div>
       </section>
@@ -966,6 +1047,53 @@
           </div>
         </div>
       </section>
+      </div><!-- /viewDirectory -->
+
+      <!-- View: Company Access Matrix -->
+      <section id="viewMatrix" style="display:none;" class="card">
+        <div class="card-head">
+          <div>
+            <h2><span class="material-symbols-outlined" style="color:var(--blue)">tune</span>Company Module Access Matrix</h2>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">
+              System/Super Administrator platform control over company page and API availability. Module restrictions strictly override all user permissions.
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-secondary" id="matrixRefreshBtn" type="button">
+              <span class="material-symbols-outlined">refresh</span>Refresh Matrix
+            </button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0;">
+          <div class="matrix-container">
+            <table class="matrix-table" id="accessMatrixTable">
+              <thead>
+                <tr>
+                  <th class="col-comp">Company</th>
+                  <th class="col-stat">Status</th>
+                  <th title="Dashboard">Dashboard</th>
+                  <th title="Bank Accounts">Bank Accounts</th>
+                  <th title="Upload Statement">Upload</th>
+                  <th title="Statement Imports">Imports</th>
+                  <th title="Transactions">Transactions</th>
+                  <th title="Review Queue">Review</th>
+                  <th title="Classification Rules">Rules</th>
+                  <th title="Contacts & Merchants">Contacts</th>
+                  <th title="Chart of Accounts">COA</th>
+                  <th title="Import Summary">Summary</th>
+                  <th title="Audit Log">Audit</th>
+                  <th title="Users & Roles">Users & Roles</th>
+                  <th title="Settings">Settings</th>
+                  <th style="width:120px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="accessMatrixTbody">
+                <!-- Dynamically rendered rows per company -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -982,11 +1110,11 @@
           <div class="form-grid">
             <div class="form-field">
               <label for="inpName">Company Name *</label>
-              <input type="text" class="form-control" id="inpName" placeholder="e.g. DKS Techno Holdings" required>
+              <input type="text" class="form-control" id="inpName" placeholder="e.g. Acme Corp" required>
             </div>
             <div class="form-field">
-              <label for="inpLegalName">Legal Name</label>
-              <input type="text" class="form-control" id="inpLegalName" placeholder="e.g. DKS Techno Holdings (PVT) LTD">
+              <label for="inpLegalName">Display / Legal Name</label>
+              <input type="text" class="form-control" id="inpLegalName" placeholder="e.g. Acme Corporation (Pvt) Ltd">
             </div>
 
             <div class="form-field">
@@ -1001,12 +1129,12 @@
             <div class="form-field">
               <label for="inpCountry">Country *</label>
               <select class="form-control" id="inpCountry" required>
-                <option value="LK" selected>Sri Lanka</option>
-                <option value="AU">Australia</option>
-                <option value="JP">Japan</option>
-                <option value="GB">United Kingdom</option>
-                <option value="US">United States</option>
-                <option value="OTHER">Other</option>
+                <option value="LK" selected>Sri Lanka (LK)</option>
+                <option value="AU">Australia (AU)</option>
+                <option value="US">United States (US)</option>
+                <option value="GB">United Kingdom (GB)</option>
+                <option value="JP">Japan (JP)</option>
+                <option value="SG">Singapore (SG)</option>
               </select>
             </div>
             <div class="form-field">
@@ -1016,70 +1144,193 @@
                 <option value="AUD">AUD (Australian Dollar)</option>
                 <option value="USD">USD (US Dollar)</option>
                 <option value="GBP">GBP (British Pound)</option>
-                <option value="JPY">JPY (Japanese Yen)</option>
+                <option value="SGD">SGD (Singapore Dollar)</option>
               </select>
             </div>
 
             <div class="form-field">
-              <label for="inpFyStart">Financial Year Start</label>
-              <input type="text" class="form-control" id="inpFyStart" placeholder="e.g. 01 April or 01 July" value="01 April">
+              <label for="inpFyStartMonth">Financial Year Start Month</label>
+              <select class="form-control" id="inpFyStartMonth">
+                <option value="1">January</option>
+                <option value="4" selected>April</option>
+                <option value="7">July</option>
+                <option value="10">October</option>
+              </select>
             </div>
-            <div class="form-field">
-              <label for="inpFyEnd">Financial Year End</label>
-              <input type="text" class="form-control" id="inpFyEnd" placeholder="e.g. 31 March or 30 June" value="31 March">
-            </div>
-
             <div class="form-field">
               <label for="inpTimezone">Timezone</label>
               <select class="form-control" id="inpTimezone">
                 <option value="Asia/Colombo" selected>Asia/Colombo (UTC+05:30)</option>
-                <option value="Australia/Brisbane">Australia/Brisbane (UTC+10:00)</option>
                 <option value="Australia/Sydney">Australia/Sydney (UTC+11:00)</option>
-                <option value="Asia/Tokyo">Asia/Tokyo (UTC+09:00)</option>
                 <option value="UTC">UTC (Universal)</option>
               </select>
             </div>
-            <div class="form-field">
-              <label for="inpStatus">Status</label>
-              <select class="form-control" id="inpStatus">
-                <option value="Active" selected>Active</option>
-                <option value="Setup Required">Setup Required</option>
-                <option value="Inactive">Inactive</option>
-              </select>
+          </div>
+
+          <!-- Section: Company Module Access (Super Admin controlled) -->
+          <div style="margin-top:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <div>
+                <strong style="font-size:12px;color:var(--text);display:flex;align-items:center;gap:6px;">
+                  <span class="material-symbols-outlined" style="color:var(--blue);font-size:16px;">verified_user</span>
+                  Assigned Modules (System Admin Controlled)
+                </strong>
+                <span style="font-size:10px;color:var(--muted);display:block;">Only selected pages &amp; endpoints will be accessible within this company workspace.</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-secondary" style="height:24px;padding:0 7px;font-size:9px;" id="presetAllBtn">Select All</button>
+                <button type="button" class="btn btn-secondary" style="height:24px;padding:0 7px;font-size:9px;" id="presetStandardBtn">Standard Minimum</button>
+                <button type="button" class="btn btn-secondary" style="height:24px;padding:0 7px;font-size:9px;" id="presetClearBtn">Clear</button>
+              </div>
             </div>
 
-            <div class="form-field">
-              <label for="inpEmail">Contact Email</label>
-              <input type="email" class="form-control" id="inpEmail" placeholder="finance@company.com">
-            </div>
-            <div class="form-field">
-              <label for="inpPhone">Phone Number</label>
-              <input type="text" class="form-control" id="inpPhone" placeholder="+94 11 234 5678">
+            <div class="module-category-block">
+              <div class="module-cat-title"><span class="material-symbols-outlined" style="font-size:14px;">account_balance</span>Core &amp; Banking</div>
+              <div class="modules-check-grid">
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="dashboard" checked>
+                  <div class="module-check-info">
+                    <strong>Dashboard</strong>
+                    <span>Executive KPI cards, classification charts, cash flow</span>
+                  </div>
+                </label>
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="bank_accounts" checked>
+                  <div class="module-check-info">
+                    <strong>Bank Accounts</strong>
+                    <span>Bank account management, balances, reconciliation</span>
+                  </div>
+                </label>
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="upload_statement" checked>
+                  <div class="module-check-info">
+                    <strong>Upload Statement</strong>
+                    <span>Bank statement file upload &amp; parsing pipeline</span>
+                  </div>
+                </label>
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="statement_imports" checked>
+                  <div class="module-check-info">
+                    <strong>Statement Imports</strong>
+                    <span>Import history, batch review, parse results</span>
+                  </div>
+                </label>
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="transactions" checked>
+                  <div class="module-check-info">
+                    <strong>Transactions</strong>
+                    <span>Transaction ledger, search, filters, export</span>
+                  </div>
+                </label>
+              </div>
             </div>
 
-            <div class="form-field full">
-              <label for="inpAddress">Registered Address</label>
-              <textarea class="form-control" id="inpAddress" placeholder="Street address, city, postal code..."></textarea>
+            <div class="module-category-block">
+              <div class="module-cat-title"><span class="material-symbols-outlined" style="font-size:14px;">psychology</span>AI Classification &amp; Accounting</div>
+              <div class="modules-check-grid">
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="review_queue" checked>
+                  <div class="module-check-info">
+                    <strong>Review Queue</strong>
+                    <span>Pending review items, human triage &amp; confirmation</span>
+                  </div>
+                </label>
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="classification_rules" checked>
+                  <div class="module-check-info">
+                    <strong>Classification Rules</strong>
+                    <span>Deterministic rules, pattern priorities, auto-actions</span>
+                  </div>
+                </label>
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="contacts_merchants" checked>
+                  <div class="module-check-info">
+                    <strong>Contacts &amp; Merchants</strong>
+                    <span>Payees, payers, auto-mapping, vendor ledger</span>
+                  </div>
+                </label>
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="chart_of_accounts" checked>
+                  <div class="module-check-info">
+                    <strong>Chart of Accounts</strong>
+                    <span>General ledger accounts, hierarchy, balance tracking</span>
+                  </div>
+                </label>
+              </div>
             </div>
 
-            <div class="form-field full" style="margin-top:4px;">
-              <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
-                <input type="checkbox" id="inpCreateCoa" checked style="width:16px;height:16px;">
-                <span>Create default Chart of Accounts for this company</span>
-              </label>
-              <div style="margin-top:2px;font-size:9px;color:var(--muted);padding-left:23px;">
-                A standard double-entry ledger hierarchy (Assets, Liabilities, Equity, Revenue, Expenses) will be initialized automatically.
+            <div class="module-category-block">
+              <div class="module-cat-title"><span class="material-symbols-outlined" style="font-size:14px;">manage_accounts</span>Reports &amp; Management</div>
+              <div class="modules-check-grid">
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="import_summary" checked>
+                  <div class="module-check-info">
+                    <strong>Import Summary</strong>
+                    <span>Reconciliation metrics and batch health summary</span>
+                  </div>
+                </label>
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="audit_log" checked>
+                  <div class="module-check-info">
+                    <strong>Audit Log</strong>
+                    <span>Immutable compliance timeline and action records</span>
+                  </div>
+                </label>
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="users_roles" checked>
+                  <div class="module-check-info">
+                    <strong>Users &amp; Roles</strong>
+                    <span>Company user access, role permissions &amp; overrides</span>
+                  </div>
+                </label>
+                <label class="module-check-card">
+                  <input type="checkbox" name="module_key" value="settings" checked>
+                  <div class="module-check-info">
+                    <strong>Settings</strong>
+                    <span>Company accounting preferences and integration options</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section: Initial Company Administrator Account (Optional) -->
+          <div style="margin-top:14px;padding:12px;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:8px;" id="adminCreateContainer">
+            <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-weight:700;font-size:11px;color:#1e40af;">
+              <input type="checkbox" id="inpCreateAdmin" style="width:16px;height:16px;">
+              <span>Create Initial Company Administrator Account</span>
+            </label>
+            <div style="font-size:10px;color:#3b82f6;margin-top:2px;margin-bottom:10px;">
+              Automatically create an administrator account scoped exclusively to this new company.
+            </div>
+
+            <div id="adminFieldsWrap" style="display:none;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="form-field">
+                <label for="inpAdminName">Admin Full Name</label>
+                <input type="text" class="form-control" id="inpAdminName" placeholder="e.g. John Doe">
+              </div>
+              <div class="form-field">
+                <label for="inpAdminEmail">Admin Email *</label>
+                <input type="email" class="form-control" id="inpAdminEmail" placeholder="admin@acme.com">
+              </div>
+              <div class="form-field">
+                <label for="inpAdminPassword">Initial Password * (min 8 chars)</label>
+                <input type="password" class="form-control" id="inpAdminPassword" placeholder="••••••••">
+              </div>
+              <div class="form-field">
+                <label for="inpAdminPhone">Phone Number</label>
+                <input type="text" class="form-control" id="inpAdminPhone" placeholder="+94 77 123 4567">
               </div>
             </div>
           </div>
 
           <div id="currencyEditWarning" style="display:none;margin-top:14px;padding:9px 12px;background:var(--amber-bg);border:1px solid #fedf89;border-radius:6px;font-size:10px;color:var(--amber);">
-            <strong>Notice:</strong> This company already contains recorded bank activity. Changing the base currency will adjust presentation metrics but will not modify immutable raw bank transaction currencies.
+            <strong>Notice:</strong> This company already contains recorded bank activity.
           </div>
         </div>
         <div class="modal-foot">
           <button class="btn btn-secondary" type="button" id="cancelModalBtn">Cancel</button>
-          <button class="btn btn-secondary" type="submit" id="saveAndConfigBtn">Save &amp; Configure</button>
+          <button class="btn btn-secondary" type="submit" id="saveAndConfigBtn">Save &amp; Configure Modules</button>
           <button class="btn btn-primary" type="submit" id="saveCompanyBtn">Save Company</button>
         </div>
       </form>
@@ -1119,84 +1370,11 @@
   </div>
 
   <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
   <script src="assets/js/app.js"></script>
   <script>
-    // Sample Company Models
-    let COMPANIES_DATA = [
-      {
-        id: 1,
-        name: "DKS Techno Holdings",
-        legal_name: "DKS Techno Holdings (PVT) LTD",
-        reg_no: "PV 000000",
-        tax_no: "TAX-778899",
-        country: "LK",
-        country_name: "Sri Lanka",
-        currency: "LKR",
-        bank_accounts_count: 3,
-        statement_imports_count: 12,
-        transactions_count: 1128,
-        users_count: 4,
-        coa_status: "32 Accounts",
-        coa_configured: true,
-        last_activity: "05 Oct 2026",
-        status: "Active",
-        email: "operations@dkstechno.com",
-        phone: "+94 11 234 5678",
-        fy_start: "01 April",
-        fy_end: "31 March",
-        timezone: "Asia/Colombo",
-        address: "No. 45, Level 4, Galle Road, Colombo 03, Sri Lanka"
-      },
-      {
-        id: 2,
-        name: "QMINIMORE Pty Ltd",
-        legal_name: "QMINIMORE Pty Ltd",
-        reg_no: "ACN 612 904 881",
-        tax_no: "ABN 44 612 904 881",
-        country: "AU",
-        country_name: "Australia",
-        currency: "AUD",
-        bank_accounts_count: 2,
-        statement_imports_count: 4,
-        transactions_count: 212,
-        users_count: 3,
-        coa_status: "28 Accounts",
-        coa_configured: true,
-        last_activity: "04 Oct 2026",
-        status: "Active",
-        email: "accounts@qminimore.com.au",
-        phone: "+61 7 3000 8900",
-        fy_start: "01 July",
-        fy_end: "30 June",
-        timezone: "Australia/Brisbane",
-        address: "Suite 12, 180 Queen Street, Brisbane QLD 4000, Australia"
-      },
-      {
-        id: 3,
-        name: "SDK IT Solutions Pvt Ltd",
-        legal_name: "SDK IT Solutions Pvt Ltd",
-        reg_no: "PV-889102",
-        tax_no: "TAX-445511",
-        country: "LK",
-        country_name: "Sri Lanka",
-        currency: "LKR",
-        bank_accounts_count: 0,
-        statement_imports_count: 0,
-        transactions_count: 0,
-        users_count: 1,
-        coa_status: "Not Configured",
-        coa_configured: false,
-        last_activity: "01 Oct 2026",
-        status: "Setup Required",
-        email: "admin@sdkit.lk",
-        phone: "+94 11 789 0123",
-        fy_start: "01 April",
-        fy_end: "31 March",
-        timezone: "Asia/Colombo",
-        address: "78 Tech Park Road, Malabe, Sri Lanka"
-      }
-    ];
-
+    // Live Companies loaded from API
+    let COMPANIES_DATA = [];
     let selectedCompanyIds = new Set();
     let currentFilters = {
       search: "",
@@ -1206,11 +1384,32 @@
       setup: "all",
       chip: "all"
     };
-
     let companyToDeactivate = null;
+
+    const ALL_MODULES = [
+      { key: "dashboard", name: "Dashboard" },
+      { key: "bank_accounts", name: "Bank Accounts" },
+      { key: "upload_statement", name: "Upload" },
+      { key: "statement_imports", name: "Imports" },
+      { key: "transactions", name: "Transactions" },
+      { key: "review_queue", name: "Review Queue" },
+      { key: "classification_rules", name: "Rules" },
+      { key: "contacts_merchants", name: "Contacts" },
+      { key: "chart_of_accounts", name: "COA" },
+      { key: "import_summary", name: "Summary" },
+      { key: "audit_log", name: "Audit Log" },
+      { key: "users_roles", name: "Users & Roles" },
+      { key: "settings", name: "Settings" }
+    ];
+
+    const STANDARD_MODULES = [
+      "dashboard", "bank_accounts", "upload_statement", "statement_imports",
+      "transactions", "review_queue", "classification_rules", "contacts_merchants"
+    ];
 
     function showToast(msg, icon = "check_circle") {
       const toast = document.getElementById("toast");
+      if (!toast) return;
       document.getElementById("toastMsg").textContent = msg;
       document.getElementById("toastIcon").textContent = icon;
       toast.classList.add("show");
@@ -1230,27 +1429,13 @@
       return COMPANIES_DATA.filter(c => {
         if (currentFilters.search) {
           const q = currentFilters.search.toLowerCase();
-          const match = `${c.name} ${c.legal_name} ${c.reg_no} ${c.tax_no} ${c.email}`.toLowerCase();
+          const match = `${c.name} ${c.legal_name || ''} ${c.reg_no || ''} ${c.tax_no || ''}`.toLowerCase();
           if (!match.includes(q)) return false;
         }
 
         if (currentFilters.status !== "all" && c.status.toLowerCase() !== currentFilters.status.toLowerCase()) return false;
         if (currentFilters.country !== "all" && c.country !== currentFilters.country) return false;
         if (currentFilters.currency !== "all" && c.currency !== currentFilters.currency) return false;
-
-        if (currentFilters.setup === "complete" && (c.status !== "Active" || !c.coa_configured || c.bank_accounts_count === 0)) return false;
-        if (currentFilters.setup === "incomplete" && (c.status === "Active" && c.coa_configured && c.bank_accounts_count > 0)) return false;
-        if (currentFilters.setup === "no-coa" && c.coa_configured) return false;
-        if (currentFilters.setup === "no-bank" && c.bank_accounts_count > 0) return false;
-
-        // Quick chips
-        if (currentFilters.chip === "active" && c.status !== "Active") return false;
-        if (currentFilters.chip === "setup" && c.status !== "Setup Required") return false;
-        if (currentFilters.chip === "lk" && c.country !== "LK") return false;
-        if (currentFilters.chip === "au" && c.country !== "AU") return false;
-        if (currentFilters.chip === "with-bank" && c.bank_accounts_count === 0) return false;
-        if (currentFilters.chip === "no-bank" && c.bank_accounts_count > 0) return false;
-        if (currentFilters.chip === "recent" && c.id !== 3) return false;
 
         return true;
       });
@@ -1263,23 +1448,20 @@
       const activeCountLabel = document.getElementById("activeCountLabel");
       const pageInfo = document.getElementById("pageInfo");
 
-      activeCountLabel.textContent = `Showing ${filtered.length} of ${COMPANIES_DATA.length} companies`;
-      pageInfo.textContent = `Showing 1–${filtered.length} of ${filtered.length} companies`;
+      if (activeCountLabel) activeCountLabel.textContent = `Showing ${filtered.length} of ${COMPANIES_DATA.length} companies`;
+      if (pageInfo) pageInfo.textContent = `Showing 1–${filtered.length} of ${filtered.length} companies`;
 
       if (filtered.length === 0) {
         tbody.innerHTML = "";
-        emptyState.classList.add("show");
+        if (emptyState) emptyState.classList.add("show");
         return;
       }
 
-      emptyState.classList.remove("show");
+      if (emptyState) emptyState.classList.remove("show");
 
       tbody.innerHTML = filtered.map(c => {
         const isChecked = selectedCompanyIds.has(c.id);
-        const coaBadge = c.coa_configured 
-          ? `<span style="color:var(--text);font-weight:600;">${c.coa_status}</span>`
-          : `<span style="color:var(--amber);font-weight:600;">${c.coa_status}</span>`;
-
+        const modCount = Array.isArray(c.enabled_modules) ? c.enabled_modules.length : 0;
         return `
           <tr data-id="${c.id}">
             <td style="text-align:center;">
@@ -1296,20 +1478,22 @@
               </a>
             </td>
             <td style="font-family:monospace;font-size:10px;">${c.reg_no || '—'}</td>
-            <td>${c.country_name} (${c.country})</td>
+            <td>${c.country_name || c.country} (${c.country})</td>
             <td><strong style="color:var(--blue);">${c.currency}</strong></td>
             <td style="text-align:right;">
-              <a href="bank-accounts.html?company_id=${c.id}" style="color:var(--blue);font-weight:600;">${c.bank_accounts_count}</a>
+              <a href="bank-accounts.html?company_id=${c.id}" style="color:var(--blue);font-weight:600;">${c.bank_accounts_count || 0}</a>
             </td>
             <td style="text-align:right;">
-              <a href="statement-imports.html?company_id=${c.id}" style="color:var(--text);font-weight:600;">${c.statement_imports_count}</a>
+              <a href="statement-imports.html?company_id=${c.id}" style="color:var(--text);font-weight:600;">${c.statement_imports_count || 0}</a>
             </td>
-            <td style="text-align:right;font-weight:700;">${c.transactions_count.toLocaleString()}</td>
+            <td style="text-align:right;font-weight:700;">${(c.transactions_count || 0).toLocaleString()}</td>
             <td style="text-align:right;">
-              <a href="users-roles.html?company_id=${c.id}" style="color:var(--text);">${c.users_count}</a>
+              <a href="users-roles.html?company_id=${c.id}" style="color:var(--text);">${c.users_count || 1}</a>
             </td>
-            <td>${coaBadge}</td>
-            <td style="font-family:monospace;font-size:10px;color:var(--muted);">${c.last_activity}</td>
+            <td>
+              <span class="badge" style="background:#eef4ff;color:var(--blue);font-weight:600;">${modCount} / 13 Modules</span>
+            </td>
+            <td style="font-family:monospace;font-size:10px;color:var(--muted);">${c.last_activity || 'Active'}</td>
             <td style="text-align:right;">
               <div style="display:inline-flex;gap:4px;">
                 <a href="company-detail.html?id=${c.id}" class="btn btn-secondary" style="height:26px;padding:0 7px;font-size:10px;" title="View Details">
@@ -1318,22 +1502,21 @@
                 <button type="button" class="btn btn-secondary" style="height:26px;padding:0 7px;font-size:10px;" onclick="openEditCompany(${c.id})" title="Edit Configuration">
                   <span class="material-symbols-outlined" style="font-size:13px;">edit</span>
                 </button>
-                <a href="bank-accounts.html?company_id=${c.id}" class="btn btn-secondary" style="height:26px;padding:0 7px;font-size:10px;" title="Bank Accounts">
-                  <span class="material-symbols-outlined" style="font-size:13px;">account_balance</span>
-                </a>
-                <a href="transactions.html?company_id=${c.id}" class="btn btn-secondary" style="height:26px;padding:0 7px;font-size:10px;" title="Transactions">
-                  <span class="material-symbols-outlined" style="font-size:13px;">swap_horiz</span>
-                </a>
-                <button type="button" class="btn btn-danger" style="height:26px;padding:0 6px;font-size:10px;" onclick="openDeactivateCompany(${c.id})" title="Deactivate Company">
-                  <span class="material-symbols-outlined" style="font-size:13px;">power_settings_new</span>
-                </button>
+                ${c.status === 'Active' ? `
+                  <button type="button" class="btn btn-danger" style="height:26px;padding:0 6px;font-size:10px;" onclick="openDeactivateCompany(${c.id})" title="Deactivate Company">
+                    <span class="material-symbols-outlined" style="font-size:13px;">power_settings_new</span>
+                  </button>
+                ` : `
+                  <button type="button" class="btn btn-secondary" style="height:26px;padding:0 6px;font-size:10px;color:var(--green);" onclick="activateCompanyDirect(${c.id})" title="Activate Company">
+                    <span class="material-symbols-outlined" style="font-size:13px;">check_circle</span>
+                  </button>
+                `}
               </div>
             </td>
           </tr>
         `;
       }).join("");
 
-      // Reattach row checkbox events
       tbody.querySelectorAll(".comp-check").forEach(cb => {
         cb.addEventListener("change", (e) => {
           const id = parseInt(e.target.getAttribute("data-id"));
@@ -1344,12 +1527,66 @@
       });
     }
 
+    function renderMatrix() {
+      const tbody = document.getElementById("accessMatrixTbody");
+      if (!tbody) return;
+
+      tbody.innerHTML = COMPANIES_DATA.map(c => {
+        const enabledMods = new Set(c.enabled_modules || []);
+        const moduleCells = ALL_MODULES.map(m => {
+          const isEnabled = enabledMods.has(m.key);
+          return `
+            <td>
+              <input type="checkbox" class="matrix-toggle" data-cid="${c.id}" data-mod="${m.key}" ${isEnabled ? 'checked' : ''} title="${m.name}">
+            </td>
+          `;
+        }).join("");
+
+        return `
+          <tr data-cid="${c.id}">
+            <td class="col-comp">
+              <strong>${c.name}</strong>
+              <div style="font-size:9px;color:var(--muted);">${c.currency} &bull; ID #${c.id}</div>
+            </td>
+            <td class="col-stat">${renderStatusBadge(c.status)}</td>
+            ${moduleCells}
+            <td>
+              <button class="btn btn-primary" style="height:24px;padding:0 8px;font-size:10px;" onclick="saveMatrixRow(${c.id})">
+                Save
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    window.saveMatrixRow = async function(companyId) {
+      const row = document.querySelector(`tr[data-cid="${companyId}"]`);
+      if (!row) return;
+
+      const checkedMods = [];
+      row.querySelectorAll('.matrix-toggle:checked').forEach(cb => {
+        checkedMods.push(cb.getAttribute("data-mod"));
+      });
+
+      try {
+        await apiPut(`/companies/${companyId}/modules`, { modules: checkedMods });
+        showToast(`Updated module permissions for Company #${companyId}`);
+        const comp = COMPANIES_DATA.find(c => c.id === companyId);
+        if (comp) comp.enabled_modules = checkedMods;
+        renderTable();
+      } catch (err) {
+        showToast(err.message || "Failed to update company modules", "error");
+      }
+    };
+
     function updateBulkBar() {
       const bar = document.getElementById("bulkBar");
       const count = selectedCompanyIds.size;
-      document.getElementById("selectedCountText").textContent = `${count} Companies Selected`;
-      if (count > 0) bar.classList.add("show");
-      else bar.classList.remove("show");
+      const cntText = document.getElementById("selectedCountText");
+      if (cntText) cntText.textContent = `${count} Companies Selected`;
+      if (count > 0 && bar) bar.classList.add("show");
+      else if (bar) bar.classList.remove("show");
     }
 
     function openAddCompany() {
@@ -1361,14 +1598,31 @@
       document.getElementById("inpTaxNo").value = "";
       document.getElementById("inpCountry").value = "LK";
       document.getElementById("inpCurrency").value = "LKR";
-      document.getElementById("inpFyStart").value = "01 April";
-      document.getElementById("inpFyEnd").value = "31 March";
+      document.getElementById("inpFyStartMonth").value = "4";
       document.getElementById("inpTimezone").value = "Asia/Colombo";
-      document.getElementById("inpStatus").value = "Active";
-      document.getElementById("inpEmail").value = "";
-      document.getElementById("inpPhone").value = "";
-      document.getElementById("inpAddress").value = "";
-      document.getElementById("inpCreateCoa").checked = true;
+      
+      // Reset module checkboxes to standard minimum
+      document.querySelectorAll('#companyForm input[name="module_key"]').forEach(cb => {
+        cb.checked = true;
+      });
+
+      // Reset admin fields
+      const inpCreateAdmin = document.getElementById("inpCreateAdmin");
+      if (inpCreateAdmin) inpCreateAdmin.checked = false;
+      const adminWrap = document.getElementById("adminFieldsWrap");
+      if (adminWrap) adminWrap.style.display = "none";
+      const adminName = document.getElementById("inpAdminName");
+      if (adminName) adminName.value = "";
+      const adminEmail = document.getElementById("inpAdminEmail");
+      if (adminEmail) adminEmail.value = "";
+      const adminPassword = document.getElementById("inpAdminPassword");
+      if (adminPassword) adminPassword.value = "";
+      const adminPhone = document.getElementById("inpAdminPhone");
+      if (adminPhone) adminPhone.value = "";
+
+      const adminContainer = document.getElementById("adminCreateContainer");
+      if (adminContainer) adminContainer.style.display = "block";
+
       document.getElementById("currencyEditWarning").style.display = "none";
       document.getElementById("companyModal").classList.add("show");
     }
@@ -1385,269 +1639,326 @@
       document.getElementById("inpTaxNo").value = c.tax_no || "";
       document.getElementById("inpCountry").value = c.country;
       document.getElementById("inpCurrency").value = c.currency;
-      document.getElementById("inpFyStart").value = c.fy_start || "01 April";
-      document.getElementById("inpFyEnd").value = c.fy_end || "31 March";
+      document.getElementById("inpFyStartMonth").value = "4";
       document.getElementById("inpTimezone").value = c.timezone || "Asia/Colombo";
-      document.getElementById("inpStatus").value = c.status;
-      document.getElementById("inpEmail").value = c.email || "";
-      document.getElementById("inpPhone").value = c.phone || "";
-      document.getElementById("inpAddress").value = c.address || "";
-      document.getElementById("inpCreateCoa").checked = false;
 
-      // Show warning if company has transactions
-      const warn = document.getElementById("currencyEditWarning");
-      if (c.transactions_count > 0) warn.style.display = "block";
-      else warn.style.display = "none";
+      // Populate module checkboxes
+      const enabled = new Set(c.enabled_modules || []);
+      document.querySelectorAll('#companyForm input[name="module_key"]').forEach(cb => {
+        cb.checked = enabled.has(cb.value);
+      });
+
+      // Hide admin creator when editing
+      const adminContainer = document.getElementById("adminCreateContainer");
+      if (adminContainer) adminContainer.style.display = "none";
 
       document.getElementById("companyModal").classList.add("show");
     }
 
-    function openDeactivateCompany(id) {
+    window.openDeactivateCompany = function(id) {
       const c = COMPANIES_DATA.find(item => item.id === id);
       if (!c) return;
       companyToDeactivate = c;
       document.getElementById("deactivateTargetName").textContent = `Deactivate ${c.name}?`;
-      document.getElementById("deactivateImpactWarning").innerHTML = `
-        <strong>Impact Warning:</strong> This company contains ${c.bank_accounts_count} bank accounts, ${c.statement_imports_count} statement imports, and ${c.transactions_count} recorded transactions. All records remain safely preserved for audit.
-      `;
       document.getElementById("deactivateModal").classList.add("show");
+    };
+
+    window.activateCompanyDirect = async function(id) {
+      try {
+        await apiPatch(`/companies/${id}/activate`);
+        showToast("Company successfully activated");
+        await loadData();
+      } catch (err) {
+        showToast(err.message || "Failed to activate company", "error");
+      }
+    };
+
+    function updateMetricCounts() {
+      const total = COMPANIES_DATA.length;
+      const active = COMPANIES_DATA.filter(c => c.status === "Active").length;
+      const totalBanks = COMPANIES_DATA.reduce((acc, c) => acc + (c.bank_accounts_count || 0), 0);
+      const totalImports = COMPANIES_DATA.reduce((acc, c) => acc + (c.statement_imports_count || 0), 0);
+      const totalUsers = COMPANIES_DATA.reduce((acc, c) => acc + (c.users_count || 1), 0);
+
+      const elTot = document.getElementById("kpiTotalCompanies");
+      if (elTot) elTot.textContent = total;
+      const elAct = document.getElementById("kpiActiveCompanies");
+      if (elAct) elAct.textContent = active;
+      const elBnk = document.getElementById("kpiBankAccounts");
+      if (elBnk) elBnk.textContent = totalBanks;
+      const elImp = document.getElementById("kpiImports");
+      if (elImp) elImp.textContent = totalImports;
+      const elUsr = document.getElementById("kpiUsers");
+      if (elUsr) elUsr.textContent = totalUsers;
+      const elSet = document.getElementById("kpiPendingSetup");
+      if (elSet) elSet.textContent = total - active;
+    }
+
+    async function loadData() {
+      try {
+        const res = await apiGet('/companies');
+        if (Array.isArray(res)) {
+          COMPANIES_DATA = res.map(c => ({
+            id: c.id,
+            name: c.name,
+            legal_name: c.display_name || c.name,
+            reg_no: c.registration_number || "—",
+            tax_no: c.tax_number || "—",
+            country: c.country || "LK",
+            country_name: c.country === "AU" ? "Australia" : (c.country === "LK" ? "Sri Lanka" : c.country),
+            currency: c.base_currency || "LKR",
+            bank_accounts_count: 0,
+            statement_imports_count: 0,
+            transactions_count: 0,
+            users_count: 1,
+            enabled_modules: Array.isArray(c.enabled_modules) ? c.enabled_modules : ALL_MODULES.map(m => m.key),
+            status: c.is_active ? "Active" : "Inactive",
+            timezone: c.timezone || "Asia/Colombo",
+            last_activity: "Active"
+          }));
+        } else {
+          COMPANIES_DATA = [];
+        }
+      } catch (e) {
+        console.warn("Unable to load companies from API", e);
+        COMPANIES_DATA = [];
+      }
+      renderTable();
+      renderMatrix();
+      updateMetricCounts();
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      renderTable();
+      loadData();
+
+      // View Tab Switching
+      const tabDir = document.getElementById("tabBtnDirectory");
+      const tabMat = document.getElementById("tabBtnMatrix");
+      const viewDir = document.getElementById("viewDirectory");
+      const viewMat = document.getElementById("viewMatrix");
+
+      if (tabDir && tabMat) {
+        tabDir.addEventListener("click", () => {
+          tabDir.classList.add("active");
+          tabMat.classList.remove("active");
+          if (viewDir) viewDir.style.display = "block";
+          if (viewMat) viewMat.style.display = "none";
+        });
+
+        tabMat.addEventListener("click", () => {
+          tabMat.classList.add("active");
+          tabDir.classList.remove("active");
+          if (viewDir) viewDir.style.display = "none";
+          if (viewMat) viewMat.style.display = "block";
+          renderMatrix();
+        });
+      }
+
+      // Matrix Refresh Button
+      const matRef = document.getElementById("matrixRefreshBtn");
+      if (matRef) {
+        matRef.addEventListener("click", () => {
+          loadData();
+          showToast("Matrix refreshed");
+        });
+      }
+
+      // Preset buttons in modal
+      const presetAll = document.getElementById("presetAllBtn");
+      const presetStd = document.getElementById("presetStandardBtn");
+      const presetClr = document.getElementById("presetClearBtn");
+
+      if (presetAll) {
+        presetAll.addEventListener("click", () => {
+          document.querySelectorAll('#companyForm input[name="module_key"]').forEach(cb => cb.checked = true);
+        });
+      }
+      if (presetStd) {
+        presetStd.addEventListener("click", () => {
+          document.querySelectorAll('#companyForm input[name="module_key"]').forEach(cb => {
+            cb.checked = STANDARD_MODULES.includes(cb.value);
+          });
+        });
+      }
+      if (presetClr) {
+        presetClr.addEventListener("click", () => {
+          document.querySelectorAll('#companyForm input[name="module_key"]').forEach(cb => cb.checked = false);
+        });
+      }
+
+      // Toggle Admin Fields
+      const inpCreateAdmin = document.getElementById("inpCreateAdmin");
+      const adminWrap = document.getElementById("adminFieldsWrap");
+      if (inpCreateAdmin && adminWrap) {
+        inpCreateAdmin.addEventListener("change", (e) => {
+          adminWrap.style.display = e.target.checked ? "grid" : "none";
+        });
+      }
 
       // Search & Filters
       const searchInput = document.getElementById("searchInput");
       const statusFilter = document.getElementById("statusFilter");
       const countryFilter = document.getElementById("countryFilter");
       const currencyFilter = document.getElementById("currencyFilter");
-      const setupFilter = document.getElementById("setupFilter");
 
       function applyFilters() {
-        currentFilters.search = searchInput.value.trim();
-        currentFilters.status = statusFilter.value;
-        currentFilters.country = countryFilter.value;
-        currentFilters.currency = currencyFilter.value;
-        currentFilters.setup = setupFilter.value;
+        if (searchInput) currentFilters.search = searchInput.value.trim();
+        if (statusFilter) currentFilters.status = statusFilter.value;
+        if (countryFilter) currentFilters.country = countryFilter.value;
+        if (currencyFilter) currentFilters.currency = currencyFilter.value;
         renderTable();
       }
 
-      searchInput.addEventListener("input", applyFilters);
-      statusFilter.addEventListener("change", applyFilters);
-      countryFilter.addEventListener("change", applyFilters);
-      currencyFilter.addEventListener("change", applyFilters);
-      setupFilter.addEventListener("change", applyFilters);
+      if (searchInput) searchInput.addEventListener("input", applyFilters);
+      if (statusFilter) statusFilter.addEventListener("change", applyFilters);
+      if (countryFilter) countryFilter.addEventListener("change", applyFilters);
+      if (currencyFilter) currencyFilter.addEventListener("change", applyFilters);
 
-      document.getElementById("resetBtn").addEventListener("click", () => {
-        searchInput.value = "";
-        statusFilter.value = "all";
-        countryFilter.value = "all";
-        currencyFilter.value = "all";
-        setupFilter.value = "all";
-        currentFilters.chip = "all";
-        document.querySelectorAll(".chip").forEach(ch => ch.classList.remove("active"));
-        document.querySelector('.chip[data-chip="all"]').classList.add("active");
-        applyFilters();
-        showToast("Filters reset to default view");
-      });
-
-      // Quick Chips
-      document.querySelectorAll(".chip").forEach(chip => {
-        chip.addEventListener("click", () => {
-          document.querySelectorAll(".chip").forEach(ch => ch.classList.remove("active"));
-          chip.classList.add("active");
-          currentFilters.chip = chip.getAttribute("data-chip");
-          renderTable();
+      const resetBtn = document.getElementById("resetBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          if (searchInput) searchInput.value = "";
+          if (statusFilter) statusFilter.value = "all";
+          if (countryFilter) countryFilter.value = "all";
+          if (currencyFilter) currencyFilter.value = "all";
+          applyFilters();
+          showToast("Filters reset to default view");
         });
-      });
-
-      // KPI card filter shortcut
-      document.querySelectorAll(".kpi-card[data-chip]").forEach(card => {
-        card.addEventListener("click", () => {
-          const key = card.getAttribute("data-chip");
-          document.querySelectorAll(".chip").forEach(ch => {
-            if (ch.getAttribute("data-chip") === key) ch.classList.add("active");
-            else ch.classList.remove("active");
-          });
-          currentFilters.chip = key;
-          renderTable();
-        });
-      });
-
-      // Select All Checkbox
-      document.getElementById("selectAllCheck").addEventListener("change", (e) => {
-        const filtered = getFilteredCompanies();
-        if (e.target.checked) {
-          filtered.forEach(c => selectedCompanyIds.add(c.id));
-        } else {
-          selectedCompanyIds.clear();
-        }
-        renderTable();
-        updateBulkBar();
-      });
-
-      // Bulk Actions
-      document.getElementById("bulkClearBtn").addEventListener("click", () => {
-        selectedCompanyIds.clear();
-        document.getElementById("selectAllCheck").checked = false;
-        renderTable();
-        updateBulkBar();
-      });
-      document.getElementById("bulkActivateBtn").addEventListener("click", () => {
-        selectedCompanyIds.forEach(id => {
-          const c = COMPANIES_DATA.find(item => item.id === id);
-          if (c) c.status = "Active";
-        });
-        showToast(`Activated ${selectedCompanyIds.size} companies`);
-        renderTable();
-      });
-      document.getElementById("bulkDeactivateBtn").addEventListener("click", () => {
-        selectedCompanyIds.forEach(id => {
-          const c = COMPANIES_DATA.find(item => item.id === id);
-          if (c) c.status = "Inactive";
-        });
-        showToast(`Deactivated ${selectedCompanyIds.size} companies`);
-        renderTable();
-      });
-      document.getElementById("bulkExportBtn").addEventListener("click", () => {
-        showToast(`Exported ${selectedCompanyIds.size} companies to CSV`);
-      });
-
-      // Export Dropdown
-      const exportBtn = document.getElementById("exportBtn");
-      const exportMenu = document.getElementById("exportMenu");
-      exportBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        exportMenu.classList.toggle("show");
-      });
-      document.addEventListener("click", () => exportMenu.classList.remove("show"));
-
-      document.querySelectorAll(".dropdown-item[data-export]").forEach(item => {
-        item.addEventListener("click", (e) => {
-          e.stopPropagation();
-          exportMenu.classList.remove("show");
-          const mode = item.getAttribute("data-export");
-          const filtered = getFilteredCompanies();
-          if (mode === "csv") {
-            const headers = ["ID", "Company", "Legal Name", "Registration", "Country", "Currency", "Bank Accounts", "Transactions", "Status"];
-            const rows = filtered.map(c => [`"${c.id}"`, `"${c.name}"`, `"${c.legal_name}"`, `"${c.reg_no}"`, `"${c.country}"`, `"${c.currency}"`, `"${c.bank_accounts_count}"`, `"${c.transactions_count}"`, `"${c.status}"`]);
-            const csv = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\r\n");
-            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = "companies_export.csv";
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast("Exported companies to CSV");
-          } else {
-            showToast("Exported JSON structure");
-          }
-        });
-      });
+      }
 
       // Add Company Buttons
-      document.getElementById("addCompanyBtn").addEventListener("click", openAddCompany);
-      document.getElementById("emptyAddBtn").addEventListener("click", openAddCompany);
+      const addCompanyBtn = document.getElementById("addCompanyBtn");
+      if (addCompanyBtn) addCompanyBtn.addEventListener("click", openAddCompany);
+
+      const emptyAddBtn = document.getElementById("emptyAddBtn");
+      if (emptyAddBtn) emptyAddBtn.addEventListener("click", openAddCompany);
 
       // Modal Close Handlers
       const companyModal = document.getElementById("companyModal");
-      document.getElementById("closeModalBtn").addEventListener("click", () => companyModal.classList.remove("show"));
-      document.getElementById("cancelModalBtn").addEventListener("click", () => companyModal.classList.remove("show"));
+      const closeModalBtn = document.getElementById("closeModalBtn");
+      const cancelModalBtn = document.getElementById("cancelModalBtn");
+      if (closeModalBtn) closeModalBtn.addEventListener("click", () => companyModal.classList.remove("show"));
+      if (cancelModalBtn) cancelModalBtn.addEventListener("click", () => companyModal.classList.remove("show"));
 
       // Company Form Submit
       let navigateAfterSave = false;
-      document.getElementById("saveAndConfigBtn").addEventListener("click", () => { navigateAfterSave = true; });
-      document.getElementById("saveCompanyBtn").addEventListener("click", () => { navigateAfterSave = false; });
+      const saveAndConfigBtn = document.getElementById("saveAndConfigBtn");
+      const saveCompanyBtn = document.getElementById("saveCompanyBtn");
+      if (saveAndConfigBtn) saveAndConfigBtn.addEventListener("click", () => { navigateAfterSave = true; });
+      if (saveCompanyBtn) saveCompanyBtn.addEventListener("click", () => { navigateAfterSave = false; });
 
-      document.getElementById("companyForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const editId = document.getElementById("formCompanyId").value;
-        const name = document.getElementById("inpName").value.trim();
-        const legalName = document.getElementById("inpLegalName").value.trim();
-        const regNo = document.getElementById("inpRegNo").value.trim();
-        const taxNo = document.getElementById("inpTaxNo").value.trim();
-        const country = document.getElementById("inpCountry").value;
-        const currency = document.getElementById("inpCurrency").value;
-        const status = document.getElementById("inpStatus").value;
-        const email = document.getElementById("inpEmail").value.trim();
-        const phone = document.getElementById("inpPhone").value.trim();
-        const address = document.getElementById("inpAddress").value.trim();
-        const fyStart = document.getElementById("inpFyStart").value.trim();
-        const fyEnd = document.getElementById("inpFyEnd").value.trim();
-        const timezone = document.getElementById("inpTimezone").value;
+      const companyForm = document.getElementById("companyForm");
+      if (companyForm) {
+        companyForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const editId = document.getElementById("formCompanyId").value;
+          const name = document.getElementById("inpName").value.trim();
+          const legalName = document.getElementById("inpLegalName").value.trim();
+          const regNo = document.getElementById("inpRegNo").value.trim();
+          const taxNo = document.getElementById("inpTaxNo").value.trim();
+          const country = document.getElementById("inpCountry").value;
+          const currency = document.getElementById("inpCurrency").value;
+          const fyMonth = parseInt(document.getElementById("inpFyStartMonth").value || "4");
+          const timezone = document.getElementById("inpTimezone").value;
 
-        let targetId = editId ? parseInt(editId) : (COMPANIES_DATA.length + 1);
-
-        if (editId) {
-          const comp = COMPANIES_DATA.find(item => item.id === parseInt(editId));
-          if (comp) {
-            comp.name = name;
-            comp.legal_name = legalName;
-            comp.reg_no = regNo;
-            comp.tax_no = taxNo;
-            comp.country = country;
-            comp.currency = currency;
-            comp.status = status;
-            comp.email = email;
-            comp.phone = phone;
-            comp.address = address;
-            comp.fy_start = fyStart;
-            comp.fy_end = fyEnd;
-            comp.timezone = timezone;
-          }
-          showToast(`Updated ${name}`);
-        } else {
-          COMPANIES_DATA.push({
-            id: targetId,
-            name: name,
-            legal_name: legalName || `${name} (PVT) LTD`,
-            reg_no: regNo,
-            tax_no: taxNo,
-            country: country,
-            country_name: country === "LK" ? "Sri Lanka" : (country === "AU" ? "Australia" : country),
-            currency: currency,
-            bank_accounts_count: 0,
-            statement_imports_count: 0,
-            transactions_count: 0,
-            users_count: 1,
-            coa_status: document.getElementById("inpCreateCoa").checked ? "Default Initialized" : "Not Configured",
-            coa_configured: document.getElementById("inpCreateCoa").checked,
-            last_activity: "Just now",
-            status: status,
-            email: email,
-            phone: phone,
-            fy_start: fyStart,
-            fy_end: fyEnd,
-            timezone: timezone,
-            address: address
+          // Selected modules
+          const selectedModules = [];
+          document.querySelectorAll('#companyForm input[name="module_key"]:checked').forEach(cb => {
+            selectedModules.push(cb.value);
           });
-          showToast(`Created company "${name}"`);
-        }
 
-        companyModal.classList.remove("show");
-        renderTable();
+          // Optional Admin
+          const createAdmin = document.getElementById("inpCreateAdmin") && document.getElementById("inpCreateAdmin").checked;
+          const adminName = createAdmin ? (document.getElementById("inpAdminName").value.trim() || null) : null;
+          const adminEmail = createAdmin ? (document.getElementById("inpAdminEmail").value.trim() || null) : null;
+          const adminPassword = createAdmin ? (document.getElementById("inpAdminPassword").value || null) : null;
+          const adminPhone = createAdmin ? (document.getElementById("inpAdminPhone").value.trim() || null) : null;
 
-        if (navigateAfterSave) {
-          window.location.href = `company-detail.html?id=${targetId}`;
-        }
-      });
+          if (createAdmin && (!adminEmail || !adminPassword || adminPassword.length < 8)) {
+            alert("Please provide a valid Admin Email and Password (at least 8 characters).");
+            return;
+          }
+
+          try {
+            if (editId) {
+              await apiPut(`/companies/${editId}`, {
+                name: name,
+                display_name: legalName || name,
+                registration_number: regNo || null,
+                tax_number: taxNo || null,
+                country: country,
+                base_currency: currency,
+                timezone: timezone
+              });
+
+              // Update modules if edited
+              await apiPut(`/companies/${editId}/modules`, { modules: selectedModules });
+              showToast(`Updated company "${name}"`);
+              companyModal.classList.remove("show");
+              await loadData();
+              if (navigateAfterSave) {
+                window.location.href = `company-detail.html?id=${editId}`;
+              }
+            } else {
+              const payload = {
+                name: name,
+                display_name: legalName || name,
+                registration_number: regNo || null,
+                tax_number: taxNo || null,
+                country: country,
+                base_currency: currency,
+                financial_year_start_month: fyMonth,
+                financial_year_start_day: 1,
+                timezone: timezone,
+                enabled_modules: selectedModules
+              };
+
+              if (createAdmin) {
+                payload.admin_name = adminName;
+                payload.admin_email = adminEmail;
+                payload.admin_password = adminPassword;
+                payload.admin_phone = adminPhone;
+              }
+
+              const created = await apiPost('/companies', payload);
+              showToast(`Created company "${name}" successfully!`);
+              companyModal.classList.remove("show");
+              await loadData();
+
+              if (navigateAfterSave && created && created.id) {
+                window.location.href = `company-detail.html?id=${created.id}`;
+              }
+            }
+          } catch (err) {
+            console.error("Failed to save company:", err);
+            showToast(err.message || "Failed to save company", "error");
+          }
+        });
+      }
 
       // Deactivate Modal Handlers
       const deactivateModal = document.getElementById("deactivateModal");
-      document.getElementById("closeDeactivateModalBtn").addEventListener("click", () => deactivateModal.classList.remove("show"));
-      document.getElementById("cancelDeactivateBtn").addEventListener("click", () => deactivateModal.classList.remove("show"));
+      const closeDeactivateModalBtn = document.getElementById("closeDeactivateModalBtn");
+      const cancelDeactivateBtn = document.getElementById("cancelDeactivateBtn");
+      const confirmDeactivateBtn = document.getElementById("confirmDeactivateBtn");
 
-      document.getElementById("confirmDeactivateBtn").addEventListener("click", () => {
-        if (companyToDeactivate) {
-          companyToDeactivate.status = "Inactive";
-          showToast(`Deactivated ${companyToDeactivate.name}. Historical records preserved.`, "pause");
-          deactivateModal.classList.remove("show");
-          renderTable();
-        }
-      });
+      if (closeDeactivateModalBtn) closeDeactivateModalBtn.addEventListener("click", () => deactivateModal.classList.remove("show"));
+      if (cancelDeactivateBtn) cancelDeactivateBtn.addEventListener("click", () => deactivateModal.classList.remove("show"));
+
+      if (confirmDeactivateBtn) {
+        confirmDeactivateBtn.addEventListener("click", async () => {
+          if (companyToDeactivate) {
+            try {
+              await apiPatch(`/companies/${companyToDeactivate.id}/deactivate`);
+              showToast(`Deactivated ${companyToDeactivate.name}. Records preserved.`);
+              deactivateModal.classList.remove("show");
+              await loadData();
+            } catch (err) {
+              showToast(err.message || "Failed to deactivate company", "error");
+            }
+          }
+        });
+      }
 
       // Mobile Menu
       const menuBtn = document.getElementById("menuBtn");
