@@ -1,0 +1,197 @@
+from fastapi import APIRouter, Depends, Request, HTTPException, status
+from sqlalchemy.orm import Session
+from sqlalchemy import select, and_
+
+from app.core.database import get_db
+from app.core.config import settings
+from app.models.user import User
+from app.models.company import Company
+from app.models.role import Role
+from app.models.user_company_access import UserCompanyAccess
+from app.schemas.auth import (
+    LoginRequest,
+    SwitchCompanyRequest,
+    RefreshRequest,
+    TokenResponse,
+    CurrentUserResponse,
+    UserCompanyAccessInfo,
+)
+from app.services.auth_service import AuthService
+from app.services.permission_service import PermissionService
+from app.api.deps import get_current_user, get_current_company_id
+
+router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+@router.post("/login", response_model=TokenResponse, summary="User login")
+def login(
+    req: LoginRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    ip_address = request.client.host if request.client else None
+    user_agent = request.headers.get("user-agent")
+
+    user = AuthService.authenticate_user(
+        db=db,
+        email=req.email,
+        password=req.password,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+
+    access_token, refresh_token, company_id = AuthService.create_user_tokens(
+        db=db,
+        user=user,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+
+    return TokenResponse(
+        access_token=access_token,
+        token_type="bearer",
+        expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        refresh_token=refresh_token,
+        company_id=company_id,
+    )
+
+
+@router.post("/refresh", response_model=TokenResponse, summary="Refresh access token")
+def refresh_token(
+    req: RefreshRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+):
+    ip_address = request.client.host if request.client else None
+    user_agent = request.headers.get("user-agent")
+
+    access_token, new_refresh_token, company_id = AuthService.refresh_access_token(
+        db=db,
+        refresh_token=req.refresh_token,
+        ip_address=ip_address,
+        user_agent=user_agent,
+    )
+
+    return TokenResponse(
+        access_token=access_token,
+        token_type="bearer",
+        expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        refresh_token=new_refresh_token,
+        company_id=company_id,
+    )
+
+
+@router.post("/logout", status_code=status.HTTP_200_OK, summary="User logout")
+def logout(
+    req: RefreshRequest,
+    db: Session = Depends(get_db),
+):
+    AuthService.revoke_refresh_token(db, req.refresh_token)
+    return {"message": "Successfully logged out"}
+
+
+@router.get("/me", response_model=CurrentUserResponse, summary="Get current logged in user and effective permissions")
+def get_me(
+    user: User = Depends(get_current_user),
+    company_id: int = Depends(get_current_company_id),
+    db: Session = Depends(get_db),
+):
+    active_company_id = company_id or user.company_id
+    effective_perms = sorted(list(PermissionService.get_effective_permissions(db, user, active_company_id)))
+
+    # Gather accessible companies
+    memberships = db.scalars(
+        select(UserCompanyAccess).where(
+            and_(
+                UserCompanyAccess.user_id == user.id,
+                UserCompanyAccess.is_active.is_(True),
+            )
+        )
+    ).all()
+
+    accessible: list[UserCompanyAccessInfo] = []
+    current_company_name = None
+    current_role_name = None
+
+    for m in memberships:
+        c = db.get(Company, m.company_id)
+        r = db.get(Role, m.role_id)
+        if c and r:
+            accessible.append(
+                UserCompanyAccessInfo(
+                    company_id=c.id,
+                    company_name=c.name,
+                    role_id=r.id,
+                    role_name=r.name,
+                    is_default=m.is_default_company,
+                )
+            )
+            if c.id == active_company_id:
+                current_company_name = c.name
+                current_role_name = r.name
+
+    # Fallback to user.company_id if no explicit UserCompanyAccess record
+    if not current_company_name and active_company_id:
+        c = db.get(Company, active_company_id)
+        if c:
+            current_company_name = c.name
+            current_role_name = user.role
+
+    return CurrentUserResponse(
+        id=user.id,
+        name=user.name,
+        email=user.email,
+        phone=user.phone,
+        is_super_admin=user.is_super_admin,
+        status=user.status,
+        company_id=active_company_id,
+        company_name=current_company_name,
+        role_name=current_role_name,
+        permissions=effective_perms,
+        accessible_companies=accessible,
+    )
+
+
+@router.post("/switch-company", response_model=TokenResponse, summary="Switch active company context")
+def switch_company(
+    req: SwitchCompanyRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    target_company = db.get(Company, req.company_id)
+    if not target_company:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Company not found",
+        )
+
+    # Validate user access to target company unless super admin
+    if not user.is_super_admin:
+        membership = db.scalar(
+            select(UserCompanyAccess).where(
+                and_(
+                    UserCompanyAccess.user_id == user.id,
+                    UserCompanyAccess.company_id == req.company_id,
+                    UserCompanyAccess.is_active.is_(True),
+                )
+            )
+        )
+        if not membership and user.company_id != req.company_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to access this company",
+            )
+
+    access_token, refresh_token, _ = AuthService.create_user_tokens(
+        db=db,
+        user=user,
+        active_company_id=req.company_id,
+    )
+
+    return TokenResponse(
+        access_token=access_token,
+        token_type="bearer",
+        expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        refresh_token=refresh_token,
+        company_id=req.company_id,
+    )
