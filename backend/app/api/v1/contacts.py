@@ -14,7 +14,13 @@ from app.models.chart_of_account import ChartOfAccount
 from app.schemas.contact import ContactCreate, ContactUpdate, ContactResponse
 from app.services.audit_service import AuditService
 
-router = APIRouter(prefix="/contacts", tags=["Contacts"])
+from app.api.deps import require_company_module
+
+router = APIRouter(
+    prefix="/contacts",
+    tags=["Contacts"],
+    dependencies=[Depends(require_company_module("contacts_merchants"))],
+)
 
 
 @router.post("", response_model=ContactResponse, status_code=status.HTTP_201_CREATED, summary="Create contact")
