@@ -137,6 +137,17 @@ def get_me(
             current_company_name = c.name
             current_role_name = user.role
 
+    # Fetch company enabled modules
+    from app.services.module_access_service import ModuleAccessService
+    from app.core.module_catalog import ALL_MODULE_KEYS
+
+    if user.is_super_admin:
+        company_modules = sorted(list(ALL_MODULE_KEYS))
+    elif active_company_id:
+        company_modules = sorted(list(ModuleAccessService.get_company_enabled_modules(db, active_company_id)))
+    else:
+        company_modules = []
+
     return CurrentUserResponse(
         id=user.id,
         name=user.name,
@@ -147,6 +158,7 @@ def get_me(
         company_id=active_company_id,
         company_name=current_company_name,
         role_name=current_role_name,
+        company_modules=company_modules,
         permissions=effective_perms,
         accessible_companies=accessible,
     )
@@ -163,6 +175,12 @@ def switch_company(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Company not found",
+        )
+
+    if not target_company.is_active and not user.is_super_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: Cannot switch to an inactive or suspended company.",
         )
 
     # Validate user access to target company unless super admin
