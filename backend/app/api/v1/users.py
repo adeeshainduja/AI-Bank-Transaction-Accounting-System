@@ -12,10 +12,14 @@ from app.models.user import User
 from app.models.role import Role
 from app.models.user_company_access import UserCompanyAccess
 from app.schemas.user import UserCreate, UserUpdate, UserResponse
-from app.api.deps import get_current_user, get_current_company_id, require_permission
+from app.api.deps import get_current_user, get_current_company_id, require_permission, require_company_module
 from app.services.permission_service import PermissionService
 
-router = APIRouter(prefix="/users", tags=["Users"])
+router = APIRouter(
+    prefix="/users",
+    tags=["Users"],
+    dependencies=[Depends(require_company_module("users_roles"))],
+)
 
 
 @router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED, summary="Create user")
@@ -39,6 +43,10 @@ def create_user(
     password = user_data.pop("password")
     role_id = user_data.pop("role_id", None)
     phone = user_data.pop("phone", None)
+
+    # Non-super admin can NEVER create a Super Admin user
+    if not current_user.is_super_admin:
+        user_data["is_super_admin"] = False
 
     user = User(
         **user_data,
