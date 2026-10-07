@@ -7,7 +7,13 @@ from app.core.exceptions import EntityNotFoundException
 from app.models.audit_log import AuditLog
 from app.schemas.audit_log import AuditLogResponse
 
-router = APIRouter(prefix="/audit-logs", tags=["Audit Logs"])
+from app.api.deps import require_company_module
+
+router = APIRouter(
+    prefix="/audit-logs",
+    tags=["Audit Logs"],
+    dependencies=[Depends(require_company_module("audit_log"))],
+)
 
 
 @router.get("", response_model=List[AuditLogResponse], summary="List audit logs (Placeholder)")

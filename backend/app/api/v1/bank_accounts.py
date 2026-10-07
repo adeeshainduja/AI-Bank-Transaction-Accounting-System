@@ -12,7 +12,13 @@ from app.schemas.bank_account import (
 )
 from app.services.bank_account_service import BankAccountService
 
-router = APIRouter(prefix="/bank-accounts", tags=["Bank Accounts"])
+from app.api.deps import require_company_module
+
+router = APIRouter(
+    prefix="/bank-accounts",
+    tags=["Bank Accounts"],
+    dependencies=[Depends(require_company_module("bank_accounts"))],
+)
 
 
 @router.get(
