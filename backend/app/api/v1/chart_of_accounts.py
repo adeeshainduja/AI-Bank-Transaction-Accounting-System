@@ -18,7 +18,13 @@ from app.schemas.chart_of_account import (
 )
 from app.services.audit_service import AuditService
 
-router = APIRouter(prefix="/chart-of-accounts", tags=["Chart of Accounts"])
+from app.api.deps import require_company_module
+
+router = APIRouter(
+    prefix="/chart-of-accounts",
+    tags=["Chart of Accounts"],
+    dependencies=[Depends(require_company_module("chart_of_accounts"))],
+)
 
 
 @router.post("", response_model=ChartOfAccountResponse, status_code=status.HTTP_201_CREATED, summary="Create chart of accounts entry")
