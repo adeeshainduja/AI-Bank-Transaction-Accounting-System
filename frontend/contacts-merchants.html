@@ -945,59 +945,12 @@
 <body data-page="contacts-merchants">
   <!-- Shared Sidebar -->
   <!-- Standard Master Sidebar Partial -->
-<!-- Exact Master Sidebar from frontend/dashboard.html -->
-<aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-row"><div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>AI Accounting</div><div class="brand-sub">Bank Transaction Intelligence</div></div>
-  <div class="nav-wrap">
-    <div class="nav-section"><a class="nav-link" data-nav="dashboard" href="dashboard.html"><span class="material-symbols-outlined">grid_view</span>Dashboard</a></div>
-    <div class="nav-section"><div class="nav-title">Banking</div><a class="nav-link" data-nav="bank-accounts" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a><a class="nav-link" data-nav="upload-statement" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a><a class="nav-link" data-nav="statement-imports" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a><a class="nav-link" data-nav="transactions" href="transactions.html"><span class="material-symbols-outlined">receipt_long</span>Transactions</a></div>
-    <div class="nav-section"><div class="nav-title">AI Classification</div><a class="nav-link" data-nav="review-queue" href="review-queue.html"><span class="material-symbols-outlined">rate_review</span>Review Queue<span class="nav-badge" id="dashboard-review-badge">0</span></a><a class="nav-link" data-nav="classification-rules" href="classification-rules.html"><span class="material-symbols-outlined">tune</span>Classification Rules</a><a class="nav-link active" data-nav="contacts-merchants" href="contacts-merchants.html"><span class="material-symbols-outlined">storefront</span>Contacts / Merchants</a></div>
-    <div class="nav-section"><div class="nav-title">Accounting</div><a class="nav-link" data-nav="chart-of-accounts" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a></div>
-    <div class="nav-section"><div class="nav-title">Reports</div><a class="nav-link" data-nav="import-summary" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a><a class="nav-link" data-nav="audit-log" href="audit-log.html"><span class="material-symbols-outlined">verified</span>Audit Log</a></div>
-    <div class="nav-section"><div class="nav-title">Management</div><a class="nav-link" data-nav="companies" href="companies.html"><span class="material-symbols-outlined">corporate_fare</span>Companies</a><a class="nav-link" data-nav="users-roles" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a><a class="nav-link" data-nav="settings" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a></div>
-    <div class="nav-section"><div class="nav-title">Integrations</div><div class="nav-disabled"><span class="material-symbols-outlined">sync_alt</span>Zoho / External<span class="coming">Coming later</span></div></div>
-  </div>
-</aside>
+<div id="appSidebar"></div>
 
   <!-- Shell -->
   <div class="app">
     <!-- Shared Top Bar -->
-    <header class="header">
-      <div class="header-left">
-        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
-          <span class="material-symbols-outlined">menu</span>
-        </button>
-        <div class="header-title">
-          <strong>Contacts / Merchants</strong>
-          <span>Counterparty Directory / Accounting Entity Mappings</span>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <div class="top-search">
-          <span class="material-symbols-outlined search-icon">search</span>
-          <input id="globalSearch" type="text" placeholder="Search contact, merchant, pattern...">
-          <span class="kbd">Ctrl K</span>
-        </div>
-
-        <button class="icon-btn" type="button" aria-label="Notifications">
-          <span class="material-symbols-outlined">notifications</span>
-          <span class="notify-dot"></span>
-        </button>
-
-        <button class="icon-btn" type="button" aria-label="Help">
-          <span class="material-symbols-outlined">help_outline</span>
-        </button>
-
-        <div class="profile">
-          <div class="profile-copy">
-            <strong>Sue</strong>
-            <span>Operations Lead</span>
-          </div>
-          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
-        </div>
-      </div>
-    </header>
+    <div id="appTopbar"></div>
 
     <!-- Main Workspace -->
     <main class="main">
@@ -1024,7 +977,7 @@
             <span>Total Contacts</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">groups</span>
           </div>
-          <div class="summary-val c-blue" id="metricTotal">86</div>
+          <div class="summary-val c-blue" id="metricTotal">0</div>
           <div class="summary-hint">Recognized counterparties</div>
         </div>
 
@@ -1033,7 +986,7 @@
             <span>Suppliers</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">local_shipping</span>
           </div>
-          <div class="summary-val" id="metricSuppliers">32</div>
+          <div class="summary-val" id="metricSuppliers">0</div>
           <div class="summary-hint">Vendors &amp; service providers</div>
         </div>
 
@@ -1042,7 +995,7 @@
             <span>Customers</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">storefront</span>
           </div>
-          <div class="summary-val c-green" id="metricCustomers">18</div>
+          <div class="summary-val c-green" id="metricCustomers">0</div>
           <div class="summary-hint">Direct buyers &amp; clients</div>
         </div>
 
@@ -1051,7 +1004,7 @@
             <span>Employees</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">badge</span>
           </div>
-          <div class="summary-val" id="metricEmployees">14</div>
+          <div class="summary-val" id="metricEmployees">0</div>
           <div class="summary-hint">Payroll &amp; expense recipients</div>
         </div>
 
@@ -1060,7 +1013,7 @@
             <span>Directors / Owners</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">shield_person</span>
           </div>
-          <div class="summary-val" id="metricDirectors">4</div>
+          <div class="summary-val" id="metricDirectors">0</div>
           <div class="summary-hint">Capital &amp; drawings accounts</div>
         </div>
 
@@ -1069,7 +1022,7 @@
             <span>Unmapped Merchants</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--amber)">help_outline</span>
           </div>
-          <div class="summary-val c-amber" id="metricUnmapped">18</div>
+          <div class="summary-val c-amber" id="metricUnmapped">0</div>
           <div class="summary-hint">Counterparties missing COA</div>
         </div>
       </section>
@@ -1082,10 +1035,7 @@
             <input id="contactSearch" type="text" placeholder="Search contact, merchant, email, phone, transaction pattern...">
           </div>
 
-          <select class="select" id="companyFilter">
-            <option value="Apex Technologies Pvt Ltd">Apex Technologies Pvt Ltd</option>
-            <option value="all">All Companies</option>
-          </select>
+          <select class="select" id="companyFilter"><option value="">All Companies</option></select>
 
           <select class="select" id="typeFilter">
             <option value="all">All Contact Types</option>
@@ -1453,198 +1403,12 @@
     <span class="material-symbols-outlined" style="font-size:16px;color:#a6f4c5">check_circle</span>
     <span id="toastMessage">Contact saved successfully</span>
   </div>
-
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
   <script>
-    // System Data: Realistic Counterparty Directory
-    let contactsData = [
-      {
-        id: 1,
-        name: "Amazon Web Services",
-        legalName: "Amazon Web Services EMEA SARL",
-        type: "SUPPLIER",
-        patterns: [
-          { matchType: "PREFIX", text: "AWS EMEA", direction: "OUT", confidence: 99 },
-          { matchType: "CONTAINS", text: "AMAZON WEB SERVICES", direction: "OUT", confidence: 97 }
-        ],
-        defaultCOA: "6700 · Cloud Hosting",
-        secondaryCOA: "None",
-        email: "aws-billing@amazon.com",
-        phone: "+352 2789 0057",
-        taxNumber: "LU26375245",
-        transactionsCount: 17,
-        totalInflow: 0.00,
-        totalOutflow: 201440.00,
-        lastSeen: "05 Oct 2026",
-        rulesCount: 1,
-        status: "Active",
-        userConfirmed: true,
-        company: "Apex Technologies Pvt Ltd",
-        notes: "Monthly infrastructure cloud hosting billing. Invoiced in USD settled in LKR."
-      },
-      {
-        id: 2,
-        name: "PayHere (PVT) Ltd",
-        legalName: "PayHere Private Limited",
-        type: "MERCHANT",
-        patterns: [
-          { matchType: "PREFIX", text: "PAYHERE_FT", direction: "IN", confidence: 98 }
-        ],
-        defaultCOA: "1250 · Payment Gateway Clearing",
-        secondaryCOA: "None",
-        email: "support@payhere.lk",
-        phone: "+94 11 760 1234",
-        taxNumber: "PV-109283-7000",
-        transactionsCount: 48,
-        totalInflow: 2484770.55,
-        totalOutflow: 0.00,
-        lastSeen: "04 Oct 2026",
-        rulesCount: 1,
-        status: "Active",
-        userConfirmed: true,
-        company: "Apex Technologies Pvt Ltd",
-        notes: "E-commerce customer payment gateway settlement batches."
-      },
-      {
-        id: 3,
-        name: "Dialog Axiata PLC",
-        legalName: "Dialog Axiata PLC",
-        type: "SUPPLIER",
-        patterns: [
-          { matchType: "CONTAINS", text: "Dialog Axiata", direction: "OUT", confidence: 96 }
-        ],
-        defaultCOA: "6430 · Telephone / Internet",
-        secondaryCOA: "None",
-        email: "corporate@dialog.lk",
-        phone: "+94 77 767 8700",
-        taxNumber: "PV-00000001",
-        transactionsCount: 12,
-        totalInflow: 0.00,
-        totalOutflow: 48200.00,
-        lastSeen: "22 Sep 2026",
-        rulesCount: 1,
-        status: "Active",
-        userConfirmed: true,
-        company: "Apex Technologies Pvt Ltd",
-        notes: "Corporate leased line and staff mobile postpaid connections."
-      },
-      {
-        id: 4,
-        name: "Reshanthi Silva",
-        legalName: "Reshanthi Silva",
-        type: "EMPLOYEE",
-        patterns: [
-          { matchType: "CONTAINS", text: "reshanti salary", direction: "OUT", confidence: 98 }
-        ],
-        defaultCOA: "6100 · Salary Expense",
-        secondaryCOA: "None",
-        email: "reshanthi.s@apextech.lk",
-        phone: "+94 71 889 1234",
-        taxNumber: "199482103940",
-        transactionsCount: 6,
-        totalInflow: 0.00,
-        totalOutflow: 510000.00,
-        lastSeen: "28 Sep 2026",
-        rulesCount: 1,
-        status: "Active",
-        userConfirmed: true,
-        company: "Apex Technologies Pvt Ltd",
-        notes: "Lead UI/UX Designer. Monthly payroll direct deposit."
-      },
-      {
-        id: 5,
-        name: "Ruwan Properties",
-        legalName: "Ruwan Properties & Holdings (Pvt) Ltd",
-        type: "SUPPLIER",
-        patterns: [
-          { matchType: "CONTAINS", text: "Ruwan Properties", direction: "OUT", confidence: 95 }
-        ],
-        defaultCOA: "6300 · Rent",
-        secondaryCOA: "None",
-        email: "finance@ruwanproperties.lk",
-        phone: "+94 11 258 9012",
-        taxNumber: "PV-882910-1000",
-        transactionsCount: 4,
-        totalInflow: 0.00,
-        totalOutflow: 440000.00,
-        lastSeen: "01 Oct 2026",
-        rulesCount: 0,
-        status: "Active",
-        userConfirmed: true,
-        company: "Apex Technologies Pvt Ltd",
-        notes: "Colombo 03 Head Office commercial office space lease rental."
-      },
-      {
-        id: 6,
-        name: "Director / Owner Funding",
-        legalName: "Malinda Jayawardena (Director)",
-        type: "DIRECTOR",
-        patterns: [
-          { matchType: "CONTAINS", text: "Director Capital", direction: "IN", confidence: 90 },
-          { matchType: "CONTAINS", text: "Shareholder Transfer", direction: "IN", confidence: 88 }
-        ],
-        defaultCOA: "3200 · Director Current Account",
-        secondaryCOA: "None",
-        email: "malinda@apextech.lk",
-        phone: "+94 77 111 2233",
-        taxNumber: "198511200392",
-        transactionsCount: 3,
-        totalInflow: 1500000.00,
-        totalOutflow: 200000.00,
-        lastSeen: "15 Sep 2026",
-        rulesCount: 0,
-        status: "Active",
-        userConfirmed: true,
-        company: "Apex Technologies Pvt Ltd",
-        notes: "Short-term operational cash injections and equity owner withdrawals. Inward transfers are not automatic revenue."
-      },
-      {
-        id: 7,
-        name: "Commercial Bank of Ceylon",
-        legalName: "Commercial Bank of Ceylon PLC",
-        type: "BANK",
-        patterns: [
-          { matchType: "PREFIX", text: "CHG/", direction: "OUT", confidence: 99 },
-          { matchType: "PREFIX", text: "CBINT/", direction: "IN", confidence: 95 }
-        ],
-        defaultCOA: "6800 · Bank Charges",
-        secondaryCOA: "None",
-        email: "contact@combank.net",
-        phone: "+94 11 248 6000",
-        taxNumber: "PQ-116",
-        transactionsCount: 53,
-        totalInflow: 12400.00,
-        totalOutflow: 18950.00,
-        lastSeen: "03 Oct 2026",
-        rulesCount: 1,
-        status: "Active",
-        userConfirmed: true,
-        company: "Apex Technologies Pvt Ltd",
-        notes: "Corporate banking services, statement fees, and interest yields."
-      },
-      {
-        id: 8,
-        name: "Unknown POS Merchant 4021",
-        legalName: "Unknown",
-        type: "MERCHANT",
-        patterns: [
-          { matchType: "PREFIX", text: "POS 4021", direction: "OUT", confidence: 60 }
-        ],
-        defaultCOA: "None",
-        secondaryCOA: "None",
-        email: "",
-        phone: "",
-        taxNumber: "",
-        transactionsCount: 2,
-        totalInflow: 0.00,
-        totalOutflow: 14800.00,
-        lastSeen: "02 Oct 2026",
-        rulesCount: 0,
-        status: "Needs Mapping",
-        userConfirmed: false,
-        company: "Apex Technologies Pvt Ltd",
-        notes: "Unverified retail debit card slip awaiting accounting categorization."
-      }
-    ];
+    // Live Counterparties loaded from API
+    let contactsData = [];
 
     let selectedContactIds = new Set();
     let currentFilterChip = null;
@@ -1678,10 +1442,48 @@
     const rowDropdown = document.getElementById('rowDropdown');
     const patternRepeater = document.getElementById('patternRepeater');
 
-    function init() {
+    async function loadData() {
+      try {
+        if (typeof apiGet === "function") {
+          const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || 1;
+          const res = await apiGet(`/contacts?company_id=${companyId}`);
+          if (Array.isArray(res)) {
+            contactsData = res.map(c => ({
+              id: c.id,
+              name: c.name,
+              legalName: c.name,
+              type: c.type || "OTHER",
+              patterns: [],
+              defaultCOA: c.default_account_id ? `Account #${c.default_account_id}` : "None",
+              secondaryCOA: "None",
+              email: "",
+              phone: "",
+              taxNumber: c.tax_number || "",
+              transactionsCount: 0,
+              totalInflow: 0.00,
+              totalOutflow: 0.00,
+              lastSeen: "—",
+              rulesCount: 0,
+              status: c.is_active ? "Active" : "Inactive",
+              userConfirmed: true,
+              company: "",
+              notes: ""
+            }));
+          } else {
+            contactsData = [];
+          }
+        }
+      } catch (e) {
+        console.warn("Unable to load contacts from API", e);
+        contactsData = [];
+      }
       renderTable();
       updateMetrics();
+    }
+
+    async function init() {
       setupEventListeners();
+      await loadData();
     }
 
     function showToast(msg) {
