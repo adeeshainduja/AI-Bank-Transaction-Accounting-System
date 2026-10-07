@@ -13,7 +13,13 @@ from app.models.chart_of_account import ChartOfAccount
 from app.models.bank_account import BankAccount
 from app.schemas.review_queue import ReviewQueueResponse, ReviewQueueResolve
 
-router = APIRouter(prefix="/reviews", tags=["Review Queue"])
+from app.api.deps import require_company_module
+
+router = APIRouter(
+    prefix="/reviews",
+    tags=["Review Queue"],
+    dependencies=[Depends(require_company_module("review_queue"))],
+)
 
 
 @router.get("", response_model=List[dict], summary="List review items with transaction details")

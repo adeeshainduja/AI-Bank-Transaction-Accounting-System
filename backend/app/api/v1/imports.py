@@ -11,10 +11,18 @@ from app.models.bank_transaction import BankTransaction
 from app.schemas.bank_statement_import import BankStatementImportResponse, StatementUploadResponse
 from app.services.statement_import_service import StatementImportService
 
+from app.api.deps import require_company_module
+
 router = APIRouter(prefix="/statement-imports", tags=["Statement Imports"])
 
 
-@router.post("/upload", response_model=StatementUploadResponse, status_code=status.HTTP_201_CREATED, summary="Upload and process bank statement")
+@router.post(
+    "/upload",
+    response_model=StatementUploadResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Upload and process bank statement",
+    dependencies=[Depends(require_company_module("upload_statement"))],
+)
 def upload_statement(
     company_id: int = Form(..., description="Target Legal Entity / Company ID"),
     bank_account_id: int = Form(..., description="Target Bank Account ID"),
@@ -47,7 +55,12 @@ def upload_statement(
     return result
 
 
-@router.get("", response_model=List[BankStatementImportResponse], summary="List statement imports")
+@router.get(
+    "",
+    response_model=List[BankStatementImportResponse],
+    summary="List statement imports",
+    dependencies=[Depends(require_company_module("statement_imports"))],
+)
 def list_imports(
     company_id: Optional[int] = Query(None, description="Filter by company ID"),
     bank_account_id: Optional[int] = Query(None, description="Filter by bank account ID"),
@@ -76,7 +89,11 @@ def list_imports(
     return imports
 
 
-@router.get("/{id}/detail", summary="Get comprehensive statement import detail with analytics and reconciliation")
+@router.get(
+    "/{id}/detail",
+    summary="Get comprehensive statement import detail with analytics and reconciliation",
+    dependencies=[Depends(require_company_module("statement_imports"))],
+)
 def get_import_detail(
     id: int,
     db: Session = Depends(get_db),
@@ -85,7 +102,11 @@ def get_import_detail(
     return StatementImportDetailService.get_statement_import_detail(db=db, import_id=id)
 
 
-@router.get("/{id}/file", summary="Securely view or download the uploaded statement file")
+@router.get(
+    "/{id}/file",
+    summary="Securely view or download the uploaded statement file",
+    dependencies=[Depends(require_company_module("statement_imports"))],
+)
 def download_statement_file(
     id: int,
     download: bool = Query(False, description="Set true to download as attachment"),
@@ -128,7 +149,11 @@ def download_statement_file(
     )
 
 
-@router.get("/{id}/transactions/export", summary="Export statement transactions as CSV")
+@router.get(
+    "/{id}/transactions/export",
+    summary="Export statement transactions as CSV",
+    dependencies=[Depends(require_company_module("statement_imports"))],
+)
 def export_statement_transactions_csv(
     id: int,
     db: Session = Depends(get_db),
@@ -179,7 +204,12 @@ def export_statement_transactions_csv(
     )
 
 
-@router.get("/{id}", response_model=BankStatementImportResponse, summary="Get statement import by ID")
+@router.get(
+    "/{id}",
+    response_model=BankStatementImportResponse,
+    summary="Get statement import by ID",
+    dependencies=[Depends(require_company_module("statement_imports"))],
+)
 def get_import(
     id: int,
     db: Session = Depends(get_db),
@@ -195,7 +225,11 @@ def get_import(
     return stmt
 
 
-@router.post("/{id}/classify", summary="Execute classification pipeline for all transactions in an import")
+@router.post(
+    "/{id}/classify",
+    summary="Execute classification pipeline for all transactions in an import",
+    dependencies=[Depends(require_company_module("statement_imports"))],
+)
 def classify_import_transactions(
     id: int,
     db: Session = Depends(get_db),
