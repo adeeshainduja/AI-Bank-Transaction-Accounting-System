@@ -7,7 +7,13 @@ from app.core.database import get_db
 from app.schemas.dashboard import DashboardSummaryResponse
 from app.services.dashboard_service import DashboardService
 
-router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
+from app.api.deps import require_company_module
+
+router = APIRouter(
+    prefix="/dashboard",
+    tags=["Dashboard"],
+    dependencies=[Depends(require_company_module("dashboard"))],
+)
 
 
 @router.get(
