@@ -713,59 +713,12 @@
 <body data-page="import-summary">
   <!-- Shared Sidebar -->
   <!-- Standard Master Sidebar Partial -->
-<!-- Exact Master Sidebar from frontend/dashboard.html -->
-<aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-row"><div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>AI Accounting</div><div class="brand-sub">Bank Transaction Intelligence</div></div>
-  <div class="nav-wrap">
-    <div class="nav-section"><a class="nav-link" data-nav="dashboard" href="dashboard.html"><span class="material-symbols-outlined">grid_view</span>Dashboard</a></div>
-    <div class="nav-section"><div class="nav-title">Banking</div><a class="nav-link" data-nav="bank-accounts" href="bank-accounts.html"><span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts</a><a class="nav-link" data-nav="upload-statement" href="upload-statement.html"><span class="material-symbols-outlined">upload_file</span>Upload Statement</a><a class="nav-link" data-nav="statement-imports" href="statement-imports.html"><span class="material-symbols-outlined">history</span>Statement Imports</a><a class="nav-link" data-nav="transactions" href="transactions.html"><span class="material-symbols-outlined">receipt_long</span>Transactions</a></div>
-    <div class="nav-section"><div class="nav-title">AI Classification</div><a class="nav-link" data-nav="review-queue" href="review-queue.html"><span class="material-symbols-outlined">rate_review</span>Review Queue<span class="nav-badge" id="dashboard-review-badge">0</span></a><a class="nav-link" data-nav="classification-rules" href="classification-rules.html"><span class="material-symbols-outlined">tune</span>Classification Rules</a><a class="nav-link" data-nav="contacts-merchants" href="contacts-merchants.html"><span class="material-symbols-outlined">storefront</span>Contacts / Merchants</a></div>
-    <div class="nav-section"><div class="nav-title">Accounting</div><a class="nav-link" data-nav="chart-of-accounts" href="chart-of-accounts.html"><span class="material-symbols-outlined">account_tree</span>Chart of Accounts</a></div>
-    <div class="nav-section"><div class="nav-title">Reports</div><a class="nav-link active" data-nav="import-summary" href="import-summary.html"><span class="material-symbols-outlined">summarize</span>Import Summary</a><a class="nav-link" data-nav="audit-log" href="audit-log.html"><span class="material-symbols-outlined">verified</span>Audit Log</a></div>
-    <div class="nav-section"><div class="nav-title">Management</div><a class="nav-link" data-nav="companies" href="companies.html"><span class="material-symbols-outlined">corporate_fare</span>Companies</a><a class="nav-link" data-nav="users-roles" href="users-roles.html"><span class="material-symbols-outlined">group</span>Users & Roles</a><a class="nav-link" data-nav="settings" href="settings.html"><span class="material-symbols-outlined">settings</span>Settings</a></div>
-    <div class="nav-section"><div class="nav-title">Integrations</div><div class="nav-disabled"><span class="material-symbols-outlined">sync_alt</span>Zoho / External<span class="coming">Coming later</span></div></div>
-  </div>
-</aside>
+<div id="appSidebar"></div>
 
   <!-- Shell -->
   <div class="app">
     <!-- Shared Top Bar -->
-    <header class="header">
-      <div class="header-left">
-        <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Open menu">
-          <span class="material-symbols-outlined">menu</span>
-        </button>
-        <div class="header-title">
-          <strong>Import Summary &amp; Reports</strong>
-          <span>Operational Health, Reconciliations &amp; Classification Throughput</span>
-        </div>
-      </div>
-
-      <div class="header-actions">
-        <div class="top-search">
-          <span class="material-symbols-outlined search-icon">search</span>
-          <input id="globalSearch" type="text" placeholder="Search imports, bank, file name...">
-          <span class="kbd">Ctrl K</span>
-        </div>
-
-        <button class="icon-btn" type="button" aria-label="Notifications">
-          <span class="material-symbols-outlined">notifications</span>
-          <span class="notify-dot"></span>
-        </button>
-
-        <button class="icon-btn" type="button" aria-label="Help">
-          <span class="material-symbols-outlined">help_outline</span>
-        </button>
-
-        <div class="profile">
-          <div class="profile-copy">
-            <strong>Sue</strong>
-            <span>Operations Lead</span>
-          </div>
-          <div class="avatar"><span class="material-symbols-outlined">person</span></div>
-        </div>
-      </div>
-    </header>
+    <div id="appTopbar"></div>
 
     <!-- Main Workspace -->
     <main class="main">
@@ -793,7 +746,7 @@
             <span>Statement Imports</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">receipt_long</span>
           </div>
-          <div class="kpi-val c-blue">18</div>
+          <div class="kpi-val c-blue">0</div>
           <div class="kpi-hint">Processed statement cycles</div>
         </div>
 
@@ -802,7 +755,7 @@
             <span>Transactions Extracted</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">swap_horiz</span>
           </div>
-          <div class="kpi-val">1,428</div>
+          <div class="kpi-val">0</div>
           <div class="kpi-hint">Raw bank statement rows</div>
         </div>
 
@@ -811,7 +764,7 @@
             <span>Total Money In</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">arrow_downward</span>
           </div>
-          <div class="kpi-val c-green" style="font-size:16px">LKR 8,420,000.00</div>
+          <div class="kpi-val c-green" style="font-size:16px">LKR 0.00</div>
           <div class="kpi-hint">Total credit turnover</div>
         </div>
 
@@ -820,7 +773,7 @@
             <span>Total Money Out</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--red)">arrow_upward</span>
           </div>
-          <div class="kpi-val" style="font-size:16px">LKR 7,860,000.00</div>
+          <div class="kpi-val" style="font-size:16px">LKR 0.00</div>
           <div class="kpi-hint">Total debit disbursements</div>
         </div>
 
@@ -829,7 +782,7 @@
             <span>Reconciled Imports</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">verified</span>
           </div>
-          <div class="kpi-val c-green">16 / 18</div>
+          <div class="kpi-val c-green">0 / 0</div>
           <div class="kpi-hint">Balanced running checks</div>
         </div>
 
@@ -838,7 +791,7 @@
             <span>Needs Review</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--amber)">rate_review</span>
           </div>
-          <div class="kpi-val c-amber">96</div>
+          <div class="kpi-val c-amber">0</div>
           <div class="kpi-hint">Pending reviewer triage</div>
         </div>
 
@@ -847,7 +800,7 @@
             <span>Classification Rate</span>
             <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">auto_awesome</span>
           </div>
-          <div class="kpi-val c-blue">89.9%</div>
+          <div class="kpi-val c-blue">0.0%</div>
           <div class="kpi-hint">Resolved without escalation</div>
         </div>
 
@@ -866,40 +819,40 @@
         <div class="health-metric-item">
           <div class="health-metric-head">
             <span>Reconciliation Health</span>
-            <strong style="color:var(--green)">88.9%</strong>
+            <strong style="color:var(--green)" id="healthRecon">0.0%</strong>
           </div>
           <div class="health-progress-bg">
-            <div class="health-progress-bar" style="width:88.9%;background:var(--green)"></div>
+            <div class="health-progress-bar" id="barRecon" style="width:0%;background:var(--green)"></div>
           </div>
         </div>
 
         <div class="health-metric-item">
           <div class="health-metric-head">
             <span>Classification Health</span>
-            <strong style="color:var(--blue)">89.9%</strong>
+            <strong style="color:var(--blue)" id="healthClass">0.0%</strong>
           </div>
           <div class="health-progress-bg">
-            <div class="health-progress-bar" style="width:89.9%;background:var(--blue)"></div>
+            <div class="health-progress-bar" id="barClass" style="width:0%;background:var(--blue)"></div>
           </div>
         </div>
 
         <div class="health-metric-item">
           <div class="health-metric-head">
             <span>Review Completion</span>
-            <strong style="color:var(--amber)">76.0%</strong>
+            <strong style="color:var(--amber)" id="healthReview">0.0%</strong>
           </div>
           <div class="health-progress-bg">
-            <div class="health-progress-bar" style="width:76%;background:var(--amber)"></div>
+            <div class="health-progress-bar" id="barReview" style="width:0%;background:var(--amber)"></div>
           </div>
         </div>
 
         <div class="health-metric-item">
           <div class="health-metric-head">
             <span>Import Success</span>
-            <strong style="color:var(--green)">94.4%</strong>
+            <strong style="color:var(--green)" id="healthSuccess">0.0%</strong>
           </div>
           <div class="health-progress-bg">
-            <div class="health-progress-bar" style="width:94.4%;background:var(--green)"></div>
+            <div class="health-progress-bar" id="barSuccess" style="width:0%;background:var(--green)"></div>
           </div>
         </div>
       </section>
@@ -913,14 +866,12 @@
           </div>
 
           <select class="select" id="companyFilter">
-            <option value="Apex Technologies Pvt Ltd">Apex Technologies Pvt Ltd</option>
+            <option value="all">Active Company</option>
             <option value="all">All Companies</option>
           </select>
 
           <select class="select" id="bankAccountFilter">
             <option value="all">All Bank Accounts</option>
-            <option value="Commercial Bank •••• 6580">Commercial Bank •••• 6580</option>
-            <option value="Bank of Ceylon •••• 1092">Bank of Ceylon •••• 1092</option>
           </select>
 
           <select class="select" id="dateRangeFilter">
@@ -960,7 +911,7 @@
             <button class="chip" data-chip="duplicates" type="button">Duplicates</button>
           </div>
           <div style="font-size:10px;color:var(--muted)">
-            Reporting Scope: <strong>Apex Technologies Pvt Ltd</strong>
+            Reporting Scope: <strong id="reportingScopeCompany">Current Company</strong>
           </div>
         </div>
       </section>
@@ -977,64 +928,7 @@
             <span style="font-size:10px;color:var(--muted)">Monthly Volume</span>
           </div>
           <div class="card-body">
-            <div class="bar-chart-container">
-              <div class="bar-chart-col">
-                <div class="bar-group">
-                  <div class="bar blue" style="height:65px" title="May: 210 txns"></div>
-                  <div class="bar green" style="height:35px" title="May: 2 statements"></div>
-                  <div class="bar amber" style="height:15px" title="May: 8 review"></div>
-                </div>
-                <span class="bar-label">May</span>
-              </div>
-
-              <div class="bar-chart-col">
-                <div class="bar-group">
-                  <div class="bar blue" style="height:80px" title="Jun: 260 txns"></div>
-                  <div class="bar green" style="height:45px" title="Jun: 3 statements"></div>
-                  <div class="bar amber" style="height:18px" title="Jun: 10 review"></div>
-                </div>
-                <span class="bar-label">Jun</span>
-              </div>
-
-              <div class="bar-chart-col">
-                <div class="bar-group">
-                  <div class="bar blue" style="height:70px" title="Jul: 230 txns"></div>
-                  <div class="bar green" style="height:45px" title="Jul: 3 statements"></div>
-                  <div class="bar amber" style="height:22px" title="Jul: 14 review"></div>
-                </div>
-                <span class="bar-label">Jul</span>
-              </div>
-
-              <div class="bar-chart-col">
-                <div class="bar-group">
-                  <div class="bar blue" style="height:90px" title="Aug: 290 txns"></div>
-                  <div class="bar green" style="height:45px" title="Aug: 3 statements"></div>
-                  <div class="bar amber" style="height:25px" title="Aug: 16 review"></div>
-                </div>
-                <span class="bar-label">Aug</span>
-              </div>
-
-              <div class="bar-chart-col">
-                <div class="bar-group">
-                  <div class="bar blue" style="height:100px" title="Sep: 320 txns"></div>
-                  <div class="bar green" style="height:45px" title="Sep: 3 statements"></div>
-                  <div class="bar amber" style="height:35px" title="Sep: 24 review"></div>
-                </div>
-                <span class="bar-label">Sep</span>
-              </div>
-
-              <div class="bar-chart-col">
-                <div class="bar-group">
-                  <div class="bar blue" style="height:115px" title="Oct: 428 txns"></div>
-                  <div class="bar green" style="height:45px" title="Oct: 3 statements"></div>
-                  <div class="bar amber" style="height:30px" title="Oct: 21 review"></div>
-                </div>
-                <span class="bar-label">Oct</span>
-              </div>
-            </div>
-
-            <div class="chart-legend">
-              <div class="legend-item"><span class="legend-color" style="background:var(--blue)"></span>Transactions</div>
+            <div id="barChartContainer" style="text-align:center;padding:36px;color:var(--muted);font-size:11px">No import activity recorded in the last 6 months.</div>
               <div class="legend-item"><span class="legend-color" style="background:var(--green)"></span>Statements</div>
               <div class="legend-item"><span class="legend-color" style="background:var(--amber)"></span>Review Items</div>
             </div>
@@ -1063,35 +957,7 @@
                   <th class="center">Reconciled</th>
                 </tr>
               </thead>
-              <tbody>
-                <tr>
-                  <td style="font-weight:700">October 2026</td>
-                  <td class="center mono">3</td>
-                  <td class="right mono">428</td>
-                  <td class="right mono" style="color:var(--green)">LKR 3,420,000</td>
-                  <td class="right mono">LKR 2,860,000</td>
-                  <td class="right mono" style="color:var(--green);font-weight:700">+LKR 560,000</td>
-                  <td class="center"><span class="badge green">3/3</span></td>
-                </tr>
-                <tr>
-                  <td style="font-weight:700">September 2026</td>
-                  <td class="center mono">3</td>
-                  <td class="right mono">320</td>
-                  <td class="right mono" style="color:var(--green)">LKR 2,610,000</td>
-                  <td class="right mono">LKR 2,490,000</td>
-                  <td class="right mono" style="color:var(--green);font-weight:700">+LKR 120,000</td>
-                  <td class="center"><span class="badge green">3/3</span></td>
-                </tr>
-                <tr>
-                  <td style="font-weight:700">August 2026</td>
-                  <td class="center mono">3</td>
-                  <td class="right mono">290</td>
-                  <td class="right mono" style="color:var(--green)">LKR 2,390,000</td>
-                  <td class="right mono">LKR 2,510,000</td>
-                  <td class="right mono" style="color:var(--red);font-weight:700">-LKR 120,000</td>
-                  <td class="center"><span class="badge amber">2/3</span></td>
-                </tr>
-              </tbody>
+              <tbody id="monthlySummaryBody"><tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">No monthly cash movement recorded.</td></tr></tbody>
             </table>
           </div>
         </div>
@@ -1123,44 +989,7 @@
                 <th class="center">Action</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>
-                  <strong style="display:block">Commercial Bank •••• 6580</strong>
-                  <span style="font-size:9px;color:var(--muted)">Corporate Current Account</span>
-                </td>
-                <td style="color:var(--muted);font-size:10px">05 Oct 2026</td>
-                <td class="center mono">6</td>
-                <td class="right mono">642</td>
-                <td class="right mono" style="color:var(--green)">LKR 4,912,400.00</td>
-                <td class="right mono">LKR 4,210,180.00</td>
-                <td class="center"><span class="badge green">6/6</span></td>
-                <td class="center mono" style="font-weight:700;color:var(--amber)">12</td>
-                <td class="center" style="font-weight:700;color:var(--blue)">95.2%</td>
-                <td><span class="badge green">Healthy</span></td>
-                <td class="center">
-                  <a href="bank-accounts.html" class="action-btn">View Account</a>
-                </td>
-              </tr>
-              <tr>
-                <td>
-                  <strong style="display:block">Bank of Ceylon •••• 1092</strong>
-                  <span style="font-size:9px;color:var(--muted)">Operating Current Account</span>
-                </td>
-                <td style="color:var(--muted);font-size:10px">02 Oct 2026</td>
-                <td class="center mono">6</td>
-                <td class="right mono">486</td>
-                <td class="right mono" style="color:var(--green)">LKR 3,507,600.00</td>
-                <td class="right mono">LKR 3,649,820.00</td>
-                <td class="center"><span class="badge green">5/6</span></td>
-                <td class="center mono" style="font-weight:700;color:var(--amber)">18</td>
-                <td class="center" style="font-weight:700;color:var(--blue)">91.4%</td>
-                <td><span class="badge green">Healthy</span></td>
-                <td class="center">
-                  <a href="bank-accounts.html" class="action-btn">View Account</a>
-                </td>
-              </tr>
-            </tbody>
+            <tbody id="bankHealthBody"><tr><td colspan="11" style="text-align:center;padding:24px;color:var(--muted)">No bank account import history found.</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -1172,7 +1001,7 @@
             <span class="material-symbols-outlined">table_view</span>
             <span>Statement Import Performance Log</span>
           </div>
-          <span style="font-size:10px;color:var(--muted)">18 total imports logged</span>
+          <span style="font-size:10px;color:var(--muted)"><span id="totalImportsSub">0 total imports logged</span></span>
         </div>
         <div class="table-wrap">
           <table id="importsTable">
@@ -1225,96 +1054,12 @@
     <span class="material-symbols-outlined" style="font-size:16px;color:#a6f4c5">check_circle</span>
     <span id="toastMessage">Report exported successfully</span>
   </div>
-
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/app.js"></script>
   <script>
-    // Realistic Import Performance Dataset
-    const importsData = [
-      {
-        id: 45,
-        period: "October 2026",
-        account: "Commercial Bank •••• 6580",
-        file: "Commercial_Bank_Oct_2026.pdf",
-        txnCount: 42,
-        moneyIn: 761583.35,
-        moneyOut: 997627.00,
-        opening: 463214.35,
-        closing: 227170.70,
-        reconciliation: "Matched",
-        classRate: "71.4%",
-        reviewCount: 12,
-        duplicates: 0,
-        status: "Needs Review",
-        importedAt: "05 Oct 2026 10:30"
-      },
-      {
-        id: 44,
-        period: "September 2026",
-        account: "Commercial Bank •••• 6580",
-        file: "Commercial_Bank_Sep_2026.pdf",
-        txnCount: 68,
-        moneyIn: 1120400.00,
-        moneyOut: 980150.00,
-        opening: 322964.35,
-        closing: 463214.35,
-        reconciliation: "Matched",
-        classRate: "97.1%",
-        reviewCount: 2,
-        duplicates: 0,
-        status: "Completed",
-        importedAt: "01 Oct 2026 09:15"
-      },
-      {
-        id: 43,
-        period: "September 2026",
-        account: "Bank of Ceylon •••• 1092",
-        file: "BOC_Sep_2026.xlsx",
-        txnCount: 54,
-        moneyIn: 840200.00,
-        moneyOut: 910400.00,
-        opening: 510000.00,
-        closing: 439800.00,
-        reconciliation: "Matched",
-        classRate: "94.4%",
-        reviewCount: 3,
-        duplicates: 0,
-        status: "Completed",
-        importedAt: "28 Sep 2026 14:20"
-      },
-      {
-        id: 42,
-        period: "August 2026",
-        account: "Commercial Bank •••• 6580",
-        file: "Commercial_Bank_Aug_2026.pdf",
-        txnCount: 72,
-        moneyIn: 980500.00,
-        moneyOut: 1040200.00,
-        opening: 382664.35,
-        closing: 322964.35,
-        reconciliation: "Matched",
-        classRate: "98.6%",
-        reviewCount: 1,
-        duplicates: 0,
-        status: "Completed",
-        importedAt: "01 Sep 2026 11:00"
-      },
-      {
-        id: 41,
-        period: "August 2026",
-        account: "Bank of Ceylon •••• 1092",
-        file: "BOC_Aug_2026.xlsx",
-        txnCount: 48,
-        moneyIn: 750000.00,
-        moneyOut: 730000.00,
-        opening: 490000.00,
-        closing: 510000.00,
-        reconciliation: "Matched",
-        classRate: "100%",
-        reviewCount: 0,
-        duplicates: 0,
-        status: "Completed",
-        importedAt: "25 Aug 2026 16:40"
-      }
-    ];
+    // Live Import Performance Dataset from API
+    let importsData = [];
 
     let currentChip = null;
 
@@ -1517,8 +1262,66 @@
       a.click();
     }
 
-    renderTable();
+    function updateKPICards() {
+      const totalImports = importsData.length;
+      const totalTx = importsData.reduce((acc, i) => acc + (i.txnCount || 0), 0);
+      const totalIn = importsData.reduce((acc, i) => acc + (i.moneyIn || 0), 0);
+      const totalOut = importsData.reduce((acc, i) => acc + (i.moneyOut || 0), 0);
+      const reconciled = importsData.filter(i => i.reconciliation === "Matched").length;
+      const needsReview = importsData.reduce((acc, i) => acc + (i.reviewCount || 0), 0);
+
+      const kpis = document.querySelectorAll("#kpiGrid .kpi-val");
+      if (kpis.length >= 8) {
+        kpis[0].textContent = totalImports;
+        kpis[1].textContent = totalTx.toLocaleString();
+        kpis[2].textContent = formatLKR(totalIn);
+        kpis[3].textContent = formatLKR(totalOut);
+        kpis[4].textContent = `${reconciled} / ${totalImports}`;
+        kpis[5].textContent = needsReview;
+        kpis[6].textContent = totalTx > 0 ? `${(((totalTx - needsReview) / totalTx) * 100).toFixed(1)}%` : "0.0%";
+        kpis[7].textContent = "0";
+      const totalSub = document.getElementById("totalImportsSub");
+      if (totalSub) totalSub.textContent = `${totalImports} total imports logged`;
+      }
+    }
+
+    async function loadData() {
+      try {
+        if (typeof apiGet === "function") {
+          const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || 1;
+          const res = await apiGet(`/statement-imports?company_id=${companyId}`);
+          if (Array.isArray(res)) {
+            importsData = res.map(i => ({
+              id: i.id,
+              period: i.period || "Current Cycle",
+              account: `Bank Account •••• ${String(i.statement_account_number || '').slice(-4) || '—'}`,
+              file: i.file_name,
+              txnCount: i.transaction_count || 0,
+              moneyIn: parseFloat(i.total_credit || 0),
+              moneyOut: parseFloat(i.total_debit || 0),
+              opening: 0.00,
+              closing: 0.00,
+              reconciliation: i.import_status === "RECONCILED" ? "Matched" : "Unmatched",
+              classRate: "0.0%",
+              reviewCount: 0,
+              duplicates: 0,
+              status: i.import_status === "RECONCILED" ? "Completed" : "Needs Review",
+              importedAt: i.uploaded_at ? i.uploaded_at.replace("T", " ").slice(0, 16) : "—"
+            }));
+          } else {
+            importsData = [];
+          }
+        }
+      } catch (e) {
+        console.warn("Unable to load imports from API", e);
+        importsData = [];
+      }
+      renderTable();
+      updateKPICards();
+    }
+
     setupEventListeners();
+    loadData();
   </script>
   <script src="assets/js/app-shell.js"></script>
 </body>
