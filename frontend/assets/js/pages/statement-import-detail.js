@@ -290,20 +290,63 @@ console.log("[StatementImportDetail] script loaded", window.location.href);
     }
 
     if (viewOriginalFileBtn) {
-      viewOriginalFileBtn.addEventListener("click", () => {
-        window.open(`${BASE_URL}/statement-imports/${encodeURIComponent(importId)}/file`, "_blank");
+      viewOriginalFileBtn.addEventListener("click", async () => {
+        try {
+          const token = typeof Auth !== "undefined" && Auth.getToken ? Auth.getToken() : localStorage.getItem("ai_accounting_token");
+          const headers = {};
+          if (token) headers["Authorization"] = `Bearer ${token}`;
+          const res = await fetch(`${BASE_URL}/statement-imports/${encodeURIComponent(importId)}/file`, { headers });
+          if (!res.ok) throw new Error("Unable to view file");
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          window.open(blobUrl, "_blank");
+        } catch (e) {
+          alert("Error opening file: " + e.message);
+        }
       });
     }
 
     if (downloadOriginalFileBtn) {
-      downloadOriginalFileBtn.addEventListener("click", () => {
-        window.location.href = `${BASE_URL}/statement-imports/${encodeURIComponent(importId)}/file?download=true`;
+      downloadOriginalFileBtn.addEventListener("click", async () => {
+        try {
+          const token = typeof Auth !== "undefined" && Auth.getToken ? Auth.getToken() : localStorage.getItem("ai_accounting_token");
+          const headers = {};
+          if (token) headers["Authorization"] = `Bearer ${token}`;
+          const res = await fetch(`${BASE_URL}/statement-imports/${encodeURIComponent(importId)}/file?download=true`, { headers });
+          if (!res.ok) throw new Error("Unable to download file");
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = currentDetail?.import?.file_name || "statement_file";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => { a.remove(); URL.revokeObjectURL(blobUrl); }, 1000);
+        } catch (e) {
+          alert("Error downloading file: " + e.message);
+        }
       });
     }
 
     if (exportCsvBtn) {
-      exportCsvBtn.addEventListener("click", () => {
-        window.location.href = `${BASE_URL}/statement-imports/${encodeURIComponent(importId)}/transactions/export`;
+      exportCsvBtn.addEventListener("click", async () => {
+        try {
+          const token = typeof Auth !== "undefined" && Auth.getToken ? Auth.getToken() : localStorage.getItem("ai_accounting_token");
+          const headers = {};
+          if (token) headers["Authorization"] = `Bearer ${token}`;
+          const res = await fetch(`${BASE_URL}/statement-imports/${encodeURIComponent(importId)}/transactions/export`, { headers });
+          if (!res.ok) throw new Error("Unable to export transactions");
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = `statement_${importId}_transactions.csv`;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => { a.remove(); URL.revokeObjectURL(blobUrl); }, 1000);
+        } catch (e) {
+          alert("Error exporting CSV: " + e.message);
+        }
       });
     }
 
