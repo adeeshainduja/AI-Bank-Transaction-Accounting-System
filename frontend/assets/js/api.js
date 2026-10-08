@@ -256,3 +256,79 @@ async function checkBackendHealth() {
     return { ok: false, error: error.message };
   }
 }
+
+/**
+ * File download helper for binary/CSV/XLSX blobs.
+ * Injects Authorization and X-Company-ID headers, validates response,
+ * and triggers a client-side file save with proper filename.
+ *
+ * @param {string} path - API endpoint path
+ * @param {string} defaultFilename - Fallback filename if Content-Disposition header is omitted
+ * @returns {Promise<{ filename: string, size: number }>}
+ */
+async function apiDownload(path, defaultFilename = "download") {
+  const url = path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
+  const downloadHeaders = {};
+
+  try {
+    const token = localStorage.getItem("ai_accounting_access_token");
+    if (token) {
+      downloadHeaders["Authorization"] = `Bearer ${token}`;
+    }
+    const companyId =
+      (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function")
+        ? Auth.getActiveCompanyId()
+        : (window.AppContext?.currentCompanyId ?? null);
+    if (companyId) {
+      downloadHeaders["X-Company-ID"] = String(companyId);
+    }
+  } catch (_) {}
+
+  let response;
+  try {
+    response = await fetch(url, {
+      method: "GET",
+      headers: downloadHeaders,
+    });
+  } catch (networkError) {
+    throw new ApiError(
+      "Unable to communicate with the server. Please check your network connection.",
+      0,
+      networkError.message
+    );
+  }
+
+  if (!response.ok) {
+    let errorMessage = `File download failed (${response.status}).`;
+    try {
+      const errData = await response.json();
+      errorMessage = errData.detail || errData.message || errorMessage;
+    } catch (_) {
+      try {
+        const text = await response.text();
+        if (text && text.trim()) errorMessage = text;
+      } catch (_) {}
+    }
+    throw new ApiError(errorMessage, response.status);
+  }
+
+  let filename = defaultFilename;
+  const disposition = response.headers.get("content-disposition");
+  if (disposition && disposition.includes("filename=")) {
+    const match = disposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+    if (match && match[1]) {
+      filename = match[1].replace(/['"]/g, "").trim();
+    }
+  }
+
+  const blob = await response.blob();
+  const blobUrl = window.URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = blobUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  window.URL.revokeObjectURL(blobUrl);
+  a.remove();
+  return { filename, size: blob.size };
+}
