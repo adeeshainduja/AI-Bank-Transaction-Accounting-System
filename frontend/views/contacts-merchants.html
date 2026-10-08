@@ -709,7 +709,7 @@
           <p>Manage counterparties recognized across bank transactions, classification rules, and review decisions. Assign default Chart of Accounts mappings and audit known bank narrative patterns.</p>
         </div>
         <div class="page-actions">
-          <button class="btn btn-secondary" id="importContactsBtn" type="button">
+          <button class="btn btn-secondary" id="importContactsButton" type="button">
             <span class="material-symbols-outlined">file_upload</span>Import Contacts
           </button>
           <button class="btn btn-primary" id="createContactBtn" type="button">
@@ -1135,7 +1135,75 @@
     </div>
   </div>
 
-  
+  <!-- Import Contacts Modal -->
+  <div class="modal-backdrop" id="importContactsModal">
+    <div class="modal-dialog" style="max-width: 580px;">
+      <div class="modal-head">
+        <div>
+          <h3>Import Contacts / Merchants</h3>
+          <p>Bulk import suppliers, customers, and counterparties from a CSV spreadsheet.</p>
+        </div>
+        <button class="modal-close" id="importContactsModalCloseBtn" type="button">&times;</button>
+      </div>
+
+      <form id="importContactsForm">
+        <div class="modal-body">
+          <!-- Active Company Context Display -->
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label class="form-label">
+              <span>Active Company</span>
+              <span class="form-hint">Target company tenant</span>
+            </label>
+            <input type="text" class="form-input" id="importActiveCompanyName" style="background:#f8f9fa;font-weight:600;" readonly value="Current Company">
+          </div>
+
+          <!-- Template Download Box -->
+          <div style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; padding: 12px; background: var(--soft-blue,#eef4ff); border-radius: 8px; border: 1px solid #c7d7fe;">
+            <div>
+              <strong style="font-size: 11px; color: var(--blue,#0051d5); display: block;">Standard Contacts CSV Template</strong>
+              <span style="font-size: 10px; color: var(--muted,#667085);">Pre-configured headers with required contact columns.</span>
+            </div>
+            <button type="button" class="btn btn-secondary" id="downloadContactTemplateBtn" style="height: 32px; padding: 0 10px; font-size: 10px;">
+              <span class="material-symbols-outlined" style="font-size: 14px;">download</span>Download Template
+            </button>
+          </div>
+
+          <!-- File Upload Field -->
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label class="form-label" for="contactImportFile">
+              <span>Select CSV File <span class="req">*</span></span>
+              <span class="form-hint">.csv (max 10MB)</span>
+            </label>
+            <input type="file" class="form-input" id="contactImportFile" accept=".csv,.xlsx,.xls" style="padding: 6px; height: auto;" required>
+          </div>
+
+          <!-- Validation Alert Box -->
+          <div id="contactImportAlert" style="display:none; padding: 8px 12px; border-radius: 6px; font-size: 11px; margin-bottom: 14px;"></div>
+
+          <!-- Result Summary Box -->
+          <div id="contactImportResultBox" style="display:none; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fafbfd; margin-top: 10px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom: 8px; font-size: 11px; font-weight: 600;">
+              <span>Total: <strong id="importTotalRows">0</strong></span>
+              <span style="color:var(--green)">Imported: <strong id="importSuccessCount">0</strong></span>
+              <span style="color:var(--amber)">Skipped: <strong id="importSkippedCount">0</strong></span>
+              <span style="color:var(--red)">Failed: <strong id="importFailedCount">0</strong></span>
+            </div>
+            <div id="importErrorsList" style="max-height: 140px; overflow-y: auto; font-size: 10px; color: var(--red); border-top: 1px solid var(--border); padding-top: 6px;"></div>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="importCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="importSubmitBtn">
+            <span class="material-symbols-outlined" style="font-size:15px;">upload</span>Import Contacts
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="toast" id="toastNotification">
     <span class="material-symbols-outlined" style="font-size:16px;color:#a6f4c5">check_circle</span>
     <span id="toastMessage">Contact saved successfully</span>
+  </div>
+</div>
