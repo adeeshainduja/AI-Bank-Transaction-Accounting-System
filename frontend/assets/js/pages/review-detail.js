@@ -178,35 +178,48 @@
       };
 
       // 7. Actions: Confirm Classification
-      function handleConfirm() {
+      async function handleConfirm() {
         const statusBadge = document.getElementById("statusBadge");
         const ctxStatus = document.getElementById("ctxStatus");
         const timelineCurrent = document.getElementById("timelineCurrent");
         const confirmBtn = document.getElementById("confirmClassBtn");
         const bottomConfirmBtn = document.getElementById("bottomConfirmBtn");
+        const saveDecisionBtn = document.getElementById("saveDecisionBtn");
 
-        if (statusBadge) {
-          statusBadge.className = "badge confirmed";
-          statusBadge.innerHTML = `<span class="material-symbols-outlined" style="font-size:12px">check_circle</span>Resolved`;
-        }
-        if (ctxStatus) {
-          ctxStatus.textContent = "RESOLVED";
-          ctxStatus.style.color = "var(--green)";
-        }
-        if (timelineCurrent) {
-          timelineCurrent.textContent = "Classification confirmed by Sue · Review resolved";
-          timelineCurrent.style.color = "var(--green)";
-        }
-        if (confirmBtn) {
-          confirmBtn.disabled = true;
-          confirmBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
-        }
-        if (bottomConfirmBtn) {
-          bottomConfirmBtn.disabled = true;
-          bottomConfirmBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
-        }
+        const purpose = document.getElementById("selectPurpose")?.value || "";
+        const classType = document.getElementById("selectClassType")?.value || "REVENUE";
+        const memo = document.getElementById("auditMemoInput")?.value || "";
 
-        showToast("Classification confirmed. Review item resolved. No journal entry has been created.");
+        try {
+          if (confirmBtn) confirmBtn.disabled = true;
+          if (bottomConfirmBtn) bottomConfirmBtn.disabled = true;
+
+          await apiPost(`/reviews/${currentReviewId}/resolve`, {
+            user_answer: `Confirmed: ${purpose} (${classType}). Memo: ${memo}`,
+            status: "RESOLVED"
+          });
+
+          if (statusBadge) {
+            statusBadge.className = "badge confirmed";
+            statusBadge.innerHTML = `<span class="material-symbols-outlined" style="font-size:12px">check_circle</span>Resolved`;
+          }
+          if (ctxStatus) {
+            ctxStatus.textContent = "RESOLVED";
+            ctxStatus.style.color = "var(--green)";
+          }
+          if (timelineCurrent) {
+            timelineCurrent.textContent = "Classification confirmed · Review resolved";
+            timelineCurrent.style.color = "var(--green)";
+          }
+          if (confirmBtn) confirmBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
+          if (bottomConfirmBtn) bottomConfirmBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
+
+          showToast("Classification confirmed and saved to database.");
+        } catch (err) {
+          alert("Failed to confirm review: " + (err.message || err));
+          if (confirmBtn) confirmBtn.disabled = false;
+          if (bottomConfirmBtn) bottomConfirmBtn.disabled = false;
+        }
       }
 
       const confirmClassBtn = document.getElementById("confirmClassBtn");
@@ -217,18 +230,28 @@
       if (saveDecisionBtn) saveDecisionBtn.addEventListener("click", handleConfirm);
 
       // 8. Actions: Skip
-      function handleSkip() {
+      async function handleSkip() {
         const statusBadge = document.getElementById("statusBadge");
         const ctxStatus = document.getElementById("ctxStatus");
-        if (statusBadge) {
-          statusBadge.className = "badge batch";
-          statusBadge.textContent = "Skipped";
+
+        try {
+          await apiPost(`/reviews/${currentReviewId}/resolve`, {
+            user_answer: "Skipped by reviewer for triage later",
+            status: "SKIPPED"
+          });
+
+          if (statusBadge) {
+            statusBadge.className = "badge batch";
+            statusBadge.textContent = "Skipped";
+          }
+          if (ctxStatus) {
+            ctxStatus.textContent = "SKIPPED";
+            ctxStatus.style.color = "var(--muted)";
+          }
+          showToast("Review item marked as Skipped in database.");
+        } catch (err) {
+          alert("Failed to skip review: " + (err.message || err));
         }
-        if (ctxStatus) {
-          ctxStatus.textContent = "SKIPPED";
-          ctxStatus.style.color = "var(--muted)";
-        }
-        showToast("Review item skipped for now. Still in queue under 'Skipped'.");
       }
       const skipBtn = document.getElementById("skipBtn");
       const bottomSkipBtn = document.getElementById("bottomSkipBtn");
