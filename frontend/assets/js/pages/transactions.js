@@ -389,7 +389,7 @@
   function renderTable() {
     if (!state.transactions || state.transactions.length === 0) {
       el.tableBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:36px;color:var(--muted)">No transactions match the selected filters.</td></tr>`;
-      el.tableCount.textContent = `Showing 0 of 0 transactions`;
+      el.tableCount.textContent = "Showing 0 transactions";
       return;
     }
 
@@ -488,26 +488,11 @@
     });
     el.paginationControls.appendChild(prevBtn);
 
-    // Dynamic numeric pages
-    const maxVisible = 5;
-    let startPage = Math.max(1, state.page - Math.floor(maxVisible / 2));
-    let endPage = Math.min(state.totalPages, startPage + maxVisible - 1);
-    if (endPage - startPage + 1 < maxVisible) {
-      startPage = Math.max(1, endPage - maxVisible + 1);
-    }
-
-    for (let p = startPage; p <= endPage; p++) {
-      const pageBtn = document.createElement("button");
-      pageBtn.className = `page-btn ${p === state.page ? "active" : ""}`;
-      pageBtn.textContent = p;
-      pageBtn.addEventListener("click", () => {
-        if (state.page !== p) {
-          state.page = p;
-          fetchTransactions();
-        }
-      });
-      el.paginationControls.appendChild(pageBtn);
-    }
+    const currPageBtn = document.createElement("button");
+    currPageBtn.className = "page-btn active";
+    currPageBtn.setAttribute("aria-current", "page");
+    currPageBtn.textContent = state.page || 1;
+    el.paginationControls.appendChild(currPageBtn);
 
     const nextBtn = document.createElement("button");
     nextBtn.className = "page-btn";
