@@ -13,9 +13,11 @@
   }
 
   // --- Original Page Logic Start ---
-// Detail loader and empty state enforcement
-    (async function initDetailGuard() {
-      const _hashQuery = window.location.hash.includes("?") ? window.location.hash.split("?")[1] : ""; const params = new URLSearchParams(_hashQuery || window.location.search);
+    let currentAuditData = null;
+
+    async function initDetailGuard() {
+      const _hashQuery = window.location.hash.includes("?") ? window.location.hash.split("?")[1] : "";
+      const params = new URLSearchParams(_hashQuery || window.location.search);
       const recordId = (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || params.get("id"));
       if (!recordId) {
         renderDetailEmptyState(".main", "No Audit Event Selected", "No audit event ID was provided or no record was selected.", "audit-log.html", "Return to Audit Log");
@@ -28,11 +30,22 @@
             renderDetailEmptyState(".main", "Audit Event Not Found", "No audit event record found with ID #" + recordId + " in the database.", "audit-log.html", "Return to Audit Log");
             return;
           }
+          currentAuditData = data;
+          const stripId = document.getElementById("stripEventId");
+          if (stripId) stripId.textContent = `#${data.id}`;
+          const crumbId = document.getElementById("crumbEventId");
+          if (crumbId) crumbId.textContent = `Event #${data.id}`;
+          const pagerCurr = document.getElementById("pagerCurrent");
+          if (pagerCurr) pagerCurr.textContent = data.id;
+          const stripComp = document.getElementById("stripCompany");
+          if (stripComp) stripComp.textContent = data.company_name || (data.company_id ? `Company #${data.company_id}` : "Platform Global");
+          const infoComp = document.getElementById("infoCompany");
+          if (infoComp) infoComp.textContent = data.company_name || (data.company_id ? `Company #${data.company_id}` : "Platform Global");
         }
       } catch (err) {
         renderDetailEmptyState(".main", "Audit Event Not Found", "No audit event record found with ID #" + recordId + " in the database.", "audit-log.html", "Return to Audit Log");
       }
-    })();
+    }
 
     // Copy Helper
     function copyText(val) {
@@ -48,51 +61,31 @@
       const toast = document.getElementById("toast");
       const msgEl = document.getElementById("toastMsg");
       const iconEl = document.getElementById("toastIcon");
-      msgEl.textContent = msg;
-      iconEl.textContent = icon;
-      toast.classList.add("show");
-      setTimeout(() => { toast.classList.remove("show"); }, 3200);
+      if (msgEl) msgEl.textContent = msg;
+      if (iconEl) iconEl.textContent = icon;
+      if (toast) {
+        toast.classList.add("show");
+        setTimeout(() => { toast.classList.remove("show"); }, 3200);
+      }
     }
 
     // Export Event Detail JSON
     function exportEventJson() {
-      const eventData = {
-        audit_event_id: 8821,
-        timestamp: "2026-10-05T10:16:42Z",
-        event_code: "CLASSIFICATION_CONFIRMED",
-        severity: "SUCCESS",
-        source: "USER",
-        actor: { id: "usr_491", name: "Sue", role: "Operations Lead" },
-        entity: { type: "Bank Transaction", id: 1052, company: "DKS Techno Holdings" },
-        changeset: {
-          processing_status: { old: "NEEDS_REVIEW", new: "CONFIRMED" },
-          classification_type: { old: "UNCLASSIFIED", new: "CLOUD_HOSTING" },
-          account_id: { old: null, new: 6700 },
-          user_confirmed: { old: false, new: true }
-        },
-        execution_context: {
-          origin: "Web Application",
-          endpoint: "/api/v1/transactions/1052/confirm-classification",
-          method: "POST",
-          status: 200,
-          duration_ms: 184,
-          request_id: "req_7dc8291a9f"
-        },
-        integrity: {
-          immutable: true,
-          created_at: "2026-10-05T10:16:42Z",
-          status: "VERIFIED"
-        }
+      const eventData = currentAuditData || {
+        audit_event_id: window._currentRouteParamId || "N/A",
+        timestamp: new Date().toISOString(),
+        details: "No event data loaded"
       };
 
+      const eventId = eventData.id || eventData.audit_event_id || "event";
       const jsonStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(eventData, null, 2));
       const a = document.createElement("a");
       a.href = jsonStr;
-      a.download = `audit_event_8821.json`;
+      a.download = `audit_event_${eventId}.json`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast("Exported Audit Event #8821 JSON", "download");
+      showToast(`Exported Audit Event #${eventId} JSON`, "download");
     }
 
     document.addEventListener("DOMContentLoaded", () => {
