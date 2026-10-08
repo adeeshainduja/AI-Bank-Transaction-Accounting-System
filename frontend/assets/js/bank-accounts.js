@@ -359,7 +359,7 @@ function renderBankAccountsTable(accounts) {
         <td colspan="9" style="text-align:center;padding:36px;color:var(--muted)">
           <div style="font-size:13px;font-weight:600;color:#0b1c30;margin-bottom:6px">No bank accounts configured</div>
           <div>Add your first bank account to begin importing statements and processing transactions.</div>
-          <button class="btn primary" style="margin-top:14px" onclick="openAccountModal()">
+          <button class="btn btn-primary primary" type="button" style="margin-top:14px" onclick="openAccountModal()">
             <span class="material-symbols-outlined">add</span>Add Bank Account
           </button>
         </td>
