@@ -687,11 +687,28 @@
   /**
    * Trigger CSV Export
    */
-  function triggerExport(type) {
-    const params = buildFilterQuery();
-    const url = `${API_BASE_URL}/transactions/export?${params.toString()}`;
-    window.open(url, "_blank");
-    el.exportMenu.classList.remove("open");
+  async function triggerExport(type) {
+    try {
+      const params = buildFilterQuery();
+      const url = `${API_BASE_URL}/transactions/export?${params.toString()}`;
+      const token = typeof Auth !== "undefined" && Auth.getToken ? Auth.getToken() : localStorage.getItem("ai_accounting_token");
+      const headers = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+      const res = await fetch(url, { headers });
+      if (!res.ok) throw new Error("Export failed: " + res.statusText);
+      const blob = await res.blob();
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = `transactions_export_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(blobUrl); }, 1000);
+      if (typeof showToast === "function") showToast("Transactions exported successfully.");
+    } catch (err) {
+      alert("Export failed: " + err.message);
+    }
+    if (el.exportMenu) el.exportMenu.classList.remove("open");
   }
 
   /**
