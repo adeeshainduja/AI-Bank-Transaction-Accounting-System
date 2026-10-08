@@ -1,0 +1,761 @@
+<style>
+:root {
+      --primary: #111827;
+      --blue: #0051d5;
+      --blue-dark: #003ea8;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --amber: #b54708;
+      --amber-bg: #fffaeb;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --purple: #6941c6;
+      --purple-bg: #f9f5ff;
+      --bg: #f8f9ff;
+      --surface: #ffffff;
+      --soft: #f4f7fb;
+      --soft-blue: #eef4ff;
+      --text: #0b1c30;
+      --muted: #667085;
+      --muted-2: #98a2b3;
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --shadow: 0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg: 0 18px 45px rgba(16,24,40,.14);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .material-symbols-outlined { font-size: 18px; line-height: 1; vertical-align: middle; }
+
+    /* Content Layout */
+    .main {
+      padding: 0;
+      max-width: 100%;
+      width: 100%;
+      margin: 0;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .page-head h1 { margin: 0; font-size: 24px; line-height: 1.25; }
+    .page-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; max-width: 760px; }
+
+    .page-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; position: relative; }
+    .btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 11px;
+      transition: .15s ease;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border-strong); }
+    .btn.active { background: #eff4fe; border-color: #9eb8f8; color: var(--blue); }
+
+    /* ---------- 6 Summary Cards ---------- */
+    .summary-6 {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 13px 15px;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .kpi-card:hover { background: #fafbfe; }
+    .kpi-label {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .kpi-hint {
+      margin-top: 3px;
+      font-size: 9px;
+      color: var(--muted-2);
+    }
+    .kpi-val.c-blue { color: var(--blue); }
+    .kpi-val.c-green { color: var(--green); }
+    .kpi-val.c-amber { color: var(--amber); }
+    .kpi-val.c-red { color: var(--red); }
+    .kpi-val.c-purple { color: var(--purple); }
+
+    /* ---------- Filter Box ---------- */
+    .filter-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-field {
+      position: relative;
+      flex: 1 1 260px;
+      min-width: 220px;
+    }
+    .search-field input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 10px 8px 30px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--soft);
+      font-size: 11px;
+      outline: none;
+    }
+    .search-field input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 2px rgba(0,81,213,.08);
+    }
+    .search-field .material-symbols-outlined {
+      position: absolute;
+      left: 8px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+
+    .select {
+      height: 35px;
+      padding: 0 26px 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff url('data:image/svg+xml;utf8,<svg fill="%23667085" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 5px center;
+      appearance: none;
+      -webkit-appearance: none;
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .select:focus { border-color: #9eb8f8; }
+
+    /* Advanced filter panel */
+    .advanced-filter-panel {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .advanced-filter-panel.open { display: flex; }
+
+    /* Chips */
+    .chip-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f2f4f7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .chips-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: .15s ease;
+    }
+    .chip:hover { background: #eaecf0; }
+    .chip.active {
+      background: #eff4fe;
+      border-color: #9eb8f8;
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    /* ---------- Audit Table Section ---------- */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .table-container {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: left;
+      white-space: nowrap;
+    }
+    .table th {
+      background: #fcfcfd;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+    }
+    .table td {
+      padding: 9px 12px;
+      border-bottom: 1px solid #f2f4f7;
+      color: var(--text);
+      vertical-align: middle;
+    }
+    .table tbody tr {
+      cursor: pointer;
+      transition: background .12s ease;
+    }
+    .table tbody tr:hover { background: #f9fbfd; }
+    .table tbody tr.expanded-parent { background: #f4f8fe; }
+
+    /* Expandable row */
+    .expand-row {
+      display: none;
+      background: #fbfcfe;
+      border-bottom: 1px solid var(--border);
+    }
+    .expand-row.open { display: table-row; }
+    .expand-content {
+      padding: 14px 18px;
+      font-size: 11px;
+      white-space: normal;
+    }
+    .expand-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .expand-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+    .expand-box-title {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: .05em;
+      margin-bottom: 6px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .badge-info { background: #f0f3f9; color: #344054; border: 1px solid #d0d5dd; }
+    .badge-success { background: var(--green-bg); color: var(--green); border: 1px solid #a6f4c5; }
+    .badge-warning { background: var(--amber-bg); color: var(--amber); border: 1px solid #fedf89; }
+    .badge-error { background: var(--red-bg); color: var(--red); border: 1px solid #fecdca; }
+    .badge-security { background: #451a03; color: #fef08a; border: 1px solid #78350f; font-weight: 700; }
+
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .04em;
+    }
+    .src-USER { background: #eef4ff; color: #0051d5; border: 1px solid #b2ccff; }
+    .src-SYSTEM { background: #f2f4f7; color: #475467; border: 1px solid #d0d5dd; }
+    .src-RULE { background: #fdf2fa; color: #c11574; border: 1px solid #f9a8d4; }
+    .src-AI { background: #f9f5ff; color: #6941c6; border: 1px solid #d8b4fe; }
+    .src-PARSER { background: #f0fdf9; color: #0e9384; border: 1px solid #99f6e4; }
+    .src-API { background: #fff6ed; color: #c4320a; border: 1px solid #fed7aa; }
+
+    .code-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10px;
+      background: #f2f4f7;
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    .entity-link {
+      color: var(--blue);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .entity-link:hover { text-decoration: underline; }
+
+    /* Pagination */
+    .pagination-bar {
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+      background: #fff;
+    }
+    .pager-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .page-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+    }
+    .page-btn:hover { background: var(--soft); }
+    .page-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .page-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    /* Dropdown */
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 4px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      padding: 4px;
+      min-width: 220px;
+      z-index: 150;
+      display: none;
+    }
+    .dropdown-menu.show { display: block; }
+    .dropdown-item {
+      padding: 7px 10px;
+      font-size: 11px;
+      color: var(--text);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .dropdown-item:hover { background: var(--soft); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      font-size: 11px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 300;
+    }
+    .toast.show { display: flex; animation: toastIn .2s ease; }
+    @keyframes toastIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Empty state */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      display: none;
+    }
+    .empty-state.show { display: block; }
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--soft-blue);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+
+    /* Responsive */
+    @media(max-width: 1400px) {
+      .summary-6 { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media(max-width: 900px) {
+      .page-head { flex-direction: column; }
+      .summary-6 { grid-template-columns: repeat(2, 1fr); }
+      .expand-grid { grid-template-columns: 1fr; }
+    }
+    @media(max-width: 600px) {
+      .summary-6 { grid-template-columns: 1fr; }
+    }
+</style>
+
+<main class="main page-view">
+      
+      <section class="page-head">
+        <div>
+          <h1>Audit Log</h1>
+          <p>Review immutable system, user, and classification activity across the accounting workflow.</p>
+        </div>
+        <div class="page-actions">
+          <div style="position: relative;">
+            <button class="btn btn-secondary" id="exportAuditBtn" type="button">
+              <span class="material-symbols-outlined">download</span>Export Audit
+              <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">arrow_drop_down</span>
+            </button>
+            <div class="dropdown-menu" id="exportMenu">
+              <div class="dropdown-item" data-export="visible"><span class="material-symbols-outlined">table_view</span>Export Current View CSV</div>
+              <div class="dropdown-item" data-export="all"><span class="material-symbols-outlined">database</span>Export Full Audit CSV</div>
+              <div class="dropdown-item" data-export="security"><span class="material-symbols-outlined">security</span>Export Security Events</div>
+              <div class="dropdown-item" data-export="classification"><span class="material-symbols-outlined">psychology</span>Export Classification Changes</div>
+            </div>
+          </div>
+          <button class="btn btn-secondary" id="advancedFiltersToggle" type="button">
+            <span class="material-symbols-outlined">tune</span>Advanced Filters
+          </button>
+        </div>
+      </section>
+
+      
+      <section class="summary-6">
+        <div class="kpi-card" data-metric-filter="today">
+          <div class="kpi-label">
+            <span>Events Today</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">event</span>
+          </div>
+          <div class="kpi-val c-blue" id="kpiToday">0</div>
+          <div class="kpi-hint">Past 24 hours recorded</div>
+        </div>
+
+        <div class="kpi-card" data-metric-filter="user">
+          <div class="kpi-label">
+            <span>User Actions</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">person</span>
+          </div>
+          <div class="kpi-val c-green" id="kpiUser">0</div>
+          <div class="kpi-hint">Manual human actions</div>
+        </div>
+
+        <div class="kpi-card" data-metric-filter="system">
+          <div class="kpi-label">
+            <span>System Events</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">memory</span>
+          </div>
+          <div class="kpi-val" id="kpiSystem">0</div>
+          <div class="kpi-hint">Background &amp; parser runs</div>
+        </div>
+
+        <div class="kpi-card" data-metric-filter="classification">
+          <div class="kpi-label">
+            <span>Classification Changes</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--purple)">psychology</span>
+          </div>
+          <div class="kpi-val c-purple" id="kpiClassification">0</div>
+          <div class="kpi-hint">Rules, reviews, AI mappings</div>
+        </div>
+
+        <div class="kpi-card" data-metric-filter="security">
+          <div class="kpi-label">
+            <span>Security Events</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--amber)">shield</span>
+          </div>
+          <div class="kpi-val c-amber" id="kpiSecurity">0</div>
+          <div class="kpi-hint">Logins, auth, permission</div>
+        </div>
+
+        <div class="kpi-card" data-metric-filter="errors">
+          <div class="kpi-label">
+            <span>Errors / Warnings</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--red)">warning</span>
+          </div>
+          <div class="kpi-val c-red" id="kpiErrors">0</div>
+          <div class="kpi-hint">System alerts &amp; balance issues</div>
+        </div>
+      </section>
+
+      
+      <section class="filter-box">
+        <div class="filter-row">
+          <div class="search-field">
+            <span class="material-symbols-outlined">search</span>
+            <input type="text" id="searchInput" placeholder="Search event, transaction ID, rule, user, account, description...">
+          </div>
+
+          <select class="select" id="companyFilter"><option value="all">All Companies</option></select>
+
+          <select class="select" id="actorFilter">
+            <option value="all">All Actors</option>
+            <option value="Sue">Sue</option>
+            <option value="System">System</option>
+            <option value="Rule Engine">Rule Engine</option>
+            <option value="Statement Parser">Statement Parser</option>
+            <option value="AI Classifier">AI Classifier</option>
+            <option value="Background Process">Background Process</option>
+            <option value="Admin">Admin</option>
+          </select>
+
+          <select class="select" id="categoryFilter">
+            <option value="all">All Events</option>
+            <option value="Import">Import</option>
+            <option value="Transaction">Transaction</option>
+            <option value="Classification">Classification</option>
+            <option value="Review">Review</option>
+            <option value="Rule">Rule</option>
+            <option value="Contact">Contact</option>
+            <option value="Chart of Accounts">Chart of Accounts</option>
+            <option value="Bank Account">Bank Account</option>
+            <option value="Security">Security</option>
+            <option value="System">System</option>
+          </select>
+
+          <select class="select" id="severityFilter">
+            <option value="all">All Severities</option>
+            <option value="Info">Info</option>
+            <option value="Success">Success</option>
+            <option value="Warning">Warning</option>
+            <option value="Error">Error</option>
+            <option value="Security">Security</option>
+          </select>
+
+          <button class="btn btn-secondary" id="resetFiltersBtn" type="button" title="Reset all filters">
+            <span class="material-symbols-outlined">restart_alt</span>Reset
+          </button>
+        </div>
+
+        
+        <div class="advanced-filter-panel" id="advancedFilterRow">
+          <select class="select" id="entityTypeFilter">
+            <option value="all">All Entities</option>
+            <option value="Statement Import">Statement Import</option>
+            <option value="Bank Transaction">Bank Transaction</option>
+            <option value="Review Item">Review Item</option>
+            <option value="Classification Rule">Classification Rule</option>
+            <option value="Contact">Contact</option>
+            <option value="Chart of Account">Chart of Account</option>
+            <option value="Bank Account">Bank Account</option>
+            <option value="Company">Company</option>
+            <option value="User">User</option>
+          </select>
+
+          <select class="select" id="sourceFilter">
+            <option value="all">All Sources</option>
+            <option value="USER">USER</option>
+            <option value="SYSTEM">SYSTEM</option>
+            <option value="RULE">RULE</option>
+            <option value="AI">AI</option>
+            <option value="PARSER">PARSER</option>
+            <option value="API">API</option>
+          </select>
+
+          <select class="select" id="dateRangeFilter">
+            <option value="all">All Time</option>
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+            <option value="7days">Last 7 Days</option>
+            <option value="30days">Last 30 Days</option>
+            <option value="month">Current Month</option>
+          </select>
+        </div>
+
+        
+        <div class="chip-row">
+          <div class="chips-group">
+            <span class="chip-label">Quick Filters:</span>
+            <div class="chip" data-chip="all">All Activity</div>
+            <div class="chip" data-chip="classification">Classification Changes</div>
+            <div class="chip" data-chip="user-confirmations">User Confirmations</div>
+            <div class="chip" data-chip="rule-changes">Rule Changes</div>
+            <div class="chip" data-chip="import-events">Import Events</div>
+            <div class="chip" data-chip="security">Security</div>
+            <div class="chip" data-chip="warnings">Warnings</div>
+            <div class="chip" data-chip="errors">Errors</div>
+            <div class="chip" data-chip="today">Today</div>
+          </div>
+          <div style="font-size:10px;color:var(--muted);" id="activeCountLabel">Showing 10 of 4,281 events</div>
+        </div>
+      </section>
+
+      
+      <section class="card">
+        <div class="card-head">
+          <h2><span class="material-symbols-outlined" style="color:var(--blue)">manage_history</span>Immutable Activity Trail</h2>
+          <div style="font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+            <span class="material-symbols-outlined" style="font-size:15px;color:var(--green)">lock</span>
+            <span>Cryptographically Verified &amp; Append-Only Log</span>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="table" id="auditTable">
+            <thead>
+              <tr>
+                <th style="width:130px;">Timestamp</th>
+                <th style="width:75px;">Severity</th>
+                <th style="width:70px;">Source</th>
+                <th>Event Code</th>
+                <th>Actor</th>
+                <th>Entity</th>
+                <th>Entity ID</th>
+                <th style="min-width:240px;">Description</th>
+                <th>Company</th>
+                <th>IP / Origin</th>
+                <th style="width:80px;text-align:right;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="auditTbody">
+              
+            </tbody>
+          </table>
+
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon"><span class="material-symbols-outlined">search_off</span></div>
+            <h3 style="margin:0 0 4px;font-size:13px;font-weight:700;">No audit events found</h3>
+            <p style="margin:0;font-size:11px;color:var(--muted);">No records match your active search and filter combinations.</p>
+          </div>
+        </div>
+
+        
+        <div class="pagination-bar">
+          <div id="pageInfo">Showing 1–10 of ${AUDIT_EVENTS.length} audit events</div>
+          <div class="pager-controls">
+            <button class="page-btn" id="prevPageBtn" title="Previous page" disabled>
+              <span class="material-symbols-outlined" style="font-size:15px;">chevron_left</span>
+            </button>
+            <button class="page-btn active" data-page="1">1</button>
+            <button class="page-btn" data-page="2">2</button>
+            <button class="page-btn" data-page="3">3</button>
+            <span style="padding:0 4px;color:var(--muted-2);">...</span>
+            <button class="page-btn" data-page="86">86</button>
+            <button class="page-btn" id="nextPageBtn" title="Next page">
+              <span class="material-symbols-outlined" style="font-size:15px;">chevron_right</span>
+            </button>
+            <div style="display:flex;align-items:center;gap:6px;margin-left:12px;">
+              <span>Per Page:</span>
+              <select class="select" id="perPageSelect" style="height:28px;padding-top:2px;padding-bottom:2px;font-size:10px;">
+                <option value="10">10</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+                <option value="250">250</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  
+  <div class="toast" id="toast">
+    <span class="material-symbols-outlined" id="toastIcon">check_circle</span>
+    <span id="toastMsg">Action completed successfully</span>
