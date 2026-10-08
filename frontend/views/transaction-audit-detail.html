@@ -1,0 +1,1629 @@
+<style>
+:root {
+      --sidebar: #111827;
+      --sidebar-hover: #1f2937;
+      --primary: #111827;
+      --blue: #0051d5;
+      --blue-dark: #003ea8;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --amber: #b54708;
+      --amber-bg: #fffaeb;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --purple: #6941c6;
+      --purple-bg: #f9f5ff;
+      --bg: #f8f9ff;
+      --surface: #ffffff;
+      --soft: #f4f7fb;
+      --soft-blue: #eef4ff;
+      --text: #0b1c30;
+      --muted: #667085;
+      --muted-2: #98a2b3;
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --shadow: 0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg: 0 18px 45px rgba(16,24,40,.14);
+      --sidebar-width: 246px;
+      --header-height: 64px;
+      --bottom-bar-height: 68px;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      padding-bottom: calc(var(--bottom-bar-height) + 20px);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .material-symbols-outlined { font-size: 18px; line-height: 1; vertical-align: middle; }
+
+    /* ---------- Shared sidebar ---------- */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      overflow-y: auto;
+      background: var(--sidebar);
+      color: #d7deea;
+      z-index: 100;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand {
+      min-height: 68px;
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0 37px;
+      color: #98a5b7;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .sidebar-body { padding: 14px 11px 28px; }
+    .nav-group { margin-bottom: 18px; }
+    .nav-title {
+      padding: 0 10px 5px;
+      color: #7f8a9e;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .nav-link, .nav-disabled {
+      min-height: 39px;
+      padding: 9px 10px;
+      margin: 2px 0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b9c3d2;
+      transition: .18s ease;
+    }
+
+    .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-link.active { background: var(--sidebar-hover); color: #fff; font-weight: 600; }
+    .nav-between { justify-content: space-between; }
+    .nav-label { display: flex; align-items: center; gap: 10px; }
+
+    .nav-badge {
+      min-width: 22px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #d97706;
+      border: 1px solid #fed7aa;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .coming {
+      margin-left: auto;
+      padding: 2px 5px;
+      border: 1px solid #455166;
+      border-radius: 5px;
+      color: #9eabba;
+      font-size: 8px;
+    }
+    .nav-disabled { opacity: .7; }
+
+    /* ---------- Main Shell ---------- */
+    .app { margin-left: var(--sidebar-width); min-height: 100vh; }
+
+    /* ---------- Fixed Header ---------- */
+    .header {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: var(--header-height);
+      background: rgba(255,255,255,.98);
+      border-bottom: 1px solid var(--border);
+      z-index: 90;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .breadcrumb a:hover { color: var(--blue); }
+    .breadcrumb strong { color: var(--text); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .top-search { position: relative; width: 280px; }
+    .top-search input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 58px 8px 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      font-size: 10px;
+      outline: none;
+    }
+    .top-search input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 3px rgba(0,81,213,.08);
+    }
+    .top-search .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+    .kbd {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      padding: 2px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 35px;
+      height: 35px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .icon-btn:hover { background: var(--soft); color: var(--text); }
+    .notify-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .profile {
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-copy { text-align: right; }
+    .profile-copy strong { display: block; font-size: 11px; }
+    .profile-copy span { display: block; color: var(--muted); font-size: 10px; }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .mobile-menu { display: none; }
+
+    /* ---------- Content Layout ---------- */
+    .main {
+      padding: calc(var(--header-height) + 20px) 24px 44px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* Context & Navigation Bar */
+    .context-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--blue);
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .nav-prev-next {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+    .nav-prev-next a, .nav-prev-next button {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 10px;
+    }
+    .nav-prev-next a:hover, .nav-prev-next button:hover { background: var(--soft); }
+    .nav-prev-next .pos {
+      color: var(--muted);
+      font-size: 10px;
+      padding: 0 4px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* Page Header */
+    .page-head {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .page-head h1 { margin: 0; font-size: 20px; line-height: 1.25; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .page-head p { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+
+    .sub-bank-info {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sub-bank-info strong { color: var(--text); }
+
+    .page-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+    .btn {
+      min-height: 35px;
+      padding: 0 13px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 11px;
+      transition: .15s ease;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border-strong); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .badge-review { background: var(--amber-bg); color: var(--amber); border: 1px solid #fedf89; }
+    .badge-success { background: var(--green-bg); color: var(--green); border: 1px solid #a6f4c5; }
+    .badge-batch { background: var(--soft); color: var(--muted); border: 1px solid var(--border); }
+    .badge-low { background: var(--red-bg); color: var(--red); border: 1px solid #fecdca; }
+
+    /* 6 Summary Cards Strip */
+    .summary-strip {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+    }
+    .summary-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .summary-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+    }
+    .summary-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .summary-val.c-green { color: var(--green); }
+    .summary-val.c-red { color: var(--red); }
+    .summary-val.c-amber { color: var(--amber); }
+
+    /* Desktop Two-Column Layout */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 68% 32%;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #fff;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .card-body { padding: 16px; }
+
+    /* Review Required Attention Banner */
+    .review-banner {
+      background: #fffaeb;
+      border: 1px solid #fedf89;
+      border-radius: 9px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .banner-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: #fef0c7;
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .banner-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #7a2e0e;
+      margin-bottom: 3px;
+    }
+    .banner-sub {
+      font-size: 11px;
+      color: #93370d;
+      line-height: 1.5;
+    }
+
+    /* Raw Bank Data Specs */
+    .narrative-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+    }
+    .narrative-k {
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .narrative-v {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px 14px;
+    }
+    .spec-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .spec-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: .05em;
+    }
+    .spec-value {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .spec-value.mono {
+      font-family: monospace;
+      font-size: 11px;
+    }
+
+    .immutable-note {
+      margin-top: 14px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: #fcfcfd;
+      border: 1px dashed var(--border-strong);
+      color: var(--muted);
+      font-size: 9px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Diagnostics Grid */
+    .diag-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .diag-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 11px;
+      text-align: center;
+    }
+    .diag-k {
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .diag-v {
+      margin-top: 3px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Form Elements */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px 14px;
+    }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-field.full { grid-column: span 2; }
+    .form-field label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .form-control {
+      height: 35px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--soft);
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+    }
+    .form-control:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 3px rgba(0,81,213,.08);
+    }
+    textarea.form-control {
+      height: 64px;
+      resize: vertical;
+    }
+
+    /* Rule Generator Nested Box */
+    .rule-box {
+      display: none;
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: 7px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+    }
+    .rule-box.open { display: block; }
+    .rule-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    /* Similar Transactions Table */
+    .sim-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+    .sim-table th {
+      background: #fcfcfd;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      border-top: 1px solid var(--border);
+      text-align: left;
+    }
+    .sim-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #f2f4f7;
+      vertical-align: middle;
+    }
+    .sim-table tr:hover { background: #fafbfe; }
+
+    /* Right Section: Confidence Bars */
+    .conf-bar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      margin-bottom: 8px;
+    }
+    .conf-bar-track {
+      width: 100px;
+      height: 6px;
+      border-radius: 99px;
+      background: #eef2f6;
+      overflow: hidden;
+      margin: 0 8px;
+    }
+    .conf-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    /* Suggested Cards */
+    .sugg-card {
+      padding: 9px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+    .sugg-card:hover {
+      background: #fff;
+      border-color: #9eb8f8;
+    }
+
+    /* Linked Record Rows */
+    .rec-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 0;
+      border-bottom: 1px solid #f2f4f7;
+      font-size: 11px;
+    }
+    .rec-item:last-child { border-bottom: none; }
+    .rec-k { color: var(--muted); font-size: 10px; }
+    .rec-v { font-weight: 600; }
+
+    /* Audit Timeline */
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      padding-left: 18px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: 2px;
+      background: var(--border);
+    }
+    .tl-item {
+      position: relative;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .tl-dot {
+      position: absolute;
+      left: -18px;
+      top: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid var(--blue);
+    }
+    .tl-dot.pending {
+      border-color: var(--amber);
+      background: var(--amber);
+    }
+
+    /* Sticky Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: var(--bottom-bar-height);
+      background: #fff;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 18px rgba(16,24,40,.06);
+      z-index: 85;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .bottom-left strong { display: block; font-size: 11px; }
+    .bottom-left span { display: block; color: var(--muted); font-size: 9px; }
+    .bottom-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Modal for Split Transaction */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16,24,40,.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 250;
+      padding: 20px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal-card {
+      background: #fff;
+      border-radius: 10px;
+      width: 100%;
+      max-width: 640px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: modalPop .18s ease;
+    }
+    @keyframes modalPop { from { transform: scale(.97); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-head h3 { margin: 0; font-size: 13px; font-weight: 700; }
+    .modal-body { padding: 18px; max-height: 70vh; overflow-y: auto; }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Overflow dropdown */
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 4px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      padding: 4px;
+      min-width: 180px;
+      z-index: 150;
+      display: none;
+    }
+    .dropdown-menu.show { display: block; }
+    .dropdown-item {
+      padding: 6px 10px;
+      font-size: 11px;
+      color: var(--text);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .dropdown-item:hover { background: var(--soft); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--bottom-bar-height) + 16px);
+      right: 24px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      font-size: 11px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 300;
+    }
+    .toast.show { display: flex; animation: toastIn .2s ease; }
+    @keyframes toastIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* Responsive */
+    @media(max-width: 1150px) {
+      .detail-grid { grid-template-columns: 1fr; }
+      .summary-strip { grid-template-columns: repeat(3, 1fr); }
+      .diag-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media(max-width: 900px) {
+      :root { --sidebar-width: 0px; }
+      .sidebar {
+        width: 240px;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+      }
+      body.menu-open .sidebar { transform: none; }
+      .app { margin-left: 0; }
+      .header { left: 0; padding: 0 14px; }
+      .bottom-bar { left: 0; padding: 0 14px; }
+      .mobile-menu { display: grid; }
+      .top-search { display: none; }
+      .profile-copy { display: none; }
+      .main { padding-left: 14px; padding-right: 14px; }
+      .page-head { flex-direction: column; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-field.full { grid-column: span 1; }
+      .spec-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media(max-width: 600px) {
+      .summary-strip { grid-template-columns: 1fr; }
+      .bottom-bar { flex-direction: column; height: auto; padding: 12px; }
+      .bottom-actions { width: 100%; justify-content: space-between; }
+      .spec-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<main class="main">
+      
+      <div class="context-row">
+        <a href="#/transactions" class="back-link">
+          <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span>Back to Transactions
+        </a>
+        <div class="nav-prev-next">
+          <button type="button" id="prevTxBtn"><span class="material-symbols-outlined" style="font-size:14px;">chevron_left</span>Previous</button>
+          <span class="pos">Transaction <strong id="pagerTxId">1052</strong> of 1,428</span>
+          <button type="button" id="nextTxBtn">Next<span class="material-symbols-outlined" style="font-size:14px;">chevron_right</span></button>
+        </div>
+      </div>
+
+      
+      <section class="page-head">
+        <div>
+          <h1>
+            <span>Transaction Audit</span>
+            <span style="color:var(--blue);" id="txHeaderId">#1052</span>
+            <span class="badge badge-review" id="badgeReview"><span class="material-symbols-outlined" style="font-size:12px;">flag</span>Needs Review</span>
+            <span class="badge badge-low" id="badgeConfidence">22% Confidence</span>
+            <span class="badge badge-batch">Batch #2026-10-B1</span>
+          </h1>
+          <p>Review the original bank record, classification evidence, and confirm the correct accounting treatment.</p>
+          <div class="sub-bank-info">
+            <span class="material-symbols-outlined" style="font-size:15px;color:var(--blue);">account_balance</span>
+            <strong>Commercial Bank</strong>
+            <span>&bull;</span>
+            <span>Business Current Account &bull;&bull;&bull;&bull; 6580</span>
+            <span>&bull;</span>
+            <span>04 October 2026</span>
+          </div>
+        </div>
+
+        <div class="page-actions">
+          <button class="btn btn-secondary" id="keepInReviewTopBtn" type="button">
+            <span class="material-symbols-outlined">queue</span>Keep in Review
+          </button>
+          <div style="position:relative;">
+            <button class="btn btn-secondary" id="moreMenuBtn" type="button">
+              <span class="material-symbols-outlined">more_vert</span>
+            </button>
+            <div class="dropdown-menu" id="moreMenu">
+              <div class="dropdown-item" id="openSplitModalBtn"><span class="material-symbols-outlined">call_split</span>Split Transaction</div>
+              <div class="dropdown-item" id="flagDuplicateBtn"><span class="material-symbols-outlined">copy_all</span>Mark Possible Duplicate</div>
+              <div class="dropdown-item" id="viewAuditTrailBtn"><span class="material-symbols-outlined">history</span>View Audit Log Entry</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="summary-strip">
+        <div class="summary-item">
+          <div class="summary-label">Amount</div>
+          <div class="summary-val c-green" id="stripAmount">+LKR 91,512.72</div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">Direction</div>
+          <div class="summary-val"><span style="background:var(--green-bg);color:var(--green);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:700;">IN</span></div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">Date</div>
+          <div class="summary-val" style="font-family:monospace;font-size:12px;">04 Oct 2026</div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">Confidence</div>
+          <div class="summary-val c-amber">22% (Low)</div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">Current Classification</div>
+          <div class="summary-val" id="stripClassification">Unclassified</div>
+        </div>
+
+        <div class="summary-item">
+          <div class="summary-label">Review Status</div>
+          <div class="summary-val" style="color:var(--amber);">Needs Review</div>
+        </div>
+      </section>
+
+      
+      <div class="detail-grid">
+        
+        <div>
+          
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="material-symbols-outlined" style="color:var(--blue)">receipt_long</span>Original Bank Transaction</h2>
+              <span class="badge badge-batch"><span class="material-symbols-outlined" style="font-size:12px;color:var(--green);">lock</span>Source Data &bull; Read-Only</span>
+            </div>
+            <div class="card-body">
+              <div class="narrative-box">
+                <div class="narrative-k">Raw Bank Narrative</div>
+                <div class="narrative-v" id="rawNarrative">ERM1279007695 WIRE INWARD</div>
+              </div>
+
+              <div class="spec-grid">
+                <div class="spec-cell">
+                  <span class="spec-label">Transaction Date</span>
+                  <span class="spec-value mono">04 Oct 2026</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Reference / Code</span>
+                  <span class="spec-value mono">ERM1279007695</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Transaction Type</span>
+                  <span class="spec-value">Wire Transfer (Inward)</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Cheque / Slip Number</span>
+                  <span class="spec-value mono">&mdash;</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Debit Amount</span>
+                  <span class="spec-value mono">&mdash;</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Credit Amount</span>
+                  <span class="spec-value mono" style="color:var(--green);font-weight:700;">LKR 91,512.72</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Direction</span>
+                  <span class="spec-value"><span style="background:var(--green-bg);color:var(--green);padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;">IN</span></span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Transaction Amount</span>
+                  <span class="spec-value mono" style="color:var(--green);font-weight:700;">+LKR 91,512.72</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Running Balance</span>
+                  <span class="spec-value mono">LKR 314,670.70</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Currency</span>
+                  <span class="spec-value">LKR</span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Bank Account</span>
+                  <span class="spec-value"><a href="#/bank-accounts?id=2" style="color:var(--blue);">Commercial Bank &bull;&bull;&bull;&bull; 6580</a></span>
+                </div>
+                <div class="spec-cell">
+                  <span class="spec-label">Statement Import</span>
+                  <span class="spec-value"><a href="#/statement-imports/45" style="color:var(--blue);">Import #45 (Row #14)</a></span>
+                </div>
+              </div>
+
+              <div class="immutable-note">
+                <span class="material-symbols-outlined" style="font-size:15px;color:var(--green);">verified_user</span>
+                <span>Raw bank transaction data is read-only. Classification decisions are stored separately and never overwrite the original bank statement record.</span>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="material-symbols-outlined" style="color:var(--purple)">psychology</span>Classification Diagnostics</h2>
+              <span class="badge badge-low">22% Low Confidence</span>
+            </div>
+            <div class="card-body">
+              <div class="diag-grid">
+                <div class="diag-box">
+                  <div class="diag-k">Normalized Entity</div>
+                  <div class="diag-v" style="color:var(--red);">Unknown Counterparty</div>
+                </div>
+                <div class="diag-box">
+                  <div class="diag-k">Current Suggestion</div>
+                  <div class="diag-v">Unclassified</div>
+                </div>
+                <div class="diag-box">
+                  <div class="diag-k">Classification Source</div>
+                  <div class="diag-v" style="color:var(--purple);">AI Fallback</div>
+                </div>
+                <div class="diag-box">
+                  <div class="diag-k">Merchant Match</div>
+                  <div class="diag-v" style="color:var(--muted);">No reliable match</div>
+                </div>
+                <div class="diag-box">
+                  <div class="diag-k">Rule Match</div>
+                  <div class="diag-v" style="color:var(--muted);">No match</div>
+                </div>
+                <div class="diag-box">
+                  <div class="diag-k">Historical Mapping</div>
+                  <div class="diag-v" style="color:var(--amber);">Weak</div>
+                </div>
+                <div class="diag-box">
+                  <div class="diag-k">Recurring Pattern</div>
+                  <div class="diag-v" style="color:var(--muted);">Not found</div>
+                </div>
+                <div class="diag-box">
+                  <div class="diag-k">Duplicate Check</div>
+                  <div class="diag-v" style="color:var(--green);">Unique</div>
+                </div>
+              </div>
+
+              <div style="padding:10px 12px;background:var(--soft);border-radius:6px;font-size:11px;">
+                <strong>Persisted Diagnostic Reason:</strong> Reference-only incoming transaction with no reliable merchant or transaction-purpose match.
+              </div>
+            </div>
+          </section>
+
+          
+          <div class="review-banner">
+            <div class="banner-icon">
+              <span class="material-symbols-outlined">help</span>
+            </div>
+            <div>
+              <div class="banner-title">Review Required: What is the source or purpose of this incoming transfer?</div>
+              <div class="banner-sub">
+                Incoming bank credits must not automatically be treated as income. Confirm whether this transaction represents customer revenue, a loan, director funding, an internal transfer, refund, repayment, or another transaction type.
+              </div>
+            </div>
+          </div>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="material-symbols-outlined" style="color:var(--blue)">edit_note</span>Review &amp; Confirmation</h2>
+              <span style="font-size:10px;color:var(--muted);">Human Operator Decision</span>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="contactSelect">Merchant / Counterparty</label>
+                  <select class="form-control" id="contactSelect">
+                    <option value="">Select existing counterparty...</option>
+                    <option value="ABC Customer">ABC Customer</option>
+                    <option value="PayHere">PayHere Payment Gateway</option>
+                    <option value="Director Current Account">Director Current Account</option>
+                    <option value="Commercial Bank">Commercial Bank</option>
+                    <option value="Amazon Web Services">Amazon Web Services</option>
+                    <option value="Dialog Axiata">Dialog Axiata</option>
+                    <option value="other">+ Create New Contact...</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="counterpartyType">Counterparty Type</label>
+                  <select class="form-control" id="counterpartyType">
+                    <option value="Customer">Customer</option>
+                    <option value="Supplier">Supplier</option>
+                    <option value="Employee">Employee</option>
+                    <option value="Director / Owner">Director / Owner</option>
+                    <option value="Bank">Bank</option>
+                    <option value="Payment Gateway">Payment Gateway</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="txPurpose">Transaction Purpose</label>
+                  <select class="form-control" id="txPurpose">
+                    <option value="Customer Payment">Customer Payment</option>
+                    <option value="Service Revenue">Service Revenue</option>
+                    <option value="Loan Received">Loan Received</option>
+                    <option value="Loan Repayment">Loan Repayment</option>
+                    <option value="Director Funds">Director Funds</option>
+                    <option value="Internal Transfer">Internal Transfer</option>
+                    <option value="Refund">Refund</option>
+                    <option value="Expense Reimbursement">Expense Reimbursement</option>
+                    <option value="Cash Deposit">Cash Deposit</option>
+                    <option value="Interest">Interest</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="classType">Classification Type</label>
+                  <select class="form-control" id="classType">
+                    <option value="Sales Revenue">Sales Revenue</option>
+                    <option value="Service Revenue">Service Revenue</option>
+                    <option value="Other Income">Other Income</option>
+                    <option value="Loan Received">Loan Received</option>
+                    <option value="Loan Repayment">Loan Repayment</option>
+                    <option value="Director Funds">Director Funds</option>
+                    <option value="Internal Transfer">Internal Transfer</option>
+                    <option value="Refund">Refund</option>
+                    <option value="Salary">Salary</option>
+                    <option value="Rent">Rent</option>
+                    <option value="Utilities">Utilities</option>
+                    <option value="Fuel / Transport">Fuel / Transport</option>
+                    <option value="Software Subscription">Software Subscription</option>
+                    <option value="Cloud Hosting">Cloud Hosting</option>
+                    <option value="Bank Charges">Bank Charges</option>
+                    <option value="Payment Gateway Settlement">Payment Gateway Settlement</option>
+                    <option value="Interest Expense">Interest Expense</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="coaSelect">Chart of Accounts Mapping</label>
+                  <select class="form-control" id="coaSelect">
+                    <option value="1100">1100 &bull; Bank Accounts</option>
+                    <option value="1200">1200 &bull; Accounts Receivable</option>
+                    <option value="1250">1250 &bull; Payment Gateway Clearing</option>
+                    <option value="1300">1300 &bull; Loans / Advances Receivable</option>
+                    <option value="2100">2100 &bull; Accounts Payable</option>
+                    <option value="2200">2200 &bull; Loans Payable</option>
+                    <option value="2300">2300 &bull; Tax Payable</option>
+                    <option value="3200">3200 &bull; Director Current Account</option>
+                    <option value="4100" selected>4100 &bull; Sales Revenue</option>
+                    <option value="4200">4200 &bull; Service Revenue</option>
+                    <option value="4300">4300 &bull; Other Income</option>
+                    <option value="6100">6100 &bull; Salary</option>
+                    <option value="6200">6200 &bull; Freelancer / Contractor</option>
+                    <option value="6300">6300 &bull; Rent</option>
+                    <option value="6400">6400 &bull; Utilities</option>
+                    <option value="6430">6430 &bull; Telephone / Internet</option>
+                    <option value="6500">6500 &bull; Fuel / Transport</option>
+                    <option value="6600">6600 &bull; Software Subscriptions</option>
+                    <option value="6700">6700 &bull; Cloud Hosting</option>
+                    <option value="6800">6800 &bull; Bank Charges</option>
+                    <option value="6900">6900 &bull; Marketing</option>
+                    <option value="7000">7000 &bull; Interest Expense</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="secondaryAccount">Secondary Account (Optional)</label>
+                  <select class="form-control" id="secondaryAccount">
+                    <option value="">None (Standard Single Ledger)</option>
+                    <option value="1250">1250 &bull; Payment Gateway Clearing</option>
+                    <option value="2300">2300 &bull; Tax Payable</option>
+                  </select>
+                </div>
+
+                <div class="form-field full">
+                  <label for="auditMemo">Audit Memo</label>
+                  <textarea class="form-control" id="auditMemo" placeholder="Add confirmation notes, invoice number, loan reference, or supporting explanation..."></textarea>
+                </div>
+
+                
+                <div class="form-field full" style="margin-top:4px;">
+                  <label style="display:flex;align-items:center;gap:7px;cursor:pointer;">
+                    <input type="checkbox" id="createRuleCheck" style="width:16px;height:16px;">
+                    <span>Create a reusable rule from this confirmed classification</span>
+                  </label>
+
+                  <div class="rule-box" id="rulePanel">
+                    <div style="font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;">Rule Configuration</div>
+                    <div class="rule-grid">
+                      <div>
+                        <label style="font-size:9px;color:var(--muted);">Rule Name</label>
+                        <input type="text" class="form-control" id="ruleNameInput" value="ERM Customer Transfers">
+                      </div>
+                      <div>
+                        <label style="font-size:9px;color:var(--muted);">Match Type</label>
+                        <select class="form-control" id="ruleMatchType">
+                          <option value="PREFIX" selected>PREFIX</option>
+                          <option value="CONTAINS">CONTAINS</option>
+                          <option value="EXACT">EXACT</option>
+                          <option value="REGEX">REGEX</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label style="font-size:9px;color:var(--muted);">Pattern</label>
+                        <input type="text" class="form-control" id="rulePatternInput" value="ERM">
+                      </div>
+                    </div>
+                    <div style="margin-top:8px;font-size:10px;color:var(--muted);display:flex;align-items:center;gap:6px;">
+                      <input type="checkbox" id="ruleAutoApply">
+                      <span>Auto Apply (Requires explicit confirmation for future imports)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              
+              <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #f2f4f7;padding-top:14px;">
+                <button class="btn btn-secondary" type="button" id="formSplitBtn">
+                  <span class="material-symbols-outlined">call_split</span>Split Transaction
+                </button>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button class="btn btn-secondary" type="button" id="formSkipBtn">Skip for Now</button>
+                  <button class="btn btn-secondary" type="button" id="formKeepReviewBtn">Keep in Review</button>
+                  <button class="btn btn-primary" type="button" id="formConfirmBtn">
+                    <span class="material-symbols-outlined">verified</span>Confirm Classification
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="material-symbols-outlined" style="color:var(--blue)">history</span>Similar Historical Transactions</h2>
+              <span style="font-size:10px;color:var(--muted);">Past Reference Evidence</span>
+            </div>
+            <div class="card-body" style="padding:0;">
+              <table class="sim-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Narrative</th>
+                    <th>Amount</th>
+                    <th>Counterparty</th>
+                    <th>Classification</th>
+                    <th>Confidence</th>
+                    <th>Confirmed By</th>
+                    <th style="text-align:right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td style="font-family:monospace;font-size:10px;">18 Sep 2026</td>
+                    <td>ERM1258909121 WIRE IN</td>
+                    <td style="color:var(--green);font-weight:700;">+LKR 84,200.00</td>
+                    <td>ABC Customer</td>
+                    <td>Sales Revenue (4100)</td>
+                    <td><span style="color:var(--green);font-weight:700;">94%</span></td>
+                    <td>Sue</td>
+                    <td style="text-align:right;">
+                      <button class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;" onclick="applyHistoricalPattern('ABC Customer', '4100', 'Customer Payment', 'Sales Revenue')">Use This</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-family:monospace;font-size:10px;">02 Sep 2026</td>
+                    <td>ERM1244018274 WIRE IN</td>
+                    <td style="color:var(--green);font-weight:700;">+LKR 115,000.00</td>
+                    <td>ABC Customer</td>
+                    <td>Sales Revenue (4100)</td>
+                    <td><span style="color:var(--green);font-weight:700;">92%</span></td>
+                    <td>Sue</td>
+                    <td style="text-align:right;">
+                      <button class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;" onclick="applyHistoricalPattern('ABC Customer', '4100', 'Customer Payment', 'Sales Revenue')">Use This</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-family:monospace;font-size:10px;">14 Aug 2026</td>
+                    <td>ERM1190429188 WIRE IN</td>
+                    <td style="color:var(--green);font-weight:700;">+LKR 50,000.00</td>
+                    <td>Director Current Account</td>
+                    <td>Director Funds (3200)</td>
+                    <td><span style="color:var(--amber);font-weight:700;">78%</span></td>
+                    <td>Admin</td>
+                    <td style="text-align:right;">
+                      <button class="btn btn-secondary" style="height:24px;padding:0 6px;font-size:9px;" onclick="applyHistoricalPattern('Director Current Account', '3200', 'Director Funds', 'Director Funds')">Use This</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        
+        <div>
+          
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="material-symbols-outlined" style="color:var(--blue)">badge</span>Review Context</h2>
+            </div>
+            <div class="card-body" style="padding-top:10px;padding-bottom:10px;">
+              <div class="rec-item">
+                <span class="rec-k">Review ID:</span>
+                <span class="rec-v"><a href="#/review-queue?transaction_id=1052" style="color:var(--blue);">#REV-12</a></span>
+              </div>
+              <div class="rec-item">
+                <span class="rec-k">Transaction ID:</span>
+                <span class="rec-v">#1052</span>
+              </div>
+              <div class="rec-item">
+                <span class="rec-k">Company:</span>
+                <span class="rec-v">DKS Techno Holdings</span>
+              </div>
+              <div class="rec-item">
+                <span class="rec-k">Bank Account:</span>
+                <span class="rec-v"><a href="#/bank-accounts?id=2" style="color:var(--blue);">Commercial Bank •••• 6580</a></span>
+              </div>
+              <div class="rec-item">
+                <span class="rec-k">Statement Import:</span>
+                <span class="rec-v"><a href="#/statement-imports/45" style="color:var(--blue);">Import #45</a></span>
+              </div>
+              <div class="rec-item">
+                <span class="rec-k">Created At:</span>
+                <span class="rec-v" style="font-family:monospace;font-size:10px;">05 Oct 2026 10:15:05</span>
+              </div>
+              <div class="rec-item">
+                <span class="rec-k">Priority:</span>
+                <span class="rec-v"><span style="color:var(--red);font-weight:700;">High</span></span>
+              </div>
+              <div class="rec-item">
+                <span class="rec-k">Review Status:</span>
+                <span class="rec-v"><span class="badge badge-review">Pending</span></span>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="material-symbols-outlined" style="color:var(--blue)">insights</span>Confidence Breakdown</h2>
+            </div>
+            <div class="card-body">
+              <div class="conf-bar-row">
+                <span>Rule Match:</span>
+                <div class="conf-bar-track"><div class="conf-bar-fill" style="width:0%;background:var(--red);"></div></div>
+                <strong style="color:var(--muted);">0%</strong>
+              </div>
+              <div class="conf-bar-row">
+                <span>Merchant Match:</span>
+                <div class="conf-bar-track"><div class="conf-bar-fill" style="width:12%;background:var(--red);"></div></div>
+                <strong style="color:var(--red);">12%</strong>
+              </div>
+              <div class="conf-bar-row">
+                <span>Historical Similarity:</span>
+                <div class="conf-bar-track"><div class="conf-bar-fill" style="width:38%;background:var(--amber);"></div></div>
+                <strong style="color:var(--amber);">38%</strong>
+              </div>
+              <div class="conf-bar-row">
+                <span>Recurring Pattern:</span>
+                <div class="conf-bar-track"><div class="conf-bar-fill" style="width:0%;background:var(--red);"></div></div>
+                <strong style="color:var(--muted);">0%</strong>
+              </div>
+              <div class="conf-bar-row">
+                <span>AI Fallback:</span>
+                <div class="conf-bar-track"><div class="conf-bar-fill" style="width:22%;background:var(--blue);"></div></div>
+                <strong style="color:var(--blue);">22%</strong>
+              </div>
+              <div class="conf-bar-row" style="margin-top:10px;padding-top:8px;border-top:1px solid #f2f4f7;font-weight:700;">
+                <span>Final Confidence:</span>
+                <strong style="color:var(--red);font-size:13px;">22%</strong>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="material-symbols-outlined" style="color:var(--blue)">auto_awesome</span>Possible Classifications</h2>
+            </div>
+            <div class="card-body">
+              <div class="sugg-card">
+                <div>
+                  <strong style="display:block;font-size:11px;">Director Funds</strong>
+                  <span style="font-size:9px;color:var(--muted);">Account 3200 &bull; 35% Confidence</span>
+                </div>
+                <button class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:9px;" onclick="applySuggestion('Director Current Account', 'Director / Owner', 'Director Funds', 'Director Funds', '3200')">Use This</button>
+              </div>
+
+              <div class="sugg-card">
+                <div>
+                  <strong style="display:block;font-size:11px;">Customer Sales (ABC)</strong>
+                  <span style="font-size:9px;color:var(--muted);">Account 4100 &bull; 28% Confidence</span>
+                </div>
+                <button class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:9px;" onclick="applySuggestion('ABC Customer', 'Customer', 'Customer Payment', 'Sales Revenue', '4100')">Use This</button>
+              </div>
+
+              <div class="sugg-card">
+                <div>
+                  <strong style="display:block;font-size:11px;">Other Income</strong>
+                  <span style="font-size:9px;color:var(--muted);">Account 4300 &bull; 22% Confidence</span>
+                </div>
+                <button class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:9px;" onclick="applySuggestion('', 'Other', 'Other', 'Other Income', '4300')">Use This</button>
+              </div>
+
+              <div class="sugg-card">
+                <div>
+                  <strong style="display:block;font-size:11px;">Internal Transfer</strong>
+                  <span style="font-size:9px;color:var(--muted);">Account 1100 &bull; 15% Confidence</span>
+                </div>
+                <button class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:9px;" onclick="applySuggestion('Commercial Bank', 'Bank', 'Internal Transfer', 'Internal Transfer', '1100')">Use This</button>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="material-symbols-outlined" style="color:var(--blue)">link</span>Linked Records</h2>
+            </div>
+            <div class="card-body" style="padding-top:10px;padding-bottom:10px;">
+              <div class="rec-item">
+                <span class="rec-k">Statement Import:</span>
+                <span class="rec-v"><a href="#/statement-imports/45" style="color:var(--blue);">Import #45</a></span>
+              </div>
+              <div class="rec-item">
+                <span class="rec-k">Bank Account:</span>
+                <span class="rec-v"><a href="#/bank-accounts?id=2" style="color:var(--blue);">Commercial Bank •••• 6580</a></span>
+              </div>
+              <div class="rec-item">
+                <span class="rec-k">Review Queue:</span>
+                <span class="rec-v"><a href="#/review-queue?transaction_id=1052" style="color:var(--blue);">Queue Item #REV-12</a></span>
+              </div>
+              <div class="rec-item">
+                <span class="rec-k">Related Transactions:</span>
+                <span class="rec-v"><a href="#/transactions?statement_import_id=45" style="color:var(--blue);">42 in Batch</a></span>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="material-symbols-outlined" style="color:var(--blue)">history_edu</span>Audit Trail</h2>
+            </div>
+            <div class="card-body">
+              <div class="timeline">
+                <div class="tl-item">
+                  <span class="tl-dot"></span>
+                  <span style="font-size:9px;color:var(--muted);font-family:monospace;">05 Oct 2026 10:14</span>
+                  <span style="font-weight:600;">Statement uploaded (Import #45)</span>
+                </div>
+                <div class="tl-item">
+                  <span class="tl-dot"></span>
+                  <span style="font-size:9px;color:var(--muted);font-family:monospace;">05 Oct 2026 10:15</span>
+                  <span style="font-weight:600;">Transaction extracted from page 1</span>
+                </div>
+                <div class="tl-item">
+                  <span class="tl-dot"></span>
+                  <span style="font-size:9px;color:var(--muted);font-family:monospace;">05 Oct 2026 10:15</span>
+                  <span style="font-weight:600;">No deterministic rule matched</span>
+                </div>
+                <div class="tl-item">
+                  <span class="tl-dot"></span>
+                  <span style="font-size:9px;color:var(--muted);font-family:monospace;">05 Oct 2026 10:15</span>
+                  <span style="font-weight:600;">AI fallback classification: 22%</span>
+                </div>
+                <div class="tl-item">
+                  <span class="tl-dot"></span>
+                  <span style="font-size:9px;color:var(--muted);font-family:monospace;">05 Oct 2026 10:15</span>
+                  <span style="font-weight:600;">Review Queue item created</span>
+                </div>
+                <div class="tl-item">
+                  <span class="tl-dot pending"></span>
+                  <span style="font-size:9px;color:var(--amber);font-family:monospace;">Current</span>
+                  <span style="font-weight:700;color:var(--amber);">Waiting for user confirmation</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <h2><span class="material-symbols-outlined" style="color:var(--green)">fingerprint</span>Duplicate Check</h2>
+              <span class="badge badge-success"><span class="material-symbols-outlined" style="font-size:12px;">check</span>Unique</span>
+            </div>
+            <div class="card-body">
+              <div style="font-size:11px;color:var(--muted);">
+                No matching transaction fingerprint found across historical statement batches for account Commercial Bank &bull;&bull;&bull;&bull; 6580.
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="bottom-bar">
+      <div class="bottom-left">
+        <strong>Transaction #1052 requires human confirmation.</strong>
+        <span>Classification changes are auditable. Raw bank data remains unchanged.</span>
+      </div>
+      <div class="bottom-actions">
+        <button class="btn btn-secondary" id="bottomKeepReviewBtn" type="button">Keep in Review</button>
+        <button class="btn btn-secondary" id="bottomSkipBtn" type="button">Skip</button>
+        <button class="btn btn-primary" id="bottomConfirmBtn" type="button">
+          <span class="material-symbols-outlined">verified</span>Confirm Classification
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  
+  <div class="modal-backdrop" id="splitModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Split Transaction #1052 Allocation</h3>
+        <button class="icon-btn" id="closeSplitModalBtn" type="button"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="modal-body">
+        <div style="padding:10px 12px;background:var(--soft);border-radius:7px;margin-bottom:14px;font-size:11px;display:flex;justify-content:space-between;">
+          <span>Original Bank Transaction Amount:</span>
+          <strong style="color:var(--green);" id="modalOriginalAmount">LKR 91,512.72</strong>
+        </div>
+
+        <div style="font-size:11px;margin-bottom:8px;font-weight:700;">Allocation Splits</div>
+        <div id="splitRowsContainer" style="display:flex;flex-direction:column;gap:8px;">
+          
+          <div class="split-row" style="display:grid;grid-template-columns:2fr 2fr 1.5fr auto;gap:8px;align-items:center;">
+            <select class="form-control" style="height:32px;">
+              <option value="4100">4100 &bull; Sales Revenue</option>
+              <option value="4200">4200 &bull; Service Revenue</option>
+              <option value="3200">3200 &bull; Director Current Account</option>
+              <option value="1250">1250 &bull; Gateway Clearing</option>
+            </select>
+            <input type="text" class="form-control" style="height:32px;" placeholder="Description note" value="Portion 1 - Service billing">
+            <input type="number" class="form-control split-amt" style="height:32px;" value="60000.00" oninput="calculateSplitTotal()">
+            <button class="icon-btn" type="button" style="color:var(--muted);" disabled><span class="material-symbols-outlined">delete</span></button>
+          </div>
+
+          
+          <div class="split-row" style="display:grid;grid-template-columns:2fr 2fr 1.5fr auto;gap:8px;align-items:center;">
+            <select class="form-control" style="height:32px;">
+              <option value="4300">4300 &bull; Other Income</option>
+              <option value="4100">4100 &bull; Sales Revenue</option>
+              <option value="3200">3200 &bull; Director Current Account</option>
+            </select>
+            <input type="text" class="form-control" style="height:32px;" placeholder="Description note" value="Portion 2 - Ancillary fees">
+            <input type="number" class="form-control split-amt" style="height:32px;" value="31512.72" oninput="calculateSplitTotal()">
+            <button class="icon-btn" type="button" style="color:var(--muted);"><span class="material-symbols-outlined">delete</span></button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #f2f4f7;">
+          <button class="btn btn-secondary" type="button" id="addSplitRowBtn" style="height:28px;padding:0 8px;font-size:10px;">
+            <span class="material-symbols-outlined">add</span>Add Split Row
+          </button>
+          <div style="text-align:right;font-size:11px;">
+            <div>Total Allocated: <strong id="splitTotalAllocated">LKR 91,512.72</strong></div>
+            <div style="color:var(--green);font-size:10px;" id="splitRemainingLabel">Remaining to Allocate: LKR 0.00</div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;padding:8px 10px;background:#fbfcfe;border:1px dashed var(--border-strong);border-radius:6px;font-size:9px;color:var(--muted);">
+          Splitting classification creates distinct sub-allocations for accounting analysis. It does not alter the immutable raw bank transaction amount.
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" type="button" id="cancelSplitModalBtn">Cancel</button>
+        <button class="btn btn-primary" type="button" id="saveSplitBtn">
+          <span class="material-symbols-outlined">check</span>Save Split Allocation
+        </button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="toast" id="toast">
+    <span class="material-symbols-outlined" id="toastIcon">check_circle</span>
+    <span id="toastMsg">Action completed successfully</span>

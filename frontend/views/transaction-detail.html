@@ -1,0 +1,1451 @@
+<style>
+:root {
+      --sidebar: #111827;
+      --sidebar-hover: #1f2937;
+      --primary: #111827;
+      --blue: #0051d5;
+      --blue-dark: #003ea8;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --amber: #b54708;
+      --amber-bg: #fffaeb;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --bg: #f8f9ff;
+      --surface: #ffffff;
+      --soft: #f4f7fb;
+      --soft-blue: #eef4ff;
+      --text: #0b1c30;
+      --muted: #667085;
+      --muted-2: #98a2b3;
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --shadow: 0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg: 0 18px 45px rgba(16,24,40,.14);
+      --sidebar-width: 246px;
+      --header-height: 64px;
+      --bottom-bar-height: 68px;
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      padding-bottom: var(--bottom-bar-height);
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .material-symbols-outlined { font-size: 18px; line-height: 1; vertical-align: middle; }
+
+    /* ---------- Shared sidebar ---------- */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-width);
+      overflow-y: auto;
+      background: var(--sidebar);
+      color: #d7deea;
+      z-index: 100;
+      border-right: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand {
+      min-height: 68px;
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--blue);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-sub {
+      margin: 3px 0 0 37px;
+      color: #98a5b7;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .sidebar-body { padding: 14px 11px 28px; }
+    .nav-group { margin-bottom: 18px; }
+    .nav-title {
+      padding: 0 10px 5px;
+      color: #7f8a9e;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .nav-link, .nav-disabled {
+      min-height: 39px;
+      padding: 9px 10px;
+      margin: 2px 0;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b9c3d2;
+      transition: .18s ease;
+    }
+
+    .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .nav-link.active { background: var(--sidebar-hover); color: #fff; font-weight: 600; }
+    .nav-between { justify-content: space-between; }
+    .nav-label { display: flex; align-items: center; gap: 10px; }
+
+    .nav-badge {
+      min-width: 22px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: #d97706;
+      border: 1px solid #fed7aa;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .coming {
+      margin-left: auto;
+      padding: 2px 5px;
+      border: 1px solid #455166;
+      border-radius: 5px;
+      color: #9eabba;
+      font-size: 8px;
+    }
+    .nav-disabled { opacity: .7; }
+
+    /* ---------- Main Shell ---------- */
+    .app { margin-left: var(--sidebar-width); min-height: 100vh; }
+
+    /* ---------- Fixed Header ---------- */
+    .header {
+      position: fixed;
+      top: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: var(--header-height);
+      background: rgba(255,255,255,.98);
+      border-bottom: 1px solid var(--border);
+      z-index: 90;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .breadcrumb a:hover { color: var(--blue); }
+    .breadcrumb strong { color: var(--text); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .top-search {
+      position: relative;
+      width: 280px;
+    }
+    .top-search input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 58px 8px 32px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      font-size: 10px;
+      outline: none;
+    }
+    .top-search input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 3px rgba(0,81,213,.08);
+    }
+    .top-search .search-icon {
+      position: absolute;
+      left: 9px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+    .kbd {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      padding: 2px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 600;
+    }
+
+    .icon-btn {
+      width: 35px;
+      height: 35px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+    .icon-btn:hover { background: var(--soft); color: var(--text); }
+    .notify-dot {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .profile {
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .profile-copy { text-align: right; }
+    .profile-copy strong { display: block; font-size: 11px; }
+    .profile-copy span { display: block; color: var(--muted); font-size: 10px; }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .mobile-menu { display: none; }
+
+    /* ---------- Content Layout ---------- */
+    .main {
+      padding: calc(var(--header-height) + 20px) 24px 44px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* ---------- Top Context & Nav ---------- */
+    .context-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .context-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--blue);
+      font-weight: 600;
+    }
+    .back-link:hover { text-decoration: underline; }
+
+    .nav-prev-next {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+    .nav-prev-next a, .nav-prev-next button {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 10px;
+    }
+    .nav-prev-next a:hover, .nav-prev-next button:hover { background: var(--soft); }
+    .nav-prev-next .pos {
+      color: var(--muted);
+      font-size: 10px;
+      padding: 0 4px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* ---------- Page Header ---------- */
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 16px;
+    }
+
+    .page-title-group h1 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-sub {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .page-sub strong { color: var(--text); }
+
+    .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge.auto { background: var(--green-bg); color: var(--green); }
+    .badge.review { background: var(--amber-bg); color: var(--amber); }
+    .badge.confirmed { background: var(--soft-blue); color: var(--blue); }
+    .badge.batch { background: var(--soft); color: var(--muted); border: 1px solid var(--border); }
+
+    .page-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      min-height: 36px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      transition: .15s ease;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.primary:hover { background: #273244; }
+    .btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.blue:hover { background: var(--blue-dark); }
+    .btn.danger { color: var(--red); }
+
+    /* ---------- Overflow Dropdown ---------- */
+    .overflow-wrap { position: relative; }
+    .overflow-menu {
+      position: absolute;
+      top: 42px;
+      right: 0;
+      width: 210px;
+      padding: 5px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      display: none;
+      z-index: 50;
+    }
+    .overflow-menu.open { display: block; }
+    .overflow-item {
+      width: 100%;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      text-align: left;
+      font-size: 10px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .overflow-item:hover { background: var(--soft); }
+    .overflow-item.danger { color: var(--red); }
+    .overflow-sep { height: 1px; background: var(--border); margin: 4px 0; }
+
+    /* ---------- Key Figure Strip ---------- */
+    .figures {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+    .fig-card {
+      padding: 12px 14px;
+      border-right: 1px solid var(--border);
+    }
+    .fig-card:last-child { border-right: 0; }
+    .fig-label {
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .fig-value {
+      margin-top: 5px;
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .fig-value.green { color: var(--green); }
+    .fig-value.red { color: var(--red); }
+    .fig-sub {
+      margin-top: 3px;
+      font-size: 8px;
+      color: var(--muted);
+    }
+
+    /* ---------- Two Column Layout ---------- */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 65% 35%;
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* ---------- Cards & Panels ---------- */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+    .card:last-child { margin-bottom: 0; }
+
+    .card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-desc {
+      color: var(--muted);
+      font-size: 9px;
+      margin-top: 2px;
+    }
+    .card-body { padding: 16px; }
+
+    .readonly-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    /* ---------- Narrative Box ---------- */
+    .narrative-box {
+      padding: 12px 14px;
+      background: var(--soft);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .narrative-title {
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 4px;
+    }
+    .narrative-text {
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    /* ---------- Data Grid Specs ---------- */
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 16px;
+    }
+    .spec-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .spec-k {
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .spec-v {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .spec-v.mono { font-family: monospace; font-size: 11px; }
+
+    .immutable-note {
+      margin-top: 14px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: #fbfcfe;
+      border: 1px dashed var(--border-strong);
+      color: var(--muted);
+      font-size: 8px;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ---------- Evidence Grid ---------- */
+    .evidence-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .evidence-card {
+      padding: 10px;
+      border-radius: 7px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+    .evidence-k {
+      font-size: 8px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .evidence-v {
+      margin-top: 4px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--green);
+    }
+    .evidence-v.blue { color: var(--blue); }
+
+    /* ---------- Historical Table ---------- */
+    .hist-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+      margin-top: 6px;
+    }
+    .hist-table th {
+      text-align: left;
+      padding: 7px 8px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    .hist-table td {
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .hist-table tr:last-child td { border-bottom: 0; }
+    .hist-table .right { text-align: right; }
+
+    /* ---------- Override Form ---------- */
+    .override-form {
+      display: grid;
+      gap: 12px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      height: 35px;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--soft);
+      color: var(--text);
+      font-size: 10px;
+      outline: none;
+    }
+    .field textarea { height: 60px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 3px rgba(0,81,213,.08);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ---------- Right Panel Sections ---------- */
+    .provenance-rows {
+      display: grid;
+      gap: 8px;
+      font-size: 10px;
+    }
+    .prov-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .prov-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .prov-row span { color: var(--muted); font-size: 9px; }
+    .prov-row strong { color: var(--text); font-weight: 600; text-align: right; }
+
+    /* ---------- Audit Timeline ---------- */
+    .timeline {
+      display: grid;
+      gap: 12px;
+      position: relative;
+      padding-left: 14px;
+      margin-top: 6px;
+    }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: var(--border);
+    }
+    .timeline-item {
+      position: relative;
+      font-size: 10px;
+    }
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      left: -14px;
+      top: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--border);
+    }
+    .timeline-item.active::before {
+      background: var(--green);
+    }
+    .timeline-time { color: var(--muted); font-size: 8px; font-weight: 600; }
+    .timeline-msg { font-weight: 600; color: var(--text); margin-top: 1px; }
+
+    /* ---------- Linked Cards ---------- */
+    .linked-list { display: grid; gap: 8px; }
+    .linked-card {
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10px;
+      transition: .15s ease;
+    }
+    .linked-card:hover {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: var(--shadow);
+    }
+    .linked-info span { display: block; color: var(--muted); font-size: 8px; font-weight: 700; text-transform: uppercase; }
+    .linked-info strong { display: block; color: var(--text); font-size: 10px; font-weight: 600; }
+
+    /* ---------- Journal Preview ---------- */
+    .journal-box {
+      background: var(--soft-blue);
+      border: 1px solid #c7d7fe;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 10px;
+    }
+    .journal-entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dashed #d0d5dd;
+    }
+    .journal-entry:last-child { border-bottom: 0; }
+    .journal-total {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #9eb8f8;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 9px;
+    }
+    .journal-notice {
+      margin-top: 8px;
+      color: #3538cd;
+      font-size: 8px;
+      line-height: 1.45;
+    }
+
+    /* ---------- Fixed Bottom Action Bar ---------- */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: var(--sidebar-width);
+      right: 0;
+      height: var(--bottom-bar-height);
+      background: #fff;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 18px rgba(16,24,40,.06);
+      z-index: 85;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .bottom-info strong { display: block; font-size: 11px; }
+    .bottom-info span { display: block; color: var(--muted); font-size: 9px; }
+    .bottom-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* ---------- Toast Notification ---------- */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--bottom-bar-height) + 16px);
+      right: 24px;
+      padding: 10px 16px;
+      background: var(--sidebar);
+      color: #fff;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 200;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all .25s ease;
+      pointer-events: none;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    /* ---------- Responsive ---------- */
+    @media(max-width: 1200px) {
+      .figures { grid-template-columns: repeat(3, 1fr); }
+      .fig-card:nth-child(3) { border-right: 0; }
+      .fig-card:nth-child(-n+3) { border-bottom: 1px solid var(--border); }
+      .evidence-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media(max-width: 990px) {
+      .detail-grid { grid-template-columns: 1fr; }
+    }
+
+    @media(max-width: 900px) {
+      :root { --sidebar-width: 0px; }
+      .sidebar {
+        width: 240px;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+      }
+      body.menu-open .sidebar { transform: none; }
+      .app { margin-left: 0; }
+      .header { left: 0; padding: 0 14px; }
+      .bottom-bar { left: 0; padding: 0 14px; }
+      .mobile-menu { display: grid; }
+      .top-search { display: none; }
+      .profile-copy { display: none; }
+      .main { padding-left: 14px; padding-right: 14px; }
+      .page-head { flex-direction: column; }
+      .bottom-bar { flex-direction: column; height: auto; padding: 10px 14px; gap: 8px; }
+      .bottom-actions { width: 100%; justify-content: flex-end; }
+    }
+
+    @media(max-width: 600px) {
+      .figures { grid-template-columns: 1fr 1fr; }
+      .spec-grid { grid-template-columns: 1fr; }
+      .bottom-actions { flex-direction: column; width: 100%; }
+      .bottom-actions .btn { width: 100%; }
+    }
+</style>
+
+<main class="main">
+      
+      <section class="context-row">
+        <div class="context-left">
+          <a class="back-link" href="#/transactions">
+            <span class="material-symbols-outlined" style="font-size:14px">arrow_back</span>
+            Back to Transactions Ledger
+          </a>
+        </div>
+
+        <div class="nav-prev-next">
+          <a id="prevTxLink" href="#/transactions/1051">
+            <span class="material-symbols-outlined" style="font-size:14px">chevron_left</span>
+            Prev (#1051)
+          </a>
+          <span class="pos" id="navPosition">18 of 142</span>
+          <a id="nextTxLink" href="#/transactions/1053">
+            Next (#1053)
+            <span class="material-symbols-outlined" style="font-size:14px">chevron_right</span>
+          </a>
+        </div>
+      </section>
+
+      
+      <section class="page-head">
+        <div class="page-title-group">
+          <h1>
+            <span id="pageTitle">Transaction #1052</span>
+            <div class="badges">
+              <span class="badge auto" id="statusBadge"><span class="material-symbols-outlined" style="font-size:12px">smart_toy</span>Auto Classified</span>
+              <span class="badge confirmed" id="confidenceBadge">97% Confidence</span>
+              <span class="badge batch" id="batchBadge">Batch #2026-10-B1</span>
+            </div>
+          </h1>
+          <div class="page-sub">
+            <span id="bankAccountSub">Commercial Bank · Business Current Account •••• 6580</span>
+            <span>·</span>
+            <span id="postedDateSub">Posted 05 October 2026</span>
+          </div>
+        </div>
+
+        <div class="page-actions">
+          <button class="btn" id="editClassBtn" type="button">
+            <span class="material-symbols-outlined">edit</span>
+            Edit Classification
+          </button>
+
+          <button class="btn primary" id="confirmClassBtn" type="button">
+            <span class="material-symbols-outlined">verified</span>
+            Confirm Classification
+          </button>
+
+          <div class="overflow-wrap">
+            <button class="btn" id="overflowBtn" type="button" aria-label="More actions">
+              <span class="material-symbols-outlined">more_vert</span>
+            </button>
+            <div class="overflow-menu" id="overflowMenu">
+              <a class="overflow-item" id="menuStmtLink" href="#/statement-imports/45">
+                <span class="material-symbols-outlined">receipt_long</span>
+                View Statement Import
+              </a>
+              <a class="overflow-item" id="menuBankLink" href="#/bank-accounts?id=1">
+                <span class="material-symbols-outlined">account_balance</span>
+                View Bank Account
+              </a>
+              <a class="overflow-item" id="menuAuditLink" href="#/audit-log?transaction_id=1052">
+                <span class="material-symbols-outlined">history</span>
+                Full Audit Timeline
+              </a>
+              <div class="overflow-sep"></div>
+              <button class="overflow-item" id="menuMarkReviewBtn" type="button">
+                <span class="material-symbols-outlined">flag</span>
+                Mark for Manual Review
+              </button>
+              <button class="overflow-item danger" id="menuReportIssueBtn" type="button">
+                <span class="material-symbols-outlined">report_problem</span>
+                Report Extraction Issue
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="figures">
+        <div class="fig-card">
+          <div class="fig-label">Amount</div>
+          <div class="fig-value red" id="figAmount">-LKR 12,500.00</div>
+          <div class="fig-sub" id="figFlow">Outward Debit</div>
+        </div>
+
+        <div class="fig-card">
+          <div class="fig-label">Transaction Date</div>
+          <div class="fig-value" id="figDate">05 Oct 2026</div>
+          <div class="fig-sub">Statement cycle Oct 2026</div>
+        </div>
+
+        <div class="fig-card">
+          <div class="fig-label">Normalized Merchant</div>
+          <div class="fig-value" id="figMerchant">Amazon Web Services</div>
+          <div class="fig-sub">Vendor ID #V-401</div>
+        </div>
+
+        <div class="fig-card">
+          <div class="fig-label">COA Target</div>
+          <div class="fig-value" id="figCoa">6700 · Cloud Hosting</div>
+          <div class="fig-sub">Operating Expense</div>
+        </div>
+
+        <div class="fig-card">
+          <div class="fig-label">Classification Confidence</div>
+          <div class="fig-value green" id="figConfidence">96.8%</div>
+          <div class="fig-sub">Tier 1 · Deterministic</div>
+        </div>
+
+        <div class="fig-card">
+          <div class="fig-label">Classification Status</div>
+          <div class="fig-value" id="figStatus">Ready for Confirmation</div>
+          <div class="fig-sub">No journal posted</div>
+        </div>
+      </section>
+
+      
+      <div class="detail-grid">
+        
+        <div class="left-col">
+          
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">
+                  <span class="material-symbols-outlined" style="color:var(--blue)">lock</span>
+                  Original Bank Transaction
+                </div>
+                <div class="card-desc">Preserved exactly as received from the bank statement.</div>
+              </div>
+              <span class="readonly-badge"><span class="material-symbols-outlined" style="font-size:10px">lock</span>Source Data · Read-Only</span>
+            </div>
+
+            <div class="card-body">
+              <div class="narrative-box">
+                <div class="narrative-title">Raw Statement Narrative (Original Immutable Text)</div>
+                <div class="narrative-text" id="rawNarrative">AWS EMEA 937291 cloud bill</div>
+              </div>
+
+              <div class="spec-grid">
+                <div class="spec-item">
+                  <span class="spec-k">Transaction Date</span>
+                  <span class="spec-v" id="rawDate">05 October 2026</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-k">Transaction Reference</span>
+                  <span class="spec-v mono" id="rawReference">937291</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-k">Bank Transaction Type</span>
+                  <span class="spec-v" id="rawType">Direct Debit / Wire Outward</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-k">Cheque / Slip Number</span>
+                  <span class="spec-v mono" id="rawCheque">—</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-k">Debit Outflow</span>
+                  <span class="spec-v red" id="rawDebit">-LKR 12,500.00</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-k">Credit Inflow</span>
+                  <span class="spec-v" id="rawCredit">—</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-k">Running Account Balance</span>
+                  <span class="spec-v" id="rawBalance">LKR 542,300.00</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-k">Import Source Location</span>
+                  <span class="spec-v" id="rawSourceLoc">Statement Line #18 · Page 2</span>
+                </div>
+                <div class="spec-item" style="grid-column: span 2">
+                  <span class="spec-k">Statement File</span>
+                  <span class="spec-v" id="rawFile"><a href="#/statement-imports/45" style="color:var(--blue);text-decoration:underline">OCT_2026_COMBANK_6580.pdf</a></span>
+                </div>
+              </div>
+
+              <div class="immutable-note">
+                <span class="material-symbols-outlined" style="font-size:12px;color:var(--amber)">info</span>
+                Raw bank data is immutable. Classification corrections are stored separately and must not overwrite the original statement row.
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">
+                  <span class="material-symbols-outlined" style="color:var(--green)">auto_fix_high</span>
+                  Normalized Interpretation
+                </div>
+                <div class="card-desc">Machine-extracted entity normalization and accounting context.</div>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <div class="spec-grid">
+                <div class="spec-item">
+                  <span class="spec-k">Normalized Entity / Vendor</span>
+                  <span class="spec-v" id="normEntity">Amazon Web Services EMEA SARL</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-k">Counterparty Classification</span>
+                  <span class="spec-v" id="normCounterparty">Cloud Infrastructure & Hosting Provider</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-k">Economic Transaction Purpose</span>
+                  <span class="spec-v" id="normPurpose">Recurring cloud compute and storage service</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-k">Target Chart of Accounts</span>
+                  <span class="spec-v" id="normCoa">6700 · Cloud Hosting & SaaS Infrastructure</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-k">Accounting Classification Type</span>
+                  <span class="spec-v" id="normClassType">Direct Operating Expense — Cloud Compute</span>
+                </div>
+                <div class="spec-item">
+                  <span class="spec-k">Tax Treatment</span>
+                  <span class="spec-v" style="color:var(--muted)">Requires configured company tax rules before final accounting treatment.</span>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">
+                  <span class="material-symbols-outlined" style="color:var(--blue)">psychology</span>
+                  Classification Diagnostics & Evidence
+                </div>
+                <div class="card-desc">Deterministic rules and statistical signals supporting this classification.</div>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <p style="margin:0;font-size:11px;line-height:1.6;color:var(--text)" id="diagSummary">
+                The normalized merchant matched <strong>Amazon Web Services</strong>. A confirmed company rule for the AWS merchant pattern mapped this recurring outward transaction to <strong>6700 · Cloud Hosting</strong>. Historical monthly transactions support the same classification.
+              </p>
+
+              <div class="evidence-grid">
+                <div class="evidence-card">
+                  <div class="evidence-k">Merchant Token Match</div>
+                  <div class="evidence-v">99.2%</div>
+                </div>
+                <div class="evidence-card">
+                  <div class="evidence-k">Confirmed Rule Match</div>
+                  <div class="evidence-v blue">Rule Active</div>
+                </div>
+                <div class="evidence-card">
+                  <div class="evidence-k">Historical Periodicity</div>
+                  <div class="evidence-v">98.1%</div>
+                </div>
+                <div class="evidence-card">
+                  <div class="evidence-k">Direction & COA Fit</div>
+                  <div class="evidence-v">99.8%</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">
+                  <span class="material-symbols-outlined" style="color:var(--muted)">history</span>
+                  Similar Historical Transactions
+                </div>
+                <div class="card-desc">Prior confirmed transactions for this merchant pattern.</div>
+              </div>
+            </div>
+
+            <div class="card-body" style="padding:0">
+              <table class="hist-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Raw Narrative</th>
+                    <th class="right">Debit Amount</th>
+                    <th>Assigned COA</th>
+                    <th>Verification</th>
+                  </tr>
+                </thead>
+                <tbody id="histTableBody">
+                  <tr>
+                    <td class="mono">05 Sep 2026</td>
+                    <td>AWS EMEA 834028 cloud bill</td>
+                    <td class="right mono red">-11,920.00</td>
+                    <td>6700 · Cloud Hosting</td>
+                    <td><span class="badge confirmed" style="font-size:8px">Confirmed by Sue</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">05 Aug 2026</td>
+                    <td>AWS EMEA 731104 cloud bill</td>
+                    <td class="right mono red">-12,050.00</td>
+                    <td>6700 · Cloud Hosting</td>
+                    <td><span class="badge confirmed" style="font-size:8px">Confirmed by Sue</span></td>
+                  </tr>
+                  <tr>
+                    <td class="mono">05 Jul 2026</td>
+                    <td>AWS EMEA 629910 cloud bill</td>
+                    <td class="right mono red">-11,840.00</td>
+                    <td>6700 · Cloud Hosting</td>
+                    <td><span class="badge auto" style="font-size:8px">Auto Classified</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          
+          <section class="card" id="overrideCard">
+            <div class="card-head">
+              <div>
+                <div class="card-title">
+                  <span class="material-symbols-outlined" style="color:var(--amber)">tune</span>
+                  Classification Override
+                </div>
+                <div class="card-desc">Reviewer adjustments and audit notes for this transaction.</div>
+              </div>
+            </div>
+
+            <div class="card-body">
+              <form class="override-form" id="overrideForm" onsubmit="return false;">
+                <div class="field">
+                  <label for="overrideCoa">Target Chart of Accounts Mapping</label>
+                  <select id="overrideCoa">
+                    <option value="">Select Chart of Accounts...</option>
+                    <option value="6700" selected>6700 · Cloud Hosting & SaaS Infrastructure (EXPENSE)</option>
+                    <option value="6010">6010 · Office Rent & Lease (EXPENSE)</option>
+                    <option value="6020">6020 · Utilities & Telecommunications (EXPENSE)</option>
+                    <option value="6000">6000 · Salary & Payroll (EXPENSE)</option>
+                    <option value="4000">4000 · Operating Revenue / Sales (INCOME)</option>
+                    <option value="2100">2100 · Accounts Payable Suspense (LIABILITY)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="overrideMerchant">Normalized Counterparty / Merchant</label>
+                  <input id="overrideMerchant" type="text" value="Amazon Web Services EMEA SARL">
+                </div>
+
+                <div class="field">
+                  <label for="overrideMemo">Accounting Memo / Auditor Rationale</label>
+                  <textarea id="overrideMemo" placeholder="Enter auditor reasoning, tax note, or invoice reference..."></textarea>
+                </div>
+
+                <div class="checkbox-row">
+                  <input type="checkbox" id="suggestRuleCheck" checked>
+                  <label for="suggestRuleCheck">Suggest a reusable rule for future confirmed transactions matching 'AWS EMEA'.</label>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">
+                  <button class="btn" id="splitTxBtn" type="button">
+                    <span class="material-symbols-outlined">call_split</span>
+                    Split Transaction
+                  </button>
+
+                  <button class="btn blue" id="saveOverrideBtn" type="button">
+                    <span class="material-symbols-outlined">save</span>
+                    Apply Override
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+        </div>
+
+        
+        <div class="right-col">
+          
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined" style="color:var(--blue)">verified</span>
+                Classification Provenance
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="provenance-rows">
+                <div class="prov-row">
+                  <span>Applied Rule</span>
+                  <strong id="provRule">Rule #R-104 (AWS Cloud Rule)</strong>
+                </div>
+                <div class="prov-row">
+                  <span>Rule Author</span>
+                  <strong id="provAuthor">Sue (Operations Lead)</strong>
+                </div>
+                <div class="prov-row">
+                  <span>Created Date</span>
+                  <strong id="provDate">12 Sep 2026</strong>
+                </div>
+                <div class="prov-row">
+                  <span>Historical Success</span>
+                  <strong style="color:var(--green)" id="provSuccess">17 / 17 Confirmed (100%)</strong>
+                </div>
+                <div class="prov-row">
+                  <span>Classification Source</span>
+                  <strong id="provSource">RULE · Deterministic</strong>
+                </div>
+                <div class="prov-row">
+                  <span>Inference Tier</span>
+                  <strong style="color:var(--blue)" id="provTier">Tier 1 · Deterministic</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined" style="color:var(--muted)">timeline</span>
+                Audit Trail
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="timeline" id="auditTimeline">
+                <div class="timeline-item">
+                  <div class="timeline-time">05 Oct 2026 · 10:14:02</div>
+                  <div class="timeline-msg">Statement uploaded by Sue</div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-time">05 Oct 2026 · 10:15:10</div>
+                  <div class="timeline-msg">Statement row extracted and validated</div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-time">05 Oct 2026 · 10:15:12</div>
+                  <div class="timeline-msg">Rule #R-104 matched with 97% confidence</div>
+                </div>
+                <div class="timeline-item">
+                  <div class="timeline-time">05 Oct 2026 · 10:16:00</div>
+                  <div class="timeline-msg">Running balance validated against ledger</div>
+                </div>
+                <div class="timeline-item active">
+                  <div class="timeline-time">Current State</div>
+                  <div class="timeline-msg" style="color:var(--green)">Classification ready for confirmation</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <div class="card-title">
+                <span class="material-symbols-outlined" style="color:var(--blue)">link</span>
+                Linked Records
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="linked-list">
+                <a class="linked-card" id="linkBank" href="#/bank-accounts?id=1">
+                  <div class="linked-info">
+                    <span>Bank Account</span>
+                    <strong id="linkBankName">Commercial Bank •••• 6580</strong>
+                  </div>
+                  <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">chevron_right</span>
+                </a>
+
+                <a class="linked-card" id="linkBatch" href="#/statement-imports/45">
+                  <div class="linked-info">
+                    <span>Statement Import</span>
+                    <strong id="linkBatchName">Batch #2026-10-B1</strong>
+                  </div>
+                  <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">chevron_right</span>
+                </a>
+
+                <a class="linked-card" id="linkMerchant" href="#/contacts-merchants/1">
+                  <div class="linked-info">
+                    <span>Normalized Merchant</span>
+                    <strong id="linkMerchantName">Amazon Web Services</strong>
+                  </div>
+                  <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">chevron_right</span>
+                </a>
+
+                <a class="linked-card" id="linkCoa" href="#/chart-of-accounts?code=6700">
+                  <div class="linked-info">
+                    <span>Chart of Accounts</span>
+                    <strong id="linkCoaName">6700 · Cloud Hosting</strong>
+                  </div>
+                  <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">chevron_right</span>
+                </a>
+              </div>
+            </div>
+          </section>
+
+          
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">
+                  <span class="material-symbols-outlined" style="color:var(--blue)">receipt</span>
+                  Journal Preview
+                </div>
+              </div>
+              <span class="readonly-badge" style="background:#eef4ff;color:var(--blue);border-color:#c7d7fe">Preview Only</span>
+            </div>
+            <div class="card-body">
+              <div class="journal-box">
+                <div class="journal-entry">
+                  <div>
+                    <strong style="color:var(--text)" id="drAccount">Dr 6700 Cloud Hosting</strong>
+                    <div style="font-size:8px;color:var(--muted)">Expense Allocation</div>
+                  </div>
+                  <strong class="mono" id="drAmount">LKR 12,500.00</strong>
+                </div>
+
+                <div class="journal-entry">
+                  <div>
+                    <strong style="color:var(--text)" id="crAccount">Cr 1101 Commercial Bank</strong>
+                    <div style="font-size:8px;color:var(--muted)">Operating Bank Account</div>
+                  </div>
+                  <strong class="mono" id="crAmount">LKR 12,500.00</strong>
+                </div>
+
+                <div class="journal-total">
+                  <span style="color:var(--green)">✓ Preview Balanced</span>
+                  <span>Variance: 0.00</span>
+                </div>
+
+                <div class="journal-notice">
+                  Actual journal creation/posting must occur through the controlled accounting workflow after review. No Zoho or ERP sync is triggered here.
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    
+    <footer class="bottom-bar">
+      <div class="bottom-info">
+        <strong id="bottomBarTitle">Transaction #1052 classification is ready for confirmation.</strong>
+        <span>Confirming stores the user-approved classification and audit record. Journal posting remains separate.</span>
+      </div>
+
+      <div class="bottom-actions">
+        <button class="btn" id="bottomKeepReviewBtn" type="button">
+          <span class="material-symbols-outlined">queue</span>
+          Keep in Review Queue
+        </button>
+
+        <button class="btn" id="bottomEditBtn" type="button">
+          <span class="material-symbols-outlined">edit</span>
+          Edit Classification
+        </button>
+
+        <button class="btn primary" id="bottomConfirmBtn" type="button">
+          <span class="material-symbols-outlined">verified</span>
+          Confirm Classification
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  
+  <div class="toast" id="toastNotification">
+    <span class="material-symbols-outlined" style="color:#10b981">check_circle</span>
+    <span id="toastMsg">Classification confirmed successfully.</span>
