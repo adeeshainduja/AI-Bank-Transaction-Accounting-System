@@ -12,807 +12,838 @@
     if (typeof fn === "function") _activeCleanup.push(fn);
   }
 
-  // --- Original Page Logic Start ---
-// Live Users Database from API
-    let initialUsers = [];
+  let users = [];
+  let roles = [];
+  let companiesList = [];
+  let selectedUserIds = new Set();
+  let currentChip = "all";
+  let editingUserId = null;
 
-    // Defined Roles Matrix
-    let initialRoles = [
-      {
-        id: 1,
-        name: "Administrator",
-        users: 0,
-        companies: "—",
-        review: "Full",
-        rules: "Full",
-        coa: "Full",
-        reports: "Full",
-        userManagement: "Yes",
-        posting: "Configured (Yes)",
-        status: "Active",
-        desc: "Manage companies, users, bank accounts, statements, reviews, rules, and system configuration. Posting permission managed separately."
-      },
-      {
-        id: 2,
-        name: "Operations Lead",
-        users: 0,
-        companies: "—",
-        review: "Full",
-        rules: "Full",
-        coa: "View Only",
-        reports: "Full",
-        userManagement: "No",
-        posting: "No",
-        status: "Active",
-        desc: "Upload statements, view transactions, review classifications, manage rules and contacts, view COA and audit logs."
-      },
-      {
-        id: 3,
-        name: "Accountant",
-        users: 0,
-        companies: "—",
-        review: "Full",
-        rules: "View Only",
-        coa: "Full Mappings",
-        reports: "Full",
-        userManagement: "No",
-        posting: "Assigned Separately",
-        status: "Active",
-        desc: "View bank accounts, review transactions, manage COA mappings, view reports and audit logs."
-      },
-      {
-        id: 4,
-        name: "Reviewer",
-        users: 0,
-        companies: "—",
-        review: "Queue Verification",
-        rules: "No",
-        coa: "View Only",
-        reports: "View Only",
-        userManagement: "No",
-        posting: "No",
-        status: "Active",
-        desc: "View transactions, review queue, confirm classifications, view counterparties and COA. Cannot modify system rules or settings."
-      },
-      {
-        id: 5,
-        name: "Read Only",
-        users: 0,
-        companies: "—",
-        review: "View Only",
-        rules: "View Only",
-        coa: "View Only",
-        reports: "View Only",
-        userManagement: "No",
-        posting: "No",
-        status: "Active",
-        desc: "Auditor read-only inspection access without data mutation, rule changes, or journal export privileges."
+  async function loadData() {
+    try {
+      const [resUsers, resRoles, resCompanies] = await Promise.allSettled([
+        apiGet('/users'),
+        apiGet('/permissions/roles'),
+        apiGet('/companies')
+      ]);
+
+      // 1. Process Companies
+      if (resCompanies.status === "fulfilled" && Array.isArray(resCompanies.value)) {
+        companiesList = resCompanies.value;
+      } else {
+        companiesList = [];
       }
-    ];
+      populateCompanyDropdowns();
 
-    let users = [...initialUsers];
-    let selectedUserIds = new Set();
-    let currentChip = "all";
-
-    async function loadData() {
-      try {
-        if (typeof apiGet === "function") {
-          const [resUsers, resRoles] = await Promise.allSettled([
-            apiGet('/users'),
-            apiGet('/permissions/roles')
-          ]);
-
-          let rawUserList = [];
-          if (resUsers.status === "fulfilled" && resUsers.value) {
-            if (Array.isArray(resUsers.value)) {
-              rawUserList = resUsers.value;
-            } else if (Array.isArray(resUsers.value.items)) {
-              rawUserList = resUsers.value.items;
-            }
-          }
-
-          if (rawUserList.length > 0) {
-            users = rawUserList.map(u => {
-              const isSuper = !!u.is_super_admin;
-              const formattedStatus = u.status ? (u.status.charAt(0).toUpperCase() + u.status.slice(1).toLowerCase()) : (u.is_active ? "Active" : "Inactive");
-              return {
-                id: u.id,
-                name: u.name,
-                email: u.email,
-                phone: u.phone || "—",
-                scope: u.scope || (isSuper ? "PLATFORM" : "COMPANY"),
-                is_super_admin: isSuper,
-                company: isSuper ? "—" : (u.company || u.company_name || "—"),
-                role: isSuper ? "Super Administrator" : (u.role || "User"),
-                status: formattedStatus,
-                reviewAccess: isSuper ? "Platform" : "Queue Verification",
-                accountingAccess: isSuper ? "Platform / N/A" : "Full",
-                postingPermission: isSuper ? "Yes" : (u.role === "Administrator" ? "Yes" : "No"),
-                lastLogin: u.last_login_at ? u.last_login_at.replace("T", " ").slice(0, 16) : "Never",
-                mfa: u.mfa_required ? "Enabled" : "Disabled",
-                reviews: 0,
-                classificationChanges: 0
-              };
-            });
-          } else {
-            users = [];
-          }
-
-          if (resRoles.status === "fulfilled" && Array.isArray(resRoles.value)) {
-            initialRoles = resRoles.value.map(r => ({
-              id: r.id,
-              name: r.name,
-              users: users.filter(u => u.role === r.name).length,
-              companies: "—",
-              review: "Full",
-              rules: "Full",
-              coa: "Full",
-              reports: "Full",
-              userManagement: r.is_system_role ? "Yes" : "No",
-              posting: r.name === "Administrator" ? "Authorized" : "Disabled",
-              status: "Active",
-              desc: r.description || ""
-            }));
-            const rolesCountEl = document.getElementById("tabRolesCount");
-            if (rolesCountEl) rolesCountEl.textContent = initialRoles.length;
-          }
+      // 2. Process Users
+      let rawUserList = [];
+      if (resUsers.status === "fulfilled" && resUsers.value) {
+        if (Array.isArray(resUsers.value)) {
+          rawUserList = resUsers.value;
+        } else if (Array.isArray(resUsers.value.items)) {
+          rawUserList = resUsers.value.items;
         }
-      } catch (e) {
-        console.warn("Unable to load users & roles from API", e);
-        users = [];
       }
-      renderUsersTable();
-      renderRolesTable();
-      updateMetrics();
+
+      users = rawUserList.map(u => {
+        const isSuper = !!u.is_super_admin;
+        const rawStatus = (u.status || (u.is_active ? "ACTIVE" : "INACTIVE")).toUpperCase();
+        let formattedStatus = "Active";
+        if (rawStatus === "INACTIVE") formattedStatus = "Inactive";
+        else if (rawStatus === "INVITED") formattedStatus = "Invited";
+        else if (rawStatus === "LOCKED") formattedStatus = "Locked";
+
+        const compName = isSuper ? "—" : (u.company_name || u.company || (companiesList.find(c => c.id === u.company_id)?.name) || "—");
+
+        return {
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          phone: u.phone || "—",
+          scope: isSuper ? "PLATFORM" : "COMPANY",
+          is_super_admin: isSuper,
+          company: compName,
+          company_id: u.company_id || null,
+          role: isSuper ? "Super Administrator" : (u.role || "User"),
+          status: formattedStatus,
+          rawStatus: rawStatus,
+          reviewAccess: isSuper ? "Platform" : "Queue Verification",
+          accountingAccess: isSuper ? "Platform / N/A" : "Full",
+          postingPermission: isSuper ? "Yes" : (u.role === "Administrator" ? "Yes" : "No"),
+          lastLogin: u.last_login_at ? u.last_login_at.replace("T", " ").slice(0, 16) : "Never",
+          mfa: u.mfa_required ? "Enabled" : "Disabled"
+        };
+      });
+
+      // 3. Process Roles
+      if (resRoles.status === "fulfilled" && Array.isArray(resRoles.value)) {
+        roles = resRoles.value.map(r => ({
+          id: r.id,
+          name: r.name,
+          users: users.filter(u => u.role === r.name).length,
+          companies: r.company_id ? (companiesList.find(c => c.id === r.company_id)?.name || `ID ${r.company_id}`) : "All / System",
+          review: r.permission_keys && r.permission_keys.includes("reviews.resolve") ? "Full" : "View Only",
+          rules: r.permission_keys && r.permission_keys.includes("rules.manage") ? "Full" : "No",
+          coa: r.permission_keys && r.permission_keys.includes("coa.manage") ? "Full" : "View Only",
+          reports: r.permission_keys && r.permission_keys.includes("reports.view") ? "Full" : "View Only",
+          userManagement: r.permission_keys && r.permission_keys.includes("users.manage") ? "Yes" : "No",
+          posting: r.permission_keys && r.permission_keys.includes("journals.post") ? "Authorized" : "Disabled",
+          status: r.is_active ? "Active" : "Inactive",
+          desc: r.description || ""
+        }));
+        const rolesCountEl = document.getElementById("tabRolesCount");
+        if (rolesCountEl) rolesCountEl.textContent = roles.length;
+      }
+
+    } catch (e) {
+      console.warn("[UsersRoles] Error loading data from API:", e);
+      users = [];
+      roles = [];
     }
 
-    // Initialize UI
-    document.addEventListener("DOMContentLoaded", function() {
-      loadData();
-      setupKeyboardShortcuts();
-      setupMobileMenu();
+    renderUsersTable();
+    renderRolesTable();
+    updateMetrics();
+  }
+
+  function populateCompanyDropdowns() {
+    const compFilter = document.getElementById("companyFilter");
+    const uCompany = document.getElementById("uCompany");
+    const rScope = document.getElementById("rScope");
+
+    if (compFilter) {
+      const currentVal = compFilter.value;
+      compFilter.innerHTML = '<option value="All">All Companies</option>';
+      companiesList.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.name;
+        opt.textContent = c.name;
+        compFilter.appendChild(opt);
+      });
+      if (currentVal) compFilter.value = currentVal;
+    }
+
+    if (uCompany) {
+      uCompany.innerHTML = '<option value="">Select Company</option>';
+      companiesList.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.name} (${c.currency || 'USD'})`;
+        uCompany.appendChild(opt);
+      });
+
+      const activeCompId = typeof Auth !== "undefined" && Auth.getCompanyId ? Auth.getCompanyId() : null;
+      if (activeCompId) {
+        uCompany.value = activeCompId;
+      }
+    }
+
+    if (rScope) {
+      rScope.innerHTML = '<option value="">All Assigned Companies</option>';
+      companiesList.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = c.name;
+        rScope.appendChild(opt);
+      });
+    }
+  }
+
+  function switchTab(tab) {
+    const usersPane = document.getElementById("tabPaneUsers");
+    const rolesPane = document.getElementById("tabPaneRoles");
+    const tabUsersBtn = document.getElementById("tabUsersBtn");
+    const tabRolesBtn = document.getElementById("tabRolesBtn");
+
+    if (!usersPane || !rolesPane) return;
+
+    if (tab === 'users') {
+      usersPane.classList.add("active");
+      rolesPane.classList.remove("active");
+      if (tabUsersBtn) tabUsersBtn.classList.add("active");
+      if (tabRolesBtn) tabRolesBtn.classList.remove("active");
+    } else {
+      usersPane.classList.remove("active");
+      rolesPane.classList.add("active");
+      if (tabUsersBtn) tabUsersBtn.classList.remove("active");
+      if (tabRolesBtn) tabRolesBtn.classList.add("active");
+    }
+  }
+
+  function renderUsersTable() {
+    const tbody = document.getElementById("usersTableBody");
+    const empty = document.getElementById("usersEmptyState");
+    if (!tbody) return;
+
+    const searchInput = document.getElementById("userSearchInput");
+    const searchVal = searchInput ? searchInput.value.toLowerCase().trim() : "";
+    const compFilter = document.getElementById("companyFilter");
+    const compVal = compFilter ? compFilter.value : "All";
+    const roleFilter = document.getElementById("roleFilter");
+    const roleVal = roleFilter ? roleFilter.value : "All";
+    const statusFilter = document.getElementById("statusFilter");
+    const statusVal = statusFilter ? statusFilter.value : "All";
+    const activityFilter = document.getElementById("activityFilter");
+    const activityVal = activityFilter ? activityFilter.value : "All";
+
+    const filtered = users.filter(u => {
+      const matchesSearch = !searchVal ||
+        u.name.toLowerCase().includes(searchVal) ||
+        u.email.toLowerCase().includes(searchVal) ||
+        u.role.toLowerCase().includes(searchVal);
+
+      const matchesComp = compVal === "All" || u.company === compVal;
+
+      const matchesRole = roleVal === "All" || u.role === roleVal || (roleVal === "Administrator" && (u.role === "Super Administrator" || u.is_super_admin));
+
+      const matchesStatus = statusVal === "All" || u.status === statusVal;
+
+      let matchesActivity = true;
+      if (activityVal === "never") matchesActivity = u.lastLogin === "Never";
+
+      let matchesChip = true;
+      if (currentChip === "Active") matchesChip = u.status === "Active";
+      else if (currentChip === "Administrator") matchesChip = (u.role === "Administrator" || u.role === "Super Administrator" || u.is_super_admin);
+      else if (currentChip === "Accountant") matchesChip = u.role === "Accountant";
+      else if (currentChip === "Reviewer") matchesChip = u.role === "Reviewer";
+      else if (currentChip === "Read Only") matchesChip = u.role === "Read Only";
+      else if (currentChip === "Invited") matchesChip = u.status === "Invited";
+      else if (currentChip === "Inactive") matchesChip = (u.status === "Inactive" || u.status === "Locked");
+
+      return matchesSearch && matchesComp && matchesRole && matchesStatus && matchesActivity && matchesChip;
     });
 
-    // Tab switching
-    function switchTab(tab) {
-      const usersPane = document.getElementById("tabPaneUsers");
-      const rolesPane = document.getElementById("tabPaneRoles");
-      const tabUsersBtn = document.getElementById("tabUsersBtn");
-      const tabRolesBtn = document.getElementById("tabRolesBtn");
+    tbody.innerHTML = "";
 
-      if (tab === 'users') {
-        usersPane.classList.add("active");
-        rolesPane.classList.remove("active");
-        tabUsersBtn.classList.add("active");
-        tabRolesBtn.classList.remove("active");
-      } else {
-        usersPane.classList.remove("active");
-        rolesPane.classList.add("active");
-        tabUsersBtn.classList.remove("active");
-        tabRolesBtn.classList.add("active");
-      }
+    if (filtered.length === 0) {
+      if (empty) empty.classList.add("show");
+    } else {
+      if (empty) empty.classList.remove("show");
     }
 
-    // Render Users Table
-    function renderUsersTable() {
-      const tbody = document.getElementById("usersTableBody");
-      const empty = document.getElementById("usersEmptyState");
-      const searchVal = document.getElementById("userSearchInput").value.toLowerCase();
-      const compVal = document.getElementById("companyFilter").value;
-      const roleVal = document.getElementById("roleFilter").value;
-      const statusVal = document.getElementById("statusFilter").value;
-      const activityVal = document.getElementById("activityFilter").value;
+    const countText = `Showing ${filtered.length} of ${users.length} users`;
+    const tableResultCount = document.getElementById("tableResultCount");
+    if (tableResultCount) tableResultCount.textContent = countText;
+    const pagCount = document.getElementById("pagCount");
+    if (pagCount) pagCount.textContent = filtered.length;
+    const pagInfo = document.getElementById("paginationInfo");
+    if (pagInfo) pagInfo.textContent = countText;
 
-      const filtered = users.filter(u => {
-        // Search
-        const matchesSearch = !searchVal || 
-          u.name.toLowerCase().includes(searchVal) ||
-          u.email.toLowerCase().includes(searchVal) ||
-          u.role.toLowerCase().includes(searchVal);
+    filtered.forEach(u => {
+      const tr = document.createElement("tr");
 
-        // Company
-        const matchesComp = compVal === "All" || u.company === compVal;
+      let statusBadgeClass = "badge-inactive";
+      if (u.status === "Active") statusBadgeClass = "badge-active";
+      else if (u.status === "Invited") statusBadgeClass = "badge-invited";
+      else if (u.status === "Locked") statusBadgeClass = "badge-locked";
 
-        // Role
-        const matchesRole = roleVal === "All" || u.role === roleVal || (roleVal === "Administrator" && (u.role === "Super Administrator" || u.is_super_admin));
+      const postingBadge = (u.postingPermission === "Yes" || u.postingPermission === "Authorized") ?
+        `<span class="badge badge-allowed"><span class="material-symbols-outlined" style="font-size:12px;">check</span>Yes</span>` :
+        `<span class="badge badge-denied">No</span>`;
 
-        // Status
-        const matchesStatus = statusVal === "All" || u.status === statusVal;
+      const mfaBadge = u.mfa === "Enabled" ?
+        `<span class="badge badge-mfa"><span class="material-symbols-outlined" style="font-size:12px;">verified_user</span>Enabled</span>` :
+        `<span class="badge badge-mfa-off">Disabled</span>`;
 
-        // Activity filter
-        let matchesActivity = true;
-        if (activityVal === "today") matchesActivity = u.lastLogin.includes("05 Oct 2026");
-        else if (activityVal === "never") matchesActivity = u.lastLogin === "Never";
+      const isPlatform = (u.scope === "PLATFORM");
+      const scopeBadge = isPlatform ?
+        `<span class="badge badge-info" style="font-weight:600;">Platform</span>` :
+        `<span class="badge badge-soft">Company</span>`;
 
-        // Chip filter
-        let matchesChip = true;
-        if (currentChip === "Active") matchesChip = u.status === "Active";
-        else if (currentChip === "Administrator") matchesChip = (u.role === "Administrator" || u.role === "Super Administrator" || u.is_super_admin);
-        else if (currentChip === "Accountant") matchesChip = u.role === "Accountant";
-        else if (currentChip === "Reviewer") matchesChip = u.role === "Reviewer";
-        else if (currentChip === "Read Only") matchesChip = u.role === "Read Only";
-        else if (currentChip === "Invited") matchesChip = u.status === "Invited";
-        else if (currentChip === "Inactive") matchesChip = (u.status === "Inactive" || u.status === "Locked");
-        else if (currentChip === "recent") matchesChip = u.lastLogin.includes("05 Oct");
+      const isChecked = selectedUserIds.has(u.id);
 
-        return matchesSearch && matchesComp && matchesRole && matchesStatus && matchesActivity && matchesChip;
-      });
-
-      tbody.innerHTML = "";
-
-      if (filtered.length === 0) {
-        empty.classList.add("show");
-      } else {
-        empty.classList.remove("show");
-      }
-
-      const countText = `Showing ${filtered.length} of ${users.length} users`;
-      const tableResultCount = document.getElementById("tableResultCount");
-      if (tableResultCount) tableResultCount.textContent = countText;
-      const pagCount = document.getElementById("pagCount");
-      if (pagCount) pagCount.textContent = filtered.length;
-      const pagInfo = document.getElementById("paginationInfo");
-      if (pagInfo) pagInfo.textContent = countText;
-
-      filtered.forEach(u => {
-        const tr = document.createElement("tr");
-
-        let statusBadgeClass = "badge-inactive";
-        if (u.status === "Active") statusBadgeClass = "badge-active";
-        else if (u.status === "Invited") statusBadgeClass = "badge-invited";
-        else if (u.status === "Locked") statusBadgeClass = "badge-locked";
-
-        const postingBadge = (u.postingPermission === "Yes" || u.postingPermission === "Authorized") ? 
-          `<span class="badge badge-allowed"><span class="material-symbols-outlined" style="font-size:12px;">check</span>Yes</span>` : 
-          `<span class="badge badge-denied">No</span>`;
-
-        const mfaBadge = u.mfa === "Enabled" ? 
-          `<span class="badge badge-mfa"><span class="material-symbols-outlined" style="font-size:12px;">verified_user</span>Enabled</span>` : 
-          (u.mfa === "Pending" ? `<span class="badge badge-invited">Pending</span>` : `<span class="badge badge-mfa-off">Disabled</span>`);
-
-        const isPlatform = (u.scope === "PLATFORM" || u.scope === "Platform");
-        const scopeBadge = isPlatform ?
-          `<span class="badge badge-info" style="font-weight:600;">Platform</span>` :
-          `<span class="badge badge-soft">Company</span>`;
-
-        const isChecked = selectedUserIds.has(u.id);
-
-        tr.innerHTML = `
-          <td><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectUser(${u.id}, this.checked)"></td>
-          <td><span class="badge ${statusBadgeClass}">${u.status}</span></td>
-          <td>
-            <div class="user-cell">
-              <div class="user-avatar">${u.name.substring(0, 2).toUpperCase()}</div>
-              <div>
-                <strong><a href="#/users/${u.id}" style="color: var(--blue); font-weight: 600;">${u.name}</a></strong>
-              </div>
+      tr.innerHTML = `
+        <td><input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleSelectUser(${u.id}, this.checked)"></td>
+        <td><span class="badge ${statusBadgeClass}">${u.status}</span></td>
+        <td>
+          <div class="user-cell">
+            <div class="user-avatar">${u.name.substring(0, 2).toUpperCase()}</div>
+            <div>
+              <strong><a href="#/users/${u.id}" style="color: var(--blue); font-weight: 600;">${u.name}</a></strong>
             </div>
-          </td>
-          <td>${u.email}</td>
-          <td>${scopeBadge}</td>
-          <td>${u.company}</td>
-          <td><span class="badge ${u.role.includes('Administrator') ? 'badge-admin' : 'badge-role'}">${u.role}</span></td>
-          <td>${u.reviewAccess === 'Platform' ? '<span class="badge badge-info">Platform</span>' : (u.reviewAccess === 'Yes' ? '<span class="badge badge-allowed">Yes</span>' : '<span class="badge badge-denied">No</span>')}</td>
-          <td>${u.accountingAccess}</td>
-          <td>${postingBadge}</td>
-          <td style="color: var(--muted);">${u.lastLogin}</td>
-          <td>${mfaBadge}</td>
-          <td style="text-align: right;">
-            <div class="row-actions" style="justify-content: flex-end;">
-              <a href="#/users/${u.id}" class="action-btn" title="View details">
-                <span class="material-symbols-outlined">visibility</span>View
-              </a>
-              <button class="action-btn" type="button" onclick="openEditUser(${u.id})" title="Edit user">
-                <span class="material-symbols-outlined">edit</span>Edit
+          </div>
+        </td>
+        <td>${u.email}</td>
+        <td>${scopeBadge}</td>
+        <td>${u.company}</td>
+        <td><span class="badge ${u.role.includes('Administrator') ? 'badge-admin' : 'badge-role'}">${u.role}</span></td>
+        <td>${u.reviewAccess === 'Platform' ? '<span class="badge badge-info">Platform</span>' : (u.reviewAccess === 'Yes' ? '<span class="badge badge-allowed">Yes</span>' : '<span class="badge badge-denied">No</span>')}</td>
+        <td>${u.accountingAccess}</td>
+        <td>${postingBadge}</td>
+        <td style="color: var(--muted);">${u.lastLogin}</td>
+        <td>${mfaBadge}</td>
+        <td style="text-align: right;">
+          <div class="row-actions" style="justify-content: flex-end;">
+            <a href="#/users/${u.id}" class="action-btn" title="View details">
+              <span class="material-symbols-outlined">visibility</span>View
+            </a>
+            <button class="action-btn" type="button" onclick="openEditUser(${u.id})" title="Edit user">
+              <span class="material-symbols-outlined">edit</span>Edit
+            </button>
+            ${u.status === 'Locked' ? `
+              <button class="action-btn" type="button" onclick="unlockUser(${u.id})" title="Unlock account" style="color: var(--green);">
+                <span class="material-symbols-outlined">lock_open</span>Unlock
               </button>
-              ${u.status === 'Locked' ? `
-                <button class="action-btn" type="button" onclick="unlockUser(${u.id})" title="Unlock account" style="color: var(--green);">
-                  <span class="material-symbols-outlined">lock_open</span>Unlock
-                </button>
-              ` : `
-                <button class="action-btn" type="button" onclick="resetPasswordDemo('${u.email}')" title="Reset password">
-                  <span class="material-symbols-outlined">lock_reset</span>
-                </button>
-              `}
-              ${u.status === 'Invited' ? `
-                <button class="action-btn" type="button" onclick="resendInviteDemo('${u.email}')" title="Resend invitation" style="color: var(--blue);">
-                  <span class="material-symbols-outlined">send</span>
-                </button>
-              ` : ''}
-              ${u.status === 'Active' ? `
-                <button class="action-btn" type="button" onclick="disableUserDemo(${u.id})" title="Disable user" style="color: var(--red);">
-                  <span class="material-symbols-outlined">block</span>
-                </button>
-              ` : ''}
-            </div>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-
-    // Render Roles Table
-    function renderRolesTable() {
-      const tbody = document.getElementById("rolesTableBody");
-      tbody.innerHTML = "";
-
-      initialRoles.forEach(r => {
-        const tr = document.createElement("tr");
-
-        const postingBadge = r.posting.includes("Yes") ? 
-          `<span class="badge badge-allowed">Authorized</span>` : 
-          (r.posting.includes("Separately") ? `<span class="badge badge-invited">Separate Assignment</span>` : `<span class="badge badge-denied">Disabled</span>`);
-
-        tr.innerHTML = `
-          <td>
-            <strong><a href="#/roles/${r.id}" style="color: var(--blue);">${r.name}</a></strong>
-            <div style="font-size: 10px; color: var(--muted); max-width: 260px;">${r.desc}</div>
-          </td>
-          <td><span class="badge badge-info">${r.users} users</span></td>
-          <td>${r.companies}</td>
-          <td>${r.review}</td>
-          <td>${r.rules}</td>
-          <td>${r.coa}</td>
-          <td>${r.reports}</td>
-          <td>${r.userManagement === 'Yes' ? '<span class="badge badge-allowed">Yes</span>' : '<span class="badge badge-denied">No</span>'}</td>
-          <td>${postingBadge}</td>
-          <td><span class="badge badge-active">${r.status}</span></td>
-          <td style="text-align: right;">
-            <div class="row-actions" style="justify-content: flex-end;">
-              <a href="#/roles/${r.id}" class="action-btn">
-                <span class="material-symbols-outlined">visibility</span>View
-              </a>
-              <button class="action-btn" type="button" onclick="editRoleModal(${r.id})">
-                <span class="material-symbols-outlined">edit</span>Edit
+            ` : ''}
+            ${u.status === 'Active' ? `
+              <button class="action-btn" type="button" onclick="disableUser(${u.id})" title="Deactivate user" style="color: var(--red);">
+                <span class="material-symbols-outlined">block</span>
               </button>
-              <button class="action-btn" type="button" onclick="duplicateRoleDemo('${r.name}')" title="Duplicate Role">
-                <span class="material-symbols-outlined">content_copy</span>
+            ` : (u.status === 'Inactive' ? `
+              <button class="action-btn" type="button" onclick="unlockUser(${u.id})" title="Reactivate user" style="color: var(--green);">
+                <span class="material-symbols-outlined">check_circle</span>
               </button>
-            </div>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
+            ` : '')}
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
 
-    // Update KPI numbers
-    function updateMetrics() {
-      const total = users.length;
-      const active = users.filter(u => u.status === 'Active').length;
-      const admins = users.filter(u => u.role === 'Administrator' || u.role === 'Super Administrator' || u.is_super_admin).length;
-      const accountants = users.filter(u => u.role === 'Accountant').length;
-      const reviewers = users.filter(u => u.role === 'Reviewer').length;
-      const readOnly = users.filter(u => u.role === 'Read Only').length;
-      const invited = users.filter(u => u.status === 'Invited').length;
-      const inactive = users.filter(u => u.status === 'Inactive' || u.status === 'Locked').length;
+  function renderRolesTable() {
+    const tbody = document.getElementById("rolesTableBody");
+    if (!tbody) return;
+    tbody.innerHTML = "";
 
-      const setEl = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = val;
-      };
+    roles.forEach(r => {
+      const tr = document.createElement("tr");
 
-      setEl("metricTotalUsers", total);
-      setEl("metricActiveUsers", active);
-      setEl("metricAdmins", admins);
-      setEl("metricFinance", accountants);
-      setEl("metricReviewers", reviewers);
-      setEl("metricInactive", inactive);
-      setEl("tabUsersCount", total);
+      const postingBadge = r.posting.includes("Authorized") ?
+        `<span class="badge badge-allowed">Authorized</span>` :
+        `<span class="badge badge-denied">Disabled</span>`;
 
-      // Filter chips counts
-      setEl("chipAllCount", `(${total})`);
-      setEl("chipActiveCount", `(${active})`);
-      setEl("chipAdminCount", `(${admins})`);
-      setEl("chipAccountantCount", `(${accountants})`);
-      setEl("chipReviewerCount", `(${reviewers})`);
-      setEl("chipReadOnlyCount", `(${readOnly})`);
-      setEl("chipInvitedCount", `(${invited})`);
-      setEl("chipInactiveCount", `(${inactive})`);
-    }
+      tr.innerHTML = `
+        <td>
+          <strong><a href="#/roles/${r.id}" style="color: var(--blue);">${r.name}</a></strong>
+          <div style="font-size: 10px; color: var(--muted); max-width: 260px;">${r.desc}</div>
+        </td>
+        <td><span class="badge badge-info">${r.users} users</span></td>
+        <td>${r.companies}</td>
+        <td>${r.review}</td>
+        <td>${r.rules}</td>
+        <td>${r.coa}</td>
+        <td>${r.reports}</td>
+        <td>${r.userManagement === 'Yes' ? '<span class="badge badge-allowed">Yes</span>' : '<span class="badge badge-denied">No</span>'}</td>
+        <td>${postingBadge}</td>
+        <td><span class="badge badge-active">${r.status}</span></td>
+        <td style="text-align: right;">
+          <div class="row-actions" style="justify-content: flex-end;">
+            <a href="#/roles/${r.id}" class="action-btn">
+              <span class="material-symbols-outlined">visibility</span>View
+            </a>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
 
-    // Filtering logic
-    function handleUserSearch() {
-      renderUsersTable();
-    }
+  function updateMetrics() {
+    const total = users.length;
+    const active = users.filter(u => u.status === 'Active').length;
+    const admins = users.filter(u => u.role === 'Administrator' || u.role === 'Super Administrator' || u.is_super_admin).length;
+    const accountants = users.filter(u => u.role === 'Accountant').length;
+    const reviewers = users.filter(u => u.role === 'Reviewer').length;
+    const readOnly = users.filter(u => u.role === 'Read Only').length;
+    const invited = users.filter(u => u.status === 'Invited').length;
+    const inactive = users.filter(u => u.status === 'Inactive' || u.status === 'Locked').length;
 
-    function resetUserFilters() {
-      document.getElementById("userSearchInput").value = "";
-      document.getElementById("companyFilter").value = "All";
-      document.getElementById("roleFilter").value = "All";
-      document.getElementById("statusFilter").value = "All";
-      document.getElementById("activityFilter").value = "All";
-      currentChip = "all";
-      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      document.querySelector('[data-chip="all"]').classList.add("active");
-      renderUsersTable();
-    }
+    const setEl = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
 
-    function filterByChip(chip) {
-      currentChip = chip;
-      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-      const btn = document.querySelector(`[data-chip="${chip}"]`);
-      if (btn) btn.classList.add("active");
-      renderUsersTable();
-    }
+    setEl("metricTotalUsers", total);
+    setEl("metricActiveUsers", active);
+    setEl("metricAdmins", admins);
+    setEl("metricFinance", accountants);
+    setEl("metricReviewers", reviewers);
+    setEl("metricInactive", inactive);
+    setEl("tabUsersCount", total);
 
-    // Bulk selection
-    function toggleSelectAll(masterCb) {
-      if (masterCb.checked) {
-        users.forEach(u => selectedUserIds.add(u.id));
-      } else {
-        selectedUserIds.clear();
-      }
-      renderUsersTable();
-      updateBulkBar();
-    }
+    setEl("chipAllCount", total);
+    setEl("chipActiveCount", active);
+    setEl("chipAdminCount", admins);
+    setEl("chipAccountantCount", accountants);
+    setEl("chipReviewerCount", reviewers);
+    setEl("chipReadOnlyCount", readOnly);
+    setEl("chipInvitedCount", invited);
+    setEl("chipInactiveCount", inactive);
+  }
 
-    function toggleSelectUser(id, checked) {
-      if (checked) selectedUserIds.add(id);
-      else selectedUserIds.delete(id);
-      updateBulkBar();
-    }
+  function handleUserSearch() {
+    renderUsersTable();
+  }
 
-    function updateBulkBar() {
-      const bar = document.getElementById("bulkBar");
-      const count = selectedUserIds.size;
-      document.getElementById("selectedCount").textContent = count;
-      if (count > 0) {
-        bar.classList.add("show");
-      } else {
-        bar.classList.remove("show");
-      }
-    }
+  function resetUserFilters() {
+    const s = document.getElementById("userSearchInput");
+    if (s) s.value = "";
+    const c = document.getElementById("companyFilter");
+    if (c) c.value = "All";
+    const r = document.getElementById("roleFilter");
+    if (r) r.value = "All";
+    const st = document.getElementById("statusFilter");
+    if (st) st.value = "All";
+    const a = document.getElementById("activityFilter");
+    if (a) a.value = "All";
+    currentChip = "all";
+    document.querySelectorAll(".chip").forEach(el => el.classList.remove("active"));
+    const allChip = document.querySelector('[data-chip="all"]');
+    if (allChip) allChip.classList.add("active");
+    renderUsersTable();
+  }
 
-    function bulkAction(type) {
-      if (selectedUserIds.size === 0) return;
-      if (type === 'export') {
-        showToast(`Exported ${selectedUserIds.size} users to CSV`);
-      } else if (type === 'resend') {
-        showToast(`Re-sent invitation emails to ${selectedUserIds.size} users`);
-      } else if (type === 'activate') {
-        users.forEach(u => { if (selectedUserIds.has(u.id)) u.status = 'Active'; });
-        renderUsersTable();
-        updateMetrics();
-        showToast(`Activated ${selectedUserIds.size} selected users`);
-      } else if (type === 'disable') {
-        users.forEach(u => { if (selectedUserIds.has(u.id)) u.status = 'Inactive'; });
-        renderUsersTable();
-        updateMetrics();
-        showToast(`Disabled ${selectedUserIds.size} selected users`);
-      }
+  function filterByChip(chip) {
+    currentChip = chip;
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    const btn = document.querySelector(`[data-chip="${chip}"]`);
+    if (btn) btn.classList.add("active");
+    renderUsersTable();
+  }
+
+  function toggleSelectAll(masterCb) {
+    if (masterCb && masterCb.checked) {
+      users.forEach(u => selectedUserIds.add(u.id));
+    } else {
       selectedUserIds.clear();
-      updateBulkBar();
     }
+    renderUsersTable();
+    updateBulkBar();
+  }
 
-    // Add / Edit User Modal
-    let editingUserId = null;
+  function toggleSelectUser(id, checked) {
+    if (checked) selectedUserIds.add(id);
+    else selectedUserIds.delete(id);
+    updateBulkBar();
+  }
 
-    document.getElementById("openAddUserBtn").addEventListener("click", async () => {
-      // Check if companies exist
+  function updateBulkBar() {
+    const bar = document.getElementById("bulkBar");
+    const countEl = document.getElementById("selectedCount");
+    if (!bar) return;
+    const count = selectedUserIds.size;
+    if (countEl) countEl.textContent = count;
+    if (count > 0) {
+      bar.classList.add("show");
+    } else {
+      bar.classList.remove("show");
+    }
+  }
+
+  async function bulkAction(type) {
+    if (selectedUserIds.size === 0) return;
+    const ids = Array.from(selectedUserIds);
+
+    if (type === 'export') {
+      exportUsersToCsv(users.filter(u => selectedUserIds.has(u.id)));
+      showToast(`Exported ${ids.length} selected users`);
+    } else if (type === 'activate') {
       try {
-        const companies = (typeof apiGet === "function") ? await apiGet("/companies") : [];
-        if (!companies || companies.length === 0) {
-          alert("Create a company before adding company users. System/Super Administrators are platform users provisioned via bootstrap.");
-          return;
+        await Promise.all(ids.map(id => apiPut(`/users/${id}`, { status: "ACTIVE", is_active: true })));
+        showToast(`Activated ${ids.length} users`);
+        selectedUserIds.clear();
+        updateBulkBar();
+        await loadData();
+      } catch (err) {
+        showToast("Error updating users: " + (err.message || err));
+      }
+    } else if (type === 'disable') {
+      if (confirm(`Disable ${ids.length} selected users?`)) {
+        try {
+          await Promise.all(ids.map(id => apiPut(`/users/${id}`, { status: "INACTIVE", is_active: false })));
+          showToast(`Disabled ${ids.length} users`);
+          selectedUserIds.clear();
+          updateBulkBar();
+          await loadData();
+        } catch (err) {
+          showToast("Error disabling users: " + (err.message || err));
         }
-      } catch (_) {}
-
-      editingUserId = null;
-      document.getElementById("userModalTitle").textContent = "Add New Company User";
-      document.getElementById("addUserForm").reset();
-      applyRolePermissions("Administrator");
-      document.getElementById("addUserModal").classList.add("show");
-    });
-
-    function closeAddUserModal() {
-      document.getElementById("addUserModal").classList.remove("show");
-    }
-
-    function openEditUser(id) {
-      const u = users.find(x => x.id === id);
-      if (!u) return;
-      editingUserId = id;
-      document.getElementById("userModalTitle").textContent = `Edit User: ${u.name}`;
-      document.getElementById("uFullName").value = u.name;
-      document.getElementById("uEmail").value = u.email;
-      document.getElementById("uPhone").value = u.phone || "";
-      document.getElementById("uCompany").value = u.company;
-      document.getElementById("uRole").value = u.role;
-      document.getElementById("uStatus").value = u.status;
-      document.getElementById("uMfa").checked = u.mfa === "Enabled";
-      document.getElementById("pPostJournals").checked = u.postingPermission === "Yes";
-      applyRolePermissions(u.role);
-      document.getElementById("addUserModal").classList.add("show");
-    }
-
-    function applyRolePermissions(role) {
-      const postCb = document.getElementById("pPostJournals");
-      if (role === "Administrator") {
-        document.getElementById("pBankAccounts").checked = true;
-        document.getElementById("pUploadStatements").checked = true;
-        document.getElementById("pReviewTx").checked = true;
-        document.getElementById("pManageRules").checked = true;
-        document.getElementById("pManageContacts").checked = true;
-        document.getElementById("pManageCOA").checked = true;
-        document.getElementById("pViewReports").checked = true;
-        document.getElementById("pExportData").checked = true;
-        document.getElementById("pManageUsers").checked = true;
-        // Keep posting separate!
-      } else if (role === "Operations Lead") {
-        document.getElementById("pBankAccounts").checked = false;
-        document.getElementById("pUploadStatements").checked = true;
-        document.getElementById("pReviewTx").checked = true;
-        document.getElementById("pManageRules").checked = true;
-        document.getElementById("pManageContacts").checked = true;
-        document.getElementById("pManageCOA").checked = false;
-        document.getElementById("pViewReports").checked = true;
-        document.getElementById("pExportData").checked = true;
-        document.getElementById("pManageUsers").checked = false;
-        postCb.checked = false;
-      } else if (role === "Accountant") {
-        document.getElementById("pBankAccounts").checked = true;
-        document.getElementById("pUploadStatements").checked = true;
-        document.getElementById("pReviewTx").checked = true;
-        document.getElementById("pManageRules").checked = false;
-        document.getElementById("pManageContacts").checked = true;
-        document.getElementById("pManageCOA").checked = true;
-        document.getElementById("pViewReports").checked = true;
-        document.getElementById("pExportData").checked = true;
-        document.getElementById("pManageUsers").checked = false;
-        postCb.checked = false;
-      } else if (role === "Reviewer") {
-        document.getElementById("pBankAccounts").checked = false;
-        document.getElementById("pUploadStatements").checked = false;
-        document.getElementById("pReviewTx").checked = true;
-        document.getElementById("pManageRules").checked = false;
-        document.getElementById("pManageContacts").checked = false;
-        document.getElementById("pManageCOA").checked = false;
-        document.getElementById("pViewReports").checked = false;
-        document.getElementById("pExportData").checked = false;
-        document.getElementById("pManageUsers").checked = false;
-        postCb.checked = false;
-      } else if (role === "Read Only") {
-        document.querySelectorAll("#addUserModal input[type='checkbox']").forEach(cb => {
-          if (cb.id !== 'uMfa') cb.checked = false;
-        });
       }
     }
+  }
 
-    function handleSaveUser(e) {
-      e.preventDefault();
-      const name = document.getElementById("uFullName").value.trim();
-      const email = document.getElementById("uEmail").value.trim();
-      const phone = document.getElementById("uPhone").value.trim();
-      const company = document.getElementById("uCompany").value;
-      const role = document.getElementById("uRole").value;
-      const status = document.getElementById("uStatus").value;
-      const mfa = document.getElementById("uMfa").checked ? "Enabled" : "Disabled";
-      const posting = document.getElementById("pPostJournals").checked ? "Yes" : "No";
+  function openAddUserModal() {
+    if (companiesList.length === 0) {
+      alert("Please create at least one company before adding company users. Platform Super Administrator is provisioned during bootstrap.");
+      return;
+    }
+    editingUserId = null;
+    const title = document.getElementById("userModalTitle");
+    if (title) title.textContent = "Add New Company User";
+    const form = document.getElementById("addUserForm");
+    if (form) form.reset();
 
+    const pwdReq = document.getElementById("uPasswordRequired");
+    if (pwdReq) pwdReq.style.display = "inline";
+
+    const pwdInp = document.getElementById("uPassword");
+    if (pwdInp) pwdInp.required = true;
+
+    populateCompanyDropdowns();
+    applyRolePermissions("Administrator");
+    const modal = document.getElementById("addUserModal");
+    if (modal) modal.classList.add("show");
+  }
+
+  function closeAddUserModal() {
+    const modal = document.getElementById("addUserModal");
+    if (modal) modal.classList.remove("show");
+  }
+
+  function openEditUser(id) {
+    const u = users.find(x => x.id === id);
+    if (!u) return;
+    editingUserId = id;
+
+    const title = document.getElementById("userModalTitle");
+    if (title) title.textContent = `Edit User: ${u.name}`;
+
+    const setVal = (fid, val) => {
+      const el = document.getElementById(fid);
+      if (el) el.value = val || "";
+    };
+
+    setVal("uFullName", u.name);
+    setVal("uEmail", u.email);
+    setVal("uPhone", u.phone === "—" ? "" : u.phone);
+
+    const compEl = document.getElementById("uCompany");
+    if (compEl && u.company_id) compEl.value = u.company_id;
+
+    setVal("uRole", u.role === "Super Administrator" ? "Administrator" : u.role);
+    setVal("uStatus", u.status);
+
+    const pwdReq = document.getElementById("uPasswordRequired");
+    if (pwdReq) pwdReq.style.display = "none";
+    const pwdInp = document.getElementById("uPassword");
+    if (pwdInp) {
+      pwdInp.value = "";
+      pwdInp.required = false;
+    }
+
+    applyRolePermissions(u.role);
+    const modal = document.getElementById("addUserModal");
+    if (modal) modal.classList.add("show");
+  }
+
+  function applyRolePermissions(role) {
+    const postCb = document.getElementById("pPostJournals");
+    const setCb = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.checked = val;
+    };
+
+    if (role === "Administrator") {
+      setCb("pBankAccounts", true);
+      setCb("pUploadStatements", true);
+      setCb("pReviewTx", true);
+      setCb("pManageRules", true);
+      setCb("pManageContacts", true);
+      setCb("pManageCOA", true);
+      setCb("pViewReports", true);
+      setCb("pExportData", true);
+      setCb("pManageUsers", true);
+    } else if (role === "Operations Lead") {
+      setCb("pBankAccounts", false);
+      setCb("pUploadStatements", true);
+      setCb("pReviewTx", true);
+      setCb("pManageRules", true);
+      setCb("pManageContacts", true);
+      setCb("pManageCOA", false);
+      setCb("pViewReports", true);
+      setCb("pExportData", true);
+      setCb("pManageUsers", false);
+      if (postCb) postCb.checked = false;
+    } else if (role === "Accountant") {
+      setCb("pBankAccounts", true);
+      setCb("pUploadStatements", true);
+      setCb("pReviewTx", true);
+      setCb("pManageRules", false);
+      setCb("pManageContacts", true);
+      setCb("pManageCOA", true);
+      setCb("pViewReports", true);
+      setCb("pExportData", true);
+      setCb("pManageUsers", false);
+      if (postCb) postCb.checked = false;
+    } else if (role === "Reviewer") {
+      setCb("pBankAccounts", false);
+      setCb("pUploadStatements", false);
+      setCb("pReviewTx", true);
+      setCb("pManageRules", false);
+      setCb("pManageContacts", false);
+      setCb("pManageCOA", false);
+      setCb("pViewReports", false);
+      setCb("pExportData", false);
+      setCb("pManageUsers", false);
+      if (postCb) postCb.checked = false;
+    } else if (role === "Read Only") {
+      document.querySelectorAll("#addUserModal input[type='checkbox']").forEach(cb => {
+        if (cb.id !== 'uMfa') cb.checked = false;
+      });
+    }
+  }
+
+  async function handleSaveUser(e) {
+    if (e && e.preventDefault) e.preventDefault();
+
+    const name = document.getElementById("uFullName")?.value.trim();
+    const email = document.getElementById("uEmail")?.value.trim();
+    const phone = document.getElementById("uPhone")?.value.trim();
+    const companyVal = document.getElementById("uCompany")?.value;
+    const role = document.getElementById("uRole")?.value;
+    const statusVal = document.getElementById("uStatus")?.value || "Active";
+    const password = document.getElementById("uPassword")?.value.trim();
+
+    if (!name || !email) {
+      alert("Name and email are required.");
+      return;
+    }
+
+    const company_id = companyVal ? parseInt(companyVal, 10) : undefined;
+    const upperStatus = statusVal.toUpperCase();
+
+    try {
       if (editingUserId) {
-        const u = users.find(x => x.id === editingUserId);
-        if (u) {
-          u.name = name;
-          u.email = email;
-          u.phone = phone;
-          u.company = company;
-          u.role = role;
-          u.status = status;
-          u.mfa = mfa;
-          u.postingPermission = posting;
-          showToast(`Updated user: ${name}`);
-        }
-      } else {
-        const newUser = {
-          id: Date.now(),
+        const payload = {
           name,
           email,
-          phone,
-          company,
+          phone: phone || undefined,
           role,
-          status,
-          reviewAccess: "Yes",
-          accountingAccess: "Limited",
-          postingPermission: posting,
-          lastLogin: "Never",
-          mfa,
-          reviews: 0,
-          classificationChanges: 0
+          status: upperStatus,
+          is_active: upperStatus === "ACTIVE"
         };
-        users.unshift(newUser);
+        if (password && password.length >= 6) {
+          payload.password = password;
+        }
+        await apiPut(`/users/${editingUserId}`, payload);
+        showToast(`Updated user: ${name}`);
+      } else {
+        if (!password || password.length < 6) {
+          alert("A temporary password of at least 6 characters is required.");
+          return;
+        }
+        const payload = {
+          name,
+          email,
+          phone: phone || undefined,
+          role,
+          company_id,
+          password,
+          status: upperStatus
+        };
+        await apiPost("/users", payload);
         showToast(`Created user: ${name}`);
       }
 
       closeAddUserModal();
-      renderUsersTable();
-      updateMetrics();
+      await loadData();
+    } catch (err) {
+      console.error("[UsersRoles] Save user failed:", err);
+      alert("Failed to save user: " + (err.message || err));
+    }
+  }
+
+  async function disableUser(id) {
+    const u = users.find(x => x.id === id);
+    if (!u) return;
+    if (!confirm(`Deactivate user account for ${u.name}?`)) return;
+
+    try {
+      await apiPut(`/users/${id}`, { status: "INACTIVE", is_active: false });
+      showToast(`Account deactivated for ${u.name}`);
+      await loadData();
+    } catch (err) {
+      alert("Error deactivating user: " + (err.message || err));
+    }
+  }
+
+  async function unlockUser(id) {
+    const u = users.find(x => x.id === id);
+    if (!u) return;
+
+    try {
+      await apiPut(`/users/${id}`, { status: "ACTIVE", is_active: true });
+      showToast(`Account activated for ${u.name}`);
+      await loadData();
+    } catch (err) {
+      alert("Error activating user: " + (err.message || err));
+    }
+  }
+
+  // Create Role
+  function openCreateRoleModal() {
+    const modal = document.getElementById("createRoleModal");
+    const form = document.getElementById("createRoleForm");
+    if (form) form.reset();
+    populateCompanyDropdowns();
+    if (modal) modal.classList.add("show");
+  }
+
+  function closeCreateRoleModal() {
+    const modal = document.getElementById("createRoleModal");
+    if (modal) modal.classList.remove("show");
+  }
+
+  async function handleSaveRole(e) {
+    if (e && e.preventDefault) e.preventDefault();
+
+    const name = document.getElementById("rName")?.value.trim();
+    const desc = document.getElementById("rDesc")?.value.trim();
+    const scopeVal = document.getElementById("rScope")?.value;
+    const company_id = scopeVal ? parseInt(scopeVal, 10) : undefined;
+
+    if (!name) {
+      alert("Role name is required.");
+      return;
     }
 
-    function sendDemoInvitation() {
-      const email = document.getElementById("uEmail").value.trim() || "user@example.com";
-      showToast(`Invitation sent successfully to ${email}`);
-    }
+    const permMapping = [
+      { id: "rp_bank_view", key: "bank_accounts.view" },
+      { id: "rp_bank_manage", key: "bank_accounts.create" },
+      { id: "rp_stmt_upload", key: "statements.upload" },
+      { id: "rp_stmt_view", key: "statements.view" },
+      { id: "rp_tx_view", key: "transactions.view" },
+      { id: "rp_tx_review", key: "transactions.classify" },
+      { id: "rp_tx_confirm", key: "transactions.confirm_classification" },
+      { id: "rp_tx_split", key: "transactions.override_classification" },
+      { id: "rp_tx_export", key: "transactions.export" },
+      { id: "rp_ai_queue", key: "reviews.view" },
+      { id: "rp_ai_resolve", key: "reviews.resolve" },
+      { id: "rp_ai_rules", key: "rules.view" },
+      { id: "rp_ai_contacts", key: "contacts.view" },
+      { id: "rp_coa_view", key: "coa.view" },
+      { id: "rp_coa_manage", key: "coa.create" },
+      { id: "rp_coa_map", key: "coa.map" },
+      { id: "rp_rep_view", key: "dashboard.view" },
+      { id: "rp_rep_export", key: "dashboard.export" },
+      { id: "rp_audit_view", key: "audit.view" },
+      { id: "rp_comp_view", key: "companies.view" },
+      { id: "rp_comp_manage", key: "companies.create" },
+      { id: "rp_user_manage", key: "users.view" },
+      { id: "rp_jrn_draft", key: "journals.create_draft" },
+      { id: "rp_jrn_review", key: "journals.view" },
+      { id: "rp_jrn_post", key: "journals.post" },
+      { id: "rp_jrn_void", key: "journals.void" }
+    ];
 
-    // Single User Actions
-    function resetPasswordDemo(email) {
-      showToast(`Password reset link dispatched to ${email}`);
-    }
-
-    function resendInviteDemo(email) {
-      showToast(`Invitation re-sent successfully to ${email}`);
-    }
-
-    function disableUserDemo(id) {
-      const u = users.find(x => x.id === id);
-      if (u) {
-        if (confirm(`Disable user account for ${u.name}? They will not be able to log in until reactivated.`)) {
-          u.status = "Inactive";
-          renderUsersTable();
-          updateMetrics();
-          showToast(`Account disabled for ${u.name}`);
-        }
+    const permission_keys = [];
+    permMapping.forEach(m => {
+      const el = document.getElementById(m.id);
+      if (el && el.checked) {
+        permission_keys.push(m.key);
       }
-    }
-
-    function unlockUser(id) {
-      const u = users.find(x => x.id === id);
-      if (u) {
-        u.status = "Active";
-        renderUsersTable();
-        updateMetrics();
-        showToast(`Account unlocked for ${u.name}`);
-      }
-    }
-
-    // Role Modal
-    document.getElementById("openCreateRoleBtn").addEventListener("click", openCreateRoleModal);
-
-    async function openCreateRoleModal() {
-      try {
-        const companies = (typeof apiGet === "function") ? await apiGet("/companies") : [];
-        if (!companies || companies.length === 0) {
-          alert("Platform system roles (Administrator, Operations Lead, Accountant, Reviewer, Read Only) are already active. Creating custom company roles requires a company to be created first.");
-          return;
-        }
-      } catch (_) {}
-
-      document.getElementById("roleModalTitle").textContent = "Create Security Role";
-      document.getElementById("createRoleForm").reset();
-      document.getElementById("createRoleModal").classList.add("show");
-    }
-
-    function closeCreateRoleModal() {
-      document.getElementById("createRoleModal").classList.remove("show");
-    }
-
-    function editRoleModal(id) {
-      const r = initialRoles.find(x => x.id === id);
-      if (!r) return;
-      document.getElementById("roleModalTitle").textContent = `Edit Role: ${r.name}`;
-      document.getElementById("rName").value = r.name;
-      document.getElementById("rDesc").value = r.desc;
-      document.getElementById("createRoleModal").classList.add("show");
-    }
-
-    function duplicateRoleDemo(name) {
-      document.getElementById("roleModalTitle").textContent = `Duplicate Role: Copy of ${name}`;
-      document.getElementById("rName").value = `Copy of ${name}`;
-      document.getElementById("rDesc").value = `Custom role derived from ${name} baseline.`;
-      document.getElementById("createRoleModal").classList.add("show");
-    }
-
-    function handleSaveRole(e) {
-      e.preventDefault();
-      const name = document.getElementById("rName").value.trim();
-      closeCreateRoleModal();
-      showToast(`Security role "${name}" saved successfully`);
-    }
-
-    function handleSaveAndAssign() {
-      const name = document.getElementById("rName").value.trim() || "New Role";
-      closeCreateRoleModal();
-      showToast(`Role "${name}" saved. Redirecting to user assignments...`);
-    }
-
-    // Export Users CSV
-    document.getElementById("exportUsersBtn").addEventListener("click", () => {
-      let csv = "ID,Name,Email,Company,Role,Status,PostingPermission,LastLogin,MFA\n";
-      users.forEach(u => {
-        csv += `"${u.id}","${u.name}","${u.email}","${u.company}","${u.role}","${u.status}","${u.postingPermission}","${u.lastLogin}","${u.mfa}"\n`;
-      });
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = `users_directory_${new Date().toISOString().slice(0, 10)}.csv`;
-      link.click();
-      showToast("User directory exported to CSV");
     });
 
-    // Toast Utility
-    let toastTimeout;
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      document.getElementById("toastMsg").textContent = msg;
-      toast.classList.add("show");
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.remove("show");
-      }, 3500);
-    }
-
-    // Keyboard shortcuts & mobile menu
-    function setupKeyboardShortcuts() {
-      document.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-          e.preventDefault();
-          const inp = document.getElementById("globalSearchInput") || document.getElementById("globalSearch") || document.getElementById("userSearchInput");
-          if (inp) inp.focus();
-        }
-        if (e.key === "Escape") {
-          closeAddUserModal();
-          closeCreateRoleModal();
-          document.body.classList.remove("menu-open");
-        }
+    try {
+      await apiPost("/permissions/roles", {
+        name,
+        description: desc || undefined,
+        company_id,
+        permission_keys
       });
+      showToast(`Created role: ${name}`);
+      closeCreateRoleModal();
+      await loadData();
+    } catch (err) {
+      alert("Error creating role: " + (err.message || err));
     }
+  }
 
-    function setupMobileMenu() {
-      const btn = document.getElementById("menuBtn");
-      if (btn) {
-        btn.addEventListener("click", () => {
-          document.body.classList.toggle("menu-open");
-        });
+  function exportUsersToCsv(list) {
+    const dataList = list || users;
+    let csv = "ID,Name,Email,Company,Role,Status,PostingPermission,LastLogin,MFA\n";
+    dataList.forEach(u => {
+      csv += `"${u.id}","${u.name}","${u.email}","${u.company}","${u.role}","${u.status}","${u.postingPermission}","${u.lastLogin}","${u.mfa}"\n`;
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = `users_directory_${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+  }
+
+  let toastTimeout;
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    const toastMsg = document.getElementById("toastMsg");
+    if (!toast || !toastMsg) return;
+    toastMsg.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3500);
+  }
+
+  function setupKeyboardShortcuts() {
+    const handler = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        const inp = document.getElementById("userSearchInput");
+        if (inp) inp.focus();
       }
-    }
-  
-  // Export functions to window for inline onclick handlers
-  window.openCreateRoleModal = typeof openCreateRoleModal !== 'undefined' ? openCreateRoleModal : () => {};
-  window.closeAddUserModal = typeof closeAddUserModal !== 'undefined' ? closeAddUserModal : () => {};
-  window.sendDemoInvitation = typeof sendDemoInvitation !== 'undefined' ? sendDemoInvitation : () => {};
-  window.bulkAction = typeof bulkAction !== 'undefined' ? bulkAction : () => {};
-  window.filterByChip = typeof filterByChip !== 'undefined' ? filterByChip : () => {};
-  window.closeCreateRoleModal = typeof closeCreateRoleModal !== 'undefined' ? closeCreateRoleModal : () => {};
-  window.resetUserFilters = typeof resetUserFilters !== 'undefined' ? resetUserFilters : () => {};
-  window.switchTab = typeof switchTab !== 'undefined' ? switchTab : () => {};
-  window.handleSaveAndAssign = typeof handleSaveAndAssign !== 'undefined' ? handleSaveAndAssign : () => {};
+      if (e.key === "Escape") {
+        closeAddUserModal();
+        closeCreateRoleModal();
+      }
+    };
+    document.addEventListener("keydown", handler);
+    registerCleanup(() => document.removeEventListener("keydown", handler));
+  }
 
-  // --- Original Page Logic End ---
+  // Bind globals for inline onclick
+  window.openAddUserModal = openAddUserModal;
+  window.closeAddUserModal = closeAddUserModal;
+  window.openEditUser = openEditUser;
+  window.disableUser = disableUser;
+  window.disableUserDemo = disableUser; // alias for backwards compatibility
+  window.unlockUser = unlockUser;
+  window.openCreateRoleModal = openCreateRoleModal;
+  window.closeCreateRoleModal = closeCreateRoleModal;
+  window.handleSaveUser = handleSaveUser;
+  window.handleSaveRole = handleSaveRole;
+  window.bulkAction = bulkAction;
+  window.filterByChip = filterByChip;
+  window.resetUserFilters = resetUserFilters;
+  window.switchTab = switchTab;
+  window.toggleSelectAll = toggleSelectAll;
+  window.toggleSelectUser = toggleSelectUser;
+  window.handleUserSearch = handleUserSearch;
+  window.applyRolePermissions = applyRolePermissions;
 
   async function init(params = {}) {
-    console.log("[PageController] Initializing users-roles with params:", params);
-    // If route provided an ID parameter, ensure URL params reflect it
-    if (params && params.id) {
-      window._currentRouteParamId = params.id;
+    console.log("[PageController] Initializing users-roles");
+
+    // Wire Add User button
+    const openAddUserBtn = document.getElementById("openAddUserBtn");
+    if (openAddUserBtn) {
+      const clickHandler = () => openAddUserModal();
+      openAddUserBtn.addEventListener("click", clickHandler);
+      registerCleanup(() => openAddUserBtn.removeEventListener("click", clickHandler));
     }
 
-    // Trigger page-specific initializers if defined
-    if (typeof loadData === "function") {
-      try { await loadData(); } catch(e) { console.warn(e); }
+    // Wire Export Users button
+    const exportUsersBtn = document.getElementById("exportUsersBtn");
+    if (exportUsersBtn) {
+      const exportHandler = () => {
+        exportUsersToCsv();
+        showToast("User directory exported to CSV");
+      };
+      exportUsersBtn.addEventListener("click", exportHandler);
+      registerCleanup(() => exportUsersBtn.removeEventListener("click", exportHandler));
     }
-    if (typeof initPage === "function") {
-      try { await initPage(); } catch(e) { console.warn(e); }
+
+    // Wire Create Role button
+    const openCreateRoleBtn = document.getElementById("openCreateRoleBtn");
+    if (openCreateRoleBtn) {
+      const roleHandler = () => openCreateRoleModal();
+      openCreateRoleBtn.addEventListener("click", roleHandler);
+      registerCleanup(() => openCreateRoleBtn.removeEventListener("click", roleHandler));
     }
-    if (typeof initBankAccountsPage === "function") {
-      try { await initBankAccountsPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDashboardControls === "function") {
-      try { initDashboardControls(); } catch(e) { console.warn(e); }
-    }
-    if (typeof loadDashboard === "function") {
-      try { await loadDashboard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDetailGuard === "function") {
-      try { await initDetailGuard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof setupKeyboardShortcuts === "function") {
-      try { setupKeyboardShortcuts(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initUploadStatement === "function") {
-      try { await initUploadStatement(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initTransactionsPage === "function") {
-      try { await initTransactionsPage(); } catch(e) { console.warn(e); }
-    }
+
+    setupKeyboardShortcuts();
+    await loadData();
   }
 
   function destroy() {
