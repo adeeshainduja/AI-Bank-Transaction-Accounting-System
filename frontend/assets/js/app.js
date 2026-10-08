@@ -10,18 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
  * Global keyboard shortcuts (e.g. Ctrl/Cmd + K for quick search focus)
  */
 function initGlobalKeyboardShortcuts() {
-  window.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-      const searchInput = document.getElementById("search");
-      if (searchInput) {
-        e.preventDefault();
-        searchInput.focus();
-        if (searchInput.select) {
-          searchInput.select();
-        }
-      }
-    }
-  });
+  // Global search shortcut removed from app shell
 }
 
 /**
