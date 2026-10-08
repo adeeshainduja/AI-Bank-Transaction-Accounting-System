@@ -365,9 +365,23 @@
           </table>
         </div>
 
-        <div class="pagination-bar">
-          <div id="pageInfo">Showing 0 of 0 imports</div>
-          <div>Page 1 of 1</div>
+        <div class="table-footer">
+          <div class="pagination-summary" id="pageInfo">Showing 0 statement imports</div>
+
+          <div class="pagination pagination-controls" id="paginationControls">
+            <button class="page-btn" id="prevPageBtn" disabled>Previous</button>
+            <button class="page-btn active" id="currentPageBtn" aria-current="page">1</button>
+            <button class="page-btn" id="nextPageBtn" disabled>Next</button>
+          </div>
+
+          <div class="pagination-page-size">
+            Per page:
+            <select class="select" id="perPageSelect" aria-label="Statement imports per page" style="height:28px;padding:2px 8px;font-size:11px">
+              <option value="25" selected>25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
         </div>
       </section>
     </main>

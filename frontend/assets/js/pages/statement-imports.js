@@ -107,6 +107,40 @@
     applyFilter();
   }
 
+  let currentPage = 1;
+  let pageSize = 25;
+  let currentFiltered = [];
+
+  function renderPagedView() {
+    const total = currentFiltered.length;
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
+
+    const startIdx = (currentPage - 1) * pageSize;
+    const pagedItems = currentFiltered.slice(startIdx, startIdx + pageSize);
+    renderTable(pagedItems);
+
+    const pageInfo = document.getElementById("pageInfo");
+    if (pageInfo) {
+      if (total === 0) {
+        pageInfo.textContent = "Showing 0 statement imports";
+      } else {
+        const from = startIdx + 1;
+        const to = Math.min(startIdx + pageSize, total);
+        pageInfo.textContent = `Showing ${from}–${to} of ${total} statement imports`;
+      }
+    }
+
+    const prevBtn = document.getElementById("prevPageBtn");
+    const nextBtn = document.getElementById("nextPageBtn");
+    const currBtn = document.getElementById("currentPageBtn");
+
+    if (prevBtn) prevBtn.disabled = currentPage <= 1;
+    if (nextBtn) nextBtn.disabled = currentPage >= totalPages;
+    if (currBtn) currBtn.textContent = currentPage;
+  }
+
   function applyFilter() {
     const searchInput = document.getElementById("searchInput");
     const statusFilter = document.getElementById("statusFilter");
@@ -116,16 +150,18 @@
     const st = statusFilter?.value || "all";
     const comp = companyFilter?.value || "all";
 
-    const filtered = allImports.filter(item => {
+    currentFiltered = allImports.filter(item => {
       if (q && !item.file_name.toLowerCase().includes(q) && !String(item.statement_account_number || '').includes(q)) return false;
       if (st !== "all" && item.import_status !== st) return false;
       if (comp !== "all" && String(item.company_id) !== comp) return false;
       return true;
     });
 
-    renderTable(filtered);
+    currentPage = 1;
+    renderPagedView();
+
     const countLabel = document.getElementById("tableCountLabel");
-    if (countLabel) countLabel.textContent = `Showing ${filtered.length} of ${allImports.length} statement imports`;
+    if (countLabel) countLabel.textContent = `Showing ${currentFiltered.length} of ${allImports.length} statement imports`;
   }
 
   function setupEventListeners() {
@@ -150,6 +186,30 @@
       if (statusFilter) statusFilter.value = "all";
       if (companyFilter) companyFilter.value = "all";
       applyFilter();
+    });
+
+    const prevBtn = document.getElementById("prevPageBtn");
+    addListener(prevBtn, "click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderPagedView();
+      }
+    });
+
+    const nextBtn = document.getElementById("nextPageBtn");
+    addListener(nextBtn, "click", () => {
+      const totalPages = Math.max(1, Math.ceil(currentFiltered.length / pageSize));
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderPagedView();
+      }
+    });
+
+    const perPageSelect = document.getElementById("perPageSelect");
+    addListener(perPageSelect, "change", (e) => {
+      pageSize = parseInt(e.target.value, 10) || 25;
+      currentPage = 1;
+      renderPagedView();
     });
 
     const menuBtn = document.getElementById("menuBtn");
