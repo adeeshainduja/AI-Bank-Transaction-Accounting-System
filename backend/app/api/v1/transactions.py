@@ -1,9 +1,11 @@
+from datetime import datetime
 from typing import List, Optional
 from fastapi import APIRouter, Depends, Query, Response, status, HTTPException
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.exceptions import EntityNotFoundException
 from app.models.bank_transaction import BankTransaction
+from app.models.company import Company
 from app.models.user import User
 from app.schemas.bank_transaction import (
     BankTransactionResponse,
@@ -12,6 +14,7 @@ from app.schemas.bank_transaction import (
     BulkMarkReviewRequest,
 )
 from app.services.transaction_service import TransactionService
+from app.services.permission_service import PermissionService
 
 from app.api.deps import require_company_module, get_current_user, get_current_company_id
 
@@ -94,8 +97,8 @@ def list_transactions(
     )
 
 
-@router.get("/export", summary="Export transactions matching filters to CSV")
-def export_transactions_csv(
+@router.get("/export", summary="Export transactions matching filters to CSV or XLSX")
+def export_transactions(
     company_id: Optional[int] = Query(None, description="Filter by company ID"),
     bank_account_id: Optional[int] = Query(None, description="Filter by bank account ID"),
     statement_import_id: Optional[int] = Query(None, description="Filter by statement import ID"),
@@ -104,24 +107,79 @@ def export_transactions_csv(
     direction: Optional[str] = Query(None, description="Filter by direction (IN, OUT)"),
     chip: Optional[str] = Query(None, description="Quick filter chip"),
     period: Optional[str] = Query(None, description="Period filter (YYYY-MM)"),
+    format: str = Query("csv", description="Export format: csv or xlsx"),
+    user: User = Depends(get_current_user),
+    active_cid: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
 ):
-    csv_data = TransactionService.export_csv(
+    # Enforce company isolation
+    effective_cid = company_id
+    if not user.is_super_admin:
+        effective_cid = active_cid or user.company_id
+    elif not effective_cid:
+        effective_cid = active_cid
+
+    if not effective_cid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Active company context is required to export transactions.",
+        )
+
+    # Validate permission
+    has_perm = PermissionService.has_permission(
         db=db,
-        company_id=company_id,
-        bank_account_id=bank_account_id,
-        statement_import_id=statement_import_id,
-        search=search,
-        status=status,
-        direction=direction,
-        chip=chip,
-        period=period,
+        user=user,
+        company_id=effective_cid,
+        permission_key="transactions.export",
     )
-    return Response(
-        content=csv_data,
-        media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=transactions_export.csv"},
-    )
+    if not has_perm:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You do not have permission to export transactions.",
+        )
+
+    # Sanitize company name for clean filename
+    comp = db.get(Company, effective_cid)
+    comp_slug = "".join(c for c in (comp.name if comp else f"company_{effective_cid}") if c.isalnum() or c in ("-", "_")).strip() or f"company_{effective_cid}"
+    date_str = datetime.now().strftime("%Y-%m-%d")
+    base_filename = f"transactions_{comp_slug}_{date_str}"
+
+    if format.lower() == "xlsx":
+        xlsx_bytes = TransactionService.export_xlsx(
+            db=db,
+            company_id=effective_cid,
+            bank_account_id=bank_account_id,
+            statement_import_id=statement_import_id,
+            search=search,
+            status=status,
+            direction=direction,
+            chip=chip,
+            period=period,
+        )
+        return Response(
+            content=xlsx_bytes,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f'attachment; filename="{base_filename}.xlsx"'},
+        )
+    else:
+        csv_data = TransactionService.export_csv(
+            db=db,
+            company_id=effective_cid,
+            bank_account_id=bank_account_id,
+            statement_import_id=statement_import_id,
+            search=search,
+            status=status,
+            direction=direction,
+            chip=chip,
+            period=period,
+        )
+        # Prepend UTF-8 BOM for Excel compatibility on Windows
+        bom_csv = ("\ufeff" + csv_data).encode("utf-8")
+        return Response(
+            content=bom_csv,
+            media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{base_filename}.csv"'},
+        )
 
 
 @router.post("/bulk/mark-review", summary="Bulk mark transactions for review")
