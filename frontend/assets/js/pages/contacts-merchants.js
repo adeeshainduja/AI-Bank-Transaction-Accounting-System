@@ -28,13 +28,17 @@
       .replace(/"/g, "&quot;");
   }
 
-  function showToast(msg) {
+  function showToast(msg, type = "success") {
     const toastMessage = document.getElementById('toastMessage');
     const toastNotification = document.getElementById('toastNotification');
     if (toastMessage && toastNotification) {
       toastMessage.textContent = msg;
+      toastNotification.style.background = type === "error" ? "var(--red, #b42318)" : "";
       toastNotification.classList.add('show');
-      setTimeout(() => toastNotification.classList.remove('show'), 3200);
+      setTimeout(() => {
+        toastNotification.classList.remove('show');
+        toastNotification.style.background = "";
+      }, 3200);
     }
   }
 
@@ -287,7 +291,7 @@
   function openCreateContactModal() {
     const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
     if (!companyId) {
-      alert("Please select or create an active company first.");
+      showToast("Please select or create an active company first.", "error");
       return;
     }
     editingContactId = null;
@@ -360,7 +364,7 @@
     const nameInput = document.getElementById('formContactName');
     const name = nameInput ? nameInput.value.trim() : '';
     if (!name) {
-      alert('Contact Name is required.');
+      showToast('Contact Name is required.', 'error');
       return;
     }
 
@@ -374,7 +378,7 @@
 
     const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
     if (!companyId) {
-      alert("Please select an active company first.");
+      showToast("Please select an active company first.", "error");
       return;
     }
 
@@ -416,7 +420,7 @@
       }
     } catch (err) {
       console.error("[Contacts] Save contact failed:", err);
-      alert("Failed to save contact: " + (err.message || err));
+      showToast("Failed to save contact: " + (err.message || err), "error");
     }
   }
 
@@ -430,7 +434,7 @@
       if (modal) modal.classList.remove('show');
       await loadData();
     } catch (err) {
-      alert("Failed to deactivate contact: " + (err.message || err));
+      showToast("Failed to deactivate contact: " + (err.message || err), "error");
     }
   }
 
@@ -443,21 +447,20 @@
       selectedContactIds.clear();
       await loadData();
     } catch (err) {
-      alert("Bulk activate error: " + (err.message || err));
+      showToast("Bulk activate error: " + (err.message || err), "error");
     }
   }
 
   async function handleBulkDeactivate() {
     if (selectedContactIds.size === 0) return;
     const ids = Array.from(selectedContactIds);
-    if (!confirm(`Deactivate ${ids.length} selected contacts?`)) return;
     try {
       await Promise.all(ids.map(id => apiPatch(`/contacts/${id}/deactivate`)));
       showToast(`${ids.length} contacts deactivated.`);
       selectedContactIds.clear();
       await loadData();
     } catch (err) {
-      alert("Bulk deactivate error: " + (err.message || err));
+      showToast("Bulk deactivate error: " + (err.message || err), "error");
     }
   }
 
@@ -465,7 +468,7 @@
     if (selectedContactIds.size === 0) return;
     const coaVal = document.getElementById('bulkCOASelect')?.value;
     if (!coaVal) {
-      alert("Please select a Chart of Accounts entry.");
+      showToast("Please select a Chart of Accounts entry.", "error");
       return;
     }
     const coaId = parseInt(coaVal, 10);
@@ -479,7 +482,7 @@
       selectedContactIds.clear();
       await loadData();
     } catch (err) {
-      alert("Bulk assign error: " + (err.message || err));
+      showToast("Bulk assign error: " + (err.message || err), "error");
     }
   }
 
@@ -513,6 +516,228 @@
     selectedContactIds.clear();
     renderTable();
     showToast('Filters reset');
+  }
+
+  function openImportContactsModal() {
+    const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+    if (!companyId) {
+      showToast("Please select an active company first.", "error");
+      return;
+    }
+
+    const modal = document.getElementById("importContactsModal");
+    const form = document.getElementById("importContactsForm");
+    const alertBox = document.getElementById("contactImportAlert");
+    const resultBox = document.getElementById("contactImportResultBox");
+    const fileInput = document.getElementById("contactImportFile");
+    const submitBtn = document.getElementById("importSubmitBtn");
+    const compNameInput = document.getElementById("importActiveCompanyName");
+
+    if (form) form.reset();
+    if (fileInput) fileInput.value = "";
+    if (alertBox) {
+      alertBox.style.display = "none";
+      alertBox.textContent = "";
+    }
+    if (resultBox) resultBox.style.display = "none";
+    if (compNameInput) {
+      const compName = (window.AppContext && window.AppContext.currentCompany?.name) || `Company #${companyId}`;
+      compNameInput.value = compName;
+    }
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:15px;">upload</span>Import Contacts';
+    }
+
+    if (modal) modal.classList.add("show");
+  }
+
+  function closeImportContactsModal() {
+    const modal = document.getElementById("importContactsModal");
+    if (modal) modal.classList.remove("show");
+  }
+
+  async function handleDownloadContactTemplate() {
+    const baseUrl = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "http://127.0.0.1:8000/api/v1";
+    const templateUrl = `${baseUrl}/contacts/template`;
+
+    try {
+      const token = localStorage.getItem("ai_accounting_access_token");
+      const headers = {};
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(templateUrl, { headers });
+      if (!res.ok) throw new Error("Template download failed");
+
+      const blob = await res.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = "contacts_import_template.csv";
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(blobUrl);
+      a.remove();
+      showToast("Contacts template downloaded");
+    } catch (err) {
+      console.warn("[Contacts] Fallback to client CSV generation:", err);
+      const fallbackCsv =
+        "name,type,email,phone,tax_number,default_coa_code,status\n" +
+        "Acme Supplies Ltd,SUPPLIER,billing@acme.com,+1-555-0199,TX-98765,6000,ACTIVE\n" +
+        "Global Tech Corp,CUSTOMER,finance@globaltech.com,+1-555-0144,TX-12345,4000,ACTIVE\n" +
+        "John Doe,EMPLOYEE,john.doe@company.com,+1-555-0155,,6100,ACTIVE\n" +
+        "Jane Smith,DIRECTOR,jane.smith@company.com,+1-555-0166,,3200,ACTIVE\n";
+      const blob = new Blob([fallbackCsv], { type: "text/csv;charset=utf-8;" });
+      const blobUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = "contacts_import_template.csv";
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(blobUrl);
+      a.remove();
+      showToast("Contacts template downloaded");
+    }
+  }
+
+  async function handleImportContactsSubmit(e) {
+    if (e && e.preventDefault) e.preventDefault();
+
+    const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+    if (!companyId) {
+      showToast("Please select an active company first.", "error");
+      return;
+    }
+
+    const fileInput = document.getElementById("contactImportFile");
+    const alertBox = document.getElementById("contactImportAlert");
+    const resultBox = document.getElementById("contactImportResultBox");
+    const submitBtn = document.getElementById("importSubmitBtn");
+    const errorsList = document.getElementById("importErrorsList");
+
+    if (alertBox) {
+      alertBox.style.display = "none";
+      alertBox.textContent = "";
+    }
+    if (resultBox) resultBox.style.display = "none";
+
+    const file = fileInput?.files?.[0];
+    if (!file) {
+      if (alertBox) {
+        alertBox.textContent = "Please select a CSV file to import.";
+        alertBox.style.background = "#fef3f2";
+        alertBox.style.color = "#b42318";
+        alertBox.style.display = "block";
+      }
+      return;
+    }
+
+    const validExtensions = [".csv", ".xlsx", ".xls"];
+    const fileName = file.name.toLowerCase();
+    const isValidExt = validExtensions.some((ext) => fileName.endsWith(ext));
+    if (!isValidExt) {
+      if (alertBox) {
+        alertBox.textContent = "Invalid file type. Supported formats are .csv, .xlsx, and .xls.";
+        alertBox.style.background = "#fef3f2";
+        alertBox.style.color = "#b42318";
+        alertBox.style.display = "block";
+      }
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      if (alertBox) {
+        alertBox.textContent = "File size exceeds 10MB limit.";
+        alertBox.style.background = "#fef3f2";
+        alertBox.style.color = "#b42318";
+        alertBox.style.display = "block";
+      }
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("company_id", companyId);
+    formData.append("file", file);
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:15px;">hourglass_top</span>Importing...';
+    }
+
+    try {
+      if (typeof apiUpload !== "function") {
+        throw new Error("apiUpload helper is not available.");
+      }
+
+      const res = await apiUpload("/contacts/import", formData);
+      console.log("[Contacts] Import response:", res);
+
+      const totalRows = res.total_rows || 0;
+      const imported = res.imported || 0;
+      const skipped = res.skipped || 0;
+      const failed = res.failed || 0;
+
+      const elTotal = document.getElementById("importTotalRows");
+      const elSuccess = document.getElementById("importSuccessCount");
+      const elSkipped = document.getElementById("importSkippedCount");
+      const elFailed = document.getElementById("importFailedCount");
+
+      if (elTotal) elTotal.textContent = totalRows;
+      if (elSuccess) elSuccess.textContent = imported;
+      if (elSkipped) elSkipped.textContent = skipped;
+      if (elFailed) elFailed.textContent = failed;
+
+      if (errorsList) {
+        errorsList.innerHTML = "";
+        if (Array.isArray(res.errors) && res.errors.length > 0) {
+          res.errors.forEach((err) => {
+            const item = document.createElement("div");
+            item.style.padding = "2px 0";
+            item.textContent = `• Row ${err.row || "?"}${err.name ? ` [${err.name}]` : ""}: ${err.reason || "Validation issue"}`;
+            errorsList.appendChild(item);
+          });
+        }
+      }
+
+      if (resultBox) resultBox.style.display = "block";
+
+      if (imported > 0) {
+        showToast(`Successfully imported ${imported} contacts.`);
+        await loadData();
+      }
+
+      if (failed === 0 && imported > 0) {
+        if (alertBox) {
+          alertBox.textContent = `All ${imported} contacts imported successfully!`;
+          alertBox.style.background = "#ecfdf3";
+          alertBox.style.color = "#067647";
+          alertBox.style.display = "block";
+        }
+      } else if (failed > 0) {
+        if (alertBox) {
+          alertBox.textContent = `Import finished with ${failed} failed row(s) and ${skipped} skipped.`;
+          alertBox.style.background = "#fff8e6";
+          alertBox.style.color = "#b54708";
+          alertBox.style.display = "block";
+        }
+      }
+    } catch (err) {
+      console.error("[Contacts] Failed to import:", err);
+      const errMsg = err?.message || err?.detail || "Failed to import contacts.";
+      if (alertBox) {
+        alertBox.textContent = errMsg;
+        alertBox.style.background = "#fef3f2";
+        alertBox.style.color = "#b42318";
+        alertBox.style.display = "block";
+      } else {
+        showToast(errMsg, "error");
+      }
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size:15px;">upload</span>Import Contacts';
+      }
+    }
   }
 
   function setupEventListeners() {
@@ -677,9 +902,14 @@
 
     // Header buttons
     addListener(document.getElementById('createContactBtn'), 'click', openCreateContactModal);
-    addListener(document.getElementById('importContactsBtn'), 'click', () => {
-      alert("To import contacts in bulk, upload a CSV file with columns: name, type, email, phone, tax_number.");
-    });
+    const importBtn = document.getElementById('importContactsButton') || document.getElementById('importContactsBtn');
+    addListener(importBtn, 'click', openImportContactsModal);
+
+    // Import modal controls
+    addListener(document.getElementById('importContactsModalCloseBtn'), 'click', closeImportContactsModal);
+    addListener(document.getElementById('importCancelBtn'), 'click', closeImportContactsModal);
+    addListener(document.getElementById('downloadContactTemplateBtn'), 'click', handleDownloadContactTemplate);
+    addListener(document.getElementById('importContactsForm'), 'submit', handleImportContactsSubmit);
 
     // Modal controls
     addListener(document.getElementById('modalCloseBtn'), 'click', () => {
