@@ -267,13 +267,14 @@
 
     async switchCompany(newCompanyId) {
       const token = this.getAccessToken();
+      const cid = (newCompanyId !== null && newCompanyId !== undefined && newCompanyId !== "" && newCompanyId !== "platform") ? parseInt(newCompanyId, 10) : null;
       const res = await fetch(`${API_AUTH_BASE}/switch-company`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${token}`
         },
-        body: JSON.stringify({ company_id: newCompanyId })
+        body: JSON.stringify({ company_id: cid })
       });
 
       if (!res.ok) {
