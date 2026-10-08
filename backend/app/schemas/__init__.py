@@ -33,7 +33,12 @@ from app.schemas.review_queue import (
     ReviewQueueResolve,
     ReviewQueueResponse,
 )
-from app.schemas.audit_log import AuditLogCreate, AuditLogResponse
+from app.schemas.audit_log import (
+    AuditLogCreate,
+    AuditLogResponse,
+    AuditLogPaginationResponse,
+    AuditLogSummaryResponse,
+)
 
 __all__ = [
     "CompanyCreate",
