@@ -1,0 +1,1300 @@
+<style>
+:root {
+      --primary: #111827;
+      --blue: #0051d5;
+      --blue-dark: #003ea8;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --amber: #b54708;
+      --amber-bg: #fffaeb;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --bg: #f8f9ff;
+      --surface: #ffffff;
+      --soft: #f4f7fb;
+      --soft-blue: #eef4ff;
+      --text: #0b1c30;
+      --muted: #667085;
+      --muted-2: #98a2b3;
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --shadow: 0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg: 0 18px 45px rgba(16,24,40,.14);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .material-symbols-outlined { font-size: 18px; line-height: 1; vertical-align: middle; }
+
+    /* Content Layout */
+    .main {
+      padding: 0;
+      max-width: 100%;
+      width: 100%;
+      margin: 0;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .page-head h1 { margin: 0; font-size: 24px; line-height: 1.25; }
+    .page-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; max-width: 760px; }
+
+    .page-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 11px;
+      transition: .15s ease;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn-primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border-strong); }
+    .btn-danger { background: #fff; color: var(--red); border-color: #fecdca; }
+    .btn-danger:hover { background: var(--red-bg); }
+
+    /* ---------- Summary Strip (6 Metrics) ---------- */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .summary-card {
+      padding: 13px 14px;
+      border-right: 1px solid var(--border);
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .summary-card:last-child { border-right: 0; }
+    .summary-card:hover { background: #fafbfe; }
+    .summary-card.active-metric { background: #f0f4ff; border-bottom: 2px solid var(--blue); }
+    .summary-label {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .summary-val {
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .summary-hint {
+      margin-top: 3px;
+      font-size: 9px;
+      color: var(--muted-2);
+    }
+    .summary-val.c-blue { color: var(--blue); }
+    .summary-val.c-green { color: var(--green); }
+    .summary-val.c-amber { color: var(--amber); }
+    .summary-val.c-red { color: var(--red); }
+
+    /* ---------- Info Banner: Execution Order ---------- */
+    .execution-banner {
+      background: #fff;
+      border: 1px solid #d0d5dd;
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow);
+      flex-wrap: wrap;
+    }
+    .banner-left { display: flex; align-items: center; gap: 10px; }
+    .banner-icon { color: var(--blue); font-size: 20px; }
+    .banner-text { font-size: 11px; }
+    .banner-text strong { color: var(--text); font-weight: 700; }
+    .banner-text span { color: var(--muted); margin-left: 4px; }
+    .order-pipeline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 9px;
+      flex-wrap: wrap;
+    }
+    .step-pill {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .step-pill.highlight {
+      background: var(--soft-blue);
+      border-color: #b2ccff;
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .step-arrow { color: var(--muted-2); font-size: 11px; }
+
+    /* ---------- Filter Box ---------- */
+    .filter-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-field {
+      position: relative;
+      flex: 1 1 280px;
+      min-width: 240px;
+    }
+    .search-field input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 10px 8px 30px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--soft);
+      font-size: 11px;
+      outline: none;
+    }
+    .search-field input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 2px rgba(0,81,213,.08);
+    }
+    .search-field .material-symbols-outlined {
+      position: absolute;
+      left: 8px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+
+    .select {
+      height: 35px;
+      padding: 0 26px 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff url('data:image/svg+xml;utf8,<svg fill="%23667085" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 5px center;
+      appearance: none;
+      -webkit-appearance: none;
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .select:focus { border-color: #9eb8f8; }
+
+    /* Chips */
+    .chip-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f2f4f7;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .chips { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .chip {
+      height: 25px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: .12s ease;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--text); }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .density-toggle {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+    }
+    .density-btn {
+      border: 0;
+      background: transparent;
+      padding: 3px 7px;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .density-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,.05);
+    }
+
+    /* ---------- Bulk Bar ---------- */
+    .bulk-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--sidebar);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .bulk-bar.show { display: flex; }
+    .bulk-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 11px;
+    }
+    .bulk-count { font-weight: 700; color: #fff; }
+    .bulk-note { color: #98a5b7; font-size: 9px; }
+    .bulk-actions { display: flex; align-items: center; gap: 7px; }
+    .bulk-btn {
+      height: 30px;
+      padding: 5px 9px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 6px;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      font-size: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .bulk-btn:hover { background: rgba(255,255,255,.16); }
+    .bulk-btn.bulk-clear {
+      border-color: transparent;
+      background: transparent;
+      color: #b9c3d2;
+    }
+
+    /* ---------- Table Card ---------- */
+    .table-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 11px;
+    }
+    th {
+      padding: 8px 10px;
+      background: #fafbfd;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: #fbfcfe; }
+    tr.focused td { background: var(--soft-blue); }
+
+    /* Density variations */
+    table.compact th { padding: 5px 8px; font-size: 8px; }
+    table.compact td { padding: 5px 8px; font-size: 10px; }
+
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .mono { font-family: monospace; font-size: 11px; }
+
+    .checkbox { width: 14px; height: 14px; cursor: pointer; margin: 0; }
+
+    /* Status Pills */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .status-pill.active { background: var(--green-bg); color: var(--green); }
+    .status-pill.inactive { background: var(--soft); color: var(--muted); border: 1px solid var(--border); }
+    .status-pill.needs-review { background: var(--amber-bg); color: var(--amber); }
+
+    /* Match Type Tags */
+    .match-tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 8px;
+      font-weight: 700;
+      background: #f0f4f8;
+      color: #334155;
+      font-family: monospace;
+      border: 1px solid #e2e8f0;
+    }
+    .match-tag.exact { background: #eff8ff; color: #175cd3; border-color: #b2ddff; }
+    .match-tag.prefix { background: #fdf2fa; color: #c11574; border-color: #fcceee; }
+    .match-tag.contains { background: #f8f9fc; color: #3e4784; border-color: #d5d9eb; }
+    .match-tag.regex { background: #fffaeb; color: #b54708; border-color: #fedf89; }
+    .match-tag.normalized { background: #ecfdf3; color: #027a48; border-color: #a6f4c5; }
+
+    .flow {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .flow.in { background: var(--green-bg); color: var(--green); }
+    .flow.out { background: var(--red-bg); color: var(--red); }
+    .flow.any { background: var(--soft); color: var(--muted); }
+
+    .pattern-code {
+      font-family: monospace;
+      font-weight: 600;
+      background: #f4f6f8;
+      padding: 2px 5px;
+      border-radius: 4px;
+      border: 1px solid #e5e7eb;
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* Auto Apply Switch in Table */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 32px;
+      height: 18px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background-color: #cbd5e1;
+      transition: .2s;
+      border-radius: 18px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: .2s;
+      border-radius: 50%;
+    }
+    input:checked + .slider { background-color: var(--blue); }
+    input:checked + .slider:before { transform: translateX(14px); }
+
+    .action-btn-group { display: flex; align-items: center; gap: 4px; }
+    .action-btn {
+      padding: 4px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      transition: .15s ease;
+    }
+    .action-btn:hover { background: var(--soft-blue); border-color: #c7d7fe; }
+    .action-icon-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .action-icon-btn:hover { background: var(--soft); color: var(--text); }
+
+    /* ---------- Table Footer / Pagination ---------- */
+    .table-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 10px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .pagination { display: flex; align-items: center; gap: 4px; }
+    .page-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-size: 10px;
+    }
+    .page-btn:hover:not(:disabled) { background: var(--soft); }
+    .page-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+    .page-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ---------- Empty State ---------- */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      display: none;
+    }
+    .empty-state.show { display: block; }
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--soft-blue);
+      color: var(--blue);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+    .empty-state h3 { margin: 0; font-size: 16px; color: var(--text); }
+    .empty-state p { margin: 6px auto 16px; color: var(--muted); font-size: 11px; max-width: 360px; }
+
+    /* ---------- Modal / Drawer Overlay ---------- */
+    .modal-backdrop {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+
+    .modal-dialog {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      animation: modalFadeIn .18s ease-out;
+    }
+    @keyframes modalFadeIn {
+      from { opacity: 0; transform: translateY(12px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: #fff;
+      z-index: 2;
+    }
+    .modal-head h3 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
+    .modal-head p { margin: 2px 0 0; font-size: 11px; color: var(--muted); }
+    .modal-close {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      display: grid;
+      place-items: center;
+    }
+    .modal-close:hover { background: var(--soft); color: var(--text); }
+
+    .modal-body { padding: 20px; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .form-label .req { color: var(--red); margin-left: 2px; }
+    .form-hint { font-size: 9px; color: var(--muted); }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      height: 36px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      font-size: 11px;
+      color: var(--text);
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 2px rgba(0,81,213,.08);
+    }
+    .form-textarea { height: 68px; resize: vertical; }
+
+    .form-warning-box {
+      background: var(--amber-bg);
+      border: 1px solid #fedf89;
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 11px;
+      color: #93370d;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .form-check-card {
+      background: #fafbfd;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .form-check-card input { margin-top: 3px; }
+    .form-check-card strong { display: block; font-size: 11px; color: var(--text); }
+    .form-check-card p { margin: 2px 0 0; font-size: 10px; color: var(--muted); }
+
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #fafbfd;
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+    }
+
+    /* Small confirmation dialog */
+    .confirm-dialog {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      padding: 20px;
+      animation: modalFadeIn .18s ease-out;
+    }
+    .confirm-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--amber-bg);
+      color: var(--amber);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+    .confirm-icon.danger {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .confirm-dialog h4 { margin: 0; font-size: 16px; color: var(--text); }
+    .confirm-dialog p { margin: 8px 0 16px; font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+    /* Dropdown menu */
+    .action-dropdown {
+      position: absolute;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      padding: 4px;
+      min-width: 170px;
+      z-index: 150;
+      display: none;
+    }
+    .action-dropdown.show { display: block; }
+    .dropdown-item {
+      padding: 6px 10px;
+      font-size: 10px;
+      color: var(--text);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .dropdown-item:hover { background: var(--soft); }
+    .dropdown-item.danger { color: var(--red); }
+    .dropdown-item.danger:hover { background: var(--red-bg); }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 3px 0; }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      font-size: 11px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      z-index: 300;
+    }
+    .toast.show { display: flex; animation: toastIn .2s ease; }
+    @keyframes toastIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    /* ---------- Responsive ---------- */
+    @media(max-width: 1320px) {
+      .summary { grid-template-columns: repeat(3, 1fr); }
+      .summary-card:nth-child(3) { border-right: 0; }
+      .summary-card:nth-child(-n+3) { border-bottom: 1px solid var(--border); }
+    }
+    @media(max-width: 900px) {
+      .page-head { flex-direction: column; }
+      .filter-row { align-items: stretch; }
+      .search-field { min-width: 100%; }
+      .select { max-width: none; flex: 1; }
+      .bulk-bar { flex-direction: column; align-items: flex-start; }
+      .bulk-actions { width: 100%; flex-wrap: wrap; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    @media(max-width: 650px) {
+      .summary { grid-template-columns: 1fr 1fr; }
+      .summary-card:nth-child(even) { border-right: 0; }
+      .summary-card:nth-last-child(-n+2) { border-bottom: 0; }
+      .chip-row { flex-direction: column; align-items: flex-start; }
+      .table-footer { flex-direction: column; align-items: flex-start; }
+    }
+    @media(max-width: 460px) {
+      .summary { grid-template-columns: 1fr; }
+      .summary-card { border-right: 0; border-bottom: 1px solid var(--border); }
+      .summary-card:last-child { border-bottom: 0; }
+    }
+</style>
+
+<main class="main page-view">
+      
+      <section class="page-head">
+        <div>
+          <h1>Classification Rules</h1>
+          <p>Manage deterministic rules used to classify recurring bank transactions before AI fallback. Rules are evaluated sequentially by priority within each company scope.</p>
+        </div>
+        <div class="page-actions">
+          <button class="btn btn-secondary" id="importRulesBtn" type="button">
+            <span class="material-symbols-outlined">file_upload</span>Import Rules
+          </button>
+          <button class="btn btn-primary" id="createRuleBtn" type="button">
+            <span class="material-symbols-outlined">add</span>Create Rule
+          </button>
+        </div>
+      </section>
+
+      
+      <section class="summary" id="metricsStrip">
+        <div class="summary-card active-metric" data-filter="all">
+          <div class="summary-label">
+            <span>Active Rules</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">check_circle</span>
+          </div>
+          <div class="summary-val c-green" id="metricActiveRules">0</div>
+          <div class="summary-hint">Evaluated on statement parsing</div>
+        </div>
+
+        <div class="summary-card" data-filter="auto_apply">
+          <div class="summary-label">
+            <span>Auto-Apply</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--blue)">bolt</span>
+          </div>
+          <div class="summary-val c-blue" id="metricAutoApply">0</div>
+          <div class="summary-hint">Confirmed rules &ge;95% confidence</div>
+        </div>
+
+        <div class="summary-card" data-filter="user_confirmed">
+          <div class="summary-label">
+            <span>User Confirmed</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">verified_user</span>
+          </div>
+          <div class="summary-val" id="metricConfirmed">0</div>
+          <div class="summary-hint">Created from manual approvals</div>
+        </div>
+
+        <div class="summary-card" data-filter="matched">
+          <div class="summary-label">
+            <span>Transactions Matched</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">done_all</span>
+          </div>
+          <div class="summary-val" id="metricMatched">0</div>
+          <div class="summary-hint">Transactions resolved by rules</div>
+        </div>
+
+        <div class="summary-card" data-filter="review_only">
+          <div class="summary-label">
+            <span>Review Only</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--amber)">rate_review</span>
+          </div>
+          <div class="summary-val c-amber" id="metricReviewOnly">0</div>
+          <div class="summary-hint">Suggestion only (no auto-apply)</div>
+        </div>
+
+        <div class="summary-card" data-filter="needs_attention">
+          <div class="summary-label">
+            <span>Needs Attention</span>
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--red)">warning</span>
+          </div>
+          <div class="summary-val c-red" id="metricAttention">0</div>
+          <div class="summary-hint">Overridden by user or low match</div>
+        </div>
+      </section>
+
+      
+      <section class="execution-banner">
+        <div class="banner-left">
+          <span class="material-symbols-outlined banner-icon">tune</span>
+          <div class="banner-text">
+            <strong>Classification Order:</strong>
+            <span>Rules on this page are evaluated before AI fallback.</span>
+          </div>
+        </div>
+        <div class="order-pipeline">
+          <span class="step-pill">1. Bank Rules</span>
+          <span class="step-arrow">&rarr;</span>
+          <span class="step-pill highlight">2. Confirmed Company Rules</span>
+          <span class="step-arrow">&rarr;</span>
+          <span class="step-pill">3. Historical Mappings</span>
+          <span class="step-arrow">&rarr;</span>
+          <span class="step-pill">4. Merchant Patterns</span>
+          <span class="step-arrow">&rarr;</span>
+          <span class="step-pill">5. Recurring</span>
+          <span class="step-arrow">&rarr;</span>
+          <span class="step-pill">6. Similarity</span>
+          <span class="step-arrow">&rarr;</span>
+          <span class="step-pill">7. AI Fallback</span>
+        </div>
+      </section>
+
+      
+      <section class="filter-box">
+        <div class="filter-row">
+          <div class="search-field">
+            <span class="material-symbols-outlined">search</span>
+            <input id="ruleSearch" type="text" placeholder="Search rule name, pattern, merchant or target account...">
+          </div>
+
+          <select class="select" id="companyFilter">
+            <option value="Apex Technologies Pvt Ltd">Apex Technologies Pvt Ltd</option>
+            <option value="all">All Companies</option>
+          </select>
+
+          <select class="select" id="statusFilter">
+            <option value="all">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            <option value="Needs Review">Needs Review</option>
+          </select>
+
+          <select class="select" id="matchTypeFilter">
+            <option value="all">All Match Types</option>
+            <option value="EXACT">EXACT</option>
+            <option value="PREFIX">PREFIX</option>
+            <option value="CONTAINS">CONTAINS</option>
+            <option value="REGEX">REGEX</option>
+            <option value="NORMALIZED_MERCHANT">NORMALIZED_MERCHANT</option>
+            <option value="SIMILARITY">SIMILARITY</option>
+          </select>
+
+          <select class="select" id="directionFilter">
+            <option value="all">All Directions</option>
+            <option value="IN">IN (Incoming)</option>
+            <option value="OUT">OUT (Outgoing)</option>
+            <option value="ANY">Any Direction</option>
+          </select>
+
+          <select class="select" id="autoApplyFilter">
+            <option value="all">Auto Apply (All)</option>
+            <option value="yes">Auto Apply</option>
+            <option value="no">Suggestion Only</option>
+          </select>
+
+          <select class="select" id="accountFilter">
+            <option value="all">All Target COA Accounts</option>
+            <option value="6700">6700 · Cloud Hosting</option>
+            <option value="1250">1250 · Payment Gateway Clearing</option>
+            <option value="6100">6100 · Salary Expense</option>
+            <option value="6430">6430 · Telephone / Internet</option>
+            <option value="6500">6500 · Fuel / Transport</option>
+            <option value="6800">6800 · Bank Charges</option>
+            <option value="6200">6200 · Freelancer / Contractor</option>
+            <option value="none">Unassigned / Review Only</option>
+          </select>
+
+          <button class="btn btn-secondary" id="resetFiltersBtn" type="button" title="Reset all filters">
+            <span class="material-symbols-outlined">restart_alt</span>Reset Filters
+          </button>
+        </div>
+
+        <div class="chip-row">
+          <div class="chips" id="quickChips">
+            <button class="chip" data-chip="active" type="button">Active</button>
+            <button class="chip" data-chip="auto_apply" type="button">Auto Apply</button>
+            <button class="chip" data-chip="in_rules" type="button">IN Rules</button>
+            <button class="chip" data-chip="out_rules" type="button">OUT Rules</button>
+            <button class="chip" data-chip="exact_match" type="button">Exact Match</button>
+            <button class="chip" data-chip="merchant_rules" type="button">Merchant Rules</button>
+            <button class="chip" data-chip="recently_used" type="button">Recently Used</button>
+            <button class="chip" data-chip="unused" type="button">Unused Rules</button>
+          </div>
+
+          <div class="density-toggle">
+            <button class="density-btn active" id="denseComfortable" type="button">
+              <span class="material-symbols-outlined" style="font-size:14px">density_medium</span>Comfortable
+            </button>
+            <button class="density-btn" id="denseCompact" type="button">
+              <span class="material-symbols-outlined" style="font-size:14px">density_small</span>Compact
+            </button>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="bulk-bar" id="bulkBar">
+        <div class="bulk-left">
+          <span class="material-symbols-outlined" style="font-size:18px;color:#9eb8f8">checklist</span>
+          <span class="bulk-count" id="bulkCount">0 rules selected</span>
+          <span class="bulk-note">(Company scope: Apex Technologies)</span>
+        </div>
+        <div class="bulk-actions">
+          <button class="bulk-btn" id="bulkEnableBtn" type="button">
+            <span class="material-symbols-outlined">check_circle</span>Enable
+          </button>
+          <button class="bulk-btn" id="bulkDisableBtn" type="button">
+            <span class="material-symbols-outlined">pause_circle</span>Disable
+          </button>
+          <button class="bulk-btn" id="bulkSuggestionOnlyBtn" type="button">
+            <span class="material-symbols-outlined">rate_review</span>Set Suggestion Only
+          </button>
+          <button class="bulk-btn" id="bulkExportBtn" type="button">
+            <span class="material-symbols-outlined">download</span>Export
+          </button>
+          <button class="bulk-btn bulk-clear" id="bulkClearBtn" type="button">Clear</button>
+        </div>
+      </section>
+
+      
+      <section class="table-card">
+        <div class="table-wrap">
+          <table id="rulesTable">
+            <thead>
+              <tr>
+                <th style="width:36px" class="center">
+                  <input type="checkbox" class="checkbox" id="selectAllCheckbox" title="Select all rules">
+                </th>
+                <th>Status</th>
+                <th class="center">Priority</th>
+                <th>Rule Name</th>
+                <th>Match Type</th>
+                <th>Match Pattern</th>
+                <th class="center">Direction</th>
+                <th>Merchant</th>
+                <th>Classification</th>
+                <th>Target COA</th>
+                <th class="center">Confidence</th>
+                <th class="center">Auto Apply</th>
+                <th class="right">Times Used</th>
+                <th>Last Used</th>
+                <th class="center" style="width:110px">Action</th>
+              </tr>
+            </thead>
+            <tbody id="rulesTableBody">
+              
+            </tbody>
+          </table>
+        </div>
+
+        
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon"><span class="material-symbols-outlined">rule_settings</span></div>
+          <h3>No matching rules found</h3>
+          <p>No deterministic classification rules matched your current search filters.</p>
+          <button class="btn btn-secondary" id="emptyResetBtn" type="button">Clear Filters</button>
+        </div>
+
+        
+        <div class="table-footer">
+          <div id="paginationSummary">Showing 1–8 of 8 rules (Company: Apex Technologies)</div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <label style="display:flex;align-items:center;gap:6px">
+              <span>Per page:</span>
+              <select class="select" id="pageSizeSelect" style="height:28px;padding:0 22px 0 6px;font-size:10px">
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+            <div class="pagination">
+              <button class="page-btn" disabled>&lsaquo;</button>
+              <button class="page-btn active">1</button>
+              <button class="page-btn" disabled>&rsaquo;</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  
+  <div class="modal-backdrop" id="ruleModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle">Create Classification Rule</h3>
+          <p>Define deterministic match rules executed prior to similarity and AI fallback.</p>
+        </div>
+        <button class="modal-close" id="modalCloseBtn" type="button">&times;</button>
+      </div>
+
+      <form id="ruleForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label class="form-label">
+                <span>Rule Name <span class="req">*</span></span>
+                <span class="form-hint">E.g. AWS Cloud Services</span>
+              </label>
+              <input type="text" class="form-input" id="formRuleName" placeholder="Enter clear descriptive rule name" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Company Scope <span class="req">*</span></span>
+              </label>
+              <select class="form-select" id="formCompany" required>
+                <option value="Apex Technologies Pvt Ltd">Apex Technologies Pvt Ltd</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Direction <span class="req">*</span></span>
+                <span class="form-hint">Accounting constraint</span>
+              </label>
+              <select class="form-select" id="formDirection" required>
+                <option value="OUT">OUT (Outgoing Payment / Debit)</option>
+                <option value="IN">IN (Incoming Deposit / Credit)</option>
+                <option value="ANY">Any Direction</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Match Type <span class="req">*</span></span>
+                <span class="form-hint">Pattern evaluation logic</span>
+              </label>
+              <select class="form-select" id="formMatchType" required>
+                <option value="PREFIX">PREFIX (Starts with text)</option>
+                <option value="CONTAINS">CONTAINS (Substring match)</option>
+                <option value="EXACT">EXACT (Exact narrative)</option>
+                <option value="REGEX">REGEX (Regular expression)</option>
+                <option value="NORMALIZED_MERCHANT">NORMALIZED_MERCHANT</option>
+                <option value="SIMILARITY">SIMILARITY</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Match Pattern <span class="req">*</span></span>
+                <span class="form-hint">Case-insensitive bank text</span>
+              </label>
+              <input type="text" class="form-input" id="formPattern" placeholder="E.g. AWS EMEA or PAYHERE_FT" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Merchant / Counterparty</span>
+                <span class="form-hint">Optional contact link</span>
+              </label>
+              <input type="text" class="form-input" id="formMerchant" placeholder="E.g. Amazon Web Services">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Classification Type <span class="req">*</span></span>
+              </label>
+              <select class="form-select" id="formClassificationType" required>
+                <option value="Cloud Hosting">Cloud Hosting</option>
+                <option value="Payment Gateway Settlement">Payment Gateway Settlement</option>
+                <option value="Salary">Salary</option>
+                <option value="Freelancer / Contractor">Freelancer / Contractor</option>
+                <option value="Rent">Rent</option>
+                <option value="Utilities / Telecom">Utilities / Telecom</option>
+                <option value="Fuel / Transport">Fuel / Transport</option>
+                <option value="Software Subscription">Software Subscription</option>
+                <option value="Bank Charges">Bank Charges</option>
+                <option value="Payment Gateway Fees">Payment Gateway Fees</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Sales Revenue">Sales Revenue</option>
+                <option value="Service Revenue">Service Revenue</option>
+                <option value="Loan Related">Loan Related</option>
+                <option value="Internal Transfer">Internal Transfer</option>
+                <option value="Director Funds">Director Funds</option>
+                <option value="Cash Deposit">Cash Deposit</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Target Chart of Accounts <span class="req">*</span></span>
+                <span class="form-hint">Primary posting account</span>
+              </label>
+              <select class="form-select" id="formTargetCOA" required>
+                <option value="">-- Select Target Account --</option>
+                <option value="6700 · Cloud Hosting">6700 · Cloud Hosting</option>
+                <option value="1250 · Payment Gateway Clearing">1250 · Payment Gateway Clearing</option>
+                <option value="6100 · Salary Expense">6100 · Salary Expense</option>
+                <option value="6430 · Telephone / Internet">6430 · Telephone / Internet</option>
+                <option value="6500 · Fuel / Transport">6500 · Fuel / Transport</option>
+                <option value="6800 · Bank Charges">6800 · Bank Charges</option>
+                <option value="6200 · Freelancer / Contractor">6200 · Freelancer / Contractor</option>
+                <option value="6300 · Rent">6300 · Rent</option>
+                <option value="6600 · Software Subscriptions">6600 · Software Subscriptions</option>
+                <option value="6810 · Payment Gateway Fees">6810 · Payment Gateway Fees</option>
+                <option value="6900 · Marketing">6900 · Marketing</option>
+                <option value="4100 · Sales Revenue">4100 · Sales Revenue</option>
+                <option value="4200 · Service Revenue">4200 · Service Revenue</option>
+                <option value="2200 · Loans Payable">2200 · Loans Payable</option>
+                <option value="3200 · Director Current Account">3200 · Director Current Account</option>
+                <option value="None">None (Review Only)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Secondary Account</span>
+                <span class="form-hint">Optional fallback/suspense</span>
+              </label>
+              <select class="form-select" id="formSecondaryCOA">
+                <option value="">None</option>
+                <option value="9999 · Suspense Clearing">9999 · Suspense Clearing</option>
+                <option value="1250 · Payment Gateway Clearing">1250 · Payment Gateway Clearing</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Minimum Amount (LKR)</span>
+                <span class="form-hint">Optional threshold</span>
+              </label>
+              <input type="number" step="0.01" class="form-input" id="formMinAmount" placeholder="0.00">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Maximum Amount (LKR)</span>
+                <span class="form-hint">Optional upper limit</span>
+              </label>
+              <input type="number" step="0.01" class="form-input" id="formMaxAmount" placeholder="No limit">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Rule Priority <span class="req">*</span></span>
+                <span class="form-hint">Higher executes first</span>
+              </label>
+              <input type="number" class="form-input" id="formPriority" value="100" min="1" max="999" required>
+              <span style="font-size:9px;color:var(--muted)">Higher priority rules are evaluated before lower priority rules.</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">
+                <span>Confidence Score (%) <span class="req">*</span></span>
+                <span class="form-hint">0 – 100</span>
+              </label>
+              <input type="number" class="form-input" id="formConfidence" value="98" min="1" max="100" required>
+            </div>
+
+            <div class="form-group full">
+              <div class="form-check-card">
+                <input type="checkbox" id="formAutoApply" class="checkbox">
+                <div>
+                  <strong>Automatically classify matching transactions</strong>
+                  <p>When matched, classify directly without human review queue triage. Target COA is required.</p>
+                  <div class="form-warning-box">
+                    <span class="material-symbols-outlined" style="font-size:16px">info</span>
+                    <span>Auto Apply should only be enabled for deterministic, user-confirmed rules with high confidence.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <div class="form-check-card">
+                <input type="checkbox" id="formActive" class="checkbox" checked>
+                <div>
+                  <strong>Rule Active</strong>
+                  <p>Rule is enabled and evaluated during automated bank statement parsing.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">
+                <span>Rule Description & Audit Context</span>
+                <span class="form-hint">Why this rule was configured</span>
+              </label>
+              <textarea class="form-textarea" id="formDescription" placeholder="Optional notes regarding the business counterparty, agreement, or billing schedule..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+          <button type="button" class="btn btn-secondary" id="modalSaveSuggestionBtn">Save as Suggestion</button>
+          <button type="submit" class="btn btn-primary" id="modalSaveEnableBtn">Save &amp; Enable</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  
+  <div class="modal-backdrop" id="disableAutoApplyModal">
+    <div class="confirm-dialog">
+      <div class="confirm-icon"><span class="material-symbols-outlined">bolt_slash</span></div>
+      <h4>Disable Auto Apply?</h4>
+      <p id="disableModalRuleNameText">Future matching transactions will be suggested in the Review Queue but not automatically classified. Existing historical classifications will not be changed.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" id="cancelDisableAutoApplyBtn" type="button">Cancel</button>
+        <button class="btn btn-primary" id="confirmDisableAutoApplyBtn" type="button">Disable Auto Apply</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="modal-backdrop" id="deactivateRuleModal">
+    <div class="confirm-dialog">
+      <div class="confirm-icon danger"><span class="material-symbols-outlined">pause_circle</span></div>
+      <h4 id="deactivateModalTitle">Deactivate Rule?</h4>
+      <p id="deactivateModalText">This rule will be marked Inactive and skipped during future bank statement processing. Past transactions and audit trails remain completely preserved.</p>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" id="cancelDeactivateBtn" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirmDeactivateBtn" type="button">Deactivate Rule</button>
+      </div>
+    </div>
+  </div>
+
+  
+  <div class="action-dropdown" id="rowDropdown">
+    <div class="dropdown-item" id="menuView"><span class="material-symbols-outlined">visibility</span>View Rule Detail</div>
+    <div class="dropdown-item" id="menuEdit"><span class="material-symbols-outlined">edit</span>Edit Rule</div>
+    <div class="dropdown-item" id="menuDuplicate"><span class="material-symbols-outlined">content_copy</span>Duplicate Rule</div>
+    <div class="dropdown-item" id="menuUsage"><span class="material-symbols-outlined">receipt_long</span>View Usage (Transactions)</div>
+    <div class="dropdown-item" id="menuAudit"><span class="material-symbols-outlined">history</span>View Audit History</div>
+    <div class="dropdown-divider"></div>
+    <div class="dropdown-item danger" id="menuDeactivate"><span class="material-symbols-outlined">pause_circle</span>Deactivate Rule</div>
+  </div>
+
+  
+  <div class="toast" id="toastNotification">
+    <span class="material-symbols-outlined" style="font-size:16px;color:#a6f4c5">check_circle</span>
+    <span id="toastMessage">Rule saved successfully</span>
