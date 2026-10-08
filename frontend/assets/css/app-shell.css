@@ -422,6 +422,68 @@ header.topbar,
   box-sizing: border-box;
 }
 
+/* Shared Action Button System */
+.page-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.btn {
+  height: 40px;
+  min-height: unset;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  box-sizing: border-box;
+  text-decoration: none;
+  cursor: pointer;
+  width: auto;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn:hover {
+  background: var(--soft, #f4f7fb);
+}
+
+.btn.primary,
+.btn-primary {
+  background: var(--navy, #111827);
+  border-color: var(--navy, #111827);
+  color: #fff;
+}
+
+.btn.primary:hover,
+.btn-primary:hover {
+  background: #273244;
+  border-color: #273244;
+  color: #fff;
+}
+
+.btn.secondary,
+.btn-secondary {
+  background: #fff;
+  color: var(--text, #172033);
+  border-color: var(--border, #e4e7ec);
+}
+
+.btn.secondary:hover,
+.btn-secondary:hover {
+  background: var(--soft, #f4f7fb);
+}
+
 /* Tables scroll horizontally inside their container cards */
 .table-container,
 .table-wrap,
