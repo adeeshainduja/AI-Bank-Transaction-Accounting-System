@@ -563,19 +563,6 @@
       .summary-6 { grid-template-columns: repeat(3, 1fr); }
     }
     @media(max-width: 900px) {
-      :root { --sidebar-width: 0px; }
-      .sidebar {
-        width: 240px;
-        transform: translateX(-100%);
-        transition: transform .2s ease;
-      }
-      body.menu-open .sidebar { transform: none; }
-      .app { margin-left: 0; }
-      .header { left: 0; padding: 0 14px; }
-      .mobile-menu { display: grid; }
-      .top-search { display: none; }
-      .profile-copy { display: none; }
-      .main { padding-left: 14px; padding-right: 14px; }
       .page-head { flex-direction: column; }
       .summary-6 { grid-template-columns: repeat(2, 1fr); }
       .form-grid { grid-template-columns: 1fr; }
@@ -587,7 +574,7 @@
     }
 </style>
 
-<main class="main">
+<main class="main page-view">
       
       <div class="page-head">
         <div>
