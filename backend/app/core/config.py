@@ -31,7 +31,8 @@ class Settings(BaseSettings):
     GEMINI_API_KEY: str | None = None
     GEMINI_MODEL: str = "gemini-3.8-flash"
     GEMINI_CLASSIFICATION_ENABLED: bool = True
-    GEMINI_TIMEOUT_SECONDS: int = 20
+    GEMINI_TIMEOUT_SECONDS: int = 60
+    GEMINI_MAX_REQUESTS_PER_MINUTE: int = 5
 
     @property
     def gemini_api_key(self) -> str | None:
@@ -48,6 +49,10 @@ class Settings(BaseSettings):
     @property
     def gemini_timeout_seconds(self) -> int:
         return self.GEMINI_TIMEOUT_SECONDS
+
+    @property
+    def gemini_max_requests_per_minute(self) -> int:
+        return self.GEMINI_MAX_REQUESTS_PER_MINUTE
 
     @property
     def database_url(self) -> str:

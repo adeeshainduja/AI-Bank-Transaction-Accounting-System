@@ -322,6 +322,8 @@
       }
 
       const { routeKey, params } = parseCurrentHash();
+      window._currentRouteParams = params || {};
+      window._currentRouteParamId = params && params.id ? params.id : null;
       const config = ROUTE_CONFIGS[routeKey] || ROUTE_CONFIGS["dashboard"];
 
       // Destroy previously active controller
