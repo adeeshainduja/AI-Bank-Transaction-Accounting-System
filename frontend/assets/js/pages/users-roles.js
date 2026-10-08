@@ -487,9 +487,18 @@
     // Add / Edit User Modal
     let editingUserId = null;
 
-    document.getElementById("openAddUserBtn").addEventListener("click", () => {
+    document.getElementById("openAddUserBtn").addEventListener("click", async () => {
+      // Check if companies exist
+      try {
+        const companies = (typeof apiGet === "function") ? await apiGet("/companies") : [];
+        if (!companies || companies.length === 0) {
+          alert("Create a company before adding company users. System/Super Administrators are platform users provisioned via bootstrap.");
+          return;
+        }
+      } catch (_) {}
+
       editingUserId = null;
-      document.getElementById("userModalTitle").textContent = "Add New System User";
+      document.getElementById("userModalTitle").textContent = "Add New Company User";
       document.getElementById("addUserForm").reset();
       applyRolePermissions("Administrator");
       document.getElementById("addUserModal").classList.add("show");
@@ -658,7 +667,15 @@
     // Role Modal
     document.getElementById("openCreateRoleBtn").addEventListener("click", openCreateRoleModal);
 
-    function openCreateRoleModal() {
+    async function openCreateRoleModal() {
+      try {
+        const companies = (typeof apiGet === "function") ? await apiGet("/companies") : [];
+        if (!companies || companies.length === 0) {
+          alert("Platform system roles (Administrator, Operations Lead, Accountant, Reviewer, Read Only) are already active. Creating custom company roles requires a company to be created first.");
+          return;
+        }
+      } catch (_) {}
+
       document.getElementById("roleModalTitle").textContent = "Create Security Role";
       document.getElementById("createRoleForm").reset();
       document.getElementById("createRoleModal").classList.add("show");

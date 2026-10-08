@@ -126,15 +126,14 @@ def get_me(
                     is_default=m.is_default_company,
                 )
             )
-            if c.id == active_company_id:
-                current_company_name = c.name
-                current_role_name = r.name
-
-    # Fallback to user.company_id if no explicit UserCompanyAccess record
-    if not current_company_name and active_company_id:
-        c = db.get(Company, active_company_id)
-        if c:
-            current_company_name = c.name
+    # Verify active_company_id actually exists in database; if not, reset to None
+    if active_company_id:
+        existing_comp = db.get(Company, active_company_id)
+        if not existing_comp:
+            active_company_id = None
+            current_company_name = None
+        elif not current_company_name:
+            current_company_name = existing_comp.name
             current_role_name = user.role
 
     # Fetch company enabled modules
@@ -152,7 +151,7 @@ def get_me(
     effective_role_name = current_role_name or user.role or ("Administrator" if user.is_super_admin else None)
 
     from app.schemas.auth import UserBasicInfo, CompanyBasicInfo, RoleBasicInfo
-    user_basic = UserBasicInfo(id=user.id, name=user.name, email=user.email, phone=user.phone)
+    user_basic = UserBasicInfo(id=user.id, name=user.name, email=user.email, phone=user.phone, company_id=user.company_id)
     current_company_obj = (
         CompanyBasicInfo(id=active_company_id, name=current_company_name)
         if (active_company_id and current_company_name)

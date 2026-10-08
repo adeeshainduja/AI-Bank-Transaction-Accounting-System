@@ -50,8 +50,32 @@
 
     async function loadData() {
       try {
+        const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+        if (!companyId) {
+          contactsData = [];
+          renderTable();
+          updateMetrics();
+          const tbody = document.getElementById('contactsTbody');
+          if (tbody) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="11" style="text-align:center;padding:48px 20px;">
+                  <div style="max-width:480px;margin:0 auto;">
+                    <span class="material-symbols-outlined" style="font-size:36px;color:var(--muted);display:block;margin-bottom:10px;">domain_disabled</span>
+                    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;">No company selected</div>
+                    <div style="font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:16px;">
+                      Create or select a company before managing contacts and merchants.
+                    </div>
+                    <a href="#/companies" class="btn btn-primary" style="font-size:11px;">Go to Companies</a>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }
+          return;
+        }
+
         if (typeof apiGet === "function") {
-          const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || 1;
           const res = await apiGet(`/contacts?company_id=${companyId}`);
           if (Array.isArray(res)) {
             contactsData = res.map(c => ({
@@ -62,8 +86,8 @@
               patterns: [],
               defaultCOA: c.default_account_id ? `Account #${c.default_account_id}` : "None",
               secondaryCOA: "None",
-              email: "",
-              phone: "",
+              email: c.email || "",
+              phone: c.phone || "",
               taxNumber: c.tax_number || "",
               transactionsCount: 0,
               totalInflow: 0.00,
@@ -599,6 +623,11 @@
     }
 
     function openCreateContactModal() {
+      const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+      if (!companyId) {
+        alert("Please create or select a company before adding contacts or merchants.");
+        return;
+      }
       editingContactId = null;
       document.getElementById('contactModalTitle').textContent = 'Create Contact / Merchant';
       document.getElementById('contactForm').reset();
@@ -692,6 +721,12 @@
         status = 'Needs Mapping';
       }
 
+      const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+      if (!companyId) {
+        alert("Please create or select a company first.");
+        return;
+      }
+
       if (editingContactId) {
         const c = contactsData.find(x => x.id === editingContactId);
         if (c) {
@@ -709,35 +744,80 @@
           c.notes = notes;
         }
         showToast(`Contact "${name}" updated successfully.`);
+        contactModal.classList.remove('show');
+        updateMetrics();
+        renderTable();
       } else {
-        const newContact = {
-          id: Date.now(),
-          name,
-          legalName,
-          type,
-          patterns,
-          defaultCOA: defaultCOA || 'None',
-          secondaryCOA: secondaryCOA || 'None',
-          email,
-          phone,
-          taxNumber,
-          transactionsCount: 0,
-          totalInflow: 0.00,
-          totalOutflow: 0.00,
-          lastSeen: "Never",
-          rulesCount: 0,
-          status,
-          userConfirmed,
-          company: (typeof Auth !== 'undefined' && Auth.getActiveCompanyId()) ? 'Company #' + Auth.getActiveCompanyId() : 'System',
-          notes
+        const payload = {
+          company_id: companyId,
+          name: name,
+          type: type,
+          email: email || null,
+          phone: phone || null,
+          tax_number: taxNumber || null,
+          is_active: isActive
         };
-        contactsData.unshift(newContact);
-        showToast(`Contact "${name}" created.`);
-      }
 
-      contactModal.classList.remove('show');
-      updateMetrics();
-      renderTable();
+        if (typeof apiPost === "function") {
+          apiPost('/contacts', payload).then(created => {
+            const newContact = {
+              id: created ? created.id : Date.now(),
+              name,
+              legalName,
+              type,
+              patterns,
+              defaultCOA: defaultCOA || 'None',
+              secondaryCOA: secondaryCOA || 'None',
+              email,
+              phone,
+              taxNumber,
+              transactionsCount: 0,
+              totalInflow: 0.00,
+              totalOutflow: 0.00,
+              lastSeen: "Never",
+              rulesCount: 0,
+              status,
+              userConfirmed,
+              company: `Company #${companyId}`,
+              notes
+            };
+            contactsData.unshift(newContact);
+            showToast(`Contact "${name}" created.`);
+            contactModal.classList.remove('show');
+            updateMetrics();
+            renderTable();
+          }).catch(err => {
+            alert(err.message || "Failed to create contact");
+          });
+        } else {
+          const newContact = {
+            id: Date.now(),
+            name,
+            legalName,
+            type,
+            patterns,
+            defaultCOA: defaultCOA || 'None',
+            secondaryCOA: secondaryCOA || 'None',
+            email,
+            phone,
+            taxNumber,
+            transactionsCount: 0,
+            totalInflow: 0.00,
+            totalOutflow: 0.00,
+            lastSeen: "Never",
+            rulesCount: 0,
+            status,
+            userConfirmed,
+            company: `Company #${companyId}`,
+            notes
+          };
+          contactsData.unshift(newContact);
+          showToast(`Contact "${name}" created.`);
+          contactModal.classList.remove('show');
+          updateMetrics();
+          renderTable();
+        }
+      }
 
       if (andCreateRule) {
         const pat = patterns[0] ? encodeURIComponent(patterns[0].text) : '';

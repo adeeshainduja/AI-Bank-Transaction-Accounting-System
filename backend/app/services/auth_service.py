@@ -156,6 +156,12 @@ class AuthService:
                 if any_membership:
                     company_id = any_membership.company_id
 
+        # Verify company_id exists in DB; reset to None if stale/invalid
+        if company_id is not None:
+            comp_exists = db.get(Company, company_id)
+            if not comp_exists:
+                company_id = None
+
         # Access token claims
         import uuid
         access_payload = {

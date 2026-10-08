@@ -23,7 +23,11 @@ function showToast(msg, icon = "check_circle") {
 
     document.addEventListener("DOMContentLoaded", async () => {
       const _hashQuery = window.location.hash.includes("?") ? window.location.hash.split("?")[1] : ""; const params = new URLSearchParams(_hashQuery || window.location.search);
-      const companyId = (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || params.get("id")) || (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || "1";
+      const companyId = (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || params.get("id")) || (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+      if (!companyId) {
+        renderDetailEmptyState(".main", "No Company Selected", "Please select a company from the Companies directory.", "companies.html", "Return to Companies");
+        return;
+      }
 
       try {
         const company = await apiGet(`/companies/${companyId}`);
@@ -70,6 +74,27 @@ function showToast(msg, icon = "check_circle") {
         if (infoPhone) infoPhone.textContent = company.phone || "—";
         const infoAddress = document.getElementById("infoAddress");
         if (infoAddress) infoAddress.textContent = company.address || "—";
+
+        // Update all links pointing to company-dependent resources with the real company.id
+        const scopedRoutes = [
+          '#/bank-accounts',
+          '#/transactions',
+          '#/statement-imports',
+          '#/audit-log',
+          '#/classification-rules',
+          '#/contacts-merchants',
+          '#/review-queue',
+          '#/chart-of-accounts',
+          '#/import-summary',
+          '#/users-roles'
+        ];
+        document.querySelectorAll('a[href]').forEach(a => {
+          const raw = a.getAttribute('href') || '';
+          if (scopedRoutes.some(r => raw.startsWith(r))) {
+            const base = raw.split('?')[0];
+            a.href = `${base}?company_id=${company.id}`;
+          }
+        });
 
         // Real setup health trackers
         let banksCount = 0;

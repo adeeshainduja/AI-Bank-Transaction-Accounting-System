@@ -222,13 +222,38 @@
   <script src="assets/js/api.js"></script>
   <script src="assets/js/auth.js"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      // If already logged in, redirect to dashboard or requested page
-      if (Auth.isAuthenticated()) {
-        const params = new URLSearchParams(window.location.search);
-        const redirect = params.get("redirect") || "dashboard.html";
-        window.location.href = redirect;
-        return;
+    document.addEventListener("DOMContentLoaded", async () => {
+      // Check existing session if access token exists
+      const token = Auth.getAccessToken();
+      if (token) {
+        try {
+          console.debug("[AUTH] startup:verifying-token");
+          const authBase = (typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "http://127.0.0.1:8000/api/v1") + "/auth";
+          const res = await fetch(`${authBase}/me`, {
+            headers: { "Authorization": `Bearer ${token}` }
+          });
+          if (res.ok) {
+            console.debug("[AUTH] startup:valid-session, redirecting");
+            const userData = await res.json();
+            if (window.AppContext) {
+              window.AppContext.user = userData.user || userData;
+              window.AppContext.isSuperAdmin = !!userData.is_super_admin;
+              window.AppContext.currentCompany = userData.current_company ?? null;
+              window.AppContext.currentCompanyId = userData.current_company?.id ?? null;
+              window.AppContext.permissions = Array.isArray(userData.permissions) ? userData.permissions : [];
+              window.AppContext.companyModules = Array.isArray(userData.company_modules) ? userData.company_modules : [];
+            }
+            const params = new URLSearchParams(window.location.search);
+            const redirect = params.get("redirect") || "dashboard.html";
+            window.location.href = redirect;
+            return;
+          } else {
+            console.debug("[AUTH] startup:invalid-session, clearing");
+            Auth.clearSession();
+          }
+        } catch (err) {
+          console.warn("[AUTH] startup:verification-error", err);
+        }
       }
 
       const form = document.getElementById("loginForm");
@@ -246,12 +271,16 @@
         const password = document.getElementById("password").value;
 
         try {
+          console.debug("[AUTH] login:start");
           await Auth.login(email, password);
+          console.debug("[AUTH] redirect");
           const params = new URLSearchParams(window.location.search);
           const redirect = params.get("redirect") || "dashboard.html";
           window.location.href = redirect;
         } catch (err) {
-          errorMessage.textContent = err.message || "Failed to sign in. Please verify your credentials.";
+          console.error("[LOGIN ERROR]", err);
+          console.error("[LOGIN STACK]", err?.stack);
+          errorMessage.textContent = err?.message || "Login failed";
           errorAlert.classList.add("visible");
           loginBtn.disabled = false;
           loginBtn.innerHTML = "<span>Sign In</span><span class='material-symbols-outlined' style='font-size: 16px;'>arrow_forward</span>";

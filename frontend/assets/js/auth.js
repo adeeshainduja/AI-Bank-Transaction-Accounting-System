@@ -53,20 +53,45 @@
       return localStorage.getItem(STORAGE_KEYS.REFRESH_TOKEN);
     },
 
+    isLoggingOut: false,
+
     getCurrentUser() {
+      console.debug("[AUTH] getCurrentUser:call");
+      if (window.AppContext && window.AppContext.user) {
+        return window.AppContext.user;
+      }
+      if (!this.getAccessToken()) {
+        return null;
+      }
       try {
         const raw = localStorage.getItem(STORAGE_KEYS.CURRENT_USER);
-        return raw ? JSON.parse(raw) : null;
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (parsed && window.AppContext && !window.AppContext.user) {
+          window.AppContext.user = parsed.user || parsed;
+        }
+        return parsed;
       } catch (_) {
         return null;
       }
     },
 
     getActiveCompanyId() {
-      const stored = localStorage.getItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
-      if (stored) return parseInt(stored, 10);
-      const user = this.getCurrentUser();
-      return user && user.company_id ? user.company_id : null;
+      console.debug("[AUTH] getActiveCompanyId:call");
+      let id = window.AppContext?.currentCompanyId;
+
+      if (id === null || id === undefined || id === "") {
+        const stored = localStorage.getItem(STORAGE_KEYS.ACTIVE_COMPANY_ID) || sessionStorage.getItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+        if (stored) {
+          id = stored;
+        }
+      }
+
+      if (id === null || id === undefined || id === "") {
+        return null;
+      }
+
+      const parsed = Number(id);
+      return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
     },
 
     isAuthenticated() {
@@ -82,17 +107,32 @@
     },
 
     setSession(tokenData, userData = null) {
-      if (tokenData.access_token) {
+      console.debug("[AUTH] setSession:call");
+      if (tokenData && tokenData.access_token) {
         localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, tokenData.access_token);
       }
-      if (tokenData.refresh_token) {
+      if (tokenData && tokenData.refresh_token) {
         localStorage.setItem(STORAGE_KEYS.REFRESH_TOKEN, tokenData.refresh_token);
-      }
-      if (tokenData.company_id) {
-        localStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(tokenData.company_id));
       }
       if (userData) {
         localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(userData));
+        if (userData.current_company && userData.current_company.id) {
+          localStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(userData.current_company.id));
+          sessionStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(userData.current_company.id));
+        } else {
+          localStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+          sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+          localStorage.removeItem("ai_accounting_company_id");
+          sessionStorage.removeItem("ai_accounting_company_id");
+        }
+        if (window.AppContext) {
+          window.AppContext.user = userData.user || userData;
+          window.AppContext.isSuperAdmin = !!userData.is_super_admin;
+          window.AppContext.currentCompany = userData.current_company ?? null;
+          window.AppContext.currentCompanyId = userData.current_company?.id ?? null;
+          window.AppContext.permissions = Array.isArray(userData.permissions) ? userData.permissions : [];
+          window.AppContext.companyModules = Array.isArray(userData.company_modules) ? userData.company_modules : [];
+        }
       }
     },
 
@@ -101,9 +141,22 @@
       localStorage.removeItem(STORAGE_KEYS.REFRESH_TOKEN);
       localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
       localStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+      sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+      localStorage.removeItem("ai_accounting_company_id");
+      sessionStorage.removeItem("ai_accounting_company_id");
+      _authContextPromise = null;
+      if (window.AppContext) {
+        window.AppContext.user = null;
+        window.AppContext.isSuperAdmin = false;
+        window.AppContext.currentCompany = null;
+        window.AppContext.currentCompanyId = null;
+        window.AppContext.permissions = [];
+        window.AppContext.companyModules = [];
+      }
     },
 
     async login(email, password) {
+      console.debug("[AUTH] login:start");
       const res = await fetch(`${API_AUTH_BASE}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -116,13 +169,18 @@
         throw new Error(errorMsg);
       }
 
+      console.debug("[AUTH] login:token-received");
       this.setSession(data);
       // Fetch full profile and effective permissions
-      await this.fetchCurrentUser();
+      console.debug("[AUTH] me:start");
+      const userData = await this.fetchCurrentUser();
+      console.debug("[AUTH] me:received");
+      console.debug("[AUTH] context:synchronized");
       return data;
     },
 
     async fetchCurrentUser() {
+      if (this.isLoggingOut) return null;
       const token = this.getAccessToken();
       if (!token) return null;
 
@@ -137,6 +195,10 @@
       const res = await fetch(`${API_AUTH_BASE}/me`, { headers });
       if (!res.ok) {
         if (res.status === 401) {
+          if (this.isLoggingOut) {
+            this.clearSession();
+            return null;
+          }
           const refreshed = await this.refreshToken();
           if (refreshed) {
             return this.fetchCurrentUser();
@@ -150,18 +212,38 @@
 
       const userData = await res.json();
       localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(userData));
-      if (userData.company_id) {
-        localStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(userData.company_id));
+
+      if (window.AppContext) {
+        window.AppContext.user = userData.user || userData;
+        window.AppContext.isSuperAdmin = !!userData.is_super_admin;
+        window.AppContext.currentCompany = userData.current_company ?? null;
+        window.AppContext.currentCompanyId = userData.current_company?.id ?? null;
+      }
+
+      if (userData.current_company && userData.current_company.id) {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(userData.current_company.id));
+        sessionStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(userData.current_company.id));
       } else {
         localStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+        sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+        localStorage.removeItem("ai_accounting_company_id");
+        sessionStorage.removeItem("ai_accounting_company_id");
+        if (window.AppContext) {
+          window.AppContext.currentCompany = null;
+          window.AppContext.currentCompanyId = null;
+        }
       }
       return userData;
     },
 
+    _isRefreshing: false,
+
     async refreshToken() {
+      if (this.isLoggingOut || this._isRefreshing) return false;
       const refresh = this.getRefreshToken();
       if (!refresh) return false;
 
+      this._isRefreshing = true;
       try {
         const res = await fetch(`${API_AUTH_BASE}/refresh`, {
           method: "POST",
@@ -178,6 +260,8 @@
       } catch (_) {
         this.clearSession();
         return false;
+      } finally {
+        this._isRefreshing = false;
       }
     },
 
@@ -204,18 +288,28 @@
     },
 
     async logout() {
-      const refresh = this.getRefreshToken();
-      if (refresh) {
-        try {
-          await fetch(`${API_AUTH_BASE}/logout`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ refresh_token: refresh })
-          });
-        } catch (_) {}
+      if (this.isLoggingOut) return;
+      this.isLoggingOut = true;
+      try {
+        const refresh = this.getRefreshToken();
+        if (refresh) {
+          try {
+            await fetch(`${API_AUTH_BASE}/logout`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ refresh_token: refresh })
+            });
+          } catch (backendErr) {
+            console.warn("[Auth] Backend logout request failed:", backendErr);
+          }
+        }
+      } catch (err) {
+        console.warn("[Auth] Logout error:", err);
+      } finally {
+        this.clearSession();
+        this.isLoggingOut = false;
+        window.location.replace("login.html");
       }
-      this.clearSession();
-      window.location.href = "login.html";
     },
 
     /**
@@ -246,8 +340,45 @@
     }
   };
 
-  // Run protection check as early as script loads
-  Auth.enforcePageAccess();
+  let _authContextPromise = null;
+
+  Auth.ensureAuthContext = function() {
+    if (_authContextPromise) return _authContextPromise;
+    _authContextPromise = (async () => {
+      console.debug("[AUTH] ensureAuthContext:start");
+      const token = Auth.getAccessToken();
+      if (!token) {
+        if (window.AppContext) {
+          window.AppContext.user = null;
+          window.AppContext.isSuperAdmin = false;
+          window.AppContext.currentCompany = null;
+          window.AppContext.currentCompanyId = null;
+          window.AppContext.permissions = [];
+          window.AppContext.companyModules = [];
+        }
+        return null;
+      }
+      try {
+        const userData = await Auth.fetchCurrentUser();
+        console.debug("[AUTH] ensureAuthContext:complete");
+        return userData;
+      } catch (e) {
+        console.warn("[Auth] Failed to ensure auth context:", e);
+        return null;
+      }
+    })();
+    return _authContextPromise;
+  };
+
+  const AppContext = {
+    user: null,
+    isSuperAdmin: false,
+    currentCompany: null,
+    currentCompanyId: null,
+    permissions: [],
+    companyModules: []
+  };
 
   window.Auth = Auth;
+  window.AppContext = AppContext;
 })();

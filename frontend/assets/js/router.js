@@ -309,11 +309,14 @@
     isNavigating = true;
 
     try {
-      // Auth verification
+      // Authoritative auth & AppContext verification before page rendering
+      if (typeof Auth !== "undefined" && typeof Auth.ensureAuthContext === "function") {
+        await Auth.ensureAuthContext();
+      }
+
       if (typeof Auth !== "undefined" && typeof Auth.isAuthenticated === "function") {
         if (!Auth.isAuthenticated()) {
-          const returnUrl = encodeURIComponent(window.location.href);
-          window.location.href = `login.html?redirect=${returnUrl}`;
+          window.location.replace("login.html");
           return;
         }
       }

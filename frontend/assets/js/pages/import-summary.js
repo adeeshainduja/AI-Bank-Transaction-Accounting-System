@@ -242,8 +242,15 @@
 
     async function loadData() {
       try {
+        const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+        if (!companyId) {
+          importsData = [];
+          renderTable();
+          updateMetrics();
+          return;
+        }
+
         if (typeof apiGet === "function") {
-          const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || 1;
           const res = await apiGet(`/statement-imports?company_id=${companyId}`);
           if (Array.isArray(res)) {
             importsData = res.map(i => ({

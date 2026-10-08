@@ -37,6 +37,7 @@ class UserBasicInfo(BaseModel):
     name: str
     email: str
     phone: Optional[str] = None
+    company_id: Optional[int] = None
 
 
 class RoleBasicInfo(BaseModel):

@@ -37,15 +37,15 @@
       if (!rawId) return "#";
       const cleanId = String(rawId).replace(/[^0-9]/g, "");
       switch(entityType) {
-        case "Statement Import": return `statement-import-detail.html?id=${cleanId || 45}`;
-        case "Bank Transaction": return `transaction-detail.html?id=${cleanId || 1052}`;
-        case "Review Item": return `review-detail.html?id=${cleanId || 12}`;
-        case "Classification Rule": return `classification-rule-detail.html?id=${cleanId || 104}`;
-        case "Contact": return `contact-detail.html?id=${cleanId || 82}`;
-        case "Chart of Account": return `account-detail.html?id=${cleanId || 6700}`;
-        case "Bank Account": return `bank-accounts.html?id=${cleanId || 12}`;
-        case "Company": return `companies.html`;
-        case "User": return `users-roles.html`;
+        case "Statement Import": return cleanId ? `#/statement-imports/${cleanId}` : "#/statement-imports";
+        case "Bank Transaction": return cleanId ? `#/transactions/${cleanId}` : "#/transactions";
+        case "Review Item": return cleanId ? `#/review-queue/${cleanId}` : "#/review-queue";
+        case "Classification Rule": return cleanId ? `#/classification-rules/${cleanId}` : "#/classification-rules";
+        case "Contact": return cleanId ? `#/contacts-merchants/${cleanId}` : "#/contacts-merchants";
+        case "Chart of Account": return cleanId ? `#/chart-of-accounts/${cleanId}` : "#/chart-of-accounts";
+        case "Bank Account": return cleanId ? `#/bank-accounts?id=${cleanId}` : "#/bank-accounts";
+        case "Company": return `#/companies`;
+        case "User": return `#/users-roles`;
         default: return "#";
       }
     }
@@ -127,8 +127,15 @@
 
     async function loadData() {
       try {
+        const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+        if (!companyId) {
+          AUDIT_EVENTS = [];
+          renderTable();
+          updateKPIs();
+          return;
+        }
+
         if (typeof apiGet === "function") {
-          const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || 1;
           const res = await apiGet(`/audit-logs?company_id=${companyId}`);
           if (Array.isArray(res)) {
             AUDIT_EVENTS = res.map(a => ({
@@ -158,6 +165,8 @@
         }
       } catch (e) {
         console.warn("Unable to load audit logs from API", e);
+        AUDIT_EVENTS = [];
+      }
         AUDIT_EVENTS = [];
       }
       updateMetricCounts();

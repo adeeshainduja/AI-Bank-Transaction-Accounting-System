@@ -532,7 +532,7 @@
           <button class="btn btn-secondary" id="editCompanyBtn" type="button">
             <span class="material-symbols-outlined">edit</span>Edit Company
           </button>
-          <a href="#/bank-accounts?company_id=1" class="btn btn-primary">
+          <a href="#/bank-accounts" class="btn btn-primary" id="addBankAccountHeaderLink">
             <span class="material-symbols-outlined">add</span>Add Bank Account
           </a>
           <div style="position:relative;">
@@ -540,9 +540,9 @@
               <span class="material-symbols-outlined">more_vert</span>
             </button>
             <div class="dropdown-menu" id="moreMenu">
-              <a href="#/transactions?company_id=1" class="dropdown-item"><span class="material-symbols-outlined">swap_horiz</span>View Transactions</a>
-              <a href="#/statement-imports?company_id=1" class="dropdown-item"><span class="material-symbols-outlined">receipt_long</span>View Statement Imports</a>
-              <a href="#/audit-log?company_id=1" class="dropdown-item"><span class="material-symbols-outlined">history</span>View Audit Log</a>
+              <a href="#/transactions" class="dropdown-item"><span class="material-symbols-outlined">swap_horiz</span>View Transactions</a>
+              <a href="#/statement-imports" class="dropdown-item"><span class="material-symbols-outlined">receipt_long</span>View Statement Imports</a>
+              <a href="#/audit-log" class="dropdown-item"><span class="material-symbols-outlined">history</span>View Audit Log</a>
               <div class="dropdown-item" id="exportCompanyBtn"><span class="material-symbols-outlined">download</span>Export Company Data</div>
               <div class="dropdown-item" id="deactivateCompanyBtn" style="color:var(--red);"><span class="material-symbols-outlined">power_settings_new</span>Deactivate Company</div>
             </div>
@@ -760,7 +760,7 @@
           <section class="card">
             <div class="card-head">
               <h2><span class="material-symbols-outlined" style="color:var(--blue)">account_balance</span>Connected Bank Accounts</h2>
-              <a href="#/bank-accounts?company_id=1" class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:10px;">
+              <a href="#/bank-accounts" class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:10px;">
                 <span class="material-symbols-outlined" style="font-size:13px;">add</span>Add Bank Account
               </a>
             </div>
@@ -789,7 +789,7 @@
           <section class="card">
             <div class="card-head">
               <h2><span class="material-symbols-outlined" style="color:var(--blue)">receipt_long</span>Recent Statement Imports</h2>
-              <a href="#/statement-imports?company_id=1" style="font-size:11px;color:var(--blue);font-weight:600;">View All Imports &rarr;</a>
+              <a href="#/statement-imports" style="font-size:11px;color:var(--blue);font-weight:600;">View All Imports &rarr;</a>
             </div>
             <div class="card-body" style="padding:0;">
               <table class="table-sm">
@@ -815,7 +815,7 @@
           <section class="card">
             <div class="card-head">
               <h2><span class="material-symbols-outlined" style="color:var(--blue)">swap_horiz</span>Recent Transactions</h2>
-              <a href="#/transactions?company_id=1" style="font-size:11px;color:var(--blue);font-weight:600;">View All Transactions &rarr;</a>
+              <a href="#/transactions" style="font-size:11px;color:var(--blue);font-weight:600;">View All Transactions &rarr;</a>
             </div>
             <div class="card-body" style="padding:0;">
               <table class="table-sm">
@@ -913,7 +913,7 @@
           <section class="card">
             <div class="card-head">
               <h2><span class="material-symbols-outlined" style="color:var(--blue)">group</span>Users &amp; Roles</h2>
-              <a href="#/users-roles?company_id=1" style="font-size:10px;color:var(--blue);font-weight:600;">Manage</a>
+              <a href="#/users-roles" style="font-size:10px;color:var(--blue);font-weight:600;">Manage</a>
             </div>
             <div class="card-body" style="padding-top:6px;padding-bottom:6px;">
               <div class="user-item">
@@ -957,15 +957,15 @@
             <div class="card-body">
               <div class="link-item">
                 <span style="color:var(--muted);">Active Rules:</span>
-                <strong><a href="#/classification-rules?company_id=1" style="color:var(--blue);">24 Rules</a></strong>
+                <strong><a href="#/classification-rules" style="color:var(--blue);">0 Rules</a></strong>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Contacts / Merchants:</span>
-                <strong><a href="#/contacts-merchants?company_id=1" style="color:var(--blue);">86 Contacts</a></strong>
+                <strong><a href="#/contacts-merchants" style="color:var(--blue);">0 Contacts</a></strong>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Pending Review Items:</span>
-                <strong><a href="#/review-queue?company_id=1" style="color:var(--amber);">21 items</a></strong>
+                <strong><a href="#/review-queue" style="color:var(--amber);">0 items</a></strong>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">High Auto-Apply Threshold:</span>
@@ -978,7 +978,7 @@
           <section class="card">
             <div class="card-head">
               <h2><span class="material-symbols-outlined" style="color:var(--blue)">history</span>Audit Activity</h2>
-              <a href="#/audit-log?company_id=1" style="font-size:10px;color:var(--blue);font-weight:600;">View All</a>
+              <a href="#/audit-log" style="font-size:10px;color:var(--blue);font-weight:600;">View All</a>
             </div>
             <div class="card-body">
               <div class="timeline">
@@ -1019,35 +1019,35 @@
             <div class="card-body" style="padding-top:6px;padding-bottom:6px;">
               <div class="link-item">
                 <span style="color:var(--muted);">Bank Accounts:</span>
-                <a href="#/bank-accounts?company_id=1" style="color:var(--blue);font-weight:600;">bank-accounts.html &rarr;</a>
+                <a href="#/bank-accounts" style="color:var(--blue);font-weight:600;">bank-accounts.html &rarr;</a>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Transactions:</span>
-                <a href="#/transactions?company_id=1" style="color:var(--blue);font-weight:600;">transactions.html &rarr;</a>
+                <a href="#/transactions" style="color:var(--blue);font-weight:600;">transactions.html &rarr;</a>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Review Queue:</span>
-                <a href="#/review-queue?company_id=1" style="color:var(--blue);font-weight:600;">review-queue.html &rarr;</a>
+                <a href="#/review-queue" style="color:var(--blue);font-weight:600;">review-queue.html &rarr;</a>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Classification Rules:</span>
-                <a href="#/classification-rules?company_id=1" style="color:var(--blue);font-weight:600;">classification-rules.html &rarr;</a>
+                <a href="#/classification-rules" style="color:var(--blue);font-weight:600;">classification-rules.html &rarr;</a>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Contacts / Merchants:</span>
-                <a href="#/contacts-merchants?company_id=1" style="color:var(--blue);font-weight:600;">contacts-merchants.html &rarr;</a>
+                <a href="#/contacts-merchants" style="color:var(--blue);font-weight:600;">contacts-merchants.html &rarr;</a>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Chart of Accounts:</span>
-                <a href="#/chart-of-accounts?company_id=1" style="color:var(--blue);font-weight:600;">chart-of-accounts.html &rarr;</a>
+                <a href="#/chart-of-accounts" style="color:var(--blue);font-weight:600;">chart-of-accounts.html &rarr;</a>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Import Summary:</span>
-                <a href="#/import-summary?company_id=1" style="color:var(--blue);font-weight:600;">import-summary.html &rarr;</a>
+                <a href="#/import-summary" style="color:var(--blue);font-weight:600;">import-summary.html &rarr;</a>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Audit Log:</span>
-                <a href="#/audit-log?company_id=1" style="color:var(--blue);font-weight:600;">audit-log.html &rarr;</a>
+                <a href="#/audit-log" style="color:var(--blue);font-weight:600;">audit-log.html &rarr;</a>
               </div>
             </div>
           </section>

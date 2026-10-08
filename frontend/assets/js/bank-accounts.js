@@ -3,8 +3,6 @@
  * Connects frontend/bank-accounts.html to the FastAPI backend.
  */
 
-// TODO: replace with authenticated active company context
-const ACTIVE_COMPANY_ID = 1;
 
 // In-memory accounts cache for responsive search, filtering, and drawer lookups
 let bankAccountsCache = [];
@@ -141,16 +139,31 @@ function initEventListeners() {
   }
 }
 
+function getActiveCompany() {
+  if (typeof AppContext !== "undefined" && AppContext.currentCompanyId !== undefined) {
+    return AppContext.currentCompanyId;
+  }
+  return (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+}
+
 /**
  * Fetch and render company details for header & breadcrumbs.
  */
 async function loadCompanyInfo() {
-  try {
-    const company = await apiGet(`/companies/${ACTIVE_COMPANY_ID}`);
-    const crumbEl = document.getElementById("companyCrumb");
-    const headerCompanyEl = document.getElementById("headerCompanyBtn");
-    const entityChipEl = document.getElementById("entityChip");
+  const companyId = getActiveCompany();
+  const crumbEl = document.getElementById("companyCrumb");
+  const headerCompanyEl = document.getElementById("headerCompanyBtn");
+  const entityChipEl = document.getElementById("entityChip");
 
+  if (!companyId) {
+    if (crumbEl) crumbEl.textContent = "Platform / ";
+    if (headerCompanyEl) headerCompanyEl.innerHTML = `<span class="material-symbols-outlined">business</span>No Company`;
+    if (entityChipEl) entityChipEl.innerHTML = `<span class="material-symbols-outlined" style="color:var(--muted)">business</span>No Company Selected`;
+    return;
+  }
+
+  try {
+    const company = await apiGet(`/companies/${companyId}`);
     if (crumbEl) crumbEl.textContent = `${company.name} / `;
     if (headerCompanyEl) {
       headerCompanyEl.innerHTML = `<span class="material-symbols-outlined">business</span>${company.name}`;
@@ -170,13 +183,19 @@ async function loadChartOfAccountsOptions() {
   const coaSelect = document.getElementById("accountCoa");
   if (!coaSelect) return;
 
+  const companyId = getActiveCompany();
+  if (!companyId) {
+    coaSelect.innerHTML = `<option value="">Create a company first</option>`;
+    return;
+  }
+
   try {
     const coaList = await apiGet(
-      `/chart-of-accounts?company_id=${ACTIVE_COMPANY_ID}&account_type=ASSET&is_active=true`
+      `/chart-of-accounts?company_id=${companyId}&account_type=ASSET&is_active=true`
     );
     coaSelect.innerHTML =
       `<option value="">Select account...</option>` +
-      coaList
+      (coaList || [])
         .map((a) => `<option value="${a.id}">${a.account_code} – ${a.account_name}</option>`)
         .join("");
   } catch (err) {
@@ -185,18 +204,58 @@ async function loadChartOfAccountsOptions() {
   }
 }
 
+function renderZeroCompanyState() {
+  const tbody = document.getElementById("bankAccountsTableBody");
+  if (tbody) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="9" style="text-align:center;padding:48px 20px;">
+          <div style="max-width:480px;margin:0 auto;">
+            <span class="material-symbols-outlined" style="font-size:36px;color:var(--muted);display:block;margin-bottom:10px;">domain_disabled</span>
+            <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;">No company configured.</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:16px;">
+              Create a company before adding bank accounts.
+            </div>
+            <a href="#/companies" class="btn primary" style="font-size:11px;">Create Company</a>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+  const countEl = document.getElementById("count");
+  if (countEl) countEl.textContent = "Showing 0 of 0 accounts";
+
+  const combBalEl = document.getElementById("metricCombinedBalance");
+  const totalAccEl = document.getElementById("metricTotalAccounts");
+  const activeAccEl = document.getElementById("metricActiveAccounts");
+  const stmtsMonthEl = document.getElementById("metricStatementsMonth");
+  const needsReviewEl = document.getElementById("metricNeedsReview");
+
+  if (combBalEl) combBalEl.textContent = "—";
+  if (totalAccEl) totalAccEl.textContent = "0";
+  if (activeAccEl) activeAccEl.textContent = "0";
+  if (stmtsMonthEl) stmtsMonthEl.textContent = "0";
+  if (needsReviewEl) needsReviewEl.textContent = "0";
+}
+
 /**
  * Main Loader: fetches both summary metrics and enriched accounts list from backend.
  */
 async function loadBankAccounts() {
+  const companyId = getActiveCompany();
+  if (!companyId) {
+    renderZeroCompanyState();
+    return;
+  }
+
   setLoadingState(true);
   try {
     // 1. Fetch summary metrics
-    const summary = await apiGet(`/bank-accounts/summary?company_id=${ACTIVE_COMPANY_ID}`);
+    const summary = await apiGet(`/bank-accounts/summary?company_id=${companyId}`);
     renderSummaryMetrics(summary);
 
     // 2. Fetch enriched accounts list
-    const accounts = await apiGet(`/bank-accounts?company_id=${ACTIVE_COMPANY_ID}`);
+    const accounts = await apiGet(`/bank-accounts?company_id=${companyId}`);
     bankAccountsCache = accounts || [];
 
     // Populate currency filter options dynamically
@@ -206,7 +265,15 @@ async function loadBankAccounts() {
     filterAccounts();
   } catch (err) {
     console.error("Error loading bank accounts:", err);
-    showErrorMessage("Unable to load bank accounts. Please verify your connection.");
+    if (err && err.status === 404) {
+      renderZeroCompanyState();
+    } else if (err && err.status === 403) {
+      showErrorMessage("Access denied: You do not have permission to view bank accounts for this company.");
+    } else if (err && err.status === 0) {
+      showErrorMessage("Unable to connect to server. Please verify your connection.");
+    } else {
+      showErrorMessage((err && err.message) || "Unable to load bank accounts.");
+    }
   } finally {
     setLoadingState(false);
   }
@@ -515,8 +582,17 @@ async function handleAccountFormSubmit(e) {
     return;
   }
 
+  const activeCompanyId = getActiveCompany();
+  if (!activeCompanyId) {
+    if (formError) {
+      formError.textContent = "Please create or select a company before adding bank accounts.";
+      formError.style.display = "block";
+    }
+    return;
+  }
+
   const payload = {
-    company_id: ACTIVE_COMPANY_ID,
+    company_id: activeCompanyId,
     bank_name: bankName,
     branch_name: branchName || null,
     account_name: accountName,

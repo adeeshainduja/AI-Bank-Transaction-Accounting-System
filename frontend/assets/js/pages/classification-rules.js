@@ -50,8 +50,32 @@
 
     async function loadData() {
       try {
+        const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+        if (!companyId) {
+          rulesData = [];
+          renderTable();
+          updateMetrics();
+          const tbody = document.getElementById('rulesTbody');
+          if (tbody) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="11" style="text-align:center;padding:48px 20px;">
+                  <div style="max-width:480px;margin:0 auto;">
+                    <span class="material-symbols-outlined" style="font-size:36px;color:var(--muted);display:block;margin-bottom:10px;">domain_disabled</span>
+                    <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;">No company selected</div>
+                    <div style="font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:16px;">
+                      Create or select a company before configuring classification rules.
+                    </div>
+                    <a href="#/companies" class="btn btn-primary" style="font-size:11px;">Go to Companies</a>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }
+          return;
+        }
+
         if (typeof apiGet === "function") {
-          const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || 1;
           const res = await apiGet(`/rules?company_id=${companyId}`);
           if (Array.isArray(res)) {
             rulesData = res.map(r => ({
@@ -70,7 +94,7 @@
               lastUsed: "—",
               status: r.is_active ? "Active" : "Inactive",
               priority: r.priority || 50,
-              company: "",
+              company: `Company #${companyId}`,
               userConfirmed: true,
               createdDate: r.created_at ? r.created_at.slice(0, 10) : "—",
               description: ""
@@ -595,6 +619,11 @@
     }
 
     function openCreateRuleModal() {
+      const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+      if (!companyId) {
+        alert("Please create or select a company before creating classification rules.");
+        return;
+      }
       editingRuleId = null;
       document.getElementById('modalTitle').textContent = 'Create Classification Rule';
       document.getElementById('ruleForm').reset();
@@ -689,6 +718,12 @@
         return;
       }
 
+      const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+      if (!companyId) {
+        alert("Please create or select a company first.");
+        return;
+      }
+
       if (editingRuleId) {
         // Edit existing
         const rule = rulesData.find(r => r.id === editingRuleId);
@@ -707,36 +742,95 @@
           rule.description = description;
         }
         showToast(`Rule "${name}" updated successfully.`);
+        ruleModal.classList.remove('show');
+        updateMetrics();
+        renderTable();
       } else {
-        // Create new
-        const newRule = {
-          id: Date.now(),
-          name,
-          matchType,
-          pattern,
-          direction,
-          merchant,
-          classification,
-          targetCOA: targetCOA || 'None',
-          secondaryCOA: 'None',
-          confidence,
-          autoApply: finalAutoApply,
-          timesUsed: 0,
-          lastUsed: 'Never',
-          status: isActive ? 'Active' : 'Inactive',
-          priority,
-          company: (typeof Auth !== 'undefined' && Auth.getActiveCompanyId()) ? 'Company #' + Auth.getActiveCompanyId() : 'System',
-          userConfirmed: true,
-          createdDate: '05 Oct 2026',
-          description
-        };
-        rulesData.unshift(newRule);
-        showToast(`Rule "${name}" created successfully.`);
-      }
+        // Parse COA account_id if available
+        let accountId = null;
+        if (targetCOA && targetCOA.includes("#")) {
+          const match = targetCOA.match(/#(\d+)/);
+          if (match) accountId = parseInt(match[1], 10);
+        }
 
-      ruleModal.classList.remove('show');
-      updateMetrics();
-      renderTable();
+        if (!accountId) {
+          showToast('Please select a valid target Chart of Accounts entry with an account ID (#id).', 'warning');
+          return;
+        }
+
+        const payload = {
+          company_id: companyId,
+          rule_name: name,
+          pattern_type: matchType,
+          pattern: pattern,
+          direction: direction,
+          account_id: accountId,
+          priority: priority,
+          confidence_score: (confidence / 100).toFixed(2),
+          auto_apply: finalAutoApply,
+          is_active: isActive
+        };
+
+        if (typeof apiPost === "function") {
+          apiPost('/rules', payload).then(created => {
+            const newRule = {
+              id: created ? created.id : Date.now(),
+              name,
+              matchType,
+              pattern,
+              direction,
+              merchant,
+              classification,
+              targetCOA: targetCOA || 'None',
+              secondaryCOA: 'None',
+              confidence,
+              autoApply: finalAutoApply,
+              timesUsed: 0,
+              lastUsed: 'Never',
+              status: isActive ? 'Active' : 'Inactive',
+              priority,
+              company: `Company #${companyId}`,
+              userConfirmed: true,
+              createdDate: new Date().toISOString().slice(0, 10),
+              description
+            };
+            rulesData.unshift(newRule);
+            showToast(`Rule "${name}" created successfully.`);
+            ruleModal.classList.remove('show');
+            updateMetrics();
+            renderTable();
+          }).catch(err => {
+            alert(err.message || "Failed to save classification rule");
+          });
+        } else {
+          const newRule = {
+            id: Date.now(),
+            name,
+            matchType,
+            pattern,
+            direction,
+            merchant,
+            classification,
+            targetCOA: targetCOA || 'None',
+            secondaryCOA: 'None',
+            confidence,
+            autoApply: finalAutoApply,
+            timesUsed: 0,
+            lastUsed: 'Never',
+            status: isActive ? 'Active' : 'Inactive',
+            priority,
+            company: `Company #${companyId}`,
+            userConfirmed: true,
+            createdDate: new Date().toISOString().slice(0, 10),
+            description
+          };
+          rulesData.unshift(newRule);
+          showToast(`Rule "${name}" created successfully.`);
+          ruleModal.classList.remove('show');
+          updateMetrics();
+          renderTable();
+        }
+      }
     }
 
     // Start application

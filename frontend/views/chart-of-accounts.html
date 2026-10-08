@@ -789,10 +789,10 @@
           <p>Manage the controlled account structure used for transaction classification and accounting mappings. Classifications map directly to active posting accounts.</p>
         </div>
         <div class="page-actions">
-          <button class="btn btn-secondary" id="importCOABtn" type="button">
+          <button class="btn btn-secondary" id="importCOAButton" data-action="import-coa" type="button">
             <span class="material-symbols-outlined">file_upload</span>Import COA
           </button>
-          <button class="btn btn-primary" id="createAccountBtn" type="button">
+          <button class="btn btn-primary" id="createAccountButton" data-action="create-account" type="button">
             <span class="material-symbols-outlined">add</span>Create Account
           </button>
         </div>
@@ -880,8 +880,8 @@
         </div>
       </section>
 
-      
-      <section class="suggested-banner" id="suggestedAccountBanner">
+      <!-- AI Suggested Account banner (hidden unless real suggestion exists) -->
+      <section class="suggested-banner" id="suggestedAccountBanner" style="display:none;">
         <div class="suggested-left">
           <span class="material-symbols-outlined" style="color:#a21caf">auto_awesome</span>
           <div>
@@ -1069,6 +1069,7 @@
 
       <form id="accountForm">
         <div class="modal-body">
+          <div id="accountModalError" style="display:none;padding:8px 12px;background:#fef3f2;border:1px solid #fecdca;border-radius:6px;color:#b42318;font-size:11px;margin-bottom:12px;"></div>
           <div class="form-grid">
             <div class="form-group">
               <label class="form-label">
@@ -1106,13 +1107,6 @@
               </label>
               <select class="form-select" id="formParent">
                 <option value="">-- Top Level (No Parent) --</option>
-                <option value="1000 · Assets">1000 · Assets</option>
-                <option value="1100 · Bank Accounts">1100 · Bank Accounts</option>
-                <option value="2000 · Liabilities">2000 · Liabilities</option>
-                <option value="3000 · Equity">3000 · Equity</option>
-                <option value="4000 · Income">4000 · Income</option>
-                <option value="6000 · Expenses" selected>6000 · Expenses</option>
-                <option value="6400 · Utilities">6400 · Utilities</option>
               </select>
             </div>
 
@@ -1170,6 +1164,60 @@
           <button type="button" class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
           <button type="submit" class="btn btn-primary" id="modalSaveBtn">Save Account</button>
           <button type="button" class="btn btn-secondary" id="modalSaveAndCreateAnotherBtn">Save &amp; Create Another</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import Chart of Accounts Modal -->
+  <div class="modal-backdrop" id="importCOAModal">
+    <div class="modal-dialog" style="max-width: 580px;">
+      <div class="modal-head">
+        <div>
+          <h3>Import Chart of Accounts</h3>
+          <p>Upload a CSV or Excel spreadsheet to import general ledger accounts.</p>
+        </div>
+        <button class="modal-close" id="importModalCloseBtn" type="button">&times;</button>
+      </div>
+
+      <form id="importCOAForm">
+        <div class="modal-body">
+          <div style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; padding: 12px; background: var(--soft-blue,#eef4ff); border-radius: 8px; border: 1px solid #c7d7fe;">
+            <div>
+              <strong style="font-size: 11px; color: var(--blue,#0051d5); display: block;">Standard COA Import Template</strong>
+              <span style="font-size: 10px; color: var(--muted,#667085);">Pre-configured headers with required accounting columns.</span>
+            </div>
+            <button type="button" class="btn btn-secondary" id="downloadTemplateBtn" style="height: 32px; padding: 0 10px; font-size: 10px;">
+              <span class="material-symbols-outlined" style="font-size: 14px;">download</span>Download Template
+            </button>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 14px;">
+            <label class="form-label" for="coaImportFile">
+              <span>Select File <span class="req">*</span></span>
+              <span class="form-hint">.csv, .xlsx, or .xls (max 10MB)</span>
+            </label>
+            <input type="file" class="form-input" id="coaImportFile" accept=".csv,.xlsx,.xls" style="padding: 6px; height: auto;" required>
+          </div>
+
+          <div id="importValidationAlert" style="display:none; padding: 8px 12px; border-radius: 6px; font-size: 11px; margin-bottom: 14px;"></div>
+
+          <div id="importResultBox" style="display:none; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fafbfd; margin-top: 10px;">
+            <div style="display:flex; justify-content:space-between; margin-bottom: 8px; font-size: 11px; font-weight: 600;">
+              <span>Total Rows: <strong id="importTotalRows">0</strong></span>
+              <span style="color:var(--green)">Imported: <strong id="importSuccessCount">0</strong></span>
+              <span style="color:var(--amber)">Skipped: <strong id="importSkippedCount">0</strong></span>
+              <span style="color:var(--red)">Failed: <strong id="importFailedCount">0</strong></span>
+            </div>
+            <div id="importErrorsList" style="max-height: 140px; overflow-y: auto; font-size: 10px; color: var(--red); border-top: 1px solid var(--border); padding-top: 6px;"></div>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="importCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="importSubmitBtn">
+            <span class="material-symbols-outlined" style="font-size:15px;">upload</span>Import Accounts
+          </button>
         </div>
       </form>
     </div>

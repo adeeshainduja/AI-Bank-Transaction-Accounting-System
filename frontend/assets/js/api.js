@@ -37,7 +37,10 @@ async function request(path, options = {}) {
     if (token) {
       defaultHeaders["Authorization"] = `Bearer ${token}`;
     }
-    const companyId = localStorage.getItem("ai_accounting_company_id");
+    const companyId =
+      (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function")
+        ? Auth.getActiveCompanyId()
+        : (window.AppContext?.currentCompanyId ?? null);
     if (companyId) {
       defaultHeaders["X-Company-ID"] = String(companyId);
     }
@@ -178,9 +181,25 @@ async function apiUpload(path, formData) {
   const url = path.startsWith("http") ? path : `${API_BASE_URL}${path}`;
   let response;
 
+  const uploadHeaders = {};
+  try {
+    const token = localStorage.getItem("ai_accounting_access_token");
+    if (token) {
+      uploadHeaders["Authorization"] = `Bearer ${token}`;
+    }
+    const companyId =
+      (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function")
+        ? Auth.getActiveCompanyId()
+        : (window.AppContext?.currentCompanyId ?? null);
+    if (companyId) {
+      uploadHeaders["X-Company-ID"] = String(companyId);
+    }
+  } catch (_) {}
+
   try {
     response = await fetch(url, {
       method: "POST",
+      headers: uploadHeaders,
       body: formData,
     });
   } catch (networkError) {

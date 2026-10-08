@@ -15,6 +15,7 @@ class ChartOfAccountBase(BaseModel):
     description: Optional[str] = Field(None, max_length=500)
     normal_balance: str = Field("DEBIT", pattern="^(DEBIT|CREDIT)$")
     is_system_account: bool = False
+    is_active: bool = True
     status: COAStatus = COAStatus.ACTIVE
 
 

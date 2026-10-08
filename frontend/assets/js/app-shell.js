@@ -217,7 +217,7 @@
         <span id="topbarUserRole">Administrator</span>
         <span id="topbarCompanyName" style="display:block;color:var(--blue,#2563eb);font-size:10px;font-weight:600;line-height:1.2;">Platform Administration</span>
       </div>
-      <button class="icon-btn" id="topbarLogoutBtn" title="Logout" style="width:30px;height:30px;margin-left:4px;border:none;background:transparent;cursor:pointer;" aria-label="Logout">
+      <button class="icon-btn" id="logoutButton" data-action="logout" type="button" aria-label="Log out" title="Log out" style="width:30px;height:30px;margin-left:4px;border:none;background:transparent;cursor:pointer;">
         <span class="material-symbols-outlined" style="font-size:17px;color:var(--muted,#667085);">logout</span>
       </button>
     </div>
@@ -378,42 +378,57 @@
     const publicPages = ["login", "403"];
 
     if (!token && !publicPages.includes(path)) {
-      window.location.href = `login.html?redirect=${encodeURIComponent(window.location.href)}`;
+      window.location.replace(`login.html?redirect=${encodeURIComponent(window.location.href)}`);
       return;
     }
 
     try {
       let userData = null;
-      if (typeof Auth !== "undefined" && typeof Auth.fetchCurrentUser === "function") {
+      if (typeof Auth !== "undefined" && typeof Auth.ensureAuthContext === "function") {
+        userData = await Auth.ensureAuthContext();
+      } else if (typeof Auth !== "undefined" && typeof Auth.fetchCurrentUser === "function") {
         userData = await Auth.fetchCurrentUser();
       } else {
         const reqHeaders = {
           "Authorization": `Bearer ${token}`
         };
-        const activeCid = localStorage.getItem("ai_accounting_company_id");
+        const activeCid = (window.AppContext && window.AppContext.currentCompanyId) || (typeof Auth !== "undefined" && Auth.getActiveCompanyId && Auth.getActiveCompanyId());
         if (activeCid) {
-          reqHeaders["X-Company-ID"] = activeCid;
+          reqHeaders["X-Company-ID"] = String(activeCid);
         }
         const res = await fetch(`${API_BASE}/auth/me`, { headers: reqHeaders });
         if (res.ok) {
           userData = await res.json();
         } else if (res.status === 401 && !publicPages.includes(path)) {
-          localStorage.clear();
-          window.location.href = `login.html?redirect=${encodeURIComponent(window.location.href)}`;
+          if (typeof Auth !== "undefined" && typeof Auth.clearSession === "function") {
+            Auth.clearSession();
+          } else {
+            localStorage.removeItem("ai_accounting_access_token");
+            localStorage.removeItem("ai_accounting_refresh_token");
+            localStorage.removeItem("ai_accounting_user");
+            localStorage.removeItem("ai_accounting_company_id");
+            sessionStorage.removeItem("ai_accounting_company_id");
+          }
+          window.location.replace(`login.html?redirect=${encodeURIComponent(window.location.href)}`);
           return;
         }
       }
 
       if (userData) {
+        if (window.AppContext) {
+          window.AppContext.user = userData.user || userData;
+          window.AppContext.isSuperAdmin = !!userData.is_super_admin;
+          window.AppContext.currentCompany = userData.current_company ?? null;
+          window.AppContext.currentCompanyId = userData.current_company?.id ?? null;
+          if (!window.AppContext.currentCompany) {
+            localStorage.removeItem("ai_accounting_company_id");
+            sessionStorage.removeItem("ai_accounting_company_id");
+          }
+        }
         applyUserData(userData);
       }
     } catch (err) {
       console.warn("Unable to load auth context:", err);
-      // Fallback to local storage if available
-      try {
-        const cached = JSON.parse(localStorage.getItem("ai_accounting_user") || "null");
-        if (cached) applyUserData(cached);
-      } catch (_) {}
     }
   }
 
@@ -516,19 +531,25 @@
       }
     }
 
-    // Logout handler
-    const logoutBtn = document.getElementById("topbarLogoutBtn");
-    if (logoutBtn) {
-      logoutBtn.addEventListener("click", () => {
-        if (typeof Auth !== "undefined" && typeof Auth.logout === "function") {
-          Auth.logout();
-        } else {
-          localStorage.clear();
-          window.location.href = "login.html";
-        }
-      });
-    }
   }
+
+  // Delegated event handling for logout across SPA
+  document.addEventListener("click", async (event) => {
+    const logoutBtn = event.target.closest('[data-action="logout"], #logoutButton, #topbarLogoutBtn');
+    if (!logoutBtn) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (typeof Auth !== "undefined" && typeof Auth.logout === "function") {
+      await Auth.logout();
+    } else {
+      localStorage.removeItem("ai_accounting_access_token");
+      localStorage.removeItem("ai_accounting_refresh_token");
+      localStorage.removeItem("ai_accounting_user");
+      localStorage.removeItem("ai_accounting_company_id");
+      sessionStorage.removeItem("ai_accounting_company_id");
+      window.location.replace("login.html");
+    }
+  });
 
   let shellInitialized = false;
 

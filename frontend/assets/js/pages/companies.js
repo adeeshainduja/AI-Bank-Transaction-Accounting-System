@@ -128,7 +128,7 @@
             </td>
             <td style="text-align:right;font-weight:700;">${(c.transactions_count || 0).toLocaleString()}</td>
             <td style="text-align:right;">
-              <a href="#/users-roles?company_id=${c.id}" style="color:var(--text);">${c.users_count || 1}</a>
+              <a href="#/users-roles?company_id=${c.id}" style="color:var(--text);">${c.users_count ?? 0}</a>
             </td>
             <td>
               <span class="badge" style="background:#eef4ff;color:var(--blue);font-weight:600;">${modCount} / 13 Modules</span>
@@ -564,6 +564,16 @@
               showToast(`Created company "${name}" successfully!`);
               companyModal.classList.remove("show");
               await loadData();
+
+              if (created && created.id) {
+                if (window.AppContext) {
+                  window.AppContext.currentCompanyId = created.id;
+                  window.AppContext.currentCompany = created;
+                }
+                if (typeof Auth !== "undefined" && typeof Auth.fetchCurrentUser === "function") {
+                  Auth.fetchCurrentUser().catch(() => {});
+                }
+              }
 
               if (navigateAfterSave && created && created.id) {
                 window.location.hash = `#/companies/${created.id}`;

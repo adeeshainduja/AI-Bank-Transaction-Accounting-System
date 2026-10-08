@@ -18,8 +18,6 @@
  * Connects directly to the FastAPI /api/v1/dashboard/summary endpoint.
  */
 
-// TODO: replace with authenticated active company context when multi-tenant login is enabled
-const ACTIVE_COMPANY_ID = 1;
 
 document.addEventListener("DOMContentLoaded", () => {
   initMobileSidebar();
@@ -99,12 +97,40 @@ function getPeriodDates(yearMonthStr) {
   return { startDate, endDate };
 }
 
+function renderZeroCompanyState() {
+  const container = document.querySelector(".main");
+  if (!container) return;
+  container.innerHTML = `
+    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:48px 24px;text-align:center;max-width:680px;margin:40px auto;box-shadow:var(--shadow);">
+      <div style="width:56px;height:56px;border-radius:28px;background:#eff6ff;color:var(--blue);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+        <span class="material-symbols-outlined" style="font-size:28px;">business</span>
+      </div>
+      <h2 style="font-size:20px;font-weight:700;margin:0 0 8px;color:var(--text);">No company has been created yet.</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 24px;line-height:1.5;">
+        Create your first company to begin using the accounting system.
+      </p>
+      <a href="#/companies" class="btn primary" style="min-height:38px;padding:8px 18px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;border-radius:8px;">
+        <span class="material-symbols-outlined" style="font-size:18px;">add_business</span>Create Company
+      </a>
+    </div>
+  `;
+}
+
 /**
  * Main dashboard loader: fetches real aggregated data from FastAPI and renders all UI tiers.
  */
 async function loadDashboard() {
   const errorBanner = document.getElementById("dashboard-error-banner");
   if (errorBanner) errorBanner.style.display = "none";
+
+  const companyId = (typeof AppContext !== "undefined" && AppContext.currentCompanyId !== undefined)
+    ? AppContext.currentCompanyId
+    : ((typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null);
+
+  if (!companyId) {
+    renderZeroCompanyState();
+    return;
+  }
 
   const monthSelect = document.getElementById("dashboard-month-select");
   const bankSelect = document.getElementById("dashboard-bank-select");
@@ -114,7 +140,7 @@ async function loadDashboard() {
   const selectedBankId = bankSelect && bankSelect.value ? bankSelect.value : null;
 
   const params = new URLSearchParams({
-    company_id: ACTIVE_COMPANY_ID.toString(),
+    company_id: String(companyId),
     start_date: startDate,
     end_date: endDate,
   });
@@ -138,7 +164,21 @@ async function loadDashboard() {
     renderTransactions(data.recent_transactions);
   } catch (error) {
     console.error("Dashboard data load error:", error);
+    if (error && error.status === 404) {
+      renderZeroCompanyState();
+      return;
+    }
     if (errorBanner) {
+      const bannerText = errorBanner.querySelector("span:not(.material-symbols-outlined)");
+      if (bannerText) {
+        if (error.status === 403) {
+          bannerText.textContent = "Access denied: You do not have permission to view this company's dashboard.";
+        } else if (error.status === 0) {
+          bannerText.textContent = "Unable to connect to backend. Please verify your connection.";
+        } else {
+          bannerText.textContent = error.message || "Failed to load dashboard data.";
+        }
+      }
       errorBanner.style.display = "flex";
     }
   }

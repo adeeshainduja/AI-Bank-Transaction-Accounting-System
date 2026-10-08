@@ -301,10 +301,18 @@
           e.preventDefault();
           if (globalSearch) globalSearch.focus();
         }
+      });
+
       async function loadData() {
         try {
+          const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+          if (!companyId) {
+            items = [];
+            render();
+            return;
+          }
+
           if (typeof apiGet === "function") {
-            const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || 1;
             const [reviews, summary, companies, banks, batches] = await Promise.allSettled([
               apiGet(`/reviews?company_id=${companyId}`),
               apiGet(`/reviews/summary?company_id=${companyId}`),
@@ -337,7 +345,7 @@
             const compSelect = document.getElementById("companyFilter");
             if (compSelect && companies.status === "fulfilled" && Array.isArray(companies.value)) {
               compSelect.innerHTML = '<option value="">All Companies</option>' + companies.value.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
-              compSelect.value = String(companyId);
+              if (companyId) compSelect.value = String(companyId);
             }
 
             const bankSelect = document.getElementById("bankFilter");
