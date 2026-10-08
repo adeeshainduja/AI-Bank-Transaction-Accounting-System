@@ -1,0 +1,1073 @@
+{
+  "backend": [
+    {
+      "file": "ai.py",
+      "method": "GET",
+      "path": "/api/v1/ai/status",
+      "prefix": "/ai"
+    },
+    {
+      "file": "audit_logs.py",
+      "method": "GET",
+      "path": "/api/v1/audit-logs",
+      "prefix": "/audit-logs"
+    },
+    {
+      "file": "audit_logs.py",
+      "method": "GET",
+      "path": "/api/v1/audit-logs/{id}",
+      "prefix": "/audit-logs"
+    },
+    {
+      "file": "auth.py",
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "prefix": "/auth"
+    },
+    {
+      "file": "auth.py",
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "prefix": "/auth"
+    },
+    {
+      "file": "auth.py",
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "prefix": "/auth"
+    },
+    {
+      "file": "auth.py",
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "prefix": "/auth"
+    },
+    {
+      "file": "auth.py",
+      "method": "POST",
+      "path": "/api/v1/auth/switch-company",
+      "prefix": "/auth"
+    },
+    {
+      "file": "bank_accounts.py",
+      "method": "GET",
+      "path": "/api/v1/bank-accounts/summary",
+      "prefix": "/bank-accounts"
+    },
+    {
+      "file": "bank_accounts.py",
+      "method": "GET",
+      "path": "/api/v1/bank-accounts",
+      "prefix": "/bank-accounts"
+    },
+    {
+      "file": "bank_accounts.py",
+      "method": "GET",
+      "path": "/api/v1/bank-accounts/{id}/summary",
+      "prefix": "/bank-accounts"
+    },
+    {
+      "file": "bank_accounts.py",
+      "method": "GET",
+      "path": "/api/v1/bank-accounts/{id}",
+      "prefix": "/bank-accounts"
+    },
+    {
+      "file": "bank_accounts.py",
+      "method": "POST",
+      "path": "/api/v1/bank-accounts",
+      "prefix": "/bank-accounts"
+    },
+    {
+      "file": "bank_accounts.py",
+      "method": "PUT",
+      "path": "/api/v1/bank-accounts/{id}",
+      "prefix": "/bank-accounts"
+    },
+    {
+      "file": "bank_accounts.py",
+      "method": "PATCH",
+      "path": "/api/v1/bank-accounts/{id}",
+      "prefix": "/bank-accounts"
+    },
+    {
+      "file": "bank_accounts.py",
+      "method": "PATCH",
+      "path": "/api/v1/bank-accounts/{id}/deactivate",
+      "prefix": "/bank-accounts"
+    },
+    {
+      "file": "chart_of_accounts.py",
+      "method": "GET",
+      "path": "/api/v1/chart-of-accounts/template",
+      "prefix": "/chart-of-accounts"
+    },
+    {
+      "file": "chart_of_accounts.py",
+      "method": "POST",
+      "path": "/api/v1/chart-of-accounts/import",
+      "prefix": "/chart-of-accounts"
+    },
+    {
+      "file": "chart_of_accounts.py",
+      "method": "POST",
+      "path": "/api/v1/chart-of-accounts",
+      "prefix": "/chart-of-accounts"
+    },
+    {
+      "file": "chart_of_accounts.py",
+      "method": "GET",
+      "path": "/api/v1/chart-of-accounts",
+      "prefix": "/chart-of-accounts"
+    },
+    {
+      "file": "chart_of_accounts.py",
+      "method": "GET",
+      "path": "/api/v1/chart-of-accounts/{id}",
+      "prefix": "/chart-of-accounts"
+    },
+    {
+      "file": "chart_of_accounts.py",
+      "method": "PUT",
+      "path": "/api/v1/chart-of-accounts/{id}",
+      "prefix": "/chart-of-accounts"
+    },
+    {
+      "file": "chart_of_accounts.py",
+      "method": "PATCH",
+      "path": "/api/v1/chart-of-accounts/{id}/deactivate",
+      "prefix": "/chart-of-accounts"
+    },
+    {
+      "file": "companies.py",
+      "method": "POST",
+      "path": "/api/v1/companies",
+      "prefix": "/companies"
+    },
+    {
+      "file": "companies.py",
+      "method": "GET",
+      "path": "/api/v1/companies",
+      "prefix": "/companies"
+    },
+    {
+      "file": "companies.py",
+      "method": "GET",
+      "path": "/api/v1/companies/{id}",
+      "prefix": "/companies"
+    },
+    {
+      "file": "companies.py",
+      "method": "PUT",
+      "path": "/api/v1/companies/{id}",
+      "prefix": "/companies"
+    },
+    {
+      "file": "companies.py",
+      "method": "PATCH",
+      "path": "/api/v1/companies/{id}",
+      "prefix": "/companies"
+    },
+    {
+      "file": "companies.py",
+      "method": "PATCH",
+      "path": "/api/v1/companies/{id}/activate",
+      "prefix": "/companies"
+    },
+    {
+      "file": "companies.py",
+      "method": "PATCH",
+      "path": "/api/v1/companies/{id}/deactivate",
+      "prefix": "/companies"
+    },
+    {
+      "file": "companies.py",
+      "method": "GET",
+      "path": "/api/v1/companies/{id}/modules",
+      "prefix": "/companies"
+    },
+    {
+      "file": "companies.py",
+      "method": "PUT",
+      "path": "/api/v1/companies/{id}/modules",
+      "prefix": "/companies"
+    },
+    {
+      "file": "companies.py",
+      "method": "POST",
+      "path": "/api/v1/companies/{id}/assign-admin",
+      "prefix": "/companies"
+    },
+    {
+      "file": "contacts.py",
+      "method": "POST",
+      "path": "/api/v1/contacts",
+      "prefix": "/contacts"
+    },
+    {
+      "file": "contacts.py",
+      "method": "GET",
+      "path": "/api/v1/contacts",
+      "prefix": "/contacts"
+    },
+    {
+      "file": "contacts.py",
+      "method": "GET",
+      "path": "/api/v1/contacts/{id}",
+      "prefix": "/contacts"
+    },
+    {
+      "file": "contacts.py",
+      "method": "PUT",
+      "path": "/api/v1/contacts/{id}",
+      "prefix": "/contacts"
+    },
+    {
+      "file": "contacts.py",
+      "method": "PATCH",
+      "path": "/api/v1/contacts/{id}/deactivate",
+      "prefix": "/contacts"
+    },
+    {
+      "file": "dashboard.py",
+      "method": "GET",
+      "path": "/api/v1/dashboard/summary",
+      "prefix": "/dashboard"
+    },
+    {
+      "file": "health.py",
+      "method": "GET",
+      "path": "/api/v1/health",
+      "prefix": ""
+    },
+    {
+      "file": "imports.py",
+      "method": "POST",
+      "path": "/api/v1/statement-imports/upload",
+      "prefix": "/statement-imports"
+    },
+    {
+      "file": "imports.py",
+      "method": "GET",
+      "path": "/api/v1/statement-imports",
+      "prefix": "/statement-imports"
+    },
+    {
+      "file": "imports.py",
+      "method": "GET",
+      "path": "/api/v1/statement-imports/{id}/detail",
+      "prefix": "/statement-imports"
+    },
+    {
+      "file": "imports.py",
+      "method": "GET",
+      "path": "/api/v1/statement-imports/{id}/file",
+      "prefix": "/statement-imports"
+    },
+    {
+      "file": "imports.py",
+      "method": "GET",
+      "path": "/api/v1/statement-imports/{id}/transactions/export",
+      "prefix": "/statement-imports"
+    },
+    {
+      "file": "imports.py",
+      "method": "GET",
+      "path": "/api/v1/statement-imports/{id}",
+      "prefix": "/statement-imports"
+    },
+    {
+      "file": "imports.py",
+      "method": "POST",
+      "path": "/api/v1/statement-imports/{id}/classify",
+      "prefix": "/statement-imports"
+    },
+    {
+      "file": "permissions.py",
+      "method": "GET",
+      "path": "/api/v1/permissions",
+      "prefix": "/permissions"
+    },
+    {
+      "file": "permissions.py",
+      "method": "GET",
+      "path": "/api/v1/permissions/roles",
+      "prefix": "/permissions"
+    },
+    {
+      "file": "permissions.py",
+      "method": "POST",
+      "path": "/api/v1/permissions/roles",
+      "prefix": "/permissions"
+    },
+    {
+      "file": "permissions.py",
+      "method": "PUT",
+      "path": "/api/v1/permissions/roles/{role_id}",
+      "prefix": "/permissions"
+    },
+    {
+      "file": "permissions.py",
+      "method": "GET",
+      "path": "/api/v1/permissions/users/{user_id}/permissions",
+      "prefix": "/permissions"
+    },
+    {
+      "file": "permissions.py",
+      "method": "PUT",
+      "path": "/api/v1/permissions/users/{user_id}/overrides",
+      "prefix": "/permissions"
+    },
+    {
+      "file": "reviews.py",
+      "method": "GET",
+      "path": "/api/v1/reviews",
+      "prefix": "/reviews"
+    },
+    {
+      "file": "reviews.py",
+      "method": "GET",
+      "path": "/api/v1/reviews/summary",
+      "prefix": "/reviews"
+    },
+    {
+      "file": "reviews.py",
+      "method": "GET",
+      "path": "/api/v1/reviews/{id}",
+      "prefix": "/reviews"
+    },
+    {
+      "file": "reviews.py",
+      "method": "POST",
+      "path": "/api/v1/reviews/{id}/resolve",
+      "prefix": "/reviews"
+    },
+    {
+      "file": "rules.py",
+      "method": "POST",
+      "path": "/api/v1/rules",
+      "prefix": "/rules"
+    },
+    {
+      "file": "rules.py",
+      "method": "GET",
+      "path": "/api/v1/rules",
+      "prefix": "/rules"
+    },
+    {
+      "file": "rules.py",
+      "method": "GET",
+      "path": "/api/v1/rules/{id}",
+      "prefix": "/rules"
+    },
+    {
+      "file": "rules.py",
+      "method": "PUT",
+      "path": "/api/v1/rules/{id}",
+      "prefix": "/rules"
+    },
+    {
+      "file": "rules.py",
+      "method": "DELETE",
+      "path": "/api/v1/rules/{id}",
+      "prefix": "/rules"
+    },
+    {
+      "file": "transactions.py",
+      "method": "GET",
+      "path": "/api/v1/transactions/summary",
+      "prefix": "/transactions"
+    },
+    {
+      "file": "transactions.py",
+      "method": "GET",
+      "path": "/api/v1/transactions",
+      "prefix": "/transactions"
+    },
+    {
+      "file": "transactions.py",
+      "method": "GET",
+      "path": "/api/v1/transactions/export",
+      "prefix": "/transactions"
+    },
+    {
+      "file": "transactions.py",
+      "method": "POST",
+      "path": "/api/v1/transactions/bulk/mark-review",
+      "prefix": "/transactions"
+    },
+    {
+      "file": "transactions.py",
+      "method": "GET",
+      "path": "/api/v1/transactions/{id}/detail",
+      "prefix": "/transactions"
+    },
+    {
+      "file": "transactions.py",
+      "method": "POST",
+      "path": "/api/v1/transactions/{id}/confirm-classification",
+      "prefix": "/transactions"
+    },
+    {
+      "file": "transactions.py",
+      "method": "GET",
+      "path": "/api/v1/transactions/{id}",
+      "prefix": "/transactions"
+    },
+    {
+      "file": "transactions.py",
+      "method": "POST",
+      "path": "/api/v1/transactions/{id}/classify",
+      "prefix": "/transactions"
+    },
+    {
+      "file": "users.py",
+      "method": "POST",
+      "path": "/api/v1/users",
+      "prefix": "/users"
+    },
+    {
+      "file": "users.py",
+      "method": "GET",
+      "path": "/api/v1/users",
+      "prefix": "/users"
+    },
+    {
+      "file": "users.py",
+      "method": "GET",
+      "path": "/api/v1/users/{id}",
+      "prefix": "/users"
+    },
+    {
+      "file": "users.py",
+      "method": "PUT",
+      "path": "/api/v1/users/{id}",
+      "prefix": "/users"
+    }
+  ],
+  "frontend": [
+    {
+      "page": "account-detail",
+      "js_file": "account-detail.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /chart-of-accounts/${recordId}"
+      ],
+      "button_ids": [
+        "editAccountBtn",
+        "viewUsageBtn",
+        "moreOptionsBtn",
+        "editCloseBtn",
+        "editCancelBtn",
+        "cancelDeactBtn",
+        "confirmDeactBtn"
+      ],
+      "data_actions": [],
+      "suspicious": []
+    },
+    {
+      "page": "audit-event-detail",
+      "js_file": "audit-event-detail.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /audit-logs/${recordId}"
+      ],
+      "button_ids": [
+        "prevEventBtn",
+        "nextEventBtn",
+        "exportEventBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "demo"
+      ]
+    },
+    {
+      "page": "audit-log",
+      "js_file": "audit-log.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /audit-logs?company_id=${companyId}"
+      ],
+      "button_ids": [
+        "exportAuditBtn",
+        "advancedFiltersToggle",
+        "resetFiltersBtn",
+        "prevPageBtn",
+        "nextPageBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "demo"
+      ]
+    },
+    {
+      "page": "bank-accounts",
+      "js_file": "bank-accounts.js",
+      "html_exists": true,
+      "api_calls": [
+        "PUT /bank-accounts/${editId}",
+        "GET /bank-accounts/summary?company_id=${companyId}",
+        "GET /chart-of-accounts?company_id=${companyId}&account_type=ASSET&is_active=true",
+        "PATCH /bank-accounts/${pendingDeactivateId}/deactivate",
+        "GET /bank-accounts?company_id=${companyId}",
+        "POST /bank-accounts",
+        "GET /companies/${companyId}",
+        "GET /bank-accounts/${accountId}/summary"
+      ],
+      "button_ids": [
+        "addBtn",
+        "refreshBtn",
+        "closeDrawer",
+        "dEditBtn",
+        "dDeactivateBtn",
+        "closeModal",
+        "cancelModal",
+        "saveAccountBtn",
+        "cancelDeactivateBtn",
+        "confirmDeactivateBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "alert("
+      ]
+    },
+    {
+      "page": "chart-of-accounts",
+      "js_file": "chart-of-accounts.js",
+      "html_exists": true,
+      "api_calls": [
+        "UPLOAD /chart-of-accounts/import",
+        "POST /chart-of-accounts",
+        "PUT /chart-of-accounts/${editingAccountId}",
+        "GET /chart-of-accounts?company_id=${companyId}",
+        "PATCH /chart-of-accounts/${acc.id}/deactivate"
+      ],
+      "button_ids": [
+        "importCOAButton",
+        "createAccountButton",
+        "rejectSuggestedBtn",
+        "approveSuggestedBtn",
+        "resetFiltersBtn",
+        "viewTreeBtn",
+        "viewTableBtn",
+        "bulkActivateBtn",
+        "bulkDeactivateBtn",
+        "bulkExportBtn",
+        "bulkClearBtn",
+        "emptyResetBtn",
+        "modalCloseBtn",
+        "modalCancelBtn",
+        "modalSaveBtn",
+        "modalSaveAndCreateAnotherBtn",
+        "importModalCloseBtn",
+        "downloadTemplateBtn",
+        "importCancelBtn",
+        "importSubmitBtn",
+        "cancelDeactBtn",
+        "confirmDeactBtn"
+      ],
+      "data_actions": [
+        "import-coa",
+        "create-account"
+      ],
+      "suspicious": [
+        "alert("
+      ]
+    },
+    {
+      "page": "classification-rule-detail",
+      "js_file": "classification-rule-detail.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /rules/${recordId}"
+      ],
+      "button_ids": [
+        "editRuleBtn",
+        "disableRuleBtn",
+        "moreOptionsBtn",
+        "runTestBtn",
+        "testDefaultChip",
+        "testNonMatchChip",
+        "testNoiseChip",
+        "editModalCloseBtn",
+        "editModalCancelBtn",
+        "cancelDisableBtn",
+        "confirmDisableBtn"
+      ],
+      "data_actions": [],
+      "suspicious": []
+    },
+    {
+      "page": "classification-rules",
+      "js_file": "classification-rules.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /rules?company_id=${companyId}",
+        "POST /rules"
+      ],
+      "button_ids": [
+        "importRulesBtn",
+        "createRuleBtn",
+        "resetFiltersBtn",
+        "denseComfortable",
+        "denseCompact",
+        "bulkEnableBtn",
+        "bulkDisableBtn",
+        "bulkSuggestionOnlyBtn",
+        "bulkExportBtn",
+        "bulkClearBtn",
+        "emptyResetBtn",
+        "modalCloseBtn",
+        "modalCancelBtn",
+        "modalSaveSuggestionBtn",
+        "modalSaveEnableBtn",
+        "cancelDisableAutoApplyBtn",
+        "confirmDisableAutoApplyBtn",
+        "cancelDeactivateBtn",
+        "confirmDeactivateBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "alert("
+      ]
+    },
+    {
+      "page": "companies",
+      "js_file": "companies.js",
+      "html_exists": true,
+      "api_calls": [
+        "PUT /companies/${editId}/modules",
+        "POST /companies",
+        "PUT /companies/${companyId}/modules",
+        "PATCH /companies/${companyToDeactivate.id}/deactivate",
+        "PATCH /companies/${id}/activate",
+        "PUT /companies/${editId}",
+        "GET /companies"
+      ],
+      "button_ids": [
+        "exportBtn",
+        "addCompanyBtn",
+        "tabBtnDirectory",
+        "tabBtnMatrix",
+        "resetBtn",
+        "bulkActivateBtn",
+        "bulkDeactivateBtn",
+        "bulkExportBtn",
+        "bulkClearBtn",
+        "emptyAddBtn",
+        "matrixRefreshBtn",
+        "closeModalBtn",
+        "presetAllBtn",
+        "presetStandardBtn",
+        "presetClearBtn",
+        "cancelModalBtn",
+        "saveAndConfigBtn",
+        "saveCompanyBtn",
+        "closeDeactivateModalBtn",
+        "cancelDeactivateBtn",
+        "confirmDeactivateBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "alert("
+      ]
+    },
+    {
+      "page": "company-detail",
+      "js_file": "company-detail.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /reviews?company_id=${companyId}&status=PENDING",
+        "GET /companies/${companyId}/modules",
+        "GET /users?company_id=${companyId}",
+        "PUT /companies/${companyId}/modules",
+        "GET /transactions?company_id=${companyId}&page_size=5",
+        "GET /bank-accounts?company_id=${companyId}",
+        "GET /companies/${companyId}",
+        "GET /contacts?company_id=${companyId}",
+        "GET /rules?company_id=${companyId}",
+        "GET /chart-of-accounts?company_id=${companyId}",
+        "GET /statement-imports?company_id=${companyId}"
+      ],
+      "button_ids": [
+        "editCompanyBtn",
+        "moreBtn",
+        "detailModSelectAll",
+        "detailModStandard",
+        "saveModulesBtn"
+      ],
+      "data_actions": [],
+      "suspicious": []
+    },
+    {
+      "page": "contact-detail",
+      "js_file": "contact-detail.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /contacts/${recordId}"
+      ],
+      "button_ids": [
+        "editContactBtn",
+        "createRuleBtn",
+        "moreOptionsBtn",
+        "addPatternBtn",
+        "editModalCloseBtn",
+        "editCancelBtn",
+        "patternCloseBtn",
+        "patternCancelBtn",
+        "cancelDeactBtn",
+        "confirmDeactBtn"
+      ],
+      "data_actions": [],
+      "suspicious": []
+    },
+    {
+      "page": "contacts-merchants",
+      "js_file": "contacts-merchants.js",
+      "html_exists": true,
+      "api_calls": [
+        "POST /contacts",
+        "GET /contacts?company_id=${companyId}"
+      ],
+      "button_ids": [
+        "importContactsBtn",
+        "createContactBtn",
+        "resetFiltersBtn",
+        "denseComfortable",
+        "denseCompact",
+        "bulkActivateBtn",
+        "bulkDeactivateBtn",
+        "bulkAssignCOABtn",
+        "bulkExportBtn",
+        "bulkClearBtn",
+        "emptyResetBtn",
+        "modalCloseBtn",
+        "addPatternRowBtn",
+        "modalCancelBtn",
+        "modalSaveContactBtn",
+        "modalSaveAndCreateRuleBtn",
+        "cancelDeactivateBtn",
+        "confirmDeactivateBtn",
+        "cancelBulkCOABtn",
+        "confirmBulkCOABtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "alert("
+      ]
+    },
+    {
+      "page": "dashboard",
+      "js_file": "dashboard.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /dashboard/summary?${params.toString()}"
+      ],
+      "button_ids": [
+        "dashboard-retry-btn"
+      ],
+      "data_actions": [],
+      "suspicious": []
+    },
+    {
+      "page": "import-summary-detail",
+      "js_file": "import-summary-detail.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /statement-imports/${recordId}"
+      ],
+      "button_ids": [
+        "exportReportBtn"
+      ],
+      "data_actions": [],
+      "suspicious": []
+    },
+    {
+      "page": "import-summary",
+      "js_file": "import-summary.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /statement-imports?company_id=${companyId}"
+      ],
+      "button_ids": [
+        "exportMenuBtn",
+        "resetFiltersBtn"
+      ],
+      "data_actions": [],
+      "suspicious": []
+    },
+    {
+      "page": "review-detail",
+      "js_file": "review-detail.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /reviews/${recordId}"
+      ],
+      "button_ids": [
+        "keepPendingBtn",
+        "skipBtn",
+        "confirmClassBtn",
+        "overflowBtn",
+        "menuFlagDuplicateBtn",
+        "toggleSplitBtn",
+        "saveDecisionBtn",
+        "addSplitRowBtn",
+        "bottomKeepPendingBtn",
+        "bottomSkipBtn",
+        "bottomConfirmBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "alert("
+      ]
+    },
+    {
+      "page": "review-queue",
+      "js_file": "review-queue.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /reviews?company_id=${companyId}",
+        "GET /bank-accounts?company_id=${companyId}",
+        "GET /reviews/summary?company_id=${companyId}",
+        "GET /statement-imports?company_id=${companyId}",
+        "GET /companies"
+      ],
+      "button_ids": [
+        "bulkAssignTopBtn",
+        "exportQueueBtn",
+        "resetFiltersBtn",
+        "comfortableBtn",
+        "compactBtn",
+        "bulkAssignClassBtn",
+        "bulkAssignMerchantBtn",
+        "bulkMarkResolvedBtn",
+        "bulkKeepPendingBtn",
+        "bulkExportSelectedBtn",
+        "clearSelectionBtn",
+        "prevPageBtn",
+        "nextPageBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "demo",
+        "alert("
+      ]
+    },
+    {
+      "page": "role-detail",
+      "js_file": "role-detail.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /permissions/roles/${recordId}"
+      ],
+      "button_ids": [],
+      "data_actions": [],
+      "suspicious": [
+        "Demo"
+      ]
+    },
+    {
+      "page": "settings",
+      "js_file": "settings.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /companies"
+      ],
+      "button_ids": [
+        "topSaveBtn",
+        "btnConfigureZoho",
+        "btnExportConfig",
+        "btnExportRules",
+        "btnExportContacts",
+        "btnExportCoa",
+        "btnExportAudit",
+        "btnRunHealthCheck",
+        "discardChangesBtn",
+        "saveChangesBottomBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "Demo"
+      ]
+    },
+    {
+      "page": "statement-import-detail",
+      "js_file": "statement-import-detail.js",
+      "html_exists": true,
+      "api_calls": [],
+      "button_ids": [
+        "retryBtn",
+        "viewOriginalFileBtn",
+        "overflowTrigger",
+        "downloadOriginalFileBtn",
+        "auditHashBtn",
+        "filterBtnAll",
+        "filterBtnReview",
+        "filterBtnAuto",
+        "filterBtnExtracted",
+        "exportCsvBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "alert("
+      ]
+    },
+    {
+      "page": "statement-imports",
+      "js_file": "statement-imports.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /statement-imports"
+      ],
+      "button_ids": [
+        "resetBtn"
+      ],
+      "data_actions": [],
+      "suspicious": []
+    },
+    {
+      "page": "transaction-audit-detail",
+      "js_file": "transaction-audit-detail.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /transactions/${recordId}/detail"
+      ],
+      "button_ids": [
+        "prevTxBtn",
+        "nextTxBtn",
+        "keepInReviewTopBtn",
+        "moreMenuBtn",
+        "formSplitBtn",
+        "formSkipBtn",
+        "formKeepReviewBtn",
+        "formConfirmBtn",
+        "bottomKeepReviewBtn",
+        "bottomSkipBtn",
+        "bottomConfirmBtn",
+        "closeSplitModalBtn",
+        "addSplitRowBtn",
+        "cancelSplitModalBtn",
+        "saveSplitBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "demo",
+        "Demo"
+      ]
+    },
+    {
+      "page": "transaction-detail",
+      "js_file": "transaction-detail.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /transactions/${recordId}/detail"
+      ],
+      "button_ids": [
+        "editClassBtn",
+        "confirmClassBtn",
+        "overflowBtn",
+        "menuMarkReviewBtn",
+        "menuReportIssueBtn",
+        "splitTxBtn",
+        "saveOverrideBtn",
+        "bottomKeepReviewBtn",
+        "bottomEditBtn",
+        "bottomConfirmBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "demo",
+        "alert("
+      ]
+    },
+    {
+      "page": "transactions",
+      "js_file": "transactions.js",
+      "html_exists": true,
+      "api_calls": [
+        "POST /transactions/${state.activeTransactionId}/confirm-classification",
+        "GET /transactions?${params.toString()}",
+        "GET /transactions/${id}/detail",
+        "GET /contacts?company_id=${state.companyId}",
+        "GET /transactions/summary?${params.toString()}",
+        "POST /transactions/bulk/mark-review",
+        "GET /bank-accounts?company_id=${state.companyId}",
+        "GET /chart-of-accounts?company_id=${state.companyId}&is_active=true",
+        "GET /companies"
+      ],
+      "button_ids": [
+        "exportBtn",
+        "exportVisibleBtn",
+        "exportFilterBtn",
+        "exportXlsxBtn",
+        "resetFiltersBtn",
+        "comfortableBtn",
+        "compactBtn",
+        "bulkAssignBtn",
+        "bulkMarkReviewBtn",
+        "bulkExportBtn",
+        "clearSelectionBtn",
+        "prevPageBtn",
+        "nextPageBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "alert("
+      ]
+    },
+    {
+      "page": "upload-statement",
+      "js_file": "upload-statement.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /bank-accounts/${paramAccountId}",
+        "GET /bank-accounts?company_id=${companyId}",
+        "GET /statement-imports?bank_account_id=${bankAccountId}&limit=4",
+        "UPLOAD /statement-imports/upload",
+        "GET /companies"
+      ],
+      "button_ids": [
+        "customRangeBtn",
+        "replaceFileBtn",
+        "removeFileBtn",
+        "processBtn"
+      ],
+      "data_actions": [],
+      "suspicious": []
+    },
+    {
+      "page": "user-detail",
+      "js_file": "user-detail.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /users/${recordId}"
+      ],
+      "button_ids": [],
+      "data_actions": [],
+      "suspicious": []
+    },
+    {
+      "page": "users-roles",
+      "js_file": "users-roles.js",
+      "html_exists": true,
+      "api_calls": [
+        "GET /permissions/roles",
+        "GET /users",
+        "GET /companies"
+      ],
+      "button_ids": [
+        "exportUsersBtn",
+        "openCreateRoleBtn",
+        "openAddUserBtn",
+        "tabUsersBtn",
+        "tabRolesBtn"
+      ],
+      "data_actions": [],
+      "suspicious": [
+        "Demo",
+        "alert("
+      ]
+    }
+  ]
+}
