@@ -184,6 +184,25 @@ def switch_company(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    if req.company_id is None:
+        if not user.is_super_admin:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Forbidden: Only platform super administrators can switch to platform mode.",
+            )
+        access_token, refresh_token, _ = AuthService.create_user_tokens(
+            db=db,
+            user=user,
+            active_company_id=None,
+        )
+        return TokenResponse(
+            access_token=access_token,
+            token_type="bearer",
+            expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+            refresh_token=refresh_token,
+            company_id=None,
+        )
+
     target_company = db.get(Company, req.company_id)
     if not target_company:
         raise HTTPException(
