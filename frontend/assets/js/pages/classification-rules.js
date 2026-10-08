@@ -192,25 +192,54 @@
     });
   }
 
+  let page = 1;
+  let pageSize = 25;
+  let totalFilteredRulesCount = 0;
+
   function renderTable() {
     const tbody = document.getElementById('rulesTableBody');
     const emptyState = document.getElementById('emptyState');
     const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const paginationSummary = document.getElementById('paginationSummary');
+    const prevBtn = document.getElementById('prevPageBtn');
+    const nextBtn = document.getElementById('nextPageBtn');
+    const currBtn = document.getElementById('currentPageBtn');
     if (!tbody) return;
 
     const filtered = getFilteredRules();
+    totalFilteredRulesCount = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalFilteredRulesCount / pageSize));
+    if (page > totalPages) page = totalPages;
+    if (page < 1) page = 1;
+
     tbody.innerHTML = '';
 
-    if (filtered.length === 0) {
+    if (totalFilteredRulesCount === 0) {
       if (emptyState) emptyState.style.display = 'block';
       if (selectAllCheckbox) selectAllCheckbox.checked = false;
+      if (paginationSummary) paginationSummary.textContent = 'Showing 0 rules';
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+      if (currBtn) currBtn.textContent = '1';
       updateBulkBar();
       return;
     }
 
     if (emptyState) emptyState.style.display = 'none';
 
-    filtered.forEach(r => {
+    const startIdx = (page - 1) * pageSize;
+    const paged = filtered.slice(startIdx, startIdx + pageSize);
+    const from = startIdx + 1;
+    const to = Math.min(startIdx + pageSize, totalFilteredRulesCount);
+
+    if (paginationSummary) {
+      paginationSummary.textContent = `Showing ${from}–${to} of ${totalFilteredRulesCount} rules`;
+    }
+    if (prevBtn) prevBtn.disabled = page <= 1;
+    if (nextBtn) nextBtn.disabled = page >= totalPages;
+    if (currBtn) currBtn.textContent = page;
+
+    paged.forEach(r => {
       const tr = document.createElement('tr');
       tr.className = selectedIds.has(r.id) ? 'focused' : '';
 
@@ -499,6 +528,7 @@
     currentFilterChip = null;
     document.querySelectorAll('#quickChips .chip').forEach(b => b.classList.remove('active'));
     selectedIds.clear();
+    page = 1;
     renderTable();
     showToast('Filters reset');
   }
@@ -516,10 +546,12 @@
       const el = document.getElementById(id);
       addListener(el, 'input', () => {
         selectedIds.clear();
+        page = 1;
         renderTable();
       });
       addListener(el, 'change', () => {
         selectedIds.clear();
+        page = 1;
         renderTable();
       });
     });
@@ -540,8 +572,33 @@
           btn.classList.add('active');
         }
         selectedIds.clear();
+        page = 1;
         renderTable();
       });
+    });
+
+    const prevBtn = document.getElementById('prevPageBtn');
+    addListener(prevBtn, 'click', () => {
+      if (page > 1) {
+        page--;
+        renderTable();
+      }
+    });
+
+    const nextBtn = document.getElementById('nextPageBtn');
+    addListener(nextBtn, 'click', () => {
+      const totalPages = Math.max(1, Math.ceil(totalFilteredRulesCount / pageSize));
+      if (page < totalPages) {
+        page++;
+        renderTable();
+      }
+    });
+
+    const pageSizeSelect = document.getElementById('pageSizeSelect');
+    addListener(pageSizeSelect, 'change', (e) => {
+      pageSize = parseInt(e.target.value, 10) || 25;
+      page = 1;
+      renderTable();
     });
 
     // Select all
