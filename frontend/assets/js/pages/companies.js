@@ -136,6 +136,9 @@
             <td style="font-family:monospace;font-size:10px;color:var(--muted);">${c.last_activity || 'Active'}</td>
             <td style="text-align:right;">
               <div style="display:inline-flex;gap:4px;">
+                <button type="button" class="btn btn-secondary" style="height:26px;padding:0 7px;font-size:10px;color:var(--blue);font-weight:600;" onclick="enterCompanyContextDirect(${c.id})" title="Enter Company Context">
+                  <span class="material-symbols-outlined" style="font-size:13px;">login</span>Enter
+                </button>
                 <a href="#/companies/${c.id}" class="btn btn-secondary" style="height:26px;padding:0 7px;font-size:10px;" title="View Details">
                   <span class="material-symbols-outlined" style="font-size:13px;">visibility</span>View
                 </a>
@@ -310,6 +313,18 @@
         await loadData();
       } catch (err) {
         showToast(err.message || "Failed to activate company", "error");
+      }
+    };
+
+    window.enterCompanyContextDirect = async function(id) {
+      try {
+        if (typeof Auth !== "undefined" && typeof Auth.switchCompany === "function") {
+          await Auth.switchCompany(id);
+        } else {
+          window.location.hash = "#/dashboard";
+        }
+      } catch (err) {
+        showToast(err.message || "Failed to enter company context", "error");
       }
     };
 
