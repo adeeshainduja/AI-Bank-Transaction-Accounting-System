@@ -103,7 +103,7 @@
 
   // Master Sidebar HTML Template
   const MASTER_SIDEBAR_HTML = `
-<aside class="sidebar" id="sidebar">
+<aside class="sidebar" id="appSidebar">
   <div class="brand">
     <div class="brand-row">
       <div class="brand-icon"><span class="material-symbols-outlined">account_balance</span></div>
@@ -113,61 +113,61 @@
   </div>
   <div class="nav-wrap">
     <div class="nav-section">
-      <a class="nav-link" data-nav="dashboard" data-module="dashboard" data-perm="dashboard.view" href="dashboard.html">
+      <a class="nav-link" data-nav="dashboard" data-module="dashboard" data-perm="dashboard.view" href="#/dashboard">
         <span class="material-symbols-outlined">grid_view</span>Dashboard
       </a>
     </div>
     <div class="nav-section">
       <div class="nav-title">Banking</div>
-      <a class="nav-link" data-nav="bank-accounts" data-module="bank_accounts" data-perm="bank_accounts.view" href="bank-accounts.html">
+      <a class="nav-link" data-nav="bank-accounts" data-module="bank_accounts" data-perm="bank_accounts.view" href="#/bank-accounts">
         <span class="material-symbols-outlined">account_balance_wallet</span>Bank Accounts
       </a>
-      <a class="nav-link" data-nav="upload-statement" data-module="upload_statement" data-perm="statements.upload" href="upload-statement.html">
+      <a class="nav-link" data-nav="upload-statement" data-module="upload_statement" data-perm="statements.upload" href="#/upload-statement">
         <span class="material-symbols-outlined">upload_file</span>Upload Statement
       </a>
-      <a class="nav-link" data-nav="statement-imports" data-module="statement_imports" data-perm="statements.view" href="statement-imports.html">
+      <a class="nav-link" data-nav="statement-imports" data-module="statement_imports" data-perm="statements.view" href="#/statement-imports">
         <span class="material-symbols-outlined">history</span>Statement Imports
       </a>
-      <a class="nav-link" data-nav="transactions" data-module="transactions" data-perm="transactions.view" href="transactions.html">
+      <a class="nav-link" data-nav="transactions" data-module="transactions" data-perm="transactions.view" href="#/transactions">
         <span class="material-symbols-outlined">receipt_long</span>Transactions
       </a>
     </div>
     <div class="nav-section">
       <div class="nav-title">AI Classification</div>
-      <a class="nav-link" data-nav="review-queue" data-module="review_queue" data-perm="reviews.view" href="review-queue.html">
+      <a class="nav-link" data-nav="review-queue" data-module="review_queue" data-perm="reviews.view" href="#/review-queue">
         <span class="material-symbols-outlined">rate_review</span>Review Queue<span class="nav-badge" id="dashboard-review-badge">0</span>
       </a>
-      <a class="nav-link" data-nav="classification-rules" data-module="classification_rules" data-perm="rules.view" href="classification-rules.html">
+      <a class="nav-link" data-nav="classification-rules" data-module="classification_rules" data-perm="rules.view" href="#/classification-rules">
         <span class="material-symbols-outlined">tune</span>Classification Rules
       </a>
-      <a class="nav-link" data-nav="contacts-merchants" data-module="contacts_merchants" data-perm="contacts.view" href="contacts-merchants.html">
+      <a class="nav-link" data-nav="contacts-merchants" data-module="contacts_merchants" data-perm="contacts.view" href="#/contacts-merchants">
         <span class="material-symbols-outlined">storefront</span>Contacts / Merchants
       </a>
     </div>
     <div class="nav-section">
       <div class="nav-title">Accounting</div>
-      <a class="nav-link" data-nav="chart-of-accounts" data-module="chart_of_accounts" data-perm="coa.view" href="chart-of-accounts.html">
+      <a class="nav-link" data-nav="chart-of-accounts" data-module="chart_of_accounts" data-perm="coa.view" href="#/chart-of-accounts">
         <span class="material-symbols-outlined">account_tree</span>Chart of Accounts
       </a>
     </div>
     <div class="nav-section">
       <div class="nav-title">Reports</div>
-      <a class="nav-link" data-nav="import-summary" data-module="import_summary" data-perm="statements.view" href="import-summary.html">
+      <a class="nav-link" data-nav="import-summary" data-module="import_summary" data-perm="statements.view" href="#/import-summary">
         <span class="material-symbols-outlined">summarize</span>Import Summary
       </a>
-      <a class="nav-link" data-nav="audit-log" data-module="audit_log" data-perm="audit.view" href="audit-log.html">
+      <a class="nav-link" data-nav="audit-log" data-module="audit_log" data-perm="audit.view" href="#/audit-log">
         <span class="material-symbols-outlined">verified</span>Audit Log
       </a>
     </div>
     <div class="nav-section">
       <div class="nav-title">Management</div>
-      <a class="nav-link" data-nav="companies" data-super-only="true" href="companies.html">
+      <a class="nav-link" data-nav="companies" data-super-only="true" href="#/companies">
         <span class="material-symbols-outlined">corporate_fare</span>Companies
       </a>
-      <a class="nav-link" data-nav="users-roles" data-module="users_roles" data-perm="users.view" href="users-roles.html">
+      <a class="nav-link" data-nav="users-roles" data-module="users_roles" data-perm="users.view" href="#/users-roles">
         <span class="material-symbols-outlined">group</span>Users & Roles
       </a>
-      <a class="nav-link" data-nav="settings" data-module="settings" data-perm="system.settings" href="settings.html">
+      <a class="nav-link" data-nav="settings" data-module="settings" data-perm="system.settings" href="#/settings">
         <span class="material-symbols-outlined">settings</span>Settings
       </a>
     </div>
@@ -179,42 +179,20 @@
 </aside>
 `;
 
-  // Master Topbar HTML Template
+  // Master Topbar HTML Template (Search removed completely)
   const MASTER_TOPBAR_HTML = `
-<header class="topbar" id="masterTopbar">
-  <div style="display:flex;align-items:center;gap:10px;">
+<header class="topbar" id="appTopbar">
+  <div class="topbar-left">
     <button class="icon-btn mobile-menu" id="menuBtn" type="button" aria-label="Toggle navigation menu">
       <span class="material-symbols-outlined">menu</span>
     </button>
     <div class="top-title" id="topbarTitleArea">
       <h1 id="topbarPageTitle">Dashboard</h1>
       <p id="topbarSubtitle">Overview of bank transactions and classification performance</p>
-      <div class="breadcrumb" id="topbarBreadcrumb" style="display:none;">
-        <span id="topBreadcrumb"></span>
-        <span id="crumbTxId"></span>
-        <span id="crumbCompanyName"></span>
-        <span id="breadUserName"></span>
-        <span id="breadRoleName"></span>
-        <span id="crumbEventId"></span>
-        <span id="headerImportTitle"></span>
-        <span id="breadcrumbRuleName"></span>
-        <span id="breadcrumbContactName"></span>
-        <span id="breadcrumbAccountTitle"></span>
-      </div>
     </div>
   </div>
 
   <div class="top-actions">
-    <!-- Custom Page Controls Slot (Month / Bank selectors on dashboard, etc.) -->
-    <div id="topbarCustomControls" class="topbar-custom-controls" style="display:flex;align-items:center;gap:8px;"></div>
-
-    <!-- Global Search -->
-    <div class="top-search" id="topbarSearchContainer" style="position:relative;display:flex;align-items:center;">
-      <span class="material-symbols-outlined" style="position:absolute;left:10px;color:var(--muted,#667085);font-size:18px;pointer-events:none;">search</span>
-      <input type="text" id="globalSearch" placeholder="Search transactions, accounts..." aria-label="Search" style="padding:7px 32px 7px 34px;border:1px solid #d0d5dd;border-radius:8px;font-size:12px;background:#fff;outline:none;width:220px;color:var(--text,#172033);">
-      <span class="kbd" style="position:absolute;right:8px;font-size:9px;background:#f2f4f7;border:1px solid #d0d5dd;border-radius:4px;padding:1px 4px;color:var(--muted,#667085);font-weight:600;pointer-events:none;">Ctrl K</span>
-    </div>
-
     <!-- Notification Button -->
     <button class="icon-btn" id="topbarNotifyBtn" type="button" aria-label="Notifications" title="Notifications">
       <span class="material-symbols-outlined">notifications</span>
@@ -226,15 +204,18 @@
       <span class="material-symbols-outlined">help_outline</span>
     </button>
 
+    <!-- Separator -->
+    <div class="topbar-separator"></div>
+
     <!-- User Profile & Company Context -->
     <div class="profile" id="topbarProfile">
       <div class="avatar" id="topbarUserAvatar">
         <span class="material-symbols-outlined">person</span>
       </div>
       <div>
-        <strong id="topbarUserName">Loading...</strong>
-        <span id="topbarUserRole">Loading...</span>
-        <span id="topbarCompanyName" style="display:block;color:var(--blue,#2563eb);font-size:10px;font-weight:600;line-height:1.2;"></span>
+        <strong id="topbarUserName">System Administrator</strong>
+        <span id="topbarUserRole">Administrator</span>
+        <span id="topbarCompanyName" style="display:block;color:var(--blue,#2563eb);font-size:10px;font-weight:600;line-height:1.2;">SDK Techno Holdings</span>
       </div>
       <button class="icon-btn" id="topbarLogoutBtn" title="Logout" style="width:30px;height:30px;margin-left:4px;border:none;background:transparent;cursor:pointer;" aria-label="Logout">
         <span class="material-symbols-outlined" style="font-size:17px;color:var(--muted,#667085);">logout</span>
@@ -245,6 +226,11 @@
 `;
 
   function getRawPageKey() {
+    const hash = window.location.hash || "";
+    if (hash.startsWith("#/") || hash.startsWith("#")) {
+      const cleanHash = hash.replace(/^#\/?/, "").split("?")[0].split("/")[0];
+      if (cleanHash && PAGE_NAV_MAP[cleanHash]) return cleanHash;
+    }
     const filename = window.location.pathname.split("/").pop() || "dashboard.html";
     return filename.split("?")[0].split("#")[0].replace(".html", "") || "dashboard";
   }
@@ -278,21 +264,6 @@
   }
 
   function injectTopbar() {
-    // Preserve any custom controls if present in existing topbar (e.g. month-select, bank-select on dashboard)
-    const existingMonth = document.getElementById("dashboard-month-select");
-    const existingBank = document.getElementById("dashboard-bank-select");
-    const existingHeaderCompany = document.getElementById("headerCompanyBtn");
-
-    if (existingMonth && existingMonth.parentNode) {
-      existingMonth.parentNode.removeChild(existingMonth);
-    }
-    if (existingBank && existingBank.parentNode) {
-      existingBank.parentNode.removeChild(existingBank);
-    }
-    if (existingHeaderCompany && existingHeaderCompany.parentNode) {
-      existingHeaderCompany.parentNode.removeChild(existingHeaderCompany);
-    }
-
     const placeholder = document.getElementById("appTopbar");
     if (placeholder) {
       placeholder.outerHTML = MASTER_TOPBAR_HTML;
@@ -301,37 +272,10 @@
       if (existingHeader) {
         existingHeader.outerHTML = MASTER_TOPBAR_HTML;
       } else {
-        const appContainer = document.querySelector(".app, .app-main") || document.body;
+        const appContainer = document.querySelector("#appMain, .app-main, .app") || document.body;
         const div = document.createElement("div");
         div.innerHTML = MASTER_TOPBAR_HTML;
         appContainer.insertBefore(div.firstElementChild, appContainer.firstChild);
-      }
-    }
-
-    // Move preserved dashboard controls into topbar custom controls slot
-    const customSlot = document.getElementById("topbarCustomControls");
-    if (customSlot) {
-      if (existingMonth && existingBank) {
-        if (!document.getElementById("dashboard-month-select")) {
-          const wrapMonth = document.createElement("div");
-          wrapMonth.className = "control";
-          wrapMonth.style.padding = "0 8px";
-          wrapMonth.innerHTML = `<span class="material-symbols-outlined">calendar_today</span>`;
-          wrapMonth.appendChild(existingMonth);
-
-          const wrapBank = document.createElement("div");
-          wrapBank.className = "control";
-          wrapBank.style.padding = "0 8px";
-          wrapBank.innerHTML = `<span class="material-symbols-outlined">account_balance</span>`;
-          wrapBank.appendChild(existingBank);
-
-          customSlot.appendChild(wrapMonth);
-          customSlot.appendChild(wrapBank);
-        }
-      } else if (existingHeaderCompany) {
-        if (!document.getElementById("headerCompanyBtn")) {
-          customSlot.appendChild(existingHeaderCompany);
-        }
       }
     }
   }
@@ -404,19 +348,7 @@
   }
 
   function initGlobalKeyboard() {
-    window.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-        const searchInput =
-          document.getElementById("globalSearch") ||
-          document.getElementById("globalSearchInput") ||
-          document.getElementById("search");
-        if (searchInput) {
-          e.preventDefault();
-          searchInput.focus();
-          if (searchInput.select) searchInput.select();
-        }
-      }
-    });
+    // Global search input has been removed from the shared topbar
   }
 
   async function loadReviewQueueBadge() {
