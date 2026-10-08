@@ -9,7 +9,7 @@ class LoginRequest(BaseModel):
 
 
 class SwitchCompanyRequest(BaseModel):
-    company_id: int
+    company_id: Optional[int] = None
 
 
 class RefreshRequest(BaseModel):
