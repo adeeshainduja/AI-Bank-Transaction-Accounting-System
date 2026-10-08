@@ -35,3 +35,17 @@ class ContactResponse(ContactBase):
     is_active: bool
     created_at: datetime
     updated_at: datetime
+
+
+class ContactImportError(BaseModel):
+    row: int
+    name: Optional[str] = None
+    reason: str
+
+
+class ContactImportResponse(BaseModel):
+    total_rows: int
+    imported: int
+    skipped: int
+    failed: int
+    errors: list[ContactImportError] = []
