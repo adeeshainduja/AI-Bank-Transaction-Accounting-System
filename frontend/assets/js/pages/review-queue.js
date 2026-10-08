@@ -18,12 +18,19 @@
   let filterStmtId = null;
   let highlightTxId = null;
 
+  let page = 1;
+  let pageSize = 50;
+  let totalFilteredCount = 0;
+
   function render() {
     const tbody = document.getElementById("reviewTableBody");
     const emptyState = document.getElementById("emptyState");
     const tableFooter = document.getElementById("tableFooter");
     const tableCount = document.getElementById("tableCount");
     const reviewNextBtn = document.getElementById("reviewNextBtn");
+    const prevBtn = document.getElementById("prevPageBtn");
+    const nextBtn = document.getElementById("nextPageBtn");
+    const currBtn = document.getElementById("currentPageBtn");
 
     if (!tbody) return;
 
@@ -52,23 +59,40 @@
       return true;
     });
 
+    totalFilteredCount = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalFilteredCount / pageSize));
+    if (page > totalPages) page = totalPages;
+    if (page < 1) page = 1;
+
     if (filtered.length === 0) {
       tbody.innerHTML = "";
       if (emptyState) emptyState.classList.add("show");
-      if (tableFooter) tableFooter.style.display = "none";
+      if (tableFooter) tableFooter.style.display = "grid";
       if (tableCount) tableCount.textContent = "Showing 0 review items";
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+      if (currBtn) currBtn.textContent = "1";
       return;
     }
 
     if (emptyState) emptyState.classList.remove("show");
-    if (tableFooter) tableFooter.style.display = "flex";
-    if (tableCount) tableCount.textContent = `Showing 1–${filtered.length} of ${filtered.length} review items`;
+    if (tableFooter) tableFooter.style.display = "grid";
 
-    if (reviewNextBtn && filtered.length > 0) {
-      reviewNextBtn.href = `#/review-queue/${filtered[0].id}`;
+    const startIdx = (page - 1) * pageSize;
+    const paged = filtered.slice(startIdx, startIdx + pageSize);
+    const from = startIdx + 1;
+    const to = Math.min(startIdx + pageSize, totalFilteredCount);
+
+    if (tableCount) tableCount.textContent = `Showing ${from}–${to} of ${totalFilteredCount} review items`;
+    if (prevBtn) prevBtn.disabled = page <= 1;
+    if (nextBtn) nextBtn.disabled = page >= totalPages;
+    if (currBtn) currBtn.textContent = page;
+
+    if (reviewNextBtn && paged.length > 0) {
+      reviewNextBtn.href = `#/review-queue/${paged[0].id}`;
     }
 
-    tbody.innerHTML = filtered.map(item => {
+    tbody.innerHTML = paged.map(item => {
       const isChecked = selectedIds.has(item.id);
       const isHighlighted = highlightTxId && String(item.txId) === String(highlightTxId);
 
@@ -197,8 +221,9 @@
 
     ['searchInput', 'statusFilter', 'confidenceFilter', 'directionFilter', 'companyFilter', 'bankFilter', 'batchFilter'].forEach(id => {
       const el = document.getElementById(id);
-      addListener(el, 'input', render);
+      addListener(el, 'input', () => { page = 1; render(); });
       addListener(el, 'change', () => {
+        page = 1;
         if (id === 'batchFilter') {
           filterStmtId = el.value || null;
           loadData();
@@ -220,6 +245,7 @@
       if (d) d.value = "";
       activeChip = "";
       document.querySelectorAll(".chip[data-chip]").forEach(chip => chip.classList.remove("active"));
+      page = 1;
       render();
     });
 
@@ -234,8 +260,33 @@
           activeChip = val;
           chip.classList.add("active");
         }
+        page = 1;
         render();
       });
+    });
+
+    const prevBtn = document.getElementById("prevPageBtn");
+    addListener(prevBtn, "click", () => {
+      if (page > 1) {
+        page--;
+        render();
+      }
+    });
+
+    const nextBtn = document.getElementById("nextPageBtn");
+    addListener(nextBtn, "click", () => {
+      const totalPages = Math.max(1, Math.ceil(totalFilteredCount / pageSize));
+      if (page < totalPages) {
+        page++;
+        render();
+      }
+    });
+
+    const perPageSelect = document.getElementById("perPageSelect");
+    addListener(perPageSelect, "change", (e) => {
+      pageSize = parseInt(e.target.value, 10) || 50;
+      page = 1;
+      render();
     });
 
     const selectAll = document.getElementById("selectAll");
