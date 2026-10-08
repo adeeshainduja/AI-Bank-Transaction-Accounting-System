@@ -579,22 +579,20 @@
 
         <div class="page-actions">
           <div class="export-wrap">
-            <button class="btn" id="exportBtn" type="button">
+            <button class="btn" id="exportBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Export transactions">
               <span class="material-symbols-outlined">download</span>
-              Export
+              <span id="exportBtnLabel">Export</span>
               <span class="material-symbols-outlined">expand_more</span>
             </button>
-            <div class="export-menu" id="exportMenu">
-              <button class="export-item" id="exportVisibleBtn" type="button">Export visible rows CSV</button>
-              <button class="export-item" id="exportFilterBtn" type="button">Export current filter CSV</button>
-              <button class="export-item" id="exportXlsxBtn" type="button">Export XLSX</button>
+            <div class="export-menu" id="exportMenu" role="menu">
+              <button class="export-item" id="exportCsvBtn" type="button" role="menuitem">
+                <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;margin-right:4px;">csv</span>Export CSV
+              </button>
+              <button class="export-item" id="exportExcelBtn" type="button" role="menuitem">
+                <span class="material-symbols-outlined" style="font-size:14px;vertical-align:middle;margin-right:4px;">table_chart</span>Export Excel
+              </button>
             </div>
           </div>
-
-          <button class="btn" type="button">
-            <span class="material-symbols-outlined">tune</span>
-            Column Display
-          </button>
 
           <a class="btn primary" href="#/upload-statement">
             <span class="material-symbols-outlined">upload_file</span>
