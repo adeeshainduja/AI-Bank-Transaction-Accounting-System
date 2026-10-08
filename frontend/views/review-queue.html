@@ -1,0 +1,736 @@
+<style>
+:root {
+      --primary: #111827;
+      --blue: #0051d5;
+      --blue-dark: #003ea8;
+      --green: #067647;
+      --green-bg: #ecfdf3;
+      --amber: #b54708;
+      --amber-bg: #fffaeb;
+      --red: #b42318;
+      --red-bg: #fef3f2;
+      --bg: #f8f9ff;
+      --surface: #ffffff;
+      --soft: #f4f7fb;
+      --soft-blue: #eef4ff;
+      --text: #0b1c30;
+      --muted: #667085;
+      --muted-2: #98a2b3;
+      --border: #e4e7ec;
+      --border-strong: #d0d5dd;
+      --shadow: 0 1px 3px rgba(16,24,40,.06);
+      --shadow-lg: 0 18px 45px rgba(16,24,40,.14);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .material-symbols-outlined { font-size: 18px; line-height: 1; vertical-align: middle; }
+
+    /* Content Layout */
+    .main {
+      padding: 0;
+      max-width: 100%;
+      width: 100%;
+      margin: 0;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .page-head h1 { margin: 0; font-size: 24px; line-height: 1.25; }
+    .page-head p { margin: 5px 0 0; color: var(--muted); font-size: 11px; max-width: 760px; }
+
+    .page-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      min-height: 36px;
+      padding: 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 600;
+      transition: .15s ease;
+    }
+    .btn:hover { background: var(--soft); }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.primary:hover { background: #273244; }
+    .btn.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn.blue:hover { background: var(--blue-dark); }
+
+    /* ---------- Summary Strip ---------- */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      margin-bottom: 14px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .summary-card {
+      padding: 12px 14px;
+      border-right: 1px solid var(--border);
+    }
+    .summary-card:last-child { border-right: 0; }
+    .summary-card.clickable { cursor: pointer; }
+    .summary-card.clickable:hover { background: var(--soft); }
+    .summary-label {
+      color: var(--muted);
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .summary-value {
+      margin-top: 5px;
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .summary-value.red { color: var(--red); }
+    .summary-value.amber { color: var(--amber); }
+    .summary-value.blue { color: var(--blue); }
+    .summary-value.green { color: var(--green); }
+    .summary-sub {
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 8px;
+    }
+    .summary-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tiny-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 8px;
+      font-weight: 700;
+      background: var(--red-bg);
+      color: var(--red);
+    }
+    .tiny-pill.amber { background: var(--amber-bg); color: var(--amber); }
+    .tiny-pill.green { background: var(--green-bg); color: var(--green); }
+
+    /* ---------- Filters ---------- */
+    .filter-card {
+      margin-bottom: 12px;
+      padding: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+    }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-field {
+      position: relative;
+      flex: 1;
+      min-width: 250px;
+    }
+    .search-field input {
+      width: 100%;
+      height: 35px;
+      padding: 8px 36px 8px 34px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      color: var(--text);
+      outline: none;
+      font-size: 10px;
+    }
+    .search-field input:focus {
+      background: #fff;
+      border-color: #9eb8f8;
+      box-shadow: 0 0 0 3px rgba(0,81,213,.08);
+    }
+    .search-field .material-symbols-outlined {
+      position: absolute;
+      left: 10px;
+      top: 9px;
+      color: var(--muted-2);
+      font-size: 16px;
+    }
+    .select {
+      height: 35px;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--soft);
+      color: var(--text);
+      outline: none;
+      font-size: 9px;
+      max-width: 200px;
+    }
+    .reset-btn {
+      height: 35px;
+      padding: 6px 8px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
+    .reset-btn:hover { color: var(--text); }
+
+    /* Chips & Density */
+    .chip-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      overflow-x: auto;
+    }
+    .chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: max-content;
+    }
+    .chip {
+      min-height: 26px;
+      padding: 4px 9px;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      font-size: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .chip:hover { color: var(--text); background: #eaf0f8; }
+    .chip.active {
+      background: var(--soft-blue);
+      border-color: #c7d7fe;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .density {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 7px;
+      background: var(--soft);
+      flex: 0 0 auto;
+    }
+    .density button {
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      padding: 4px 7px;
+      font-size: 8px;
+      color: var(--muted);
+    }
+    .density button.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      font-weight: 700;
+    }
+
+    /* ---------- Bulk Bar ---------- */
+    .bulk-bar {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: var(--sidebar);
+      color: #fff;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .bulk-bar.show { display: flex; }
+    .bulk-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 11px;
+    }
+    .bulk-count { font-weight: 700; }
+    .bulk-note { color: #98a5b7; font-size: 9px; }
+    .bulk-actions { display: flex; align-items: center; gap: 7px; }
+    .bulk-btn {
+      height: 30px;
+      padding: 5px 9px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 6px;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      font-size: 9px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .bulk-btn:hover { background: rgba(255,255,255,.16); }
+    .bulk-btn.bulk-clear {
+      border-color: transparent;
+      background: transparent;
+      color: #b9c3d2;
+    }
+
+    /* ---------- Table Card ---------- */
+    .table-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 11px;
+    }
+    th {
+      padding: 8px 10px;
+      background: #fafbfd;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: #fbfcfe; }
+    tr.focused td { background: var(--soft-blue); }
+
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .mono { font-family: monospace; font-size: 11px; }
+
+    .checkbox { width: 14px; height: 14px; cursor: pointer; margin: 0; }
+    .flow {
+      display: inline-block;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+    }
+    .flow.in { background: var(--green-bg); color: var(--green); }
+    .flow.out { background: var(--red-bg); color: var(--red); }
+    .amount.in { color: var(--green); font-weight: 700; }
+    .amount.out { color: var(--text); font-weight: 700; }
+
+    /* Priority Pills */
+    .priority-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .priority-badge.high { background: var(--red-bg); color: var(--red); }
+    .priority-badge.medium { background: var(--amber-bg); color: var(--amber); }
+    .priority-badge.low { background: var(--soft-blue); color: var(--blue); }
+    .priority-badge.neutral { background: var(--soft); color: var(--muted); border: 1px solid var(--border); }
+
+    /* Confidence Bar */
+    .confidence { display: flex; align-items: center; gap: 6px; }
+    .confidence-track {
+      width: 44px;
+      height: 5px;
+      border-radius: 999px;
+      background: #eef2f6;
+      overflow: hidden;
+    }
+    .confidence-fill { height: 100%; border-radius: 999px; background: var(--green); }
+    .confidence-fill.low { background: var(--red); }
+    .confidence-fill.medium { background: var(--amber); }
+    .confidence-fill.blue { background: var(--blue); }
+
+    /* Tags & Action links */
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--soft);
+      color: var(--text);
+      font-size: 9px;
+      font-weight: 600;
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tag.status-pending { background: var(--amber-bg); color: var(--amber); }
+    .tag.status-resolved { background: var(--green-bg); color: var(--green); }
+    .tag.status-skipped { background: var(--soft); color: var(--muted); }
+
+    .narrative {
+      max-width: 240px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .question-cell {
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted);
+      font-size: 10px;
+    }
+
+    .action-btn {
+      padding: 4px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: .15s ease;
+    }
+    .action-btn:hover { background: var(--soft-blue); border-color: #c7d7fe; }
+
+    /* ---------- Table Footer / Pagination ---------- */
+    .table-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 10px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+    .pagination { display: flex; align-items: center; gap: 4px; }
+    .page-btn {
+      min-width: 28px;
+      height: 28px;
+      padding: 0 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-size: 10px;
+    }
+    .page-btn:hover:not(:disabled) { background: var(--soft); }
+    .page-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      font-weight: 700;
+    }
+    .page-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ---------- Empty State ---------- */
+    .empty-state {
+      padding: 48px 24px;
+      text-align: center;
+      display: none;
+    }
+    .empty-state.show { display: block; }
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--green-bg);
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 12px;
+    }
+    .empty-state h3 { margin: 0; font-size: 16px; color: var(--text); }
+    .empty-state p { margin: 6px auto 16px; color: var(--muted); font-size: 11px; max-width: 360px; }
+
+    /* ---------- Responsive ---------- */
+    @media(max-width: 1320px) {
+      .summary { grid-template-columns: repeat(3, 1fr); }
+      .summary-card:nth-child(3) { border-right: 0; }
+      .summary-card:nth-child(-n+3) { border-bottom: 1px solid var(--border); }
+    }
+    @media(max-width: 900px) {
+      .page-head { flex-direction: column; }
+      .filter-row { align-items: stretch; }
+      .search-field { min-width: 100%; }
+      .select { max-width: none; flex: 1; }
+      .bulk-bar { flex-direction: column; align-items: flex-start; }
+      .bulk-actions { width: 100%; flex-wrap: wrap; }
+    }
+    @media(max-width: 650px) {
+      .summary { grid-template-columns: 1fr 1fr; }
+      .summary-card:nth-child(even) { border-right: 0; }
+      .summary-card:nth-last-child(-n+2) { border-bottom: 0; }
+      .chip-row { flex-direction: column; align-items: flex-start; }
+      .table-footer { flex-direction: column; align-items: flex-start; }
+    }
+    @media(max-width: 460px) {
+      .summary { grid-template-columns: 1fr; }
+      .summary-card { border-right: 0; border-bottom: 1px solid var(--border); }
+      .summary-card:last-child { border-bottom: 0; }
+    }
+</style>
+
+<main class="main page-view">
+      
+      <section class="page-head">
+        <div>
+          <h1>Review Queue</h1>
+          <p>Transactions that require human confirmation before classification is considered complete. Unresolved items never auto-post to the general ledger.</p>
+        </div>
+
+        <div class="page-actions">
+          <a class="btn primary" id="reviewNextBtn" href="#/review-queue/1">
+            <span class="material-symbols-outlined">play_arrow</span>
+            Review Next
+          </a>
+
+          <button class="btn" id="bulkAssignTopBtn" type="button">
+            <span class="material-symbols-outlined">label</span>
+            Bulk Assign
+          </button>
+
+          <button class="btn" id="exportQueueBtn" type="button">
+            <span class="material-symbols-outlined">download</span>
+            Export Queue
+          </button>
+        </div>
+      </section>
+
+      
+      <section class="summary">
+        <div class="summary-card clickable" id="metricPendingCard">
+          <div class="summary-label">Pending Review</div>
+          <div class="summary-inline">
+            <div class="summary-value red" id="metricPending">0</div>
+            <span class="tiny-pill">Action Required</span>
+          </div>
+          <div class="summary-sub">requires reviewer triage</div>
+        </div>
+
+        <div class="summary-card clickable" id="metricLowCard">
+          <div class="summary-label">Low Confidence</div>
+          <div class="summary-inline">
+            <div class="summary-value red" id="metricLow">0</div>
+            <span class="tiny-pill">&lt; 70%</span>
+          </div>
+          <div class="summary-sub">ambiguous narrative</div>
+        </div>
+
+        <div class="summary-card clickable" id="metricMediumCard">
+          <div class="summary-label">Medium Confidence</div>
+          <div class="summary-inline">
+            <div class="summary-value amber" id="metricMedium">0</div>
+            <span class="tiny-pill amber">70–89%</span>
+          </div>
+          <div class="summary-sub">probabilistic match</div>
+        </div>
+
+        <div class="summary-card clickable" id="metricUnclassifiedCard">
+          <div class="summary-label">Unclassified</div>
+          <div class="summary-value" id="metricUnclassified">0</div>
+          <div class="summary-sub">no rule or merchant</div>
+        </div>
+
+        <div class="summary-card clickable" id="metricDuplicatesCard">
+          <div class="summary-label">Possible Duplicates</div>
+          <div class="summary-value blue" id="metricDuplicates">0</div>
+          <div class="summary-sub">fingerprint matched</div>
+        </div>
+
+        <div class="summary-card">
+          <div class="summary-label">Resolved Today</div>
+          <div class="summary-inline">
+            <div class="summary-value green" id="metricResolvedToday">0</div>
+            <span class="tiny-pill green">Done</span>
+          </div>
+          <div class="summary-sub">confirmed classifications</div>
+        </div>
+      </section>
+
+      
+      <section class="filter-card">
+        <div class="filter-row">
+          <div class="search-field">
+            <span class="material-symbols-outlined">search</span>
+            <input id="searchInput" type="text" placeholder="Search narrative, reference, merchant, review question...">
+          </div>
+
+          <select class="select" id="companyFilter">
+            <option value="">All Companies</option>
+          </select>
+
+          <select class="select" id="bankFilter">
+            <option value="">All Bank Accounts</option>
+          </select>
+
+          <select class="select" id="batchFilter">
+            <option value="">All Statement Imports</option>
+          </select>
+
+          <select class="select" id="statusFilter">
+            <option value="">All Review Statuses</option>
+            <option value="PENDING" selected>Pending</option>
+            <option value="RESOLVED">Resolved</option>
+            <option value="SKIPPED">Skipped</option>
+          </select>
+
+          <select class="select" id="confidenceFilter">
+            <option value="">All Confidence</option>
+            <option value="low">Low (&lt; 70%)</option>
+            <option value="medium">Medium (70–89%)</option>
+            <option value="high">High (≥ 90%)</option>
+          </select>
+
+          <select class="select" id="directionFilter">
+            <option value="">All Directions</option>
+            <option value="IN">Money In (+)</option>
+            <option value="OUT">Money Out (-)</option>
+          </select>
+
+          <button class="reset-btn" id="resetFiltersBtn" type="button">
+            <span class="material-symbols-outlined">restart_alt</span>
+            Reset Filters
+          </button>
+        </div>
+
+        <div class="chip-row">
+          <div class="chips">
+            <button class="chip active" type="button" data-chip="low">Low Confidence</button>
+            <button class="chip" type="button" data-chip="medium">Medium Confidence</button>
+            <button class="chip" type="button" data-chip="unclassified">Unclassified</button>
+            <button class="chip" type="button" data-chip="unknown">Unknown Counterparty</button>
+            <button class="chip" type="button" data-chip="loan">Loan Related</button>
+            <button class="chip" type="button" data-chip="cash">Cash Deposits</button>
+            <button class="chip" type="button" data-chip="duplicate">Possible Duplicate</button>
+            <button class="chip" type="button" data-chip="manual">Manual Review</button>
+          </div>
+
+          <div class="density">
+            <button class="active" id="comfortableBtn" type="button">Comfortable</button>
+            <button id="compactBtn" type="button">Compact</button>
+          </div>
+        </div>
+      </section>
+
+      
+      <section class="bulk-bar" id="bulkBar">
+        <div class="bulk-left">
+          <span style="width:7px;height:7px;border-radius:50%;background:#dbe1ff"></span>
+          <span class="bulk-count"><span id="selectedCount">0</span> Review Items Selected</span>
+          <span class="bulk-note">Bulk actions update classification / review state only. No general ledger journals are created.</span>
+        </div>
+
+        <div class="bulk-actions">
+          <button class="bulk-btn" id="bulkAssignClassBtn" type="button"><span class="material-symbols-outlined">label</span> Assign Classification</button>
+          <button class="bulk-btn" id="bulkAssignMerchantBtn" type="button"><span class="material-symbols-outlined">store</span> Assign Merchant</button>
+          <button class="bulk-btn" id="bulkMarkResolvedBtn" type="button"><span class="material-symbols-outlined">check_circle</span> Mark as Resolved</button>
+          <button class="bulk-btn" id="bulkKeepPendingBtn" type="button"><span class="material-symbols-outlined">schedule</span> Keep Pending</button>
+          <button class="bulk-btn" id="bulkExportSelectedBtn" type="button"><span class="material-symbols-outlined">file_download</span> Export Selected</button>
+          <button class="bulk-btn bulk-clear" id="clearSelectionBtn" type="button">Clear</button>
+        </div>
+      </section>
+
+      
+      <div class="table-card">
+        <div class="table-wrap">
+          <table id="reviewTable">
+            <thead>
+              <tr>
+                <th class="center"><input class="checkbox" id="selectAll" type="checkbox"></th>
+                <th>Priority</th>
+                <th>Date</th>
+                <th>Bank Narrative (Raw)</th>
+                <th>Flow</th>
+                <th class="right">Amount</th>
+                <th>AI Suggestion</th>
+                <th>Confidence</th>
+                <th>Review Question / Ambiguity</th>
+                <th>Bank Account</th>
+                <th>Status</th>
+                <th class="right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="reviewTableBody">
+              
+            </tbody>
+          </table>
+        </div>
+
+        
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon"><span class="material-symbols-outlined" style="font-size:24px">done_all</span></div>
+          <h3>All caught up</h3>
+          <p>There are no transactions requiring review for the current filters. Confirmed items can be audited in the transactions ledger.</p>
+          <a class="btn primary" href="#/transactions">
+            <span class="material-symbols-outlined">swap_horiz</span>
+            View Transactions Ledger
+          </a>
+        </div>
+
+        
+        <div class="table-footer" id="tableFooter">
+          <div id="tableCount">Showing 1–4 of 4 review items</div>
+
+          <div class="pagination" id="paginationControls">
+            <button class="page-btn" id="prevPageBtn" disabled>Previous</button>
+            <button class="page-btn active">1</button>
+            <button class="page-btn" id="nextPageBtn" disabled>Next</button>
+          </div>
+
+          <div>
+            Per page:
+            <select class="select" id="perPageSelect" style="height:28px;padding:3px 6px">
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+              <option value="250">250</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </main>
