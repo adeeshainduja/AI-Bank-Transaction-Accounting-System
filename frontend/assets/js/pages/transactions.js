@@ -102,9 +102,8 @@
     // Export
     exportBtn: document.getElementById("exportBtn"),
     exportMenu: document.getElementById("exportMenu"),
-    exportVisibleBtn: document.getElementById("exportVisibleBtn"),
-    exportFilterBtn: document.getElementById("exportFilterBtn"),
-    exportXlsxBtn: document.getElementById("exportXlsxBtn"),
+    exportCsvBtn: document.getElementById("exportCsvBtn"),
+    exportExcelBtn: document.getElementById("exportExcelBtn"),
 
     // Audit Drawer
     auditDrawer: document.getElementById("auditDrawer"),
@@ -685,30 +684,87 @@
   }
 
   /**
-   * Trigger CSV Export
+   * Export transactions matching current filters
+   * @param {string} format - "csv" or "xlsx"
    */
-  async function triggerExport(type) {
-    try {
-      const params = buildFilterQuery();
-      const url = `${API_BASE_URL}/transactions/export?${params.toString()}`;
-      const token = typeof Auth !== "undefined" && Auth.getToken ? Auth.getToken() : localStorage.getItem("ai_accounting_token");
-      const headers = {};
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-      const res = await fetch(url, { headers });
-      if (!res.ok) throw new Error("Export failed: " + res.statusText);
-      const blob = await res.blob();
-      const blobUrl = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      a.download = `transactions_export_${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => { a.remove(); URL.revokeObjectURL(blobUrl); }, 1000);
-      if (typeof showToast === "function") showToast("Transactions exported successfully.");
-    } catch (err) {
-      alert("Export failed: " + err.message);
-    }
+  async function exportTransactions(format = "csv") {
     if (el.exportMenu) el.exportMenu.classList.remove("open");
+
+    const hasPerm = typeof Auth === "undefined" || !Auth.hasPermission || Auth.hasPermission("transactions.export");
+    if (!hasPerm) {
+      if (typeof showToast === "function") {
+        showToast("You do not have permission to export transactions.", "error");
+      }
+      return;
+    }
+
+    if (!state.companyId) {
+      if (typeof showToast === "function") {
+        showToast("Select a company before exporting transactions.", "error");
+      }
+      return;
+    }
+
+    if (state.totalRecords === 0) {
+      if (typeof showToast === "function") {
+        showToast("No transactions available to export.", "error");
+      }
+      return;
+    }
+
+    const labelEl = document.getElementById("exportBtnLabel");
+    const originalText = labelEl ? labelEl.textContent : "Export";
+
+    try {
+      if (el.exportBtn) el.exportBtn.disabled = true;
+      if (labelEl) labelEl.textContent = "Exporting...";
+
+      const params = buildFilterQuery();
+      params.append("format", format);
+
+      const defaultFilename = `transactions_${state.companyId}_${new Date().toISOString().slice(0, 10)}.${format}`;
+      if (typeof apiDownload === "function") {
+        await apiDownload(`/transactions/export?${params.toString()}`, defaultFilename);
+      } else {
+        const url = `${API_BASE_URL}/transactions/export?${params.toString()}`;
+        const token = localStorage.getItem("ai_accounting_access_token");
+        const headers = {};
+        if (token) headers["Authorization"] = `Bearer ${token}`;
+        if (state.companyId) headers["X-Company-ID"] = String(state.companyId);
+
+        const res = await fetch(url, { headers });
+        if (!res.ok) {
+          let errText = `Export failed (${res.status}).`;
+          try {
+            const errJson = await res.json();
+            errText = errJson.detail || errJson.message || errText;
+          } catch (_) {}
+          throw new Error(errText);
+        }
+
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = defaultFilename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { a.remove(); URL.revokeObjectURL(blobUrl); }, 1000);
+      }
+
+      if (typeof showToast === "function") {
+        showToast(`Transactions exported successfully (${format.toUpperCase()}).`);
+      }
+    } catch (err) {
+      console.error("[Transactions] Export error:", err);
+      const msg = err.message || "Unable to export transactions. Please try again.";
+      if (typeof showToast === "function") {
+        showToast(msg, "error");
+      }
+    } finally {
+      if (el.exportBtn) el.exportBtn.disabled = false;
+      if (labelEl) labelEl.textContent = originalText;
+    }
   }
 
   /**
@@ -897,24 +953,38 @@
     });
 
     // Bulk Bar Buttons
-    el.bulkMarkReviewBtn.addEventListener("click", handleBulkMarkReview);
-    el.bulkExportBtn.addEventListener("click", () => triggerExport("selected"));
+    if (el.bulkMarkReviewBtn) el.bulkMarkReviewBtn.addEventListener("click", handleBulkMarkReview);
+    if (el.bulkExportBtn) el.bulkExportBtn.addEventListener("click", () => exportTransactions("csv"));
 
     // Export Dropdown
-    el.exportBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      el.exportMenu.classList.toggle("open");
-    });
+    if (el.exportBtn) {
+      el.exportBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (el.exportMenu) el.exportMenu.classList.toggle("open");
+      });
+    }
+
+    if (el.exportCsvBtn) {
+      el.exportCsvBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (el.exportMenu) el.exportMenu.classList.remove("open");
+        exportTransactions("csv");
+      });
+    }
+
+    if (el.exportExcelBtn) {
+      el.exportExcelBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (el.exportMenu) el.exportMenu.classList.remove("open");
+        exportTransactions("xlsx");
+      });
+    }
 
     document.addEventListener("click", (e) => {
-      if (!el.exportMenu.contains(e.target) && !el.exportBtn.contains(e.target)) {
+      if (el.exportMenu && el.exportBtn && !el.exportMenu.contains(e.target) && !el.exportBtn.contains(e.target)) {
         el.exportMenu.classList.remove("open");
       }
     });
-
-    el.exportVisibleBtn.addEventListener("click", () => triggerExport("visible"));
-    el.exportFilterBtn.addEventListener("click", () => triggerExport("filter"));
-    el.exportXlsxBtn.addEventListener("click", () => triggerExport("filter"));
 
     // Mobile Sidebar
     if (el.menuBtn) {
@@ -925,10 +995,10 @@
     window.addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        el.searchInput.focus();
+        if (el.searchInput) el.searchInput.focus();
       }
       if (e.key === "Escape") {
-        el.exportMenu.classList.remove("open");
+        if (el.exportMenu) el.exportMenu.classList.remove("open");
         document.body.classList.remove("menu-open");
       }
     });
@@ -936,6 +1006,13 @@
 
   // Initialize
   async function init() {
+    // Check export permission to visually update button
+    if (window.Auth && typeof window.Auth.hasPermission === "function") {
+      if (!window.Auth.hasPermission("transactions.export") && el.exportBtn) {
+        el.exportBtn.title = "Permission required: transactions.export";
+      }
+    }
+
     parseQueryParams();
     initEvents();
 
@@ -948,6 +1025,8 @@
     await fetchSummary();
     await fetchTransactions();
   }
+
+  window.initTransactionsPage = init;
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);
