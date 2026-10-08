@@ -446,7 +446,9 @@
     const compEl = document.getElementById("topbarCompanyName");
     if (nameEl) nameEl.textContent = name;
     if (roleEl) roleEl.textContent = role;
-    if (compEl) compEl.textContent = company;
+    if (compEl) {
+      compEl.textContent = company;
+    }
 
     // Bridge legacy dashboard elements
     const dashName = document.getElementById("dashboard-user-name");

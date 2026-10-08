@@ -442,7 +442,7 @@
             <div class="head-badges">
               <span class="badge badge-active" id="headStatusBadge">Active</span>
               <span class="badge badge-role">Built-in Core Role</span>
-              <span class="badge badge-info">Company Scope: DKS Techno Holdings</span>
+              <span class="badge badge-info" id="headScopeBadge">Company Scope: Active Company</span>
             </div>
           </div>
         </div>
@@ -527,7 +527,7 @@
                 </div>
                 <div class="kv-item">
                   <span>Authorized Entity Scope</span>
-                  <strong>DKS Techno Holdings</strong>
+                  <strong id="sumScopeCompany">—</strong>
                 </div>
                 <div class="kv-item">
                   <span>Created Date</span>
@@ -741,34 +741,9 @@
                     <th style="text-align: right;">Action</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody id="roleUsersBody">
                   <tr>
-                    <td>
-                      <strong><a href="#/users/4" style="color: var(--blue);">Sue</a></strong>
-                    </td>
-                    <td>sue@example.com</td>
-                    <td>DKS Techno Holdings</td>
-                    <td><span class="badge badge-active">Active</span></td>
-                    <td style="color: var(--muted);">05 Oct 2026 16:42</td>
-                    <td style="text-align: right;">
-                      <a href="#/users/4" class="action-btn">
-                        <span class="material-symbols-outlined">visibility</span>View User
-                      </a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong><a href="#/users/4" style="color: var(--blue);">Kasun Bandara</a></strong>
-                    </td>
-                    <td>kasun@example.com</td>
-                    <td>DKS Techno Holdings</td>
-                    <td><span class="badge badge-active">Active</span></td>
-                    <td style="color: var(--muted);">04 Oct 2026 11:15</td>
-                    <td style="text-align: right;">
-                      <a href="#/users/4" class="action-btn">
-                        <span class="material-symbols-outlined">visibility</span>View User
-                      </a>
-                    </td>
+                    <td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">No users assigned to this role yet.</td>
                   </tr>
                 </tbody>
               </table>
@@ -821,10 +796,10 @@
             </div>
             <div class="card-body">
               <div style="margin-bottom: 8px;">
-                <span class="badge badge-info" style="font-size: 11px; padding: 4px 8px;">DKS Techno Holdings</span>
+                <span class="badge badge-info" id="sideScopeBadge" style="font-size: 11px; padding: 4px 8px;">Authorized Company</span>
               </div>
               <p style="font-size: 11px; color: var(--muted); margin: 0; line-height: 1.45;">
-                Users assigned to this role can only view and manage banking transactions and rules scoped to <strong>DKS Techno Holdings</strong>. Cross-company access is blocked at API middleware.
+                Users assigned to this role can only view and manage banking transactions and rules scoped to their authorized company. Cross-company access is blocked at API middleware.
               </p>
             </div>
           </div>
@@ -927,8 +902,8 @@
             <div class="form-field">
               <label for="erScope">Entity Scope</label>
               <select id="erScope" class="form-control">
-                <option value="DKS Techno Holdings" selected>DKS Techno Holdings</option>
-                <option value="All">All Entities</option>
+                <option value="Current Company" selected>Current Company</option>
+                <option value="All">Platform Scope</option>
               </select>
             </div>
             <div class="form-field full">

@@ -94,7 +94,7 @@ document.addEventListener("DOMContentLoaded", function () {
       const navItems = document.querySelectorAll(".settings-nav-item");
       const sections = document.querySelectorAll(".settings-section");
 
-      function activateSection(sectionId, updateHash = true) {
+      function activateSection(sectionId) {
         navItems.forEach(item => {
           if (item.dataset.section === sectionId) {
             item.classList.add("active");
@@ -110,10 +110,6 @@ document.addEventListener("DOMContentLoaded", function () {
             sec.classList.remove("active");
           }
         });
-
-        if (updateHash) {
-          window.location.hash = sectionId;
-        }
       }
 
       navItems.forEach(item => {
@@ -122,21 +118,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
       });
 
-      // Handle Initial or Changed Hash
-      function handleHashChange() {
-        const hash = window.location.hash.replace("#", "").trim();
-        if (hash) {
-          const matched = Array.from(navItems).find(i => i.dataset.section === hash);
-          if (matched) {
-            activateSection(hash, false);
-            return;
-          }
-        }
-        activateSection("general", false);
-      }
-
-      window.addEventListener("hashchange", handleHashChange);
-      handleHashChange();
+      activateSection("general");
 
       // -------------------------------------------------------------
       // 3. Populate Form from Store
@@ -515,16 +497,22 @@ document.addEventListener("DOMContentLoaded", function () {
       // 8. Health Check Demo (GET /api/v1/health simulation)
       // -------------------------------------------------------------
       const healthBtn = document.getElementById("btnRunHealthCheck");
-      healthBtn.addEventListener("click", () => {
-        healthBtn.disabled = true;
-        healthBtn.innerHTML = '<span class="material-symbols-outlined" style="animation:spin 1s infinite linear;">sync</span> Checking...';
+      if (healthBtn) {
+        healthBtn.addEventListener("click", async () => {
+          healthBtn.disabled = true;
+          healthBtn.innerHTML = '<span class="material-symbols-outlined" style="animation:spin 1s infinite linear;">sync</span> Checking...';
 
-        setTimeout(() => {
-          healthBtn.disabled = false;
-          healthBtn.innerHTML = '<span class="material-symbols-outlined">sync</span> Run Health Check';
-          showToast("Health check passed: All 5 core services operational.");
-        }, 800);
-      });
+          try {
+            const res = await apiGet('/health');
+            showToast(`Health check passed: Database ${res.database || 'connected'}, Status: ${res.status}`);
+          } catch (e) {
+            showToast(`Health check failed: ${e.message}`, "error");
+          } finally {
+            healthBtn.disabled = false;
+            healthBtn.innerHTML = '<span class="material-symbols-outlined">sync</span> Run Health Check';
+          }
+        });
+      }
 
       // -------------------------------------------------------------
       // 9. Export Buttons Simulation

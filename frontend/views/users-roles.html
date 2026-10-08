@@ -645,7 +645,7 @@
           <div class="kpi-card" onclick="filterByChip('Invited')">
             <div class="kpi-label"><span>Inactive / Invited</span><span class="material-symbols-outlined c-red">mail</span></div>
             <div class="kpi-val"><span class="c-red" id="metricInactive">0</span></div>
-            <div class="kpi-hint">1 invited, 1 locked</div>
+            <div class="kpi-hint">Pending &amp; disabled</div>
           </div>
         </div>
 
@@ -891,6 +891,10 @@
                 <option value="Invited">Invited (Send Welcome Email)</option>
                 <option value="Inactive">Inactive</option>
               </select>
+            </div>
+            <div class="form-field" id="uPasswordField">
+              <label for="uPassword">Password <span id="uPasswordRequired" style="color:var(--red);">*</span></label>
+              <input type="password" id="uPassword" class="form-control" placeholder="Min 6 characters" autocomplete="new-password">
             </div>
             <div class="form-field full" style="margin-top: 4px;">
               <label class="perm-label" style="font-weight: 600;">

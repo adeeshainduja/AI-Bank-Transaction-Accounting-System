@@ -622,34 +622,9 @@
                     <th style="text-align: right;">Action</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody id="userCompaniesBody">
                   <tr>
-                    <td>
-                      <strong>DKS Techno Holdings</strong>
-                      <div style="font-size: 10px; color: var(--muted);">Reg # PV-108249 &bull; Colombo, LK</div>
-                    </td>
-                    <td><span class="badge badge-role">Operations Lead</span></td>
-                    <td><span class="badge badge-active">Active</span></td>
-                    <td><span class="badge badge-info">Default Workspace</span></td>
-                    <td style="text-align: right;">
-                      <a href="#/companies/1" class="btn btn-secondary" style="min-height: 28px; padding: 0 8px; font-size: 10px;">
-                        <span class="material-symbols-outlined" style="font-size: 13px;">apartment</span>View Company
-                      </a>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>SDK IT Solutions Pvt Ltd</strong>
-                      <div style="font-size: 10px; color: var(--muted);">Reg # PV-092144 &bull; Kandy, LK</div>
-                    </td>
-                    <td><span class="badge badge-role">Operations Lead</span></td>
-                    <td><span class="badge badge-active">Active</span></td>
-                    <td><span style="font-size: 10px; color: var(--muted);">Secondary</span></td>
-                    <td style="text-align: right;">
-                      <a href="#/companies/3" class="btn btn-secondary" style="min-height: 28px; padding: 0 8px; font-size: 10px;">
-                        <span class="material-symbols-outlined" style="font-size: 13px;">apartment</span>View Company
-                      </a>
-                    </td>
+                    <td colspan="5" style="text-align: center; color: var(--muted); padding: 18px;">No company access configured.</td>
                   </tr>
                 </tbody>
               </table>
@@ -944,7 +919,7 @@
                 </div>
                 <div style="display: flex; justify-content: space-between;">
                   <span style="color: var(--muted);">Company Scope</span>
-                  <strong>DKS Techno Holdings</strong>
+                  <strong id="sideUserCompanyScope">—</strong>
                 </div>
               </div>
             </div>
@@ -1065,9 +1040,7 @@
             <div class="form-field">
               <label for="euCompany">Primary Company *</label>
               <select id="euCompany" class="form-control">
-                <option value="DKS Techno Holdings" selected>DKS Techno Holdings</option>
-                <option value="QMINIMORE Pty Ltd">QMINIMORE Pty Ltd</option>
-                <option value="SDK IT Solutions Pvt Ltd">SDK IT Solutions Pvt Ltd</option>
+                <option value="">-- No Company / Platform User --</option>
               </select>
             </div>
             <div class="form-field">
