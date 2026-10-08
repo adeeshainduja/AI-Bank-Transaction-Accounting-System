@@ -180,16 +180,6 @@
     }
     .select:focus { border-color: #9eb8f8; }
 
-    /* Advanced filter panel */
-    .advanced-filter-panel {
-      display: none;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .advanced-filter-panel.open { display: flex; }
 
     /* Chips */
     .chip-row {
@@ -400,15 +390,17 @@
     .page-btn {
       min-width: 28px;
       height: 28px;
-      padding: 0 6px;
+      padding: 0 10px;
       border: 1px solid var(--border);
       border-radius: 5px;
       background: #fff;
       color: var(--text);
       font-size: 11px;
       font-weight: 600;
-      display: grid;
-      place-items: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
     }
     .page-btn:hover { background: var(--soft); }
     .page-btn.active {
@@ -511,19 +503,14 @@
         <div class="page-actions">
           <div style="position: relative;">
             <button class="btn btn-secondary" id="exportAuditBtn" type="button">
-              <span class="material-symbols-outlined">download</span>Export Audit
+              <span class="material-symbols-outlined" id="exportIcon">download</span><span id="exportBtnText">Export Audit</span>
               <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">arrow_drop_down</span>
             </button>
             <div class="dropdown-menu" id="exportMenu">
-              <div class="dropdown-item" data-export="visible"><span class="material-symbols-outlined">table_view</span>Export Current View CSV</div>
-              <div class="dropdown-item" data-export="all"><span class="material-symbols-outlined">database</span>Export Full Audit CSV</div>
-              <div class="dropdown-item" data-export="security"><span class="material-symbols-outlined">security</span>Export Security Events</div>
-              <div class="dropdown-item" data-export="classification"><span class="material-symbols-outlined">psychology</span>Export Classification Changes</div>
+              <div class="dropdown-item" data-export="csv"><span class="material-symbols-outlined">table_view</span>Export CSV</div>
+              <div class="dropdown-item" data-export="xlsx"><span class="material-symbols-outlined">file_present</span>Export Excel</div>
             </div>
           </div>
-          <button class="btn btn-secondary" id="advancedFiltersToggle" type="button">
-            <span class="material-symbols-outlined">tune</span>Advanced Filters
-          </button>
         </div>
       </section>
 
@@ -633,40 +620,7 @@
           </button>
         </div>
 
-        
-        <div class="advanced-filter-panel" id="advancedFilterRow">
-          <select class="select" id="entityTypeFilter">
-            <option value="all">All Entities</option>
-            <option value="Statement Import">Statement Import</option>
-            <option value="Bank Transaction">Bank Transaction</option>
-            <option value="Review Item">Review Item</option>
-            <option value="Classification Rule">Classification Rule</option>
-            <option value="Contact">Contact</option>
-            <option value="Chart of Account">Chart of Account</option>
-            <option value="Bank Account">Bank Account</option>
-            <option value="Company">Company</option>
-            <option value="User">User</option>
-          </select>
 
-          <select class="select" id="sourceFilter">
-            <option value="all">All Sources</option>
-            <option value="USER">USER</option>
-            <option value="SYSTEM">SYSTEM</option>
-            <option value="RULE">RULE</option>
-            <option value="AI">AI</option>
-            <option value="PARSER">PARSER</option>
-            <option value="API">API</option>
-          </select>
-
-          <select class="select" id="dateRangeFilter">
-            <option value="all">All Time</option>
-            <option value="today">Today</option>
-            <option value="yesterday">Yesterday</option>
-            <option value="7days">Last 7 Days</option>
-            <option value="30days">Last 30 Days</option>
-            <option value="month">Current Month</option>
-          </select>
-        </div>
 
         
         <div class="chip-row">
@@ -682,7 +636,7 @@
             <div class="chip" data-chip="errors">Errors</div>
             <div class="chip" data-chip="today">Today</div>
           </div>
-          <div style="font-size:10px;color:var(--muted);" id="activeCountLabel">Showing 10 of 4,281 events</div>
+          <div style="font-size:10px;color:var(--muted);" id="activeCountLabel">Showing 0 of 0 events</div>
         </div>
       </section>
 
@@ -726,29 +680,22 @@
         </div>
 
         
-        <div class="pagination-bar">
-          <div id="pageInfo">Showing 1–10 of ${AUDIT_EVENTS.length} audit events</div>
-          <div class="pager-controls">
-            <button class="page-btn" id="prevPageBtn" title="Previous page" disabled>
-              <span class="material-symbols-outlined" style="font-size:15px;">chevron_left</span>
-            </button>
-            <button class="page-btn active" data-page="1">1</button>
-            <button class="page-btn" data-page="2">2</button>
-            <button class="page-btn" data-page="3">3</button>
-            <span style="padding:0 4px;color:var(--muted-2);">...</span>
-            <button class="page-btn" data-page="86">86</button>
-            <button class="page-btn" id="nextPageBtn" title="Next page">
-              <span class="material-symbols-outlined" style="font-size:15px;">chevron_right</span>
-            </button>
-            <div style="display:flex;align-items:center;gap:6px;margin-left:12px;">
-              <span>Per Page:</span>
-              <select class="select" id="perPageSelect" style="height:28px;padding-top:2px;padding-bottom:2px;font-size:10px;">
-                <option value="10">10</option>
-                <option value="50" selected>50</option>
-                <option value="100">100</option>
-                <option value="250">250</option>
-              </select>
-            </div>
+        <div class="table-footer">
+          <div class="pagination-summary" id="pageInfo">Showing 0 audit events</div>
+
+          <div class="pagination pagination-controls" id="paginationControls">
+            <button class="page-btn" id="prevPageBtn" disabled>Previous</button>
+            <button class="page-btn active" id="currentPageBtn" aria-current="page">1</button>
+            <button class="page-btn" id="nextPageBtn" disabled>Next</button>
+          </div>
+
+          <div class="pagination-page-size">
+            Per page:
+            <select class="select" id="perPageSelect" aria-label="Audit events per page" style="height:28px;padding:2px 8px;font-size:11px">
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+            </select>
           </div>
         </div>
       </section>

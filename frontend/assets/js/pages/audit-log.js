@@ -12,229 +12,324 @@
     if (typeof fn === "function") _activeCleanup.push(fn);
   }
 
-  // --- Original Page Logic Start ---
-// Live Audit Events loaded from API
-    let AUDIT_EVENTS = [];
-
-    let currentFilters = {
+  const state = {
+    page: 1,
+    pageSize: 50,
+    total: 0,
+    totalPages: 1,
+    items: [],
+    loading: false,
+    exporting: false,
+    expandedRowId: null,
+    filters: {
       search: "",
       company: "all",
       actor: "all",
       category: "all",
       severity: "all",
-      entityType: "all",
-      source: "all",
-      dateRange: "all",
-      chip: "all"
-    };
+      chip: "all",
+    },
+  };
 
-    let currentPage = 1;
-    let perPage = 50;
-    let expandedRowId = null;
-
-    // Helper: format entity URL
-    function getEntityUrl(entityType, rawId) {
-      if (!rawId) return "#";
-      const cleanId = String(rawId).replace(/[^0-9]/g, "");
-      switch(entityType) {
-        case "Statement Import": return cleanId ? `#/statement-imports/${cleanId}` : "#/statement-imports";
-        case "Bank Transaction": return cleanId ? `#/transactions/${cleanId}` : "#/transactions";
-        case "Review Item": return cleanId ? `#/review-queue/${cleanId}` : "#/review-queue";
-        case "Classification Rule": return cleanId ? `#/classification-rules/${cleanId}` : "#/classification-rules";
-        case "Contact": return cleanId ? `#/contacts-merchants/${cleanId}` : "#/contacts-merchants";
-        case "Chart of Account": return cleanId ? `#/chart-of-accounts/${cleanId}` : "#/chart-of-accounts";
-        case "Bank Account": return cleanId ? `#/bank-accounts?id=${cleanId}` : "#/bank-accounts";
-        case "Company": return `#/companies`;
-        case "User": return `#/users-roles`;
-        default: return "#";
+  function getActiveCompanyId() {
+    try {
+      if (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function") {
+        return Auth.getActiveCompanyId() || null;
       }
+      return window.AppContext?.currentCompanyId ?? null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function getEntityUrl(entityType, rawId) {
+    if (!rawId) return "#";
+    const cleanId = String(rawId).replace(/[^0-9]/g, "");
+    switch (entityType) {
+      case "Statement Import":
+        return cleanId ? `#/statement-imports/${cleanId}` : "#/statement-imports";
+      case "Bank Transaction":
+        return cleanId ? `#/transactions/${cleanId}` : "#/transactions";
+      case "Review Item":
+        return cleanId ? `#/review-queue/${cleanId}` : "#/review-queue";
+      case "Classification Rule":
+        return cleanId ? `#/classification-rules/${cleanId}` : "#/classification-rules";
+      case "Contact":
+        return cleanId ? `#/contacts-merchants/${cleanId}` : "#/contacts-merchants";
+      case "Chart of Account":
+        return cleanId ? `#/chart-of-accounts/${cleanId}` : "#/chart-of-accounts";
+      case "Bank Account":
+        return cleanId ? `#/bank-accounts?id=${cleanId}` : "#/bank-accounts";
+      case "Company":
+        return `#/companies`;
+      case "User":
+        return `#/users-roles`;
+      default:
+        return "#";
+    }
+  }
+
+  function getSeverityBadge(sev) {
+    const s = String(sev || "Info").toLowerCase();
+    let cls = "badge-info";
+    let icon = "info";
+    if (s === "success") {
+      cls = "badge-success";
+      icon = "check_circle";
+    } else if (s === "warning") {
+      cls = "badge-warning";
+      icon = "warning";
+    } else if (s === "error") {
+      cls = "badge-error";
+      icon = "error";
+    } else if (s === "security") {
+      cls = "badge-security";
+      icon = "shield";
+    }
+    return `<span class="badge ${cls}"><span class="material-symbols-outlined" style="font-size:12px;">${icon}</span>${sev || "Info"}</span>`;
+  }
+
+  function getSourceBadge(source) {
+    const src = source || "USER";
+    return `<span class="source-badge src-${src}">${src}</span>`;
+  }
+
+  function showToast(msg, icon = "check_circle") {
+    const toast = document.getElementById("toast");
+    const msgEl = document.getElementById("toastMsg");
+    const iconEl = document.getElementById("toastIcon");
+    if (!toast || !msgEl) return;
+    msgEl.textContent = msg;
+    if (iconEl) iconEl.textContent = icon;
+    toast.classList.add("show");
+    setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3200);
+  }
+
+  function buildQueryParams(forExport = false) {
+    const params = new URLSearchParams();
+    const activeCompanyId = getActiveCompanyId();
+
+    if (state.filters.company && state.filters.company !== "all") {
+      params.set("company_id", state.filters.company);
+    } else if (activeCompanyId) {
+      params.set("company_id", activeCompanyId);
     }
 
-    // Helper: badge HTML
-    function getSeverityBadge(sev) {
-      const s = String(sev).toLowerCase();
-      let cls = "badge-info";
-      let icon = "info";
-      if (s === "success") { cls = "badge-success"; icon = "check_circle"; }
-      else if (s === "warning") { cls = "badge-warning"; icon = "warning"; }
-      else if (s === "error") { cls = "badge-error"; icon = "error"; }
-      else if (s === "security") { cls = "badge-security"; icon = "shield"; }
-      return `<span class="badge ${cls}"><span class="material-symbols-outlined" style="font-size:12px;">${icon}</span>${sev}</span>`;
+    if (state.filters.search) {
+      params.set("search", state.filters.search);
+    }
+    if (state.filters.actor && state.filters.actor !== "all") {
+      params.set("actor", state.filters.actor);
+    }
+    if (state.filters.category && state.filters.category !== "all") {
+      params.set("entity_type", state.filters.category);
+    }
+    if (state.filters.severity && state.filters.severity !== "all") {
+      params.set("severity", state.filters.severity);
+    }
+    if (state.filters.chip && state.filters.chip !== "all") {
+      params.set("chip", state.filters.chip);
     }
 
-    function getSourceBadge(source) {
-      return `<span class="source-badge src-${source}">${source}</span>`;
+    if (!forExport) {
+      params.set("page", String(state.page));
+      params.set("page_size", String(state.pageSize));
     }
 
-    // Filter Logic
-    function getFilteredEvents() {
-      return AUDIT_EVENTS.filter(item => {
-        // Search query
-        if (currentFilters.search) {
-          const q = currentFilters.search.toLowerCase();
-          const matchStr = `${item.event} ${item.actor} ${item.entity} ${item.entityId} ${item.description} ${item.company} ${item.origin}`.toLowerCase();
-          if (!matchStr.includes(q)) return false;
+    return params.toString();
+  }
+
+  async function loadCompanies() {
+    const sel = document.getElementById("companyFilter");
+    if (!sel) return;
+    try {
+      if (typeof apiGet === "function") {
+        const comps = await apiGet("/companies");
+        if (Array.isArray(comps)) {
+          const currentVal = sel.value;
+          sel.innerHTML =
+            '<option value="all">All Companies</option>' +
+            comps.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
+          if (currentVal && currentVal !== "all") sel.value = currentVal;
         }
-
-        // Company
-        if (currentFilters.company !== "all" && item.company !== currentFilters.company) return false;
-
-        // Actor
-        if (currentFilters.actor !== "all" && item.actor !== currentFilters.actor) return false;
-
-        // Category
-        if (currentFilters.category !== "all" && item.category !== currentFilters.category) return false;
-
-        // Severity
-        if (currentFilters.severity !== "all" && item.severity !== currentFilters.severity) return false;
-
-        // Entity Type
-        if (currentFilters.entityType !== "all" && item.entityType !== currentFilters.entityType) return false;
-
-        // Source
-        if (currentFilters.source !== "all" && item.source !== currentFilters.source) return false;
-
-        // Date range
-        if (currentFilters.dateRange === "today") {
-          if (!item.timeRaw.startsWith("2026-10-05")) return false;
-        } else if (currentFilters.dateRange === "yesterday") {
-          if (!item.timeRaw.startsWith("2026-10-04")) return false;
-        }
-
-        // Chip presets
-        if (currentFilters.chip === "classification" && item.category !== "Classification") return false;
-        if (currentFilters.chip === "user-confirmations" && !(item.source === "USER" && item.event.includes("CONFIRM"))) return false;
-        if (currentFilters.chip === "rule-changes" && item.category !== "Rule") return false;
-        if (currentFilters.chip === "import-events" && item.category !== "Import") return false;
-        if (currentFilters.chip === "security" && item.severity !== "Security") return false;
-        if (currentFilters.chip === "warnings" && item.severity !== "Warning") return false;
-        if (currentFilters.chip === "errors" && item.severity !== "Error") return false;
-        if (currentFilters.chip === "today" && !item.timeRaw.startsWith("2026-10-05")) return false;
-
-        return true;
-      });
-    }
-
-    // Render Table
-    function updateMetricCounts() {
-      document.getElementById("kpiToday").textContent = AUDIT_EVENTS.filter(e => e.timeRaw && e.timeRaw.slice(0, 10) === new Date().toISOString().slice(0, 10)).length;
-      document.getElementById("kpiUser").textContent = AUDIT_EVENTS.filter(e => e.source === "USER").length;
-      document.getElementById("kpiSystem").textContent = AUDIT_EVENTS.filter(e => e.source === "SYSTEM").length;
-      document.getElementById("kpiClassification").textContent = AUDIT_EVENTS.filter(e => e.category === "Classification").length;
-      document.getElementById("kpiSecurity").textContent = AUDIT_EVENTS.filter(e => e.severity === "Security").length;
-      document.getElementById("kpiErrors").textContent = AUDIT_EVENTS.filter(e => e.severity === "Error" || e.severity === "Warning").length;
-    }
-
-    async function loadData() {
-      try {
-        const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
-        if (!companyId) {
-          AUDIT_EVENTS = [];
-          renderTable();
-          updateKPIs();
-          return;
-        }
-
-        if (typeof apiGet === "function") {
-          const res = await apiGet(`/audit-logs?company_id=${companyId}`);
-          if (Array.isArray(res)) {
-            AUDIT_EVENTS = res.map(a => ({
-              id: a.id,
-              timestamp: a.timestamp ? a.timestamp.replace('T', ' ').slice(0, 19) : "—",
-              timeRaw: a.timestamp || "",
-              severity: "Info",
-              source: a.ai_or_user || "USER",
-              event: a.action,
-              actor: a.ai_or_user === "AI" ? "AI Engine" : "User",
-              actorId: a.user_id ? String(a.user_id) : "system",
-              entity: a.entity_type,
-              entityId: `#${a.entity_id}`,
-              entityRawId: a.entity_id,
-              entityType: a.entity_type,
-              description: `${a.action} on ${a.entity_type} #${a.entity_id}`,
-              company: "Current Company",
-              origin: "Web App",
-              category: a.entity_type,
-              oldValue: JSON.stringify(a.old_value || {}),
-              newValue: JSON.stringify(a.new_value || {}),
-              metadata: {}
-            }));
-          } else {
-            AUDIT_EVENTS = [];
-          }
-        }
-      } catch (e) {
-        console.warn("Unable to load audit logs from API", e);
-        AUDIT_EVENTS = [];
       }
-        AUDIT_EVENTS = [];
+    } catch (_) {}
+  }
+
+  function setMetric(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = Number(val || 0).toLocaleString();
+  }
+
+  async function loadSummaryMetrics() {
+    try {
+      const activeCompanyId = getActiveCompanyId();
+      let query = "";
+      if (state.filters.company && state.filters.company !== "all") {
+        query = `?company_id=${state.filters.company}`;
+      } else if (activeCompanyId) {
+        query = `?company_id=${activeCompanyId}`;
       }
-      updateMetricCounts();
-      renderAuditTable();
+      if (typeof apiGet === "function") {
+        const data = await apiGet(`/audit-logs/summary${query}`);
+        if (data) {
+          setMetric("kpiToday", data.today);
+          setMetric("kpiUser", data.user);
+          setMetric("kpiSystem", data.system);
+          setMetric("kpiClassification", data.classification);
+          setMetric("kpiSecurity", data.security);
+          setMetric("kpiErrors", data.errors);
+        }
+      }
+    } catch (e) {
+      console.warn("Unable to load audit summary metrics:", e);
+    }
+  }
+
+  async function loadData() {
+    if (state.loading) return;
+    state.loading = true;
+
+    const tbody = document.getElementById("auditTbody");
+    if (tbody && state.items.length === 0) {
+      tbody.innerHTML =
+        '<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--muted)">Loading audit events...</td></tr>';
     }
 
-    function renderAuditTable() {
-      const filtered = getFilteredEvents();
-      const tbody = document.getElementById("auditTbody");
-      const emptyState = document.getElementById("emptyState");
-      const activeCountLabel = document.getElementById("activeCountLabel");
-      const pageInfo = document.getElementById("pageInfo");
-
-      activeCountLabel.textContent = `Showing ${filtered.length} of ${AUDIT_EVENTS.length} events`;
-
-      if (filtered.length === 0) {
-        tbody.innerHTML = "";
-        emptyState.classList.add("show");
-        pageInfo.textContent = "Showing 0 of 0 events";
-        return;
+    try {
+      const q = buildQueryParams(false);
+      if (typeof apiGet === "function") {
+        const res = await apiGet(`/audit-logs?${q}`);
+        if (res && Array.isArray(res.items)) {
+          state.items = res.items;
+          state.total = Number(res.total || 0);
+          state.page = Number(res.page || 1);
+          state.pageSize = Number(res.page_size || state.pageSize);
+          state.totalPages = Number(res.total_pages || 1);
+        } else if (Array.isArray(res)) {
+          state.items = res;
+          state.total = res.length;
+          state.page = 1;
+          state.totalPages = 1;
+        } else {
+          state.items = [];
+          state.total = 0;
+          state.page = 1;
+          state.totalPages = 1;
+        }
       }
+      renderTable();
+    } catch (err) {
+      console.error("Failed to load audit logs:", err);
+      state.items = [];
+      state.total = 0;
+      state.totalPages = 1;
+      renderTable();
+      showToast(err.message || "Unable to load audit logs", "warning");
+    } finally {
+      state.loading = false;
+    }
+  }
 
-      emptyState.classList.remove("show");
-      pageInfo.textContent = `Showing 1–${Math.min(filtered.length, perPage)} of ${AUDIT_EVENTS.length} audit events`;
+  function renderTable() {
+    const tbody = document.getElementById("auditTbody");
+    const emptyState = document.getElementById("emptyState");
+    const pageInfo = document.getElementById("pageInfo");
+    const activeCountLabel = document.getElementById("activeCountLabel");
+    const prevBtn = document.getElementById("prevPageBtn");
+    const nextBtn = document.getElementById("nextPageBtn");
+    const currBtn = document.getElementById("currentPageBtn");
 
-      const rowsHtml = filtered.map(item => {
-        const entityUrl = getEntityUrl(item.entityType, item.entityRawId);
-        const isExpanded = expandedRowId === item.id;
+    if (state.total === 0) {
+      if (pageInfo) pageInfo.textContent = "Showing 0 audit events";
+      if (activeCountLabel) activeCountLabel.textContent = "Showing 0 events";
+    } else {
+      const start = (state.page - 1) * state.pageSize + 1;
+      const end = Math.min(state.page * state.pageSize, state.total);
+      if (pageInfo) pageInfo.textContent = `Showing ${start}–${end} of ${state.total} audit events`;
+      if (activeCountLabel) activeCountLabel.textContent = `Showing ${start}–${end} of ${state.total} events`;
+    }
+
+    if (prevBtn) {
+      prevBtn.disabled = state.page <= 1;
+    }
+    if (nextBtn) {
+      nextBtn.disabled = state.page >= state.totalPages;
+    }
+    if (currBtn) {
+      currBtn.textContent = state.page || 1;
+    }
+
+    if (!tbody) return;
+
+    if (state.items.length === 0) {
+      tbody.innerHTML = "";
+      if (emptyState) emptyState.classList.add("show");
+      return;
+    }
+
+    if (emptyState) emptyState.classList.remove("show");
+
+    const rowsHtml = state.items
+      .map((item) => {
+        const isExpanded = state.expandedRowId === item.id;
+        const entityUrl = getEntityUrl(item.entity_type, item.entity_id);
+        const sev = item.severity || "Info";
+        const timeStr = item.timestamp
+          ? String(item.timestamp).replace("T", " ").slice(0, 19)
+          : "—";
+        const actorName =
+          item.user_name ||
+          (item.ai_or_user === "AI" ? "AI Engine" : item.user_id ? `User #${item.user_id}` : "System");
+        const companyName = item.company_name || `Company #${item.company_id}`;
+        const desc = item.description || `${item.action} on ${item.entity_type} #${item.entity_id}`;
+        const oldStr = item.old_value ? JSON.stringify(item.old_value) : "—";
+        const newStr = item.new_value ? JSON.stringify(item.new_value) : "—";
 
         return `
-          <tr data-id="${item.id}" class="${isExpanded ? 'expanded-parent' : ''}">
-            <td style="font-family:monospace;font-size:10px;color:var(--muted);">${item.timestamp}</td>
-            <td>${getSeverityBadge(item.severity)}</td>
-            <td>${getSourceBadge(item.source)}</td>
-            <td><strong class="code-text">${item.event}</strong></td>
-            <td><strong>${item.actor}</strong></td>
-            <td>${item.entity}</td>
-            <td><a href="${entityUrl}" class="entity-link" onclick="event.stopPropagation();">${item.entityId}</a></td>
-            <td style="max-width:320px;overflow:hidden;text-overflow:ellipsis;" title="${item.description}">${item.description}</td>
-            <td>${item.company}</td>
-            <td style="font-family:monospace;font-size:10px;color:var(--muted);">${item.origin}</td>
+          <tr data-id="${item.id}" class="${isExpanded ? "expanded-parent" : ""}" style="cursor:pointer;">
+            <td style="font-family:monospace;font-size:10px;color:var(--muted);">${timeStr}</td>
+            <td>${getSeverityBadge(sev)}</td>
+            <td>${getSourceBadge(item.ai_or_user || "USER")}</td>
+            <td><strong class="code-text">${item.action}</strong></td>
+            <td><strong>${actorName}</strong></td>
+            <td>${item.entity_type}</td>
+            <td><a href="${entityUrl}" class="entity-link" onclick="event.stopPropagation();">#${item.entity_id}</a></td>
+            <td style="max-width:320px;overflow:hidden;text-overflow:ellipsis;" title="${desc}">${desc}</td>
+            <td>${companyName}</td>
+            <td style="font-family:monospace;font-size:10px;color:var(--muted);">Web App</td>
             <td style="text-align:right;">
               <a href="#/audit-log/${item.id}" class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:10px;" onclick="event.stopPropagation();">
                 <span class="material-symbols-outlined" style="font-size:13px;">visibility</span>View
               </a>
             </td>
           </tr>
-          <tr class="expand-row ${isExpanded ? 'open' : ''}" id="expand-${item.id}">
+          <tr class="expand-row ${isExpanded ? "open" : ""}" id="expand-${item.id}">
             <td colspan="11">
               <div class="expand-content">
                 <div class="expand-grid">
                   <div class="expand-box">
                     <div class="expand-box-title">Previous State (Before)</div>
-                    <div style="font-family:monospace;font-size:10px;color:var(--red);">${item.oldValue}</div>
+                    <div style="font-family:monospace;font-size:10px;color:var(--red);word-break:break-all;">${oldStr}</div>
                   </div>
                   <div class="expand-box">
                     <div class="expand-box-title">New State (After)</div>
-                    <div style="font-family:monospace;font-size:10px;color:var(--green);">${item.newValue}</div>
+                    <div style="font-family:monospace;font-size:10px;color:var(--green);word-break:break-all;">${newStr}</div>
                   </div>
                   <div class="expand-box">
-                    <div class="expand-box-title">Execution Metadata</div>
-                    <div style="font-family:monospace;font-size:10px;color:var(--muted);">${JSON.stringify(item.metadata, null, 1)}</div>
+                    <div class="expand-box-title">Execution Context</div>
+                    <div style="font-size:10px;display:flex;flex-direction:column;gap:4px;">
+                      <div><strong>Actor:</strong> ${actorName} (${item.user_email || "No email"})</div>
+                      <div><strong>Source Mode:</strong> ${item.ai_or_user || "USER"}</div>
+                      <div><strong>Action Code:</strong> ${item.action}</div>
+                    </div>
                   </div>
                   <div class="expand-box">
                     <div class="expand-box-title">Related Record</div>
                     <div style="font-size:10px;display:flex;flex-direction:column;gap:4px;">
-                      <div><strong>Entity:</strong> ${item.entity} (${item.entityId})</div>
-                      <div><strong>Actor ID:</strong> ${item.actorId}</div>
+                      <div><strong>Entity:</strong> ${item.entity_type} (#${item.entity_id})</div>
                       <div><a href="${entityUrl}" class="entity-link"><span class="material-symbols-outlined" style="font-size:13px;">open_in_new</span>Open Business Entity</a></div>
                     </div>
                   </div>
@@ -243,305 +338,275 @@
             </td>
           </tr>
         `;
-      }).join("");
+      })
+      .join("");
 
-      tbody.innerHTML = rowsHtml;
+    tbody.innerHTML = rowsHtml;
 
-      // Attach row expansion listeners
-      tbody.querySelectorAll("tr[data-id]").forEach(tr => {
-        tr.addEventListener("click", () => {
-          const id = parseInt(tr.getAttribute("data-id"));
-          expandedRowId = expandedRowId === id ? null : id;
-          renderAuditTable();
-        });
+    tbody.querySelectorAll("tr[data-id]").forEach((tr) => {
+      tr.addEventListener("click", () => {
+        const id = parseInt(tr.getAttribute("data-id"), 10);
+        state.expandedRowId = state.expandedRowId === id ? null : id;
+        renderTable();
       });
+    });
+  }
+
+  async function handleExport(format = "csv") {
+    if (state.exporting) return;
+
+    if (state.total === 0) {
+      showToast("No audit events match the current filters.", "warning");
+      return;
     }
 
-    // Export Handler (Pure vanilla in-browser CSV download)
-    function exportToCsv(type) {
-      let eventsToExport = AUDIT_EVENTS;
-      let filename = "audit_log_view.csv";
+    state.exporting = true;
+    const exportBtn = document.getElementById("exportAuditBtn");
+    const exportBtnText = document.getElementById("exportBtnText");
+    const exportIcon = document.getElementById("exportIcon");
 
-      if (type === "visible") {
-        eventsToExport = getFilteredEvents();
-        filename = "audit_log_filtered.csv";
-      } else if (type === "security") {
-        eventsToExport = AUDIT_EVENTS.filter(e => e.severity === "Security");
-        filename = "audit_security_events.csv";
-      } else if (type === "classification") {
-        eventsToExport = AUDIT_EVENTS.filter(e => e.category === "Classification");
-        filename = "audit_classification_changes.csv";
-      } else if (type === "all") {
-        eventsToExport = AUDIT_EVENTS;
-        filename = "audit_full_trail.csv";
+    if (exportBtn) exportBtn.disabled = true;
+    if (exportBtnText) exportBtnText.textContent = "Exporting...";
+    if (exportIcon) exportIcon.textContent = "hourglass_top";
+
+    try {
+      const q = buildQueryParams(true);
+      const fmt = format.toLowerCase();
+      const url = `/audit-logs/export?${q}&format=${fmt}`;
+      const defaultFilename = `audit_log_${new Date().toISOString().slice(0, 10)}.${fmt}`;
+
+      if (typeof apiDownload === "function") {
+        const result = await apiDownload(url, defaultFilename);
+        showToast(`Exported ${result.filename} successfully`, "check_circle");
+      } else {
+        throw new Error("apiDownload helper is unavailable");
       }
+    } catch (err) {
+      console.error("Export error:", err);
+      showToast(err.message || "Failed to export audit logs", "warning");
+    } finally {
+      state.exporting = false;
+      if (exportBtn) exportBtn.disabled = false;
+      if (exportBtnText) exportBtnText.textContent = "Export Audit";
+      if (exportIcon) exportIcon.textContent = "download";
+    }
+  }
 
-      if (eventsToExport.length === 0) {
-        showToast("No records match the selected export criteria", "warning");
-        return;
-      }
-
-      const headers = ["Timestamp", "Severity", "Source", "Event", "Actor", "Actor ID", "Entity", "Entity ID", "Description", "Company", "Origin", "Old Value", "New Value"];
-      const rows = eventsToExport.map(e => [
-        `"${e.timestamp}"`,
-        `"${e.severity}"`,
-        `"${e.source}"`,
-        `"${e.event}"`,
-        `"${e.actor}"`,
-        `"${e.actorId}"`,
-        `"${e.entity}"`,
-        `"${e.entityId}"`,
-        `"${e.description.replace(/"/g, '""')}"`,
-        `"${e.company}"`,
-        `"${e.origin}"`,
-        `"${e.oldValue.replace(/"/g, '""')}"`,
-        `"${e.newValue.replace(/"/g, '""')}"`
-      ]);
-
-      const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\r\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-
-      showToast(`Exported ${eventsToExport.length} audit records to CSV`, "check_circle");
+  function bindEvents() {
+    // Search input
+    const searchInput = document.getElementById("searchInput");
+    if (searchInput) {
+      let timer = null;
+      const onSearch = (e) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          state.filters.search = e.target.value.trim();
+          state.page = 1;
+          loadData();
+        }, 300);
+      };
+      searchInput.addEventListener("input", onSearch);
+      registerCleanup(() => searchInput.removeEventListener("input", onSearch));
     }
 
-    // Toast UI
-    function showToast(msg, icon = "check_circle") {
-      const toast = document.getElementById("toast");
-      const msgEl = document.getElementById("toastMsg");
-      const iconEl = document.getElementById("toastIcon");
-      msgEl.textContent = msg;
-      iconEl.textContent = icon;
-      toast.classList.add("show");
-      setTimeout(() => { toast.classList.remove("show"); }, 3200);
+    // Company filter
+    const companyFilter = document.getElementById("companyFilter");
+    if (companyFilter) {
+      const onCompanyChange = (e) => {
+        state.filters.company = e.target.value;
+        state.page = 1;
+        loadData();
+        loadSummaryMetrics();
+      };
+      companyFilter.addEventListener("change", onCompanyChange);
+      registerCleanup(() => companyFilter.removeEventListener("change", onCompanyChange));
     }
 
-    // DOM Ready Setup
-    document.addEventListener("DOMContentLoaded", () => {
-      loadData();
+    // Actor filter
+    const actorFilter = document.getElementById("actorFilter");
+    if (actorFilter) {
+      const onActorChange = (e) => {
+        state.filters.actor = e.target.value;
+        state.page = 1;
+        loadData();
+      };
+      actorFilter.addEventListener("change", onActorChange);
+      registerCleanup(() => actorFilter.removeEventListener("change", onActorChange));
+    }
 
-      // Search input
-      const searchInput = document.getElementById("searchInput");
-      searchInput.addEventListener("input", (e) => {
-        currentFilters.search = e.target.value.trim();
-        renderAuditTable();
-      });
+    // Category / Event filter
+    const categoryFilter = document.getElementById("categoryFilter");
+    if (categoryFilter) {
+      const onCatChange = (e) => {
+        state.filters.category = e.target.value;
+        state.page = 1;
+        loadData();
+      };
+      categoryFilter.addEventListener("change", onCatChange);
+      registerCleanup(() => categoryFilter.removeEventListener("change", onCatChange));
+    }
 
-      // Global search bar
-      const globalSearch = document.getElementById("globalSearchInput") || document.getElementById("globalSearch");
-      if (globalSearch) {
-        globalSearch.addEventListener("input", (e) => {
-          searchInput.value = e.target.value;
-          currentFilters.search = e.target.value.trim();
-          renderAuditTable();
-        });
-      }
+    // Severity filter
+    const severityFilter = document.getElementById("severityFilter");
+    if (severityFilter) {
+      const onSevChange = (e) => {
+        state.filters.severity = e.target.value;
+        state.page = 1;
+        loadData();
+      };
+      severityFilter.addEventListener("change", onSevChange);
+      registerCleanup(() => severityFilter.removeEventListener("change", onSevChange));
+    }
 
-      // Filter select dropdowns
-      document.getElementById("companyFilter").addEventListener("change", (e) => {
-        currentFilters.company = e.target.value;
-        renderAuditTable();
-      });
-      document.getElementById("actorFilter").addEventListener("change", (e) => {
-        currentFilters.actor = e.target.value;
-        renderAuditTable();
-      });
-      document.getElementById("categoryFilter").addEventListener("change", (e) => {
-        currentFilters.category = e.target.value;
-        renderAuditTable();
-      });
-      document.getElementById("severityFilter").addEventListener("change", (e) => {
-        currentFilters.severity = e.target.value;
-        renderAuditTable();
-      });
-      document.getElementById("entityTypeFilter").addEventListener("change", (e) => {
-        currentFilters.entityType = e.target.value;
-        renderAuditTable();
-      });
-      document.getElementById("sourceFilter").addEventListener("change", (e) => {
-        currentFilters.source = e.target.value;
-        renderAuditTable();
-      });
-      document.getElementById("dateRangeFilter").addEventListener("change", (e) => {
-        currentFilters.dateRange = e.target.value;
-        renderAuditTable();
-      });
-
-      // Advanced filters toggle
-      const advBtn = document.getElementById("advancedFiltersToggle");
-      const advPanel = document.getElementById("advancedFilterRow");
-      advBtn.addEventListener("click", () => {
-        advPanel.classList.toggle("open");
-        advBtn.classList.toggle("active");
-      });
-
-      // Reset filters button
-      document.getElementById("resetFiltersBtn").addEventListener("click", () => {
-        currentFilters = {
+    // Reset filters button
+    const resetBtn = document.getElementById("resetFiltersBtn");
+    if (resetBtn) {
+      const onReset = () => {
+        state.filters = {
           search: "",
           company: "all",
           actor: "all",
           category: "all",
           severity: "all",
-          entityType: "all",
-          source: "all",
-          dateRange: "all",
-          chip: "all"
+          chip: "all",
         };
-        document.getElementById("searchInput").value = "";
-        const gsInput = document.getElementById("globalSearchInput") || document.getElementById("globalSearch");
-        if (gsInput) gsInput.value = "";
-        document.getElementById("companyFilter").value = "all";
-        document.getElementById("actorFilter").value = "all";
-        document.getElementById("categoryFilter").value = "all";
-        document.getElementById("severityFilter").value = "all";
-        document.getElementById("entityTypeFilter").value = "all";
-        document.getElementById("sourceFilter").value = "all";
-        document.getElementById("dateRangeFilter").value = "all";
+        state.page = 1;
+        if (searchInput) searchInput.value = "";
+        if (companyFilter) companyFilter.value = "all";
+        if (actorFilter) actorFilter.value = "all";
+        if (categoryFilter) categoryFilter.value = "all";
+        if (severityFilter) severityFilter.value = "all";
 
-        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
         const allChip = document.querySelector('.chip[data-chip="all"]');
         if (allChip) allChip.classList.add("active");
 
-        renderAuditTable();
+        loadData();
+        loadSummaryMetrics();
         showToast("Filters reset to default view");
-      });
+      };
+      resetBtn.addEventListener("click", onReset);
+      registerCleanup(() => resetBtn.removeEventListener("click", onReset));
+    }
 
-      // Quick Chips
-      document.querySelectorAll(".chip").forEach(chip => {
-        chip.addEventListener("click", () => {
-          document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-          chip.classList.add("active");
-          currentFilters.chip = chip.getAttribute("data-chip");
-          renderAuditTable();
+    // Quick Chips
+    document.querySelectorAll(".chip").forEach((chip) => {
+      const onChipClick = () => {
+        document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        state.filters.chip = chip.getAttribute("data-chip") || "all";
+        state.page = 1;
+        loadData();
+      };
+      chip.addEventListener("click", onChipClick);
+      registerCleanup(() => chip.removeEventListener("click", onChipClick));
+    });
+
+    // Summary Metric Cards Click Filters
+    document.querySelectorAll(".kpi-card[data-metric-filter]").forEach((card) => {
+      const onCardClick = () => {
+        const filterKey = card.getAttribute("data-metric-filter");
+        state.filters.chip = filterKey;
+        state.page = 1;
+
+        document.querySelectorAll(".chip").forEach((c) => {
+          if (c.getAttribute("data-chip") === filterKey) c.classList.add("active");
+          else c.classList.remove("active");
         });
-      });
 
-      // Summary Metric Cards Click Filters
-      document.querySelectorAll(".kpi-card[data-metric-filter]").forEach(card => {
-        card.addEventListener("click", () => {
-          const filterKey = card.getAttribute("data-metric-filter");
-          if (filterKey === "today") currentFilters.chip = "today";
-          else if (filterKey === "user") { currentFilters.actor = "Sue"; document.getElementById("actorFilter").value = "Sue"; }
-          else if (filterKey === "system") { currentFilters.source = "SYSTEM"; document.getElementById("sourceFilter").value = "SYSTEM"; }
-          else if (filterKey === "classification") currentFilters.chip = "classification";
-          else if (filterKey === "security") currentFilters.chip = "security";
-          else if (filterKey === "errors") currentFilters.chip = "errors";
+        loadData();
+        showToast(`Filtered by ${card.querySelector(".kpi-label span")?.textContent || filterKey}`);
+      };
+      card.addEventListener("click", onCardClick);
+      registerCleanup(() => card.removeEventListener("click", onCardClick));
+    });
 
-          document.querySelectorAll(".chip").forEach(c => {
-            if (c.getAttribute("data-chip") === currentFilters.chip) c.classList.add("active");
-            else c.classList.remove("active");
-          });
-
-          renderAuditTable();
-          showToast(`Filtered by ${card.querySelector(".kpi-label span").textContent}`);
-        });
-      });
-
-      // Export Menu
-      const exportBtn = document.getElementById("exportAuditBtn");
-      const exportMenu = document.getElementById("exportMenu");
-      exportBtn.addEventListener("click", (e) => {
+    // Export Dropdown
+    const exportBtn = document.getElementById("exportAuditBtn");
+    const exportMenu = document.getElementById("exportMenu");
+    if (exportBtn && exportMenu) {
+      const onExportToggle = (e) => {
         e.stopPropagation();
         exportMenu.classList.toggle("show");
-      });
+      };
+      exportBtn.addEventListener("click", onExportToggle);
+      registerCleanup(() => exportBtn.removeEventListener("click", onExportToggle));
 
-      document.querySelectorAll(".dropdown-item[data-export]").forEach(item => {
-        item.addEventListener("click", (e) => {
+      const onDocClick = () => {
+        exportMenu.classList.remove("show");
+      };
+      document.addEventListener("click", onDocClick);
+      registerCleanup(() => document.removeEventListener("click", onDocClick));
+
+      document.querySelectorAll(".dropdown-item[data-export]").forEach((item) => {
+        const onItemClick = (e) => {
           e.stopPropagation();
           exportMenu.classList.remove("show");
-          exportToCsv(item.getAttribute("data-export"));
-        });
+          handleExport(item.getAttribute("data-export") || "csv");
+        };
+        item.addEventListener("click", onItemClick);
+        registerCleanup(() => item.removeEventListener("click", onItemClick));
       });
+    }
 
-      // Document click & Escape to close menus
-      document.addEventListener("click", () => {
-        exportMenu.classList.remove("show");
-      });
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") {
-          exportMenu.classList.remove("show");
+    // Pagination: Previous Button
+    const prevBtn = document.getElementById("prevPageBtn");
+    if (prevBtn) {
+      const onPrev = () => {
+        if (state.page > 1) {
+          state.page--;
+          loadData();
         }
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-          e.preventDefault();
-          document.getElementById("searchInput").focus();
+      };
+      prevBtn.addEventListener("click", onPrev);
+      registerCleanup(() => prevBtn.removeEventListener("click", onPrev));
+    }
+
+    // Pagination: Next Button
+    const nextBtn = document.getElementById("nextPageBtn");
+    if (nextBtn) {
+      const onNext = () => {
+        if (state.page < state.totalPages) {
+          state.page++;
+          loadData();
         }
-      });
+      };
+      nextBtn.addEventListener("click", onNext);
+      registerCleanup(() => nextBtn.removeEventListener("click", onNext));
+    }
 
-      // Mobile Menu Toggle
-      const menuBtn = document.getElementById("menuBtn");
-      if (menuBtn) {
-        menuBtn.addEventListener("click", () => {
-          document.body.classList.toggle("menu-open");
-        });
-      }
-
-      // Pagination demo controls
-      document.querySelectorAll(".page-btn[data-page]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".page-btn[data-page]").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          currentPage = parseInt(btn.getAttribute("data-page"));
-          showToast(`Page ${currentPage} loaded`);
-        });
-      });
-      document.getElementById("perPageSelect").addEventListener("change", (e) => {
-        perPage = parseInt(e.target.value);
-        renderAuditTable();
-      });
-    });
-  // --- Original Page Logic End ---
+    // Pagination: Per Page Selector
+    const perPageSelect = document.getElementById("perPageSelect");
+    if (perPageSelect) {
+      const onPerPage = (e) => {
+        state.pageSize = parseInt(e.target.value, 10) || 25;
+        state.page = 1;
+        loadData();
+      };
+      perPageSelect.addEventListener("change", onPerPage);
+      registerCleanup(() => perPageSelect.removeEventListener("change", onPerPage));
+    }
+  }
 
   async function init(params = {}) {
     console.log("[PageController] Initializing audit-log with params:", params);
-    // If route provided an ID parameter, ensure URL params reflect it
-    if (params && params.id) {
-      window._currentRouteParamId = params.id;
-    }
+    destroy();
 
-    // Trigger page-specific initializers if defined
-    if (typeof loadData === "function") {
-      try { await loadData(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initPage === "function") {
-      try { await initPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initBankAccountsPage === "function") {
-      try { await initBankAccountsPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDashboardControls === "function") {
-      try { initDashboardControls(); } catch(e) { console.warn(e); }
-    }
-    if (typeof loadDashboard === "function") {
-      try { await loadDashboard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDetailGuard === "function") {
-      try { await initDetailGuard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof setupKeyboardShortcuts === "function") {
-      try { setupKeyboardShortcuts(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initUploadStatement === "function") {
-      try { await initUploadStatement(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initTransactionsPage === "function") {
-      try { await initTransactionsPage(); } catch(e) { console.warn(e); }
-    }
+    bindEvents();
+    await loadCompanies();
+    await loadSummaryMetrics();
+    await loadData();
   }
 
   function destroy() {
     console.log("[PageController] Destroying audit-log");
     while (_activeCleanup.length > 0) {
       const cleanup = _activeCleanup.pop();
-      try { cleanup(); } catch (e) { console.warn(e); }
+      try {
+        cleanup();
+      } catch (e) {
+        console.warn(e);
+      }
     }
   }
 
