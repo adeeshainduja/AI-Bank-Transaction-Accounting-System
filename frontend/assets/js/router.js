@@ -11,132 +11,184 @@
     "dashboard": {
       view: "views/dashboard.html",
       controller: "dashboard",
-      nav: "dashboard"
+      nav: "dashboard",
+      title: "Dashboard",
+      subtitle: "Overview of bank transactions and classification performance"
     },
     "bank-accounts": {
       view: "views/bank-accounts.html",
       controller: "bank-accounts",
-      nav: "bank-accounts"
+      nav: "bank-accounts",
+      title: "Bank Accounts",
+      subtitle: "Configured financial institutions and active operational ledgers"
     },
     "upload-statement": {
       view: "views/upload-statement.html",
       controller: "upload-statement",
-      nav: "upload-statement"
+      nav: "upload-statement",
+      title: "Upload Statement",
+      subtitle: "Ingest bank statement files for automated processing"
     },
     "statement-imports": {
       view: "views/statement-imports.html",
       controller: "statement-imports",
-      nav: "statement-imports"
+      nav: "statement-imports",
+      title: "Statement Imports",
+      subtitle: "Parsed statement batches, integrity status, and audit ledgers"
     },
     "statement-import-detail": {
       view: "views/statement-import-detail.html",
       controller: "statement-import-detail",
-      nav: "statement-imports"
+      nav: "statement-imports",
+      title: "Statement Import Details",
+      subtitle: "Statement batch parsing breakdown, file integrity, and reconciliation"
     },
     "transactions": {
       view: "views/transactions.html",
       controller: "transactions",
-      nav: "transactions"
+      nav: "transactions",
+      title: "Transactions Ledger",
+      subtitle: "Normalized bank transaction feeds and classification states"
     },
     "transaction-detail": {
       view: "views/transaction-detail.html",
       controller: "transaction-detail",
-      nav: "transactions"
+      nav: "transactions",
+      title: "Transaction Details",
+      subtitle: "Single transaction inspection, accounting posting, and audit trail"
     },
     "transaction-audit-detail": {
       view: "views/transaction-audit-detail.html",
       controller: "transaction-audit-detail",
-      nav: "transactions"
+      nav: "transactions",
+      title: "Transaction Audit & Classification",
+      subtitle: "Original bank record, classification evidence, and accounting treatment"
     },
     "review-queue": {
       view: "views/review-queue.html",
       controller: "review-queue",
-      nav: "review-queue"
+      nav: "review-queue",
+      title: "Review Queue",
+      subtitle: "Transactions requiring human triage and decision confirmation"
     },
     "review-detail": {
       view: "views/review-detail.html",
       controller: "review-detail",
-      nav: "review-queue"
+      nav: "review-queue",
+      title: "Review Transaction",
+      subtitle: "Triage bank transaction, confirm classification, or assign rule"
     },
     "classification-rules": {
       view: "views/classification-rules.html",
       controller: "classification-rules",
-      nav: "classification-rules"
+      nav: "classification-rules",
+      title: "Classification Rules",
+      subtitle: "Automated pattern matching and rule precedence engine"
     },
     "classification-rule-detail": {
       view: "views/classification-rule-detail.html",
       controller: "classification-rule-detail",
-      nav: "classification-rules"
+      nav: "classification-rules",
+      title: "Classification Rule Details",
+      subtitle: "Rule condition criteria, targeting, and match performance"
     },
     "contacts-merchants": {
       view: "views/contacts-merchants.html",
       controller: "contacts-merchants",
-      nav: "contacts-merchants"
+      nav: "contacts-merchants",
+      title: "Contacts & Merchants",
+      subtitle: "Entity directory and default accounting classifications"
     },
     "contact-detail": {
       view: "views/contact-detail.html",
       controller: "contact-detail",
-      nav: "contacts-merchants"
+      nav: "contacts-merchants",
+      title: "Contact Details",
+      subtitle: "Merchant entity profile, historical transactions, and default accounts"
     },
     "chart-of-accounts": {
       view: "views/chart-of-accounts.html",
       controller: "chart-of-accounts",
-      nav: "chart-of-accounts"
+      nav: "chart-of-accounts",
+      title: "Chart of Accounts",
+      subtitle: "General ledger account hierarchy and balance classifications"
     },
     "account-detail": {
       view: "views/account-detail.html",
       controller: "account-detail",
-      nav: "chart-of-accounts"
+      nav: "chart-of-accounts",
+      title: "Account Details",
+      subtitle: "Ledger account specifications, posting entries, and activity"
     },
     "import-summary": {
       view: "views/import-summary.html",
       controller: "import-summary",
-      nav: "import-summary"
+      nav: "import-summary",
+      title: "Import Summary",
+      subtitle: "Batch upload logs, parsing reconciliation, and audit histories"
     },
     "import-summary-detail": {
       view: "views/import-summary-detail.html",
       controller: "import-summary-detail",
-      nav: "import-summary"
+      nav: "import-summary",
+      title: "Import Summary Report",
+      subtitle: "Reconciliation analysis and data health breakdown"
     },
     "audit-log": {
       view: "views/audit-log.html",
       controller: "audit-log",
-      nav: "audit-log"
+      nav: "audit-log",
+      title: "Audit Log",
+      subtitle: "Immutable activity audit trail and security event ledger"
     },
     "audit-event-detail": {
       view: "views/audit-event-detail.html",
       controller: "audit-event-detail",
-      nav: "audit-log"
+      nav: "audit-log",
+      title: "Audit Event Details",
+      subtitle: "Security event forensic inspection and change trace"
     },
     "companies": {
       view: "views/companies.html",
       controller: "companies",
-      nav: "companies"
+      nav: "companies",
+      title: "Companies Management",
+      subtitle: "Multi-tenant tenant management, company workspaces, and isolation"
     },
     "company-detail": {
       view: "views/company-detail.html",
       controller: "company-detail",
-      nav: "companies"
+      nav: "companies",
+      title: "Company Workspace",
+      subtitle: "Company profile, feature module licenses, and user access"
     },
     "users-roles": {
       view: "views/users-roles.html",
       controller: "users-roles",
-      nav: "users-roles"
+      nav: "users-roles",
+      title: "Users & Roles",
+      subtitle: "System access privileges, RBAC role definitions, and user directories"
     },
     "user-detail": {
       view: "views/user-detail.html",
       controller: "user-detail",
-      nav: "users-roles"
+      nav: "users-roles",
+      title: "User Profile & Access",
+      subtitle: "User credentials, assigned roles, and company affiliations"
     },
     "role-detail": {
       view: "views/role-detail.html",
       controller: "role-detail",
-      nav: "users-roles"
+      nav: "users-roles",
+      title: "Role & Permissions",
+      subtitle: "Granular capability matrix and security role specifications"
     },
     "settings": {
       view: "views/settings.html",
       controller: "settings",
-      nav: "settings"
+      nav: "settings",
+      title: "Settings",
+      subtitle: "Global accounting policies, system preferences, and security configurations"
     }
   };
 
@@ -294,6 +346,16 @@
 
       // Render view inside #pageContent
       container.innerHTML = viewHtml;
+
+      // Update topbar page title and subtitle (shell remains unchanged)
+      const topTitleEl = document.getElementById("topbarPageTitle");
+      const topSubtitleEl = document.getElementById("topbarSubtitle");
+      if (topTitleEl && config.title) {
+        topTitleEl.textContent = config.title;
+      }
+      if (topSubtitleEl && config.subtitle) {
+        topSubtitleEl.textContent = config.subtitle;
+      }
 
       // Update active nav and data-page attribute for shell synchronization
       const navTarget = config.nav || routeKey;
