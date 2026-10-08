@@ -47,7 +47,9 @@
           const kvRo = document.getElementById("kvRole");
           if (kvRo) kvRo.textContent = roleName;
           const kvCo = document.getElementById("kvCompany");
-          if (kvCo) kvCo.textContent = "SDK Techno Holdings";
+          if (kvCo) kvCo.textContent = data.is_super_admin ? "Platform (All)" : (data.company_name || "—");
+          const sumCo = document.getElementById("sumCompany");
+          if (sumCo) sumCo.textContent = data.is_super_admin ? "Platform (All)" : (data.company_name || "—");
           const kvCr = document.getElementById("kvCreated");
           if (kvCr) kvCr.textContent = data.created_at ? data.created_at.replace("T", " ").slice(0, 16) : "—";
           const kvLog = document.getElementById("kvLastLogin");
@@ -66,7 +68,7 @@
 
     // URL Parameter parsing
     const urlParams = new URLSearchParams(window.location.search);
-    const userId = (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || urlParams.get('id')) || '4';
+    const userId = (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || urlParams.get('id')) || '';
 
     // Toggle More dropdown menu
     function toggleMoreMenu(e) {

@@ -122,7 +122,7 @@ class AuthService:
         active_company_id: Optional[int] = None,
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
-    ) -> Tuple[str, str, int]:
+    ) -> Tuple[str, str, Optional[int]]:
         """Create access token and refresh token session."""
         now = datetime.now(timezone.utc).replace(tzinfo=None)
 
@@ -199,7 +199,7 @@ class AuthService:
         refresh_token: str,
         ip_address: Optional[str] = None,
         user_agent: Optional[str] = None,
-    ) -> Tuple[str, str, int]:
+    ) -> Tuple[str, str, Optional[int]]:
         """Validate refresh token session, rotate refresh token, and return new access token."""
         now = datetime.now(timezone.utc).replace(tzinfo=None)
         token_hash = hash_token(refresh_token)

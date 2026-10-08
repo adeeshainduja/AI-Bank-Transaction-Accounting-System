@@ -520,12 +520,12 @@
       <section class="page-head">
         <div>
           <h1 id="companyHeading">
-            <span>DKS Techno Holdings (PVT) LTD</span>
+            <span id="companyNameHeading">Loading Company...</span>
             <span class="badge badge-active" id="badgeStatus"><span class="material-symbols-outlined" style="font-size:12px;">check_circle</span>Active</span>
-            <span class="badge badge-info" id="badgeCountry">Sri Lanka (LK)</span>
-            <span class="badge badge-info" id="badgeCurrency">LKR</span>
+            <span class="badge badge-info" id="badgeCountry">—</span>
+            <span class="badge badge-info" id="badgeCurrency">—</span>
           </h1>
-          <p id="companySubtext">Company ID #1 &bull; Registration PV 000000 &bull; Tax TAX-778899</p>
+          <p id="companySubtext">—</p>
         </div>
 
         <div class="page-actions">
@@ -600,23 +600,23 @@
               <div class="info-grid">
                 <div class="info-cell">
                   <span class="info-k">Company Display Name</span>
-                  <span class="info-v" id="infoDisplayName">DKS Techno Holdings</span>
+                  <span class="info-v" id="infoDisplayName">—</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Full Legal Name</span>
-                  <span class="info-v" id="infoLegalName">DKS Techno Holdings (PVT) LTD</span>
+                  <span class="info-v" id="infoLegalName">—</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Registration Number</span>
-                  <span class="info-v mono" id="infoRegNo">PV 000000</span>
+                  <span class="info-v mono" id="infoRegNo">—</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Country Jurisdiction</span>
-                  <span class="info-v">Sri Lanka (LK)</span>
+                  <span class="info-v" id="infoCountry">—</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Base Currency</span>
-                  <span class="info-v" style="color:var(--blue);font-weight:700;">LKR (Rs)</span>
+                  <span class="info-v" id="infoCurrency" style="color:var(--blue);font-weight:700;">—</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Tax / VAT Number</span>
@@ -624,15 +624,15 @@
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Financial Year Period</span>
-                  <span class="info-v">01 April &ndash; 31 March</span>
+                  <span class="info-v" id="infoFyPeriod">—</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Entity Timezone</span>
-                  <span class="info-v">Asia/Colombo (UTC+05:30)</span>
+                  <span class="info-v" id="infoTimezone">—</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Operational Status</span>
-                  <span class="info-v"><span class="badge badge-active">Active</span></span>
+                  <span class="info-v" id="infoStatus"><span class="badge badge-active">Active</span></span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Finance Contact Email</span>
@@ -709,11 +709,11 @@
               <div class="info-grid" style="margin-bottom:14px;">
                 <div class="info-cell">
                   <span class="info-k">Chart of Accounts</span>
-                  <span class="info-v"><a href="#/chart-of-accounts?company_id=1" style="color:var(--blue);">32 Active Accounts</a></span>
+                  <span class="info-v" id="infoCoaAccounts"><a href="#/chart-of-accounts" style="color:var(--blue);">0 Active Accounts</a></span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">Default Bank Account</span>
-                  <span class="info-v">Commercial Bank •••• 6580</span>
+                  <span class="info-v" id="infoDefaultBankAccount">—</span>
                 </div>
                 <div class="info-cell">
                   <span class="info-k">AI Classification Engine</span>
@@ -844,38 +844,38 @@
           <section class="card">
             <div class="card-head">
               <h2><span class="material-symbols-outlined" style="color:var(--green)">task_alt</span>Company Setup Health</h2>
-              <strong style="color:var(--green);font-size:12px;">92% Complete</strong>
+              <strong id="setupHealthPercentage" style="color:var(--muted);font-size:12px;">0% Complete</strong>
             </div>
             <div class="card-body">
               <div class="health-bar-row">
                 <span>Company Profile:</span>
-                <span class="badge badge-active">Complete</span>
+                <span class="badge badge-inactive" id="setupHealthProfile">Checking...</span>
               </div>
               <div class="health-bar-row">
                 <span>Bank Accounts:</span>
-                <span class="badge badge-active">Configured (3)</span>
+                <span class="badge badge-inactive" id="setupHealthBankAccounts">Not configured</span>
               </div>
               <div class="health-bar-row">
                 <span>Chart of Accounts:</span>
-                <span class="badge badge-active">Configured (32)</span>
+                <span class="badge badge-inactive" id="setupHealthCoa">Not configured</span>
               </div>
               <div class="health-bar-row">
                 <span>Users &amp; Permissions:</span>
-                <span class="badge badge-active">Configured (4)</span>
+                <span class="badge badge-inactive" id="setupHealthUsers">0 users</span>
               </div>
               <div class="health-bar-row">
                 <span>Classification Rules:</span>
-                <span class="badge badge-active">Configured (24)</span>
+                <span class="badge badge-inactive" id="setupHealthRules">Not configured</span>
               </div>
               <div class="health-bar-row">
                 <span>Contacts &amp; Payees:</span>
-                <span class="badge badge-active">Configured (86)</span>
+                <span class="badge badge-inactive" id="setupHealthContacts">Not configured</span>
               </div>
               <div style="margin-top:10px;padding-top:10px;border-top:1px solid #f2f4f7;">
                 <div class="health-bar-track" style="width:100%;margin:0 0 6px;">
-                  <div class="health-bar-fill" style="width:92%;background:var(--green);"></div>
+                  <div class="health-bar-fill" id="setupHealthBarFill" style="width:0%;background:var(--blue);"></div>
                 </div>
-                <div style="font-size:10px;color:var(--muted);text-align:right;">All core operational modules active</div>
+                <div style="font-size:10px;color:var(--muted);text-align:right;" id="setupHealthSummary">Initial company setup</div>
               </div>
             </div>
           </section>
@@ -888,23 +888,23 @@
             <div class="card-body">
               <div class="link-item">
                 <span style="color:var(--muted);">Reconciliation Health:</span>
-                <strong style="color:var(--green);">100% Exact Match</strong>
+                <strong id="procReconciliationHealth" style="color:var(--muted);">N/A</strong>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Classification Rate:</span>
-                <strong style="color:var(--green);">95.2%</strong>
+                <strong id="procClassificationRate" style="color:var(--muted);">N/A</strong>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Needs Review Queue:</span>
-                <strong style="color:var(--amber);">21 items</strong>
+                <strong id="procNeedsReview" style="color:var(--muted);">0 items</strong>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Possible Duplicates:</span>
-                <strong style="color:var(--green);">0 flagged</strong>
+                <strong id="procDuplicates" style="color:var(--muted);">0 flagged</strong>
               </div>
               <div class="link-item">
                 <span style="color:var(--muted);">Parsing Errors:</span>
-                <strong style="color:var(--green);">0 errors</strong>
+                <strong id="procParsingErrors" style="color:var(--muted);">0 errors</strong>
               </div>
             </div>
           </section>

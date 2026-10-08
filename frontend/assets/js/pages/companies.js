@@ -318,7 +318,7 @@
       const active = COMPANIES_DATA.filter(c => c.status === "Active").length;
       const totalBanks = COMPANIES_DATA.reduce((acc, c) => acc + (c.bank_accounts_count || 0), 0);
       const totalImports = COMPANIES_DATA.reduce((acc, c) => acc + (c.statement_imports_count || 0), 0);
-      const totalUsers = COMPANIES_DATA.reduce((acc, c) => acc + (c.users_count || 1), 0);
+      const totalUsers = COMPANIES_DATA.reduce((acc, c) => acc + (c.users_count || 0), 0);
 
       const elTot = document.getElementById("kpiTotalCompanies");
       if (elTot) elTot.textContent = total;
@@ -350,7 +350,7 @@
             bank_accounts_count: 0,
             statement_imports_count: 0,
             transactions_count: 0,
-            users_count: 1,
+            users_count: c.users_count || 0,
             enabled_modules: Array.isArray(c.enabled_modules) ? c.enabled_modules : ALL_MODULES.map(m => m.key),
             status: c.is_active ? "Active" : "Inactive",
             timezone: c.timezone || "Asia/Colombo",
@@ -368,7 +368,7 @@
       updateMetricCounts();
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    function initPage() {
       loadData();
 
       // View Tab Switching
@@ -615,10 +615,15 @@
         }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
           e.preventDefault();
-          document.getElementById("searchInput").focus();
+          const sInp = document.getElementById("searchInput");
+          if (sInp) sInp.focus();
         }
       });
-    });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initPage);
+    }
   // --- Original Page Logic End ---
 
   async function init(params = {}) {

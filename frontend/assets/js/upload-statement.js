@@ -164,9 +164,9 @@ document.addEventListener("DOMContentLoaded", () => {
       sideAccount.textContent = "—";
       sideCurrency.textContent = "—";
       sideCoa.textContent = "Not mapped";
-      sideBalance.textContent = "$0.00";
+      sideBalance.textContent = "LKR 0.00";
       sideLastUpload.textContent = "No previous statement";
-      recentBank.textContent = "Select Account";
+      recentBank.textContent = "—";
       return;
     }
 
@@ -240,7 +240,12 @@ document.addEventListener("DOMContentLoaded", () => {
       companySelect.innerHTML = "";
 
       if (!companies || companies.length === 0) {
-        companySelect.innerHTML = '<option value="">No Companies Available</option>';
+        companySelect.innerHTML = '<option value="">No companies available</option>';
+        bankAccountSelect.innerHTML = '<option value="">No bank accounts available</option>';
+        currentCompanyAccounts = [];
+        updateSelectedAccount();
+        showMessage("Create a company and bank account before uploading a statement.", "info");
+        if (processBtn) processBtn.disabled = true;
         return;
       }
 
@@ -261,6 +266,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadBankAccountsForCompany(companyId, preselectedAccountId) {
     try {
+      if (!companyId) {
+        bankAccountSelect.innerHTML = '<option value="">No bank accounts available</option>';
+        currentCompanyAccounts = [];
+        updateSelectedAccount();
+        if (processBtn) processBtn.disabled = true;
+        return;
+      }
       bankAccountSelect.innerHTML = '<option value="">Loading accounts...</option>';
       const accounts = await apiGet(`/bank-accounts?company_id=${companyId}`);
       currentCompanyAccounts = accounts || [];
@@ -269,8 +281,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (currentCompanyAccounts.length === 0) {
         bankAccountSelect.innerHTML = '<option value="">No active bank accounts for this company</option>';
         updateSelectedAccount();
+        showMessage("Add a bank account before uploading.", "info");
+        if (processBtn) processBtn.disabled = true;
         return;
       }
+
+      if (processBtn) processBtn.disabled = false;
 
       currentCompanyAccounts.forEach((acc) => {
         const opt = document.createElement("option");

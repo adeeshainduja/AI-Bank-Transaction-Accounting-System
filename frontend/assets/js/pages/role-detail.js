@@ -38,7 +38,7 @@
           const kvRole = document.getElementById("kvRoleName");
           if (kvRole) kvRole.textContent = roleName;
           const sumScope = document.getElementById("sumScope");
-          if (sumScope) sumScope.textContent = isSys ? "System Global" : "SDK Techno Holdings";
+          if (sumScope) sumScope.textContent = isSys ? "System Global" : (data.company_name || "Company Specific");
         }
       } catch (err) {
         renderDetailEmptyState(".main", "Role Not Found", "No role record found with ID #" + recordId + " in the database.", "users-roles.html", "Return to Users & Roles");

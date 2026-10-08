@@ -17,18 +17,27 @@ document.addEventListener("DOMContentLoaded", function () {
       // -------------------------------------------------------------
       // 1. Data Store for Multi-Company Settings
       // -------------------------------------------------------------
-      const defaultCompanySettings = {
-        dks: {
-          name: "DKS Techno Holdings",
-          currency: "LKR",
-          timezone: "Asia/Colombo",
+      function createCompanySettings(company) {
+        if (!company) return null;
+        const fyStartDay = company.financial_year_start_day ? String(company.financial_year_start_day).padStart(2, '0') : "01";
+        const fyStartMonth = company.financial_year_start_month ? String(company.financial_year_start_month).padStart(2, '0') : "01";
+        const fyStart = `${fyStartDay}/${fyStartMonth}`;
+        let fyEnd = "31/12";
+        if (fyStartMonth === "04" && fyStartDay === "01") fyEnd = "31/03";
+        else if (fyStartMonth === "07" && fyStartDay === "01") fyEnd = "30/06";
+        else if (fyStartMonth === "10" && fyStartDay === "01") fyEnd = "30/09";
+
+        return {
+          name: company.name || "",
+          currency: company.base_currency || "",
+          timezone: company.timezone || "",
           dateFormat: "DD/MM/YYYY",
           numberFormat: "1,234,567.89",
           language: "en",
-          fyStart: "01/04",
-          fyEnd: "31/03",
-          companyDetailId: "1",
-          bankMapping: "1010",
+          fyStart: fyStart,
+          fyEnd: fyEnd,
+          companyDetailId: String(company.id || ""),
+          bankMapping: "",
           directMapping: true,
           requireAccountMapping: true,
           requireContactMapping: false,
@@ -71,120 +80,12 @@ document.addEventListener("DOMContentLoaded", function () {
           notifQueueLimit: 50,
           notifRecipient: "finance",
           retPolicy: "keep"
-        },
-        qminimore: {
-          name: "QMINIMORE Pty Ltd",
-          currency: "AUD",
-          timezone: "Australia/Brisbane",
-          dateFormat: "DD/MM/YYYY",
-          numberFormat: "1,234,567.89",
-          language: "en",
-          fyStart: "01/07",
-          fyEnd: "30/06",
-          companyDetailId: "2",
-          bankMapping: "1020",
-          directMapping: true,
-          requireAccountMapping: true,
-          requireContactMapping: true,
-          highThreshold: 92,
-          medThreshold: 75,
-          medAction: "review",
-          autoClassifyHigh: true,
-          aiFallback: true,
-          learnFromConfirmed: true,
-          allowRuleCreation: true,
-          autoCreateRule: false,
-          maxFileSize: "25",
-          autoParse: true,
-          autoStartCls: true,
-          validateDateRange: true,
-          validateBankAcc: true,
-          openingBalMethod: "printed",
-          dupDetection: true,
-          dupFpAccount: true,
-          dupFpDate: true,
-          dupFpAmount: true,
-          dupFpDesc: true,
-          dupFpRef: true,
-          dupFpRunning: true,
-          dupAction: "review",
-          dupWarnOverlap: true,
-          recEnable: true,
-          recRunning: true,
-          recTolerance: "0.01",
-          recOnError: "review",
-          revTrigs: {
-            medium: true, low: true, unknownMerchant: true, noCoa: true,
-            ambiguousLoan: true, cashDeposit: true, internalTransfer: true,
-            duplicate: true, mixed: true
-          },
-          revPrio: { lowConf: "HIGH", dup: "HIGH", unknownMerchant: "MEDIUM", medConf: "MEDIUM" },
-          revExplicitConfirm: true,
-          revAllowSkip: true,
-          revShowCreateRule: true,
-          notifQueueLimit: 30,
-          notifRecipient: "finance",
-          retPolicy: "archive"
-        },
-        sdk: {
-          name: "SDK IT Solutions Pvt Ltd",
-          currency: "USD",
-          timezone: "Asia/Colombo",
-          dateFormat: "YYYY-MM-DD",
-          numberFormat: "1,234,567.89",
-          language: "en",
-          fyStart: "01/01",
-          fyEnd: "31/12",
-          companyDetailId: "3",
-          bankMapping: "1030",
-          directMapping: true,
-          requireAccountMapping: true,
-          requireContactMapping: false,
-          highThreshold: 88,
-          medThreshold: 68,
-          medAction: "suggest",
-          autoClassifyHigh: true,
-          aiFallback: true,
-          learnFromConfirmed: true,
-          allowRuleCreation: true,
-          autoCreateRule: false,
-          maxFileSize: "50",
-          autoParse: true,
-          autoStartCls: true,
-          validateDateRange: true,
-          validateBankAcc: true,
-          openingBalMethod: "derived",
-          dupDetection: true,
-          dupFpAccount: true,
-          dupFpDate: true,
-          dupFpAmount: true,
-          dupFpDesc: true,
-          dupFpRef: true,
-          dupFpRunning: true,
-          dupAction: "review",
-          dupWarnOverlap: true,
-          recEnable: true,
-          recRunning: true,
-          recTolerance: "0.05",
-          recOnError: "review",
-          revTrigs: {
-            medium: true, low: true, unknownMerchant: true, noCoa: true,
-            ambiguousLoan: true, cashDeposit: true, internalTransfer: true,
-            duplicate: true, mixed: true
-          },
-          revPrio: { lowConf: "HIGH", dup: "HIGH", unknownMerchant: "MEDIUM", medConf: "MEDIUM" },
-          revExplicitConfirm: true,
-          revAllowSkip: true,
-          revShowCreateRule: true,
-          notifQueueLimit: 100,
-          notifRecipient: "operations",
-          retPolicy: "keep"
-        }
-      };
+        };
+      }
 
       // In-memory working copies per company
-      const companyStore = JSON.parse(JSON.stringify(defaultCompanySettings));
-      let currentCompanyKey = "dks";
+      const companyStore = {};
+      let currentCompanyKey = null;
       let isDirty = false;
 
       // -------------------------------------------------------------
@@ -240,9 +141,49 @@ document.addEventListener("DOMContentLoaded", function () {
       // -------------------------------------------------------------
       // 3. Populate Form from Store
       // -------------------------------------------------------------
+      function renderNoCompanyState() {
+        const noCompBanner = document.getElementById("noCompanyBanner");
+        if (noCompBanner) noCompBanner.style.display = "flex";
+
+        const genCompanyDisplay = document.getElementById("genCompanyDisplay");
+        if (genCompanyDisplay) genCompanyDisplay.textContent = "No company configured";
+
+        const manageLink = document.getElementById("manageCompanyLink");
+        if (manageLink) manageLink.href = "#/companies";
+
+        const genName = document.getElementById("genCompanyName");
+        if (genName) { genName.value = ""; genName.placeholder = "No company configured"; genName.disabled = true; }
+
+        const genCurr = document.getElementById("genBaseCurrency");
+        if (genCurr) { genCurr.value = ""; genCurr.disabled = true; }
+
+        const genTz = document.getElementById("genTimezone");
+        if (genTz) { genTz.value = ""; genTz.disabled = true; }
+
+        const genFyStart = document.getElementById("genFyStart");
+        if (genFyStart) { genFyStart.value = ""; genFyStart.placeholder = "—"; genFyStart.disabled = true; }
+
+        const genFyEnd = document.getElementById("genFyEnd");
+        if (genFyEnd) { genFyEnd.value = ""; genFyEnd.placeholder = "—"; genFyEnd.disabled = true; }
+
+        // Disable company-specific section controls
+        const companySelectors = "#sec-accounting input, #sec-accounting select, #sec-classification input, #sec-classification select, #sec-statement input, #sec-statement select, #sec-duplicate input, #sec-duplicate select, #sec-reconciliation input, #sec-reconciliation select, #sec-review input, #sec-review select";
+        document.querySelectorAll(companySelectors).forEach(el => { el.disabled = true; });
+      }
+
       function loadCompanySettings(compKey) {
-        const data = companyStore[compKey];
-        if (!data) return;
+        const data = compKey ? companyStore[compKey] : null;
+        if (!data) {
+          renderNoCompanyState();
+          return;
+        }
+
+        const noCompBanner = document.getElementById("noCompanyBanner");
+        if (noCompBanner) noCompBanner.style.display = "none";
+
+        // Re-enable company inputs
+        const companySelectors = "#sec-accounting input, #sec-accounting select, #sec-classification input, #sec-classification select, #sec-statement input, #sec-statement select, #sec-duplicate input, #sec-duplicate select, #sec-reconciliation input, #sec-reconciliation select, #sec-review input, #sec-review select, #genCompanyName, #genBaseCurrency, #genTimezone, #genFyStart, #genFyEnd";
+        document.querySelectorAll(companySelectors).forEach(el => { el.disabled = false; });
 
         // General
         document.getElementById("genCompanyDisplay").textContent = data.name;
@@ -331,7 +272,32 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       // Initial load
-      loadCompanySettings("dks");
+      async function initCompaniesAndSettings() {
+        const compSelect = document.getElementById("companySelect");
+        if (!compSelect) return;
+        try {
+          if (typeof apiGet === "function") {
+            const companies = await apiGet("/companies");
+            if (Array.isArray(companies) && companies.length > 0) {
+              compSelect.innerHTML = companies.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+              companies.forEach(c => {
+                companyStore[String(c.id)] = createCompanySettings(c);
+              });
+              currentCompanyKey = String(companies[0].id);
+              loadCompanySettings(currentCompanyKey);
+              return;
+            }
+          }
+        } catch (e) {
+          console.warn("Unable to load companies for settings", e);
+        }
+        compSelect.innerHTML = '<option value="" disabled selected>No companies available</option>';
+        currentCompanyKey = null;
+        renderNoCompanyState();
+      }
+
+      initCompaniesAndSettings();
+      window.initSettingsPage = initCompaniesAndSettings;
 
       // -------------------------------------------------------------
       // 4. Threshold Logic & Validation
@@ -433,6 +399,11 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!validateThresholds()) {
           activateSection("classification");
           showToast("Validation failed. Check threshold requirements.", "error");
+          return;
+        }
+
+        if (!currentCompanyKey || !companyStore[currentCompanyKey]) {
+          showToast("No active company configured to save.", "error");
           return;
         }
 

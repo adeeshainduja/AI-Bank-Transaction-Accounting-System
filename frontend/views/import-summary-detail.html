@@ -378,25 +378,25 @@
       <section class="page-head">
         <div class="page-title-group">
           <h1>
-            <span>October 2026 Import Summary</span>
+            <span>Statement Import Summary</span>
             <div class="badges">
-              <span class="badge green">&bull; Reconciled</span>
-              <span class="badge amber">Needs Review</span>
-              <span class="badge neutral">Batch #2026-10-B1</span>
+              <span class="badge green" id="badgeReconciled">&bull; Reconciled</span>
+              <span class="badge amber" id="badgeNeedsReview">Needs Review</span>
+              <span class="badge neutral" id="badgeBatch">Batch</span>
             </div>
           </h1>
           <div class="page-sub">
-            <span>Commercial Bank &bull; Business Current Account <strong>•••• 6580</strong></span>
+            <span id="subAccountInfo">Bank Account <strong>•••• —</strong></span>
             <span>&bull;</span>
-            <span>Import ID: <strong>#45</strong></span>
+            <span>Import ID: <strong id="subImportId">—</strong></span>
           </div>
         </div>
 
         <div class="page-actions">
-          <a href="#/statement-imports/45" class="btn btn-secondary">
+          <a href="#/statement-imports" class="btn btn-secondary" id="btnViewImport">
             <span class="material-symbols-outlined">description</span>View Import
           </a>
-          <a href="#/transactions?statement_import_id=45" class="btn btn-secondary">
+          <a href="#/transactions" class="btn btn-secondary" id="btnViewTransactions">
             <span class="material-symbols-outlined">swap_horiz</span>View Transactions
           </a>
           <button class="btn btn-secondary" id="exportReportBtn" type="button">
@@ -409,35 +409,35 @@
       <section class="summary-8">
         <div class="summary-item">
           <div class="summary-item-label">Transactions</div>
-          <div class="summary-item-val">42</div>
+          <div class="summary-item-val" id="sumTxCount">0</div>
         </div>
         <div class="summary-item">
           <div class="summary-item-label">Money In</div>
-          <div class="summary-item-val green" style="font-size:13px">LKR 761,583.35</div>
+          <div class="summary-item-val green" style="font-size:13px" id="sumMoneyIn">LKR 0.00</div>
         </div>
         <div class="summary-item">
           <div class="summary-item-label">Money Out</div>
-          <div class="summary-item-val" style="font-size:13px">LKR 997,627.00</div>
+          <div class="summary-item-val" style="font-size:13px" id="sumMoneyOut">LKR 0.00</div>
         </div>
         <div class="summary-item">
           <div class="summary-item-label">Opening Balance</div>
-          <div class="summary-item-val" style="font-size:13px">LKR 463,214.35</div>
+          <div class="summary-item-val" style="font-size:13px" id="sumOpeningBal">LKR 0.00</div>
         </div>
         <div class="summary-item">
           <div class="summary-item-label">Closing Balance</div>
-          <div class="summary-item-val" style="font-size:13px">LKR 227,170.70</div>
+          <div class="summary-item-val" style="font-size:13px" id="sumClosingBal">LKR 0.00</div>
         </div>
         <div class="summary-item">
           <div class="summary-item-label">Auto Classified</div>
-          <div class="summary-item-val green">30</div>
+          <div class="summary-item-val green" id="sumAutoClassified">0</div>
         </div>
         <div class="summary-item">
           <div class="summary-item-label">Needs Review</div>
-          <div class="summary-item-val amber">12</div>
+          <div class="summary-item-val amber" id="sumNeedsReview">0</div>
         </div>
         <div class="summary-item">
           <div class="summary-item-label">Duplicates</div>
-          <div class="summary-item-val">0</div>
+          <div class="summary-item-val" id="sumDuplicates">0</div>
         </div>
       </section>
 
@@ -452,36 +452,36 @@
                 <span class="material-symbols-outlined">verified</span>
                 <span>Reconciliation Summary</span>
               </div>
-              <span class="badge green">Matched (0.00 Variance)</span>
+              <span class="badge green" id="badgeVariance">Matched (0.00 Variance)</span>
             </div>
             <div class="card-body">
               <div class="recon-math-card">
                 <div class="recon-formula-row">
                   <div class="recon-term">
                     <span>Opening Balance</span>
-                    <strong class="mono">463,214.35</strong>
+                    <strong class="mono" id="reconOpening">0.00</strong>
                   </div>
                   <div class="recon-op">+</div>
                   <div class="recon-term">
                     <span>Total Credits</span>
-                    <strong class="mono" style="color:var(--green)">+761,583.35</strong>
+                    <strong class="mono" style="color:var(--green)" id="reconCredits">+0.00</strong>
                   </div>
                   <div class="recon-op">-</div>
                   <div class="recon-term">
                     <span>Total Debits</span>
-                    <strong class="mono" style="color:var(--red)">-997,627.00</strong>
+                    <strong class="mono" style="color:var(--red)" id="reconDebits">-0.00</strong>
                   </div>
                   <div class="recon-op">=</div>
                   <div class="recon-term">
                     <span>Calculated Closing</span>
-                    <strong class="mono" style="color:var(--blue)">227,170.70</strong>
+                    <strong class="mono" style="color:var(--blue)" id="reconClosing">0.00</strong>
                   </div>
                 </div>
 
                 <div class="recon-comparison">
-                  <div>Statement Reported Closing: <strong class="mono">227,170.70</strong></div>
-                  <div>Variance Difference: <strong class="mono" style="color:var(--green)">0.00</strong></div>
-                  <div>Running Balance Validation: <strong style="color:var(--green)">42 / 42 Matched (100%)</strong></div>
+                  <div>Statement Reported Closing: <strong class="mono" id="reconReportedClosing">0.00</strong></div>
+                  <div>Variance Difference: <strong class="mono" style="color:var(--green)" id="reconVariance">0.00</strong></div>
+                  <div>Running Balance Validation: <strong style="color:var(--green)" id="reconRunningMatch">0 / 0 Matched (100%)</strong></div>
                 </div>
               </div>
             </div>

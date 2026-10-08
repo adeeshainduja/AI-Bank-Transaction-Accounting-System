@@ -48,8 +48,8 @@
               ${imp.file_name}
             </a>
           </td>
-          <td>Commercial Bank •••• ${String(imp.statement_account_number || '').slice(-4) || '6580'}</td>
-          <td>${imp.period || 'October 2026'}</td>
+          <td>${imp.bank_name ? imp.bank_name + ' •••• ' : 'Account •••• '}${String(imp.statement_account_number || '').slice(-4) || '—'}</td>
+          <td>${imp.period || '—'}</td>
           <td style="text-align:right;font-weight:700;">${imp.transaction_count}</td>
           <td style="text-align:right;color:var(--green);font-weight:700;">+${formatLKR(imp.total_credit)}</td>
           <td style="text-align:right;color:var(--text);font-weight:700;">-${formatLKR(imp.total_debit)}</td>

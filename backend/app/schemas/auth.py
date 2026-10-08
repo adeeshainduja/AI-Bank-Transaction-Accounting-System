@@ -32,6 +32,22 @@ class UserCompanyAccessInfo(BaseModel):
     is_default: bool
 
 
+class UserBasicInfo(BaseModel):
+    id: int
+    name: str
+    email: str
+    phone: Optional[str] = None
+
+
+class RoleBasicInfo(BaseModel):
+    name: str
+
+
+class CompanyBasicInfo(BaseModel):
+    id: int
+    name: str
+
+
 class CurrentUserResponse(BaseModel):
     id: int
     name: str
@@ -44,7 +60,12 @@ class CurrentUserResponse(BaseModel):
     role_name: Optional[str] = None
     company_modules: List[str] = Field(default_factory=list)
     permissions: List[str]
-    accessible_companies: List[UserCompanyAccessInfo]
+    accessible_companies: List[UserCompanyAccessInfo] = Field(default_factory=list)
+
+    # Nested fields for exact spec compatibility
+    user: Optional[UserBasicInfo] = None
+    current_company: Optional[CompanyBasicInfo] = None
+    role: Optional[RoleBasicInfo] = None
 
 
 class RolePermissionRead(BaseModel):

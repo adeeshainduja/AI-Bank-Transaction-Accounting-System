@@ -2,14 +2,12 @@
 Reset Development Database Script
 =================================
 Safely resets development database while preserving:
-- Exactly ONE existing Super Administrator (is_super_admin=True)
-- Super Admin's required company record
-- Super Admin's user_company_access membership (role: Administrator)
+- Exactly ONE existing Super Administrator (is_super_admin=True) with ZERO companies
 - System roles (Administrator, Operations Lead, Accountant, Reviewer, Read Only)
 - Permission catalog and role_permissions
 - Alembic migration version table
 
-Deletes all business/test/QA data, non-admin users, non-admin companies, sessions,
+Deletes all companies, all company memberships, all business/test/QA data, sessions,
 and runtime uploads while preserving .gitkeep and test fixtures.
 
 Usage:
@@ -97,34 +95,15 @@ def find_and_validate_super_admin(db):
 
     admin = super_admins[0]
 
-    # Resolve required company for this Super Admin
-    company_id = admin.company_id
-    if not company_id:
-        membership = db.scalar(
-            select(UserCompanyAccess).where(
-                UserCompanyAccess.user_id == admin.id,
-                UserCompanyAccess.is_active.is_(True),
-            )
-        )
-        if membership:
-            company_id = membership.company_id
-
-    company = db.get(Company, company_id) if company_id else None
-    if not company:
-        print(f"\n[ABORT] Super Admin (ID: {admin.id}, Email: {admin.email}) has no associated company.")
-        print("A primary company is required for authentication context (/auth/me). Aborting.")
-        sys.exit(1)
-
     print("\n==================================================")
     print("IDENTIFIED SUPER ADMIN (PRESERVATION TARGET)")
     print("==================================================")
     print(f"Super Admin ID:       {admin.id}")
     print(f"Super Admin Email:    {admin.email}")
-    print(f"Current Company ID:   {company.id}")
-    print(f"Current Company Name: {company.name}")
+    print("Platform Super Admin: Preserved with ZERO companies")
     print("==================================================")
 
-    return admin, company
+    return admin, None
 
 
 def clean_runtime_uploaded_files(dry_run=False):
@@ -180,14 +159,12 @@ def clean_runtime_uploaded_files(dry_run=False):
     return deleted_files
 
 
-def execute_database_reset(db, admin, company, dry_run=False):
+def execute_database_reset(db, admin, company=None, dry_run=False):
     """
     Executes transaction-safe cleanup strictly ordered by foreign key dependencies.
     """
     admin_id = admin.id
     admin_email = admin.email
-    company_id = company.id
-    company_name = company.name
 
     stats = {}
 
@@ -272,56 +249,20 @@ def execute_database_reset(db, admin, company, dry_run=False):
         print(f"   - Deleted {stats['company_module_access']} company module access records")
 
         # 16. User Company Access:
-        # Preserve Super Admin's membership in the primary company.
-        res = db.execute(
-            delete(UserCompanyAccess).where(
-                or_(
-                    UserCompanyAccess.user_id != admin_id,
-                    UserCompanyAccess.company_id != company_id,
-                )
-            )
-        )
-        stats["other_user_company_access"] = res.rowcount
-        print(f"   - Deleted {stats['other_user_company_access']} non-admin/other company accesses")
-
-        # Ensure Administrator role is attached to the Super Admin's membership
-        admin_role = db.scalar(select(Role).where(Role.name == "Administrator", Role.is_system_role.is_(True)))
-        if not admin_role:
-            # Fallback to any Administrator role
-            admin_role = db.scalar(select(Role).where(Role.name == "Administrator"))
-
-        existing_access = db.scalar(
-            select(UserCompanyAccess).where(
-                UserCompanyAccess.user_id == admin_id,
-                UserCompanyAccess.company_id == company_id,
-            )
-        )
-        if existing_access:
-            existing_access.is_active = True
-            existing_access.is_default_company = True
-            if admin_role:
-                existing_access.role_id = admin_role.id
-        else:
-            if admin_role:
-                db.add(
-                    UserCompanyAccess(
-                        user_id=admin_id,
-                        company_id=company_id,
-                        role_id=admin_role.id,
-                        is_default_company=True,
-                        is_active=True,
-                    )
-                )
+        # Super Admin in fresh state has 0 company memberships.
+        res = db.execute(delete(UserCompanyAccess))
+        stats["user_company_access"] = res.rowcount
+        print(f"   - Deleted {stats['user_company_access']} user company access records")
 
         # 17. Non-admin users: delete all users except the Super Admin
         res = db.execute(delete(User).where(User.id != admin_id))
         stats["non_admin_users"] = res.rowcount
         print(f"   - Deleted {stats['non_admin_users']} non-admin users")
 
-        # Ensure Super Admin record is clean, active, and unlocked
+        # Ensure Super Admin record is clean, active, unlocked, and has company_id = None
         db_admin = db.get(User, admin_id)
         if db_admin:
-            db_admin.company_id = company_id
+            db_admin.company_id = None
             db_admin.status = UserStatus.ACTIVE.value
             db_admin.is_active = True
             db_admin.is_super_admin = True
@@ -329,38 +270,18 @@ def execute_database_reset(db, admin, company, dry_run=False):
             db_admin.locked_until = None
             db_admin.created_by = None
             db_admin.updated_by = None
+        db.flush()
 
-        # 18. Companies: delete all companies except the preserved company
-        res = db.execute(delete(Company).where(Company.id != company_id))
-        stats["other_companies"] = res.rowcount
-        print(f"   - Deleted {stats['other_companies']} other companies")
+        # 18. Companies: delete ALL companies in fresh state
+        res = db.execute(delete(Company))
+        stats["companies"] = res.rowcount
+        print(f"   - Deleted {stats['companies']} companies")
 
         # 19. Custom non-system roles (keep only is_system_role == True)
         res = db.execute(delete(Role).where(Role.is_system_role.is_(False)))
         stats["custom_roles"] = res.rowcount
         if stats["custom_roles"] > 0:
             print(f"   - Deleted {stats['custom_roles']} custom roles")
-
-        # 20. Create one legitimate reset audit log event
-        reset_event = AuditLog(
-            company_id=company_id,
-            user_id=admin_id,
-            entity_type="System",
-            entity_id=admin_id,
-            action="SYSTEM_DATABASE_RESET",
-            old_value={"event": "Development database reset initiated"},
-            new_value={
-                "status": "COMPLETED",
-                "preserved_admin_id": admin_id,
-                "preserved_admin_email": admin_email,
-                "preserved_company_id": company_id,
-                "preserved_company_name": company_name,
-            },
-            ai_or_user="SYSTEM",
-            timestamp=datetime.now(timezone.utc),
-        )
-        db.add(reset_event)
-        print("   - Created 1 SYSTEM_DATABASE_RESET audit event")
 
         if dry_run:
             print("\n[DRY-RUN] Rolling back transaction. No database changes committed.")
@@ -378,7 +299,7 @@ def execute_database_reset(db, admin, company, dry_run=False):
         raise
 
 
-def verify_database_state(db, admin_id, company_id):
+def verify_database_state(db, admin_id, company_id=None):
     """
     Verifies that all post-reset requirements and invariants are strictly satisfied.
     """
@@ -398,7 +319,6 @@ def verify_database_state(db, admin_id, company_id):
     journal_lines = db.scalar(select(func.count(JournalEntryLine.id)))
     refresh_sessions = db.scalar(select(func.count(RefreshSession.id)))
     module_access = db.scalar(select(func.count(CompanyModuleAccess.id)))
-    non_admin_companies = db.scalar(select(func.count(Company.id)).where(Company.id != company_id))
     total_companies = db.scalar(select(func.count(Company.id)))
     system_roles = db.scalar(select(func.count(Role.id)).where(Role.is_system_role.is_(True)))
     permissions = db.scalar(select(func.count(Permission.id)))
@@ -412,21 +332,13 @@ def verify_database_state(db, admin_id, company_id):
     assert admin.status == UserStatus.ACTIVE.value, f"Super Admin status is {admin.status}!"
     assert admin.password_hash and len(admin.password_hash) > 10, "Super Admin password hash is invalid!"
 
-    # Verify membership
-    admin_access = db.scalar(
-        select(UserCompanyAccess).where(
-            UserCompanyAccess.user_id == admin_id,
-            UserCompanyAccess.company_id == company_id,
-            UserCompanyAccess.is_active.is_(True),
-        )
-    )
-    assert admin_access is not None, "Super Admin has no active company membership!"
+    # Verify membership (Super Admin has 0 memberships in fresh state)
+    membership_count = db.scalar(select(func.count(UserCompanyAccess.id)))
+    assert membership_count == 0, f"Expected 0 company memberships, got {membership_count}"
+    assert admin.company_id is None, f"Expected admin.company_id to be None, got {admin.company_id}"
 
-    admin_role = db.get(Role, admin_access.role_id)
-    assert admin_role is not None and admin_role.name == "Administrator", "Super Admin role is not Administrator!"
-
-    # Verify permissions
-    effective_perms = PermissionService.get_effective_permissions(db, admin, company_id)
+    # Verify permissions (Super Admin has all system permissions even with no company)
+    effective_perms = PermissionService.get_effective_permissions(db, admin, None)
     assert len(effective_perms) > 0, "Super Admin has 0 effective permissions!"
 
     # Verification checks
@@ -443,15 +355,14 @@ def verify_database_state(db, admin_id, company_id):
     assert journal_entries == 0, f"Expected 0 journal entries, got {journal_entries}"
     assert journal_lines == 0, f"Expected 0 journal lines, got {journal_lines}"
     assert refresh_sessions == 0, f"Expected 0 refresh sessions, got {refresh_sessions}"
-    assert non_admin_companies == 0, f"Expected 0 non-admin companies, got {non_admin_companies}"
-    assert total_companies == 1, f"Expected exactly 1 company, got {total_companies}"
+    assert total_companies == 0, f"Expected 0 companies, got {total_companies}"
     assert system_roles >= 5, f"Expected at least 5 system roles, got {system_roles}"
     assert permissions > 0, f"Expected permissions > 0, got {permissions}"
     assert role_permissions > 0, f"Expected role_permissions > 0, got {role_permissions}"
 
     print("[SUCCESS] All verification assertions passed successfully!")
     print(f"   - Super Admin Active: {admin.is_active} (Status: {admin.status})")
-    print(f"   - Company Membership: Role {admin_role.name} on Company ID {company_id}")
+    print(f"   - Company Memberships: 0 (Pure Platform Super Administrator)")
     print(f"   - Effective Permissions: {len(effective_perms)} granted")
     print(f"   - System Roles Preserved: {system_roles}")
     print(f"   - Permissions Catalog Preserved: {permissions}")
@@ -467,7 +378,6 @@ def verify_database_state(db, admin_id, company_id):
         "contacts": contacts,
         "chart_of_accounts": coa,
         "company_module_assignments": module_access,
-        "non_admin_companies": non_admin_companies,
         "total_companies": total_companies,
         "system_roles": system_roles,
         "permissions": permissions,
@@ -476,13 +386,14 @@ def verify_database_state(db, admin_id, company_id):
     }
 
 
-def print_final_summary(admin_email, company_name):
+def print_final_summary(admin_email):
     """Prints the required final summary block."""
     print("\n" + "=" * 50)
     print("DATABASE RESET COMPLETE")
     print("=" * 50)
     print(f"\nSuper Admin preserved:\n<{admin_email}>")
-    print(f"\nCompany preserved:\n<{company_name}>")
+    print("\nCompanies:\n0")
+    print("\nCompany Memberships:\n0")
     print("\nUsers:\n1 Super Admin")
     print("\nBank Accounts:\n0")
     print("\nStatement Imports:\n0")
@@ -491,7 +402,6 @@ def print_final_summary(admin_email, company_name):
     print("\nClassification Rules:\n0")
     print("\nContacts:\n0")
     print("\nChart of Accounts:\n0")
-    print("\nBusiness Companies:\n0 except required admin company")
     print("\nSystem Roles:\npreserved")
     print("\nPermissions:\npreserved")
     print("=" * 50 + "\n")
@@ -525,11 +435,9 @@ def main():
 
     # 1. Identification and Safety check
     with SessionLocal() as db:
-        admin, company = find_and_validate_super_admin(db)
+        admin, _ = find_and_validate_super_admin(db)
         admin_id = admin.id
         admin_email = admin.email
-        company_id = company.id
-        company_name = company.name
 
     # 2. Confirmation Check
     if args.confirm:
@@ -553,15 +461,15 @@ def main():
 
     # 4. Perform database reset in transaction
     with SessionLocal() as db:
-        stats = execute_database_reset(db, admin, company, dry_run=args.dry_run)
+        stats = execute_database_reset(db, admin, None, dry_run=args.dry_run)
 
     # 5. Verification and login check
     if not args.dry_run:
         with SessionLocal() as db:
-            verification_counts = verify_database_state(db, admin_id, company_id)
+            verification_counts = verify_database_state(db, admin_id, None)
 
         # 6. Print final summary
-        print_final_summary(admin_email, company_name)
+        print_final_summary(admin_email)
     else:
         print("\n[DRY-RUN COMPLETED] No changes committed to database.")
 

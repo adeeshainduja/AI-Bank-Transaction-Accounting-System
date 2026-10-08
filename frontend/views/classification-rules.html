@@ -883,7 +883,6 @@
           </div>
 
           <select class="select" id="companyFilter">
-            <option value="Apex Technologies Pvt Ltd">Apex Technologies Pvt Ltd</option>
             <option value="all">All Companies</option>
           </select>
 
@@ -962,7 +961,7 @@
         <div class="bulk-left">
           <span class="material-symbols-outlined" style="font-size:18px;color:#9eb8f8">checklist</span>
           <span class="bulk-count" id="bulkCount">0 rules selected</span>
-          <span class="bulk-note">(Company scope: Apex Technologies)</span>
+          <span class="bulk-note">(Active Company scope)</span>
         </div>
         <div class="bulk-actions">
           <button class="bulk-btn" id="bulkEnableBtn" type="button">
@@ -1022,7 +1021,7 @@
 
         
         <div class="table-footer">
-          <div id="paginationSummary">Showing 1–8 of 8 rules (Company: Apex Technologies)</div>
+          <div id="paginationSummary">Showing 0 of 0 rules</div>
           <div style="display:flex;align-items:center;gap:12px">
             <label style="display:flex;align-items:center;gap:6px">
               <span>Per page:</span>
@@ -1070,7 +1069,7 @@
                 <span>Company Scope <span class="req">*</span></span>
               </label>
               <select class="form-select" id="formCompany" required>
-                <option value="Apex Technologies Pvt Ltd">Apex Technologies Pvt Ltd</option>
+                <option value="" disabled selected>No companies available</option>
               </select>
             </div>
 

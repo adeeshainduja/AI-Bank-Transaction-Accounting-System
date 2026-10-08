@@ -22,7 +22,7 @@
  * - POST /statement-imports/upload
  */
 
-document.addEventListener("DOMContentLoaded", () => {
+async function initUploadStatement() {
   // Elements
   const companySelect = document.getElementById("companySelect");
   const bankAccountSelect = document.getElementById("bankAccountSelect");
@@ -169,19 +169,26 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function updateSelectedAccount() {
-    const selectedId = Number(bankAccountSelect.value);
+    const selectedId = Number(bankAccountSelect ? bankAccountSelect.value : 0);
     const account = currentCompanyAccounts.find((a) => a.id === selectedId);
 
     if (!account) {
-      coaCodeBadge.textContent = "COA not selected";
-      coaLinkText.textContent = "No bank account selected";
-      sideBank.textContent = "—";
-      sideAccount.textContent = "—";
-      sideCurrency.textContent = "—";
-      sideCoa.textContent = "Not mapped";
-      sideBalance.textContent = "$0.00";
-      sideLastUpload.textContent = "No previous statement";
-      recentBank.textContent = "Select Account";
+      if (coaCodeBadge) coaCodeBadge.textContent = "COA not selected";
+      if (coaLinkText) coaLinkText.textContent = "No bank account selected";
+      if (sideBank) sideBank.textContent = "—";
+      if (sideAccount) sideAccount.textContent = "—";
+      if (sideCurrency) sideCurrency.textContent = "—";
+      if (sideCoa) sideCoa.textContent = "Not mapped";
+      if (sideBalance) sideBalance.textContent = "LKR 0.00";
+      if (sideLastUpload) sideLastUpload.textContent = "No previous statement";
+      if (recentBank) recentBank.textContent = "—";
+      if (recentListContainer) {
+        recentListContainer.innerHTML = `
+          <div style="font-size:12px;color:var(--muted);padding:8px 0;">
+            No statements uploaded yet for this account.
+          </div>
+        `;
+      }
       return;
     }
 
@@ -190,16 +197,16 @@ document.addEventListener("DOMContentLoaded", () => {
       : "Not mapped";
     const coaCode = account.chart_account ? account.chart_account.account_code : "Unlinked";
 
-    coaCodeBadge.textContent = coaCode;
-    coaLinkText.textContent = `Linked to COA: ${coaName}`;
+    if (coaCodeBadge) coaCodeBadge.textContent = coaCode;
+    if (coaLinkText) coaLinkText.textContent = `Linked to COA: ${coaName}`;
 
     const last4 = (account.account_number || "").slice(-4) || "••••";
-    sideBank.textContent = account.bank_name;
-    sideAccount.textContent = `${account.account_name} (•••• ${last4})`;
-    sideCurrency.textContent = account.currency;
-    sideCoa.textContent = coaName;
-    sideBalance.textContent = formatMoney(account.current_balance || account.opening_balance, account.currency);
-    recentBank.textContent = account.bank_name.replace(" of Ceylon PLC", "").replace(" PLC", "");
+    if (sideBank) sideBank.textContent = account.bank_name;
+    if (sideAccount) sideAccount.textContent = `${account.account_name} (•••• ${last4})`;
+    if (sideCurrency) sideCurrency.textContent = account.currency;
+    if (sideCoa) sideCoa.textContent = coaName;
+    if (sideBalance) sideBalance.textContent = formatMoney(account.current_balance || account.opening_balance, account.currency);
+    if (recentBank) recentBank.textContent = account.bank_name.replace(" of Ceylon PLC", "").replace(" PLC", "");
 
     // Load recent cycles for this account
     loadRecentCycles(account.id);
@@ -255,7 +262,12 @@ document.addEventListener("DOMContentLoaded", () => {
       companySelect.innerHTML = "";
 
       if (!companies || companies.length === 0) {
-        companySelect.innerHTML = '<option value="">No Companies Available</option>';
+        companySelect.innerHTML = '<option value="">No companies available</option>';
+        bankAccountSelect.innerHTML = '<option value="">No bank accounts available</option>';
+        currentCompanyAccounts = [];
+        updateSelectedAccount();
+        showMessage("Create a company and bank account before uploading a statement.", "info");
+        if (processBtn) processBtn.disabled = true;
         return;
       }
 
@@ -276,6 +288,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function loadBankAccountsForCompany(companyId, preselectedAccountId) {
     try {
+      if (!companyId) {
+        bankAccountSelect.innerHTML = '<option value="">No bank accounts available</option>';
+        currentCompanyAccounts = [];
+        updateSelectedAccount();
+        if (processBtn) processBtn.disabled = true;
+        return;
+      }
+
       bankAccountSelect.innerHTML = '<option value="">Loading accounts...</option>';
       const accounts = await apiGet(`/bank-accounts?company_id=${companyId}`);
       currentCompanyAccounts = accounts || [];
@@ -284,9 +304,12 @@ document.addEventListener("DOMContentLoaded", () => {
       if (currentCompanyAccounts.length === 0) {
         bankAccountSelect.innerHTML = '<option value="">No active bank accounts for this company</option>';
         updateSelectedAccount();
+        showMessage("Add a bank account before uploading.", "info");
+        if (processBtn) processBtn.disabled = true;
         return;
       }
 
+      if (processBtn) processBtn.disabled = false;
       currentCompanyAccounts.forEach((acc) => {
         const opt = document.createElement("option");
         opt.value = acc.id;
@@ -513,7 +536,11 @@ document.addEventListener("DOMContentLoaded", () => {
       document.body.classList.remove("menu-open");
     }
   });
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => { initUploadStatement(); });
+}
 
   // --- Original Page Logic End ---
 

@@ -152,6 +152,8 @@
       localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(userData));
       if (userData.company_id) {
         localStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(userData.company_id));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
       }
       return userData;
     },

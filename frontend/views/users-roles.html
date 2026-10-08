@@ -685,14 +685,14 @@
 
           
           <div class="chips-row">
-            <button class="chip active" type="button" data-chip="all" onclick="filterByChip('all')">All Users (8)</button>
-            <button class="chip" type="button" data-chip="Active" onclick="filterByChip('Active')">Active (6)</button>
-            <button class="chip" type="button" data-chip="Administrator" onclick="filterByChip('Administrator')">Administrators (2)</button>
-            <button class="chip" type="button" data-chip="Accountant" onclick="filterByChip('Accountant')">Accountants (2)</button>
-            <button class="chip" type="button" data-chip="Reviewer" onclick="filterByChip('Reviewer')">Reviewers (2)</button>
-            <button class="chip" type="button" data-chip="Read Only" onclick="filterByChip('Read Only')">Read Only (1)</button>
-            <button class="chip" type="button" data-chip="Invited" onclick="filterByChip('Invited')">Invited (1)</button>
-            <button class="chip" type="button" data-chip="Inactive" onclick="filterByChip('Inactive')">Inactive / Locked (1)</button>
+            <button class="chip active" type="button" data-chip="all" onclick="filterByChip('all')">All Users (<span id="chipAllCount">0</span>)</button>
+            <button class="chip" type="button" data-chip="Active" onclick="filterByChip('Active')">Active (<span id="chipActiveCount">0</span>)</button>
+            <button class="chip" type="button" data-chip="Administrator" onclick="filterByChip('Administrator')">Administrators (<span id="chipAdminCount">0</span>)</button>
+            <button class="chip" type="button" data-chip="Accountant" onclick="filterByChip('Accountant')">Accountants (<span id="chipAccountantCount">0</span>)</button>
+            <button class="chip" type="button" data-chip="Reviewer" onclick="filterByChip('Reviewer')">Reviewers (<span id="chipReviewerCount">0</span>)</button>
+            <button class="chip" type="button" data-chip="Read Only" onclick="filterByChip('Read Only')">Read Only (<span id="chipReadOnlyCount">0</span>)</button>
+            <button class="chip" type="button" data-chip="Invited" onclick="filterByChip('Invited')">Invited (<span id="chipInvitedCount">0</span>)</button>
+            <button class="chip" type="button" data-chip="Inactive" onclick="filterByChip('Inactive')">Inactive / Locked (<span id="chipInactiveCount">0</span>)</button>
             <button class="chip" type="button" data-chip="recent" onclick="filterByChip('recent')">Recently Active</button>
           </div>
         </div>
@@ -742,6 +742,7 @@
                   <th>Status</th>
                   <th>User</th>
                   <th>Email</th>
+                  <th>Scope</th>
                   <th>Company</th>
                   <th>Role</th>
                   <th>Review Access</th>
@@ -766,7 +767,7 @@
           </div>
 
           <div class="pagination-bar">
-            <span>Showing 1 to <span id="pagCount">8</span> of 8 users</span>
+            <span id="paginationInfo">Showing 0 of 0 users</span>
             <div style="display: flex; gap: 4px;">
               <button class="action-btn" type="button" disabled><span class="material-symbols-outlined">chevron_left</span>Prev</button>
               <button class="action-btn" style="background: var(--soft-blue); color: var(--blue);" type="button">1</button>
@@ -870,9 +871,7 @@
             <div class="form-field">
               <label for="uCompany">Assigned Company *</label>
               <select id="uCompany" class="form-control" required>
-                <option value="DKS Techno Holdings">DKS Techno Holdings</option>
-                <option value="QMINIMORE Pty Ltd">QMINIMORE Pty Ltd</option>
-                <option value="SDK IT Solutions Pvt Ltd">SDK IT Solutions Pvt Ltd</option>
+                <option value="">Select Company</option>
               </select>
             </div>
             <div class="form-field">
@@ -980,9 +979,6 @@
               <label for="rScope">Company Scope *</label>
               <select id="rScope" class="form-control">
                 <option value="All Companies">All Assigned Companies</option>
-                <option value="DKS Techno Holdings">DKS Techno Holdings Only</option>
-                <option value="QMINIMORE Pty Ltd">QMINIMORE Pty Ltd Only</option>
-                <option value="SDK IT Solutions Pvt Ltd">SDK IT Solutions Pvt Ltd Only</option>
               </select>
             </div>
             <div class="form-field full">

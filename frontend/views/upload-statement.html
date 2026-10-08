@@ -665,9 +665,7 @@
                   <span class="required">*</span>
                 </label>
                 <select id="companySelect">
-                  <option value="1" selected>DKS Techno Holdings (PVT) LTD</option>
-                  <option value="2">QMINIMORE Pty Ltd</option>
-                  <option value="3">SDK IT Solutions Pvt Ltd</option>
+                  <option value="">No companies available</option>
                 </select>
               </div>
 
@@ -677,20 +675,12 @@
                   <span class="required">*</span>
                 </label>
                 <select id="bankAccountSelect">
-                  <option value="1" data-bank="Commercial Bank of Ceylon PLC" data-name="Business Current" data-last4="6580" data-currency="LKR" data-coa="1101 · Commercial Bank Current Account" data-balance="227170.70" data-last-upload="Sep 2026 · 42 transactions · Reconciled" selected>
-                    Commercial Bank – Business Current (•••• 6580) – LKR
-                  </option>
-                  <option value="2" data-bank="Sampath Bank PLC" data-name="Operating Account" data-last4="1024" data-currency="LKR" data-coa="1103 · Sampath Bank Account" data-balance="562310.20" data-last-upload="Sep 2026 · 53 transactions · Completed">
-                    Sampath Bank – Operating Account (•••• 1024) – LKR
-                  </option>
-                  <option value="3" data-bank="Standard Chartered Bank" data-name="USD Global Trade" data-last4="8821" data-currency="USD" data-coa="1105 · USD Bank Account" data-balance="12500.00" data-last-upload="Aug 2026 · 18 transactions · Completed">
-                    Standard Chartered – USD Global Trade (•••• 8821) – USD
-                  </option>
+                  <option value="">No bank accounts available</option>
                 </select>
 
                 <div class="field-note">
                   <span class="dot"></span>
-                  <span id="coaLinkText">Linked to COA: 1101 · Commercial Bank Current Account</span>
+                  <span id="coaLinkText">No bank account selected</span>
                 </div>
               </div>
             </div>
@@ -881,36 +871,36 @@
             <div class="account-info">
               <div class="info-block">
                 <span>Banking Institution</span>
-                <strong id="sideBank">Commercial Bank of Ceylon PLC</strong>
+                <strong id="sideBank">—</strong>
               </div>
 
               <div class="info-block">
                 <span>Account Identifier</span>
-                <strong id="sideAccount">Business Current (•••• 6580)</strong>
+                <strong id="sideAccount">—</strong>
               </div>
 
               <div class="info-grid">
                 <div class="info-block">
                   <span>Currency</span>
-                  <strong id="sideCurrency">LKR</strong>
+                  <strong id="sideCurrency">—</strong>
                 </div>
                 <div class="info-block">
                   <span>Chart of Accounts</span>
-                  <strong id="sideCoa">1101 · Commercial Bank Current Account</strong>
+                  <strong id="sideCoa">Not mapped</strong>
                 </div>
               </div>
 
               <div class="balance-box">
                 <div class="balance-label">Current Ledger Balance</div>
                 <div class="balance-row">
-                  <strong id="sideBalance">LKR 227,170.70</strong>
+                  <strong id="sideBalance">LKR 0.00</strong>
                   <span>latest known balance</span>
                 </div>
               </div>
 
               <div class="last-upload">
-                <span class="material-symbols-outlined" style="font-size:14px;color:var(--green)">verified</span>
-                <span id="sideLastUpload">Last upload: Sep 2026 · 42 transactions · Reconciled</span>
+                <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">info</span>
+                <span id="sideLastUpload">No previous statement</span>
               </div>
             </div>
           </section>
@@ -957,36 +947,11 @@
           <section class="card side-card">
             <div class="recent-head">
               <h3>Recent Cycles</h3>
-              <span id="recentBank">Commercial Bank</span>
+              <span id="recentBank">—</span>
             </div>
 
             <div class="recent-list">
-              <div class="recent-item">
-                <div>
-                  <strong>September 2026</strong>
-                  <span>42 Transactions</span>
-                </div>
-                <div class="recent-status">
-                  <span class="review-pill">12 Needs Review</span>
-                  Completed
-                </div>
-              </div>
-
-              <div class="recent-item">
-                <div>
-                  <strong>August 2026</strong>
-                  <span>67 Transactions</span>
-                </div>
-                <div class="recent-status">Completed</div>
-              </div>
-
-              <div class="recent-item">
-                <div>
-                  <strong>July 2026</strong>
-                  <span>53 Transactions</span>
-                </div>
-                <div class="recent-status">Completed</div>
-              </div>
+              <div style="font-size:12px;color:var(--muted);padding:8px 0;">No previous statements uploaded</div>
             </div>
           </section>
         </aside>

@@ -268,7 +268,7 @@
       }
 
       document.getElementById('paginationSummary').textContent = 
-        `Showing 1–${filtered.length} of ${filtered.length} rules (Company: Apex Technologies)`;
+        `Showing ${filtered.length} of ${rulesData.length} rules`;
 
       updateBulkBar();
     }
@@ -566,7 +566,7 @@
       directionFilter.value = 'all';
       autoApplyFilter.value = 'all';
       accountFilter.value = 'all';
-      companyFilter.value = 'Apex Technologies Pvt Ltd';
+      companyFilter.value = 'all';
       currentFilterChip = null;
       document.querySelectorAll('#quickChips .chip').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('#metricsStrip .summary-card').forEach(c => c.classList.remove('active-metric'));
@@ -725,7 +725,7 @@
           lastUsed: 'Never',
           status: isActive ? 'Active' : 'Inactive',
           priority,
-          company: 'Apex Technologies Pvt Ltd',
+          company: (typeof Auth !== 'undefined' && Auth.getActiveCompanyId()) ? 'Company #' + Auth.getActiveCompanyId() : 'System',
           userConfirmed: true,
           createdDate: '05 Oct 2026',
           description

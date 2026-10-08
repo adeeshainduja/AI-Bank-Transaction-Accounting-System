@@ -11,7 +11,7 @@ from app.models.company import Company
 from app.models.user import User
 from app.models.role import Role
 from app.models.user_company_access import UserCompanyAccess
-from app.schemas.user import UserCreate, UserUpdate, UserResponse
+from app.schemas.user import UserCreate, UserUpdate, UserResponse, UserListResponse, UserListItem
 from app.api.deps import get_current_user, get_current_company_id, require_permission, require_company_module
 from app.services.permission_service import PermissionService
 
@@ -86,7 +86,7 @@ def create_user(
     return user
 
 
-@router.get("", response_model=List[UserResponse], summary="List users")
+@router.get("", response_model=UserListResponse, summary="List users")
 def list_users(
     company_id: Optional[int] = Query(None, description="Filter by company ID"),
     skip: int = Query(0, ge=0),
@@ -95,19 +95,148 @@ def list_users(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_permission("users.view")),
 ):
-    target_comp = company_id or active_comp_id
-    query = select(User)
-    if target_comp is not None and not current_user.is_super_admin:
-        # Filter users who belong to this company
+    companies = {c.id: c.name for c in db.scalars(select(Company)).all()}
+
+    # If company_id is explicitly requested, filter strictly to that company
+    if company_id is not None:
+        user_ids = db.scalars(
+            select(UserCompanyAccess.user_id).where(
+                and_(UserCompanyAccess.company_id == company_id, UserCompanyAccess.is_active.is_(True))
+            )
+        ).all()
+        # Find users who have membership or primary company_id == company_id
+        # Super Admin without explicit company_id == company_id or membership is NOT a company user
+        query = select(User).where(
+            (User.company_id == company_id) | (User.id.in_(user_ids))
+        )
+        total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+        users = list(db.scalars(query.offset(skip).limit(limit)).all())
+        items = []
+        for u in users:
+            comp_name = companies.get(company_id)
+            items.append(
+                UserListItem(
+                    id=u.id,
+                    name=u.name,
+                    email=u.email,
+                    phone=u.phone,
+                    role=u.role,
+                    status=u.status,
+                    is_active=u.is_active,
+                    is_super_admin=u.is_super_admin,
+                    scope="COMPANY",
+                    company_id=company_id,
+                    company=comp_name,
+                    company_name=comp_name,
+                    mfa_required=u.mfa_required,
+                    failed_login_attempts=u.failed_login_attempts,
+                    locked_until=u.locked_until,
+                    last_login_at=u.last_login_at,
+                    created_at=u.created_at,
+                    updated_at=u.updated_at,
+                )
+            )
+        return UserListResponse(items=items, total=total)
+
+    # When company_id is not specified:
+    if current_user.is_super_admin:
+        # Platform Super Admin viewing system Users & Roles:
+        # Return ALL users (both Platform Super Admin and Company users)
+        query = select(User)
+        total = db.scalar(select(func.count(User.id))) or 0
+        users = list(db.scalars(query.offset(skip).limit(limit)).all())
+        items = []
+        for u in users:
+            if u.is_super_admin:
+                items.append(
+                    UserListItem(
+                        id=u.id,
+                        name=u.name,
+                        email=u.email,
+                        phone=u.phone,
+                        role="Super Administrator",
+                        status=u.status,
+                        is_active=u.is_active,
+                        is_super_admin=True,
+                        scope="PLATFORM",
+                        company_id=None,
+                        company=None,
+                        company_name=None,
+                        mfa_required=u.mfa_required,
+                        failed_login_attempts=u.failed_login_attempts,
+                        locked_until=u.locked_until,
+                        last_login_at=u.last_login_at,
+                        created_at=u.created_at,
+                        updated_at=u.updated_at,
+                    )
+                )
+            else:
+                cid = u.company_id
+                comp_name = companies.get(cid) if cid else None
+                items.append(
+                    UserListItem(
+                        id=u.id,
+                        name=u.name,
+                        email=u.email,
+                        phone=u.phone,
+                        role=u.role,
+                        status=u.status,
+                        is_active=u.is_active,
+                        is_super_admin=False,
+                        scope="COMPANY",
+                        company_id=cid,
+                        company=comp_name,
+                        company_name=comp_name,
+                        mfa_required=u.mfa_required,
+                        failed_login_attempts=u.failed_login_attempts,
+                        locked_until=u.locked_until,
+                        last_login_at=u.last_login_at,
+                        created_at=u.created_at,
+                        updated_at=u.updated_at,
+                    )
+                )
+        return UserListResponse(items=items, total=total)
+    else:
+        # Scoped to non-superadmin's active company
+        target_comp = active_comp_id or current_user.company_id
+        if not target_comp:
+            return UserListResponse(items=[], total=0)
         user_ids = db.scalars(
             select(UserCompanyAccess.user_id).where(
                 and_(UserCompanyAccess.company_id == target_comp, UserCompanyAccess.is_active.is_(True))
             )
         ).all()
-        query = query.where((User.company_id == target_comp) | (User.id.in_(user_ids)))
-
-    query = query.offset(skip).limit(limit)
-    return list(db.scalars(query).all())
+        query = select(User).where(
+            (User.company_id == target_comp) | (User.id.in_(user_ids))
+        )
+        total = db.scalar(select(func.count()).select_from(query.subquery())) or 0
+        users = list(db.scalars(query.offset(skip).limit(limit)).all())
+        items = []
+        for u in users:
+            comp_name = companies.get(target_comp)
+            items.append(
+                UserListItem(
+                    id=u.id,
+                    name=u.name,
+                    email=u.email,
+                    phone=u.phone,
+                    role=u.role,
+                    status=u.status,
+                    is_active=u.is_active,
+                    is_super_admin=u.is_super_admin,
+                    scope="COMPANY",
+                    company_id=target_comp,
+                    company=comp_name,
+                    company_name=comp_name,
+                    mfa_required=u.mfa_required,
+                    failed_login_attempts=u.failed_login_attempts,
+                    locked_until=u.locked_until,
+                    last_login_at=u.last_login_at,
+                    created_at=u.created_at,
+                    updated_at=u.updated_at,
+                )
+            )
+        return UserListResponse(items=items, total=total)
 
 
 @router.get("/{id}", response_model=UserResponse, summary="Get user by ID")
@@ -119,6 +248,14 @@ def get_user(
     user = db.get(User, id)
     if not user:
         raise EntityNotFoundException("User", id)
+    user.scope = "PLATFORM" if user.is_super_admin else "COMPANY"
+    if user.company_id:
+        c = db.get(Company, user.company_id)
+        user.company = c.name if c else None
+        user.company_name = c.name if c else None
+    else:
+        user.company = None
+        user.company_name = None
     return user
 
 

@@ -21,8 +21,8 @@
       {
         id: 1,
         name: "Administrator",
-        users: 2,
-        companies: "All",
+        users: 0,
+        companies: "—",
         review: "Full",
         rules: "Full",
         coa: "Full",
@@ -35,8 +35,8 @@
       {
         id: 2,
         name: "Operations Lead",
-        users: 2,
-        companies: "DKS Techno Holdings",
+        users: 0,
+        companies: "—",
         review: "Full",
         rules: "Full",
         coa: "View Only",
@@ -49,8 +49,8 @@
       {
         id: 3,
         name: "Accountant",
-        users: 2,
-        companies: "DKS Techno, SDK IT",
+        users: 0,
+        companies: "—",
         review: "Full",
         rules: "View Only",
         coa: "Full Mappings",
@@ -63,8 +63,8 @@
       {
         id: 4,
         name: "Reviewer",
-        users: 2,
-        companies: "DKS Techno Holdings",
+        users: 0,
+        companies: "—",
         review: "Queue Verification",
         rules: "No",
         coa: "View Only",
@@ -77,8 +77,8 @@
       {
         id: 5,
         name: "Read Only",
-        users: 1,
-        companies: "DKS Techno Holdings",
+        users: 0,
+        companies: "—",
         review: "View Only",
         rules: "View Only",
         coa: "View Only",
@@ -97,29 +97,43 @@
     async function loadData() {
       try {
         if (typeof apiGet === "function") {
-          const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || 1;
           const [resUsers, resRoles] = await Promise.allSettled([
             apiGet('/users'),
             apiGet('/permissions/roles')
           ]);
 
-          if (resUsers.status === "fulfilled" && Array.isArray(resUsers.value)) {
-            users = resUsers.value.map(u => ({
-              id: u.id,
-              name: u.name,
-              email: u.email,
-              phone: u.phone || "—",
-              company: "Current Company",
-              role: u.role || (u.is_super_admin ? "Administrator" : "User"),
-              status: u.is_active ? "Active" : "Inactive",
-              reviewAccess: "Yes",
-              accountingAccess: "Full",
-              postingPermission: u.is_super_admin ? "Yes" : "No",
-              lastLogin: u.last_login_at ? u.last_login_at.replace("T", " ").slice(0, 16) : "Never",
-              mfa: u.mfa_required ? "Enabled" : "Disabled",
-              reviews: 0,
-              classificationChanges: 0
-            }));
+          let rawUserList = [];
+          if (resUsers.status === "fulfilled" && resUsers.value) {
+            if (Array.isArray(resUsers.value)) {
+              rawUserList = resUsers.value;
+            } else if (Array.isArray(resUsers.value.items)) {
+              rawUserList = resUsers.value.items;
+            }
+          }
+
+          if (rawUserList.length > 0) {
+            users = rawUserList.map(u => {
+              const isSuper = !!u.is_super_admin;
+              const formattedStatus = u.status ? (u.status.charAt(0).toUpperCase() + u.status.slice(1).toLowerCase()) : (u.is_active ? "Active" : "Inactive");
+              return {
+                id: u.id,
+                name: u.name,
+                email: u.email,
+                phone: u.phone || "—",
+                scope: u.scope || (isSuper ? "PLATFORM" : "COMPANY"),
+                is_super_admin: isSuper,
+                company: isSuper ? "—" : (u.company || u.company_name || "—"),
+                role: isSuper ? "Super Administrator" : (u.role || "User"),
+                status: formattedStatus,
+                reviewAccess: isSuper ? "Platform" : "Queue Verification",
+                accountingAccess: isSuper ? "Platform / N/A" : "Full",
+                postingPermission: isSuper ? "Yes" : (u.role === "Administrator" ? "Yes" : "No"),
+                lastLogin: u.last_login_at ? u.last_login_at.replace("T", " ").slice(0, 16) : "Never",
+                mfa: u.mfa_required ? "Enabled" : "Disabled",
+                reviews: 0,
+                classificationChanges: 0
+              };
+            });
           } else {
             users = [];
           }
@@ -129,7 +143,7 @@
               id: r.id,
               name: r.name,
               users: users.filter(u => u.role === r.name).length,
-              companies: "All",
+              companies: "—",
               review: "Full",
               rules: "Full",
               coa: "Full",
@@ -139,7 +153,8 @@
               status: "Active",
               desc: r.description || ""
             }));
-            document.getElementById("tabRolesCount").textContent = initialRoles.length;
+            const rolesCountEl = document.getElementById("tabRolesCount");
+            if (rolesCountEl) rolesCountEl.textContent = initialRoles.length;
           }
         }
       } catch (e) {
@@ -199,7 +214,7 @@
         const matchesComp = compVal === "All" || u.company === compVal;
 
         // Role
-        const matchesRole = roleVal === "All" || u.role === roleVal;
+        const matchesRole = roleVal === "All" || u.role === roleVal || (roleVal === "Administrator" && (u.role === "Super Administrator" || u.is_super_admin));
 
         // Status
         const matchesStatus = statusVal === "All" || u.status === statusVal;
@@ -212,7 +227,7 @@
         // Chip filter
         let matchesChip = true;
         if (currentChip === "Active") matchesChip = u.status === "Active";
-        else if (currentChip === "Administrator") matchesChip = u.role === "Administrator";
+        else if (currentChip === "Administrator") matchesChip = (u.role === "Administrator" || u.role === "Super Administrator" || u.is_super_admin);
         else if (currentChip === "Accountant") matchesChip = u.role === "Accountant";
         else if (currentChip === "Reviewer") matchesChip = u.role === "Reviewer";
         else if (currentChip === "Read Only") matchesChip = u.role === "Read Only";
@@ -231,8 +246,13 @@
         empty.classList.remove("show");
       }
 
-      document.getElementById("tableResultCount").textContent = `Showing ${filtered.length} of ${users.length} users`;
-      document.getElementById("pagCount").textContent = filtered.length;
+      const countText = `Showing ${filtered.length} of ${users.length} users`;
+      const tableResultCount = document.getElementById("tableResultCount");
+      if (tableResultCount) tableResultCount.textContent = countText;
+      const pagCount = document.getElementById("pagCount");
+      if (pagCount) pagCount.textContent = filtered.length;
+      const pagInfo = document.getElementById("paginationInfo");
+      if (pagInfo) pagInfo.textContent = countText;
 
       filtered.forEach(u => {
         const tr = document.createElement("tr");
@@ -242,13 +262,18 @@
         else if (u.status === "Invited") statusBadgeClass = "badge-invited";
         else if (u.status === "Locked") statusBadgeClass = "badge-locked";
 
-        const postingBadge = u.postingPermission === "Yes" ? 
+        const postingBadge = (u.postingPermission === "Yes" || u.postingPermission === "Authorized") ? 
           `<span class="badge badge-allowed"><span class="material-symbols-outlined" style="font-size:12px;">check</span>Yes</span>` : 
           `<span class="badge badge-denied">No</span>`;
 
         const mfaBadge = u.mfa === "Enabled" ? 
           `<span class="badge badge-mfa"><span class="material-symbols-outlined" style="font-size:12px;">verified_user</span>Enabled</span>` : 
           (u.mfa === "Pending" ? `<span class="badge badge-invited">Pending</span>` : `<span class="badge badge-mfa-off">Disabled</span>`);
+
+        const isPlatform = (u.scope === "PLATFORM" || u.scope === "Platform");
+        const scopeBadge = isPlatform ?
+          `<span class="badge badge-info" style="font-weight:600;">Platform</span>` :
+          `<span class="badge badge-soft">Company</span>`;
 
         const isChecked = selectedUserIds.has(u.id);
 
@@ -264,9 +289,10 @@
             </div>
           </td>
           <td>${u.email}</td>
+          <td>${scopeBadge}</td>
           <td>${u.company}</td>
-          <td><span class="badge ${u.role === 'Administrator' ? 'badge-admin' : 'badge-role'}">${u.role}</span></td>
-          <td>${u.reviewAccess === 'Yes' ? '<span class="badge badge-allowed">Yes</span>' : '<span class="badge badge-denied">No</span>'}</td>
+          <td><span class="badge ${u.role.includes('Administrator') ? 'badge-admin' : 'badge-role'}">${u.role}</span></td>
+          <td>${u.reviewAccess === 'Platform' ? '<span class="badge badge-info">Platform</span>' : (u.reviewAccess === 'Yes' ? '<span class="badge badge-allowed">Yes</span>' : '<span class="badge badge-denied">No</span>')}</td>
           <td>${u.accountingAccess}</td>
           <td>${postingBadge}</td>
           <td style="color: var(--muted);">${u.lastLogin}</td>
@@ -353,18 +379,35 @@
     function updateMetrics() {
       const total = users.length;
       const active = users.filter(u => u.status === 'Active').length;
-      const admins = users.filter(u => u.role === 'Administrator').length;
-      const finance = users.filter(u => u.role === 'Accountant').length;
+      const admins = users.filter(u => u.role === 'Administrator' || u.role === 'Super Administrator' || u.is_super_admin).length;
+      const accountants = users.filter(u => u.role === 'Accountant').length;
       const reviewers = users.filter(u => u.role === 'Reviewer').length;
-      const inactive = users.filter(u => u.status === 'Inactive' || u.status === 'Invited' || u.status === 'Locked').length;
+      const readOnly = users.filter(u => u.role === 'Read Only').length;
+      const invited = users.filter(u => u.status === 'Invited').length;
+      const inactive = users.filter(u => u.status === 'Inactive' || u.status === 'Locked').length;
 
-      document.getElementById("metricTotalUsers").textContent = total;
-      document.getElementById("metricActiveUsers").textContent = active;
-      document.getElementById("metricAdmins").textContent = admins;
-      document.getElementById("metricFinance").textContent = finance;
-      document.getElementById("metricReviewers").textContent = reviewers;
-      document.getElementById("metricInactive").textContent = inactive;
-      document.getElementById("tabUsersCount").textContent = total;
+      const setEl = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setEl("metricTotalUsers", total);
+      setEl("metricActiveUsers", active);
+      setEl("metricAdmins", admins);
+      setEl("metricFinance", accountants);
+      setEl("metricReviewers", reviewers);
+      setEl("metricInactive", inactive);
+      setEl("tabUsersCount", total);
+
+      // Filter chips counts
+      setEl("chipAllCount", `(${total})`);
+      setEl("chipActiveCount", `(${active})`);
+      setEl("chipAdminCount", `(${admins})`);
+      setEl("chipAccountantCount", `(${accountants})`);
+      setEl("chipReviewerCount", `(${reviewers})`);
+      setEl("chipReadOnlyCount", `(${readOnly})`);
+      setEl("chipInvitedCount", `(${invited})`);
+      setEl("chipInactiveCount", `(${inactive})`);
     }
 
     // Filtering logic

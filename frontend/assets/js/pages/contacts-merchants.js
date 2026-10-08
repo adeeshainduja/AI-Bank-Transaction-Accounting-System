@@ -270,7 +270,7 @@
       }
 
       document.getElementById('paginationSummary').textContent = 
-        `Showing 1–${filtered.length} of ${contactsData.length} contacts (Company: Apex Technologies)`;
+        `Showing ${filtered.length} of ${contactsData.length} contacts`;
 
       updateBulkBar();
     }
@@ -551,7 +551,7 @@
       accountFilter.value = 'all';
       hasRulesFilter.value = 'all';
       activityFilter.value = 'all';
-      companyFilter.value = 'Apex Technologies Pvt Ltd';
+      companyFilter.value = 'all';
       currentFilterChip = null;
       document.querySelectorAll('#quickChips .chip').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('#metricsStrip .summary-card').forEach(c => c.classList.remove('active-metric'));
@@ -728,7 +728,7 @@
           rulesCount: 0,
           status,
           userConfirmed,
-          company: "Apex Technologies Pvt Ltd",
+          company: (typeof Auth !== 'undefined' && Auth.getActiveCompanyId()) ? 'Company #' + Auth.getActiveCompanyId() : 'System',
           notes
         };
         contactsData.unshift(newContact);

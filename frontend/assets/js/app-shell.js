@@ -215,7 +215,7 @@
       <div>
         <strong id="topbarUserName">System Administrator</strong>
         <span id="topbarUserRole">Administrator</span>
-        <span id="topbarCompanyName" style="display:block;color:var(--blue,#2563eb);font-size:10px;font-weight:600;line-height:1.2;">SDK Techno Holdings</span>
+        <span id="topbarCompanyName" style="display:block;color:var(--blue,#2563eb);font-size:10px;font-weight:600;line-height:1.2;">Platform Administration</span>
       </div>
       <button class="icon-btn" id="topbarLogoutBtn" title="Logout" style="width:30px;height:30px;margin-left:4px;border:none;background:transparent;cursor:pointer;" aria-label="Logout">
         <span class="material-symbols-outlined" style="font-size:17px;color:var(--muted,#667085);">logout</span>
@@ -387,12 +387,14 @@
       if (typeof Auth !== "undefined" && typeof Auth.fetchCurrentUser === "function") {
         userData = await Auth.fetchCurrentUser();
       } else {
-        const res = await fetch(`${API_BASE}/auth/me`, {
-          headers: {
-            "Authorization": `Bearer ${token}`,
-            "X-Company-ID": localStorage.getItem("ai_accounting_company_id") || "1"
-          }
-        });
+        const reqHeaders = {
+          "Authorization": `Bearer ${token}`
+        };
+        const activeCid = localStorage.getItem("ai_accounting_company_id");
+        if (activeCid) {
+          reqHeaders["X-Company-ID"] = activeCid;
+        }
+        const res = await fetch(`${API_BASE}/auth/me`, { headers: reqHeaders });
         if (res.ok) {
           userData = await res.json();
         } else if (res.status === 401 && !publicPages.includes(path)) {
@@ -418,7 +420,10 @@
   function applyUserData(user) {
     const name = user.name || user.full_name || "User";
     const role = user.role_name || user.role || (user.is_super_admin ? "Administrator" : "Viewer");
-    const company = user.company_name || "DKS Techno Holdings";
+    let company = user.company_name;
+    if (!company) {
+      company = user.is_super_admin ? "Platform Administration" : "No company selected";
+    }
 
     // Topbar Profile
     const nameEl = document.getElementById("topbarUserName");

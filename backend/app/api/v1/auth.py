@@ -93,7 +93,7 @@ def logout(
 @router.get("/me", response_model=CurrentUserResponse, summary="Get current logged in user and effective permissions")
 def get_me(
     user: User = Depends(get_current_user),
-    company_id: int = Depends(get_current_company_id),
+    company_id: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
 ):
     active_company_id = company_id or user.company_id
@@ -141,12 +141,24 @@ def get_me(
     from app.services.module_access_service import ModuleAccessService
     from app.core.module_catalog import ALL_MODULE_KEYS
 
+    # When Super Admin has no active company, company_modules is empty
     if user.is_super_admin:
-        company_modules = sorted(list(ALL_MODULE_KEYS))
+        company_modules = sorted(list(ALL_MODULE_KEYS)) if active_company_id else []
     elif active_company_id:
         company_modules = sorted(list(ModuleAccessService.get_company_enabled_modules(db, active_company_id)))
     else:
         company_modules = []
+
+    effective_role_name = current_role_name or user.role or ("Administrator" if user.is_super_admin else None)
+
+    from app.schemas.auth import UserBasicInfo, CompanyBasicInfo, RoleBasicInfo
+    user_basic = UserBasicInfo(id=user.id, name=user.name, email=user.email, phone=user.phone)
+    current_company_obj = (
+        CompanyBasicInfo(id=active_company_id, name=current_company_name)
+        if (active_company_id and current_company_name)
+        else None
+    )
+    role_basic = RoleBasicInfo(name=effective_role_name) if effective_role_name else None
 
     return CurrentUserResponse(
         id=user.id,
@@ -157,10 +169,13 @@ def get_me(
         status=user.status,
         company_id=active_company_id,
         company_name=current_company_name,
-        role_name=current_role_name,
+        role_name=effective_role_name,
         company_modules=company_modules,
         permissions=effective_perms,
         accessible_companies=accessible,
+        user=user_basic,
+        current_company=current_company_obj,
+        role=role_basic,
     )
 
 
