@@ -40,13 +40,30 @@ def db_session() -> Generator[Session, None, None]:
 
 @pytest.fixture
 def client(db_session: Session) -> Generator[TestClient, None, None]:
+    from app.api.deps import get_current_user
+    from app.models.user import User
+
     def override_get_db():
         try:
             yield db_session
         finally:
             pass
 
+    test_admin = User(
+        id=999,
+        name="Test Super Admin",
+        email="testadmin@example.com",
+        role="Super Administrator",
+        is_super_admin=True,
+        is_active=True,
+        status="ACTIVE",
+    )
+
+    def override_get_current_user():
+        return test_admin
+
     fastapi_app.dependency_overrides[get_db] = override_get_db
+    fastapi_app.dependency_overrides[get_current_user] = override_get_current_user
     with TestClient(fastapi_app) as test_client:
         yield test_client
     fastapi_app.dependency_overrides.clear()
