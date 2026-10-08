@@ -404,6 +404,15 @@ console.log("[StatementImportDetail] script loaded", window.location.href);
         loadTransactions();
       });
     }
+
+    const perPageSelect = document.getElementById("perPageSelect");
+    if (perPageSelect) {
+      perPageSelect.addEventListener("change", (e) => {
+        pageSize = parseInt(e.target.value, 10) || 50;
+        currentPage = 1;
+        loadTransactions();
+      });
+    }
   }
 
   // Main Loader (Requirements 2, 3, 4, 6, 7, 8, 10, 11)
@@ -853,15 +862,15 @@ console.log("[StatementImportDetail] script loaded", window.location.href);
           </td>
         </tr>
       `;
-      if (paginationText) paginationText.textContent = `Showing 0 of 0 transactions`;
-      if (paginationControls) paginationControls.innerHTML = "";
+      if (paginationText) paginationText.textContent = "Showing 0 transactions";
+      renderPaginationControls(1);
       return;
     }
 
     const startIdx = (currentPage - 1) * pageSize + 1;
     const endIdx = Math.min(currentPage * pageSize, total);
     if (paginationText) {
-      paginationText.textContent = `Showing ${startIdx} to ${endIdx} of ${total} transactions`;
+      paginationText.textContent = `Showing ${startIdx}–${endIdx} of ${total} transactions`;
     }
 
     ledgerTableBody.innerHTML = items
@@ -933,7 +942,6 @@ console.log("[StatementImportDetail] script loaded", window.location.href);
   function renderPaginationControls(pages) {
     if (!paginationControls) return;
     paginationControls.innerHTML = "";
-    if (pages <= 1) return;
 
     const prevBtn = document.createElement("button");
     prevBtn.className = "page-btn";
@@ -947,16 +955,11 @@ console.log("[StatementImportDetail] script loaded", window.location.href);
     });
     paginationControls.appendChild(prevBtn);
 
-    for (let p = 1; p <= pages; p++) {
-      const pageBtn = document.createElement("button");
-      pageBtn.className = `page-btn ${p === currentPage ? "active" : ""}`;
-      pageBtn.textContent = String(p);
-      pageBtn.addEventListener("click", () => {
-        currentPage = p;
-        loadTransactions();
-      });
-      paginationControls.appendChild(pageBtn);
-    }
+    const currBtn = document.createElement("button");
+    currBtn.className = "page-btn active";
+    currBtn.setAttribute("aria-current", "page");
+    currBtn.textContent = String(currentPage || 1);
+    paginationControls.appendChild(currBtn);
 
     const nextBtn = document.createElement("button");
     nextBtn.className = "page-btn";

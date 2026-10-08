@@ -1134,9 +1134,23 @@
           </table>
         </div>
 
-        <div class="pagination">
-          <div id="paginationText">Showing transactions...</div>
-          <div class="pagination-buttons" id="paginationControls"></div>
+        <div class="table-footer">
+          <div class="pagination-summary" id="paginationText">Showing 0 transactions</div>
+
+          <div class="pagination pagination-controls" id="paginationControls">
+            <button class="page-btn" id="prevPageBtn" disabled>Previous</button>
+            <button class="page-btn active" id="currentPageBtn" aria-current="page">1</button>
+            <button class="page-btn" id="nextPageBtn" disabled>Next</button>
+          </div>
+
+          <div class="pagination-page-size">
+            Per page:
+            <select class="select" id="perPageSelect" aria-label="Transactions per page" style="height:28px;padding:2px 8px;font-size:11px">
+              <option value="25">25</option>
+              <option value="50" selected>50</option>
+              <option value="100">100</option>
+            </select>
+          </div>
         </div>
       </section>
 
