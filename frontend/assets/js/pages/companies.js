@@ -81,25 +81,50 @@
       });
     }
 
+    let page = 1;
+    let pageSize = 25;
+    let totalFilteredCompaniesCount = 0;
+
     function renderTable() {
       const filtered = getFilteredCompanies();
       const tbody = document.getElementById("companiesTbody");
       const emptyState = document.getElementById("emptyState");
       const activeCountLabel = document.getElementById("activeCountLabel");
       const pageInfo = document.getElementById("pageInfo");
+      const prevBtn = document.getElementById("prevPageBtn");
+      const nextBtn = document.getElementById("nextPageBtn");
+      const currBtn = document.getElementById("currentPageBtn");
 
-      if (activeCountLabel) activeCountLabel.textContent = `Showing ${filtered.length} of ${COMPANIES_DATA.length} companies`;
-      if (pageInfo) pageInfo.textContent = `Showing 1–${filtered.length} of ${filtered.length} companies`;
+      totalFilteredCompaniesCount = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(totalFilteredCompaniesCount / pageSize));
+      if (page > totalPages) page = totalPages;
+      if (page < 1) page = 1;
 
-      if (filtered.length === 0) {
+      if (totalFilteredCompaniesCount === 0) {
         tbody.innerHTML = "";
+        if (activeCountLabel) activeCountLabel.textContent = "Showing 0 of 0 companies";
+        if (pageInfo) pageInfo.textContent = "Showing 0 companies";
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        if (currBtn) currBtn.textContent = "1";
         if (emptyState) emptyState.classList.add("show");
         return;
       }
 
       if (emptyState) emptyState.classList.remove("show");
 
-      tbody.innerHTML = filtered.map(c => {
+      const startIdx = (page - 1) * pageSize;
+      const paged = filtered.slice(startIdx, startIdx + pageSize);
+      const from = startIdx + 1;
+      const to = Math.min(startIdx + pageSize, totalFilteredCompaniesCount);
+
+      if (activeCountLabel) activeCountLabel.textContent = `Showing ${from}–${to} of ${COMPANIES_DATA.length} companies`;
+      if (pageInfo) pageInfo.textContent = `Showing ${from}–${to} of ${totalFilteredCompaniesCount} companies`;
+      if (prevBtn) prevBtn.disabled = page <= 1;
+      if (nextBtn) nextBtn.disabled = page >= totalPages;
+      if (currBtn) currBtn.textContent = page;
+
+      tbody.innerHTML = paged.map(c => {
         const isChecked = selectedCompanyIds.has(c.id);
         const modCount = Array.isArray(c.enabled_modules) ? c.enabled_modules.length : 0;
         return `
@@ -461,6 +486,7 @@
         if (statusFilter) currentFilters.status = statusFilter.value;
         if (countryFilter) currentFilters.country = countryFilter.value;
         if (currencyFilter) currentFilters.currency = currencyFilter.value;
+        page = 1;
         renderTable();
       }
 
@@ -476,8 +502,39 @@
           if (statusFilter) statusFilter.value = "all";
           if (countryFilter) countryFilter.value = "all";
           if (currencyFilter) currencyFilter.value = "all";
+          page = 1;
           applyFilters();
           showToast("Filters reset to default view");
+        });
+      }
+
+      const prevBtn = document.getElementById("prevPageBtn");
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+          if (page > 1) {
+            page--;
+            renderTable();
+          }
+        });
+      }
+
+      const nextBtn = document.getElementById("nextPageBtn");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          const totalPages = Math.max(1, Math.ceil(totalFilteredCompaniesCount / pageSize));
+          if (page < totalPages) {
+            page++;
+            renderTable();
+          }
+        });
+      }
+
+      const perPageSelect = document.getElementById("perPageSelect");
+      if (perPageSelect) {
+        perPageSelect.addEventListener("change", (e) => {
+          pageSize = parseInt(e.target.value, 10) || 25;
+          page = 1;
+          renderTable();
         });
       }
 
