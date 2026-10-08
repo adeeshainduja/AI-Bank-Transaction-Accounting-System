@@ -170,6 +170,10 @@
     }
   }
 
+  let usersPage = 1;
+  let usersPageSize = 25;
+  let totalFilteredUsersCount = 0;
+
   function renderUsersTable() {
     const tbody = document.getElementById("usersTableBody");
     const empty = document.getElementById("usersEmptyState");
@@ -213,23 +217,45 @@
       return matchesSearch && matchesComp && matchesRole && matchesStatus && matchesActivity && matchesChip;
     });
 
+    totalFilteredUsersCount = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalFilteredUsersCount / usersPageSize));
+    if (usersPage > totalPages) usersPage = totalPages;
+    if (usersPage < 1) usersPage = 1;
+
     tbody.innerHTML = "";
 
-    if (filtered.length === 0) {
+    const prevBtn = document.getElementById("prevPageBtn");
+    const nextBtn = document.getElementById("nextPageBtn");
+    const currBtn = document.getElementById("currentPageBtn");
+    const tableResultCount = document.getElementById("tableResultCount");
+    const pagInfo = document.getElementById("paginationInfo");
+
+    if (totalFilteredUsersCount === 0) {
       if (empty) empty.classList.add("show");
-    } else {
-      if (empty) empty.classList.remove("show");
+      if (tableResultCount) tableResultCount.textContent = "Showing 0 users";
+      if (pagInfo) pagInfo.textContent = "Showing 0 users";
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+      if (currBtn) currBtn.textContent = "1";
+      return;
     }
 
-    const countText = `Showing ${filtered.length} of ${users.length} users`;
-    const tableResultCount = document.getElementById("tableResultCount");
+    if (empty) empty.classList.remove("show");
+
+    const startIdx = (usersPage - 1) * usersPageSize;
+    const paged = filtered.slice(startIdx, startIdx + usersPageSize);
+    const from = startIdx + 1;
+    const to = Math.min(startIdx + usersPageSize, totalFilteredUsersCount);
+
+    const countText = `Showing ${from}–${to} of ${totalFilteredUsersCount} users`;
     if (tableResultCount) tableResultCount.textContent = countText;
-    const pagCount = document.getElementById("pagCount");
-    if (pagCount) pagCount.textContent = filtered.length;
-    const pagInfo = document.getElementById("paginationInfo");
     if (pagInfo) pagInfo.textContent = countText;
 
-    filtered.forEach(u => {
+    if (prevBtn) prevBtn.disabled = usersPage <= 1;
+    if (nextBtn) nextBtn.disabled = usersPage >= totalPages;
+    if (currBtn) currBtn.textContent = usersPage;
+
+    paged.forEach(u => {
       const tr = document.createElement("tr");
 
       let statusBadgeClass = "badge-inactive";
@@ -373,6 +399,7 @@
   }
 
   function handleUserSearch() {
+    usersPage = 1;
     renderUsersTable();
   }
 
@@ -391,6 +418,7 @@
     document.querySelectorAll(".chip").forEach(el => el.classList.remove("active"));
     const allChip = document.querySelector('[data-chip="all"]');
     if (allChip) allChip.classList.add("active");
+    usersPage = 1;
     renderUsersTable();
   }
 
@@ -399,6 +427,7 @@
     document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
     const btn = document.querySelector(`[data-chip="${chip}"]`);
     if (btn) btn.classList.add("active");
+    usersPage = 1;
     renderUsersTable();
   }
 
@@ -840,6 +869,43 @@
       const roleHandler = () => openCreateRoleModal();
       openCreateRoleBtn.addEventListener("click", roleHandler);
       registerCleanup(() => openCreateRoleBtn.removeEventListener("click", roleHandler));
+    }
+
+    // Pagination controls
+    const prevBtn = document.getElementById("prevPageBtn");
+    if (prevBtn) {
+      const prevHandler = () => {
+        if (usersPage > 1) {
+          usersPage--;
+          renderUsersTable();
+        }
+      };
+      prevBtn.addEventListener("click", prevHandler);
+      registerCleanup(() => prevBtn.removeEventListener("click", prevHandler));
+    }
+
+    const nextBtn = document.getElementById("nextPageBtn");
+    if (nextBtn) {
+      const nextHandler = () => {
+        const totalPages = Math.max(1, Math.ceil(totalFilteredUsersCount / usersPageSize));
+        if (usersPage < totalPages) {
+          usersPage++;
+          renderUsersTable();
+        }
+      };
+      nextBtn.addEventListener("click", nextHandler);
+      registerCleanup(() => nextBtn.removeEventListener("click", nextHandler));
+    }
+
+    const perPageSelect = document.getElementById("perPageSelect");
+    if (perPageSelect) {
+      const perPageHandler = (e) => {
+        usersPageSize = parseInt(e.target.value, 10) || 25;
+        usersPage = 1;
+        renderUsersTable();
+      };
+      perPageSelect.addEventListener("change", perPageHandler);
+      registerCleanup(() => perPageSelect.removeEventListener("change", perPageHandler));
     }
 
     setupKeyboardShortcuts();
