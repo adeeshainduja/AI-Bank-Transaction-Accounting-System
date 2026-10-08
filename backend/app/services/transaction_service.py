@@ -594,8 +594,30 @@ class TransactionService:
         db.commit()
         return {"success": True, "updated_count": count}
 
+    EXPORT_HEADERS = [
+        "Transaction ID",
+        "Date",
+        "Bank Account",
+        "Bank Narrative / Raw Description",
+        "Reference",
+        "Flow",
+        "Debit",
+        "Credit",
+        "Amount",
+        "Currency",
+        "Balance",
+        "Normalized Entity",
+        "Classification",
+        "COA Account",
+        "Confidence",
+        "Classification Source",
+        "Status",
+        "Statement Import",
+        "Created At",
+    ]
+
     @classmethod
-    def export_csv(
+    def _get_export_records(
         cls,
         db: Session,
         company_id: Optional[int] = None,
@@ -606,7 +628,7 @@ class TransactionService:
         direction: Optional[str] = None,
         chip: Optional[str] = None,
         period: Optional[str] = None,
-    ) -> str:
+    ) -> List[List]:
         base_query = select(BankTransaction)
         filtered_query = cls._apply_filters(
             base_query,
@@ -624,52 +646,94 @@ class TransactionService:
         )
 
         transactions = list(db.scalars(filtered_query).all())
-
-        output = io.StringIO()
-        writer = csv.writer(output)
-        writer.writerow([
-            "ID",
-            "Date",
-            "Bank Account",
-            "Raw Bank Narrative",
-            "Reference",
-            "Flow",
-            "Debit Amount",
-            "Credit Amount",
-            "Amount",
-            "Balance",
-            "Normalized Merchant",
-            "Classification",
-            "Confidence %",
-            "Status",
-        ])
-
+        rows = []
         for t in transactions:
             clf = db.scalar(select(TransactionClassification).where(TransactionClassification.bank_transaction_id == t.id))
             rv = db.scalar(select(TransactionReviewQueue).where(TransactionReviewQueue.bank_transaction_id == t.id))
             b_acc = db.get(BankAccount, t.bank_account_id)
+            stmt = db.get(BankStatementImport, t.statement_import_id) if t.statement_import_id else None
+
+            coa = None
+            if clf and clf.suggested_account_id:
+                coa = db.get(ChartOfAccount, clf.suggested_account_id)
+            elif rv and rv.suggested_account_id:
+                coa = db.get(ChartOfAccount, rv.suggested_account_id)
 
             conf_str = ""
             if clf and clf.ai_confidence is not None:
-                conf_str = f"{clf.ai_confidence * 100:.1f}"
+                conf_str = f"{clf.ai_confidence * 100:.1f}%"
             elif rv and rv.confidence is not None:
-                conf_str = f"{rv.confidence * 100:.1f}"
+                conf_str = f"{rv.confidence * 100:.1f}%"
 
-            writer.writerow([
+            coa_str = f"{coa.account_code} - {coa.account_name}" if coa else ""
+            clf_source = ""
+            if clf and clf.classification_source:
+                clf_source = clf.classification_source.value if hasattr(clf.classification_source, "value") else str(clf.classification_source)
+
+            rows.append([
                 t.id,
                 t.transaction_date.strftime("%Y-%m-%d"),
-                f"{b_acc.bank_name} {b_acc.account_number}" if b_acc else "",
+                f"{b_acc.bank_name} {mask_account_number(b_acc.account_number)}" if b_acc else "",
                 t.original_description,
                 t.transaction_reference or "",
                 t.direction.value,
                 f"{t.debit_amount:.2f}",
                 f"{t.credit_amount:.2f}",
                 f"{t.amount:.2f}",
+                t.currency,
                 f"{t.balance:.2f}" if t.balance is not None else "",
                 clf.merchant_name if (clf and clf.merchant_name) else "",
                 (clf.classification_type or clf.transaction_purpose) if clf else (rv.suggested_classification if rv else ""),
+                coa_str,
                 conf_str,
+                clf_source,
                 t.processing_status.value,
+                stmt.file_name if stmt else "",
+                t.created_at.strftime("%Y-%m-%d %H:%M:%S") if t.created_at else "",
             ])
+        return rows
 
+    @classmethod
+    def export_csv(cls, db: Session, **kwargs) -> str:
+        rows = cls._get_export_records(db, **kwargs)
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow(cls.EXPORT_HEADERS)
+        for row in rows:
+            writer.writerow(row)
+        return output.getvalue()
+
+    @classmethod
+    def export_xlsx(cls, db: Session, **kwargs) -> bytes:
+        import openpyxl
+        from openpyxl.styles import Font, PatternFill, Alignment
+        rows = cls._get_export_records(db, **kwargs)
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.title = "Transactions"
+
+        header_font = Font(name="Arial", size=10, bold=True, color="FFFFFF")
+        header_fill = PatternFill(start_color="111827", end_color="111827", fill_type="solid")
+        ws.append(cls.EXPORT_HEADERS)
+
+        for col_idx in range(1, len(cls.EXPORT_HEADERS) + 1):
+            cell = ws.cell(row=1, column=col_idx)
+            cell.font = header_font
+            cell.fill = header_fill
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+
+        data_font = Font(name="Arial", size=9)
+        for r_idx, row in enumerate(rows, start=2):
+            ws.append(row)
+            for c_idx in range(1, len(row) + 1):
+                cell = ws.cell(row=r_idx, column=c_idx)
+                cell.font = data_font
+
+        for col in ws.columns:
+            max_len = max(len(str(cell.value or '')) for cell in col)
+            col_letter = openpyxl.utils.get_column_letter(col[0].column)
+            ws.column_dimensions[col_letter].width = min(max(max_len + 3, 12), 45)
+
+        output = io.BytesIO()
+        wb.save(output)
         return output.getvalue()
