@@ -863,24 +863,27 @@
     });
 
     // Bulk Bar Buttons
-    el.bulkMarkReviewBtn.addEventListener("click", handleBulkMarkReview);
-    el.bulkExportBtn.addEventListener("click", () => triggerExport("selected"));
+    if (el.bulkMarkReviewBtn) el.bulkMarkReviewBtn.addEventListener("click", handleBulkMarkReview);
+    if (el.bulkExportBtn) el.bulkExportBtn.addEventListener("click", () => triggerExport("csv"));
 
     // Export Dropdown
-    el.exportBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      el.exportMenu.classList.toggle("open");
-    });
+    if (el.exportBtn) {
+      el.exportBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (el.exportMenu) el.exportMenu.classList.toggle("open");
+      });
+    }
 
     document.addEventListener("click", (e) => {
-      if (!el.exportMenu.contains(e.target) && !el.exportBtn.contains(e.target)) {
+      if (el.exportMenu && el.exportBtn && !el.exportMenu.contains(e.target) && !el.exportBtn.contains(e.target)) {
         el.exportMenu.classList.remove("open");
       }
     });
 
-    el.exportVisibleBtn.addEventListener("click", () => triggerExport("visible"));
-    el.exportFilterBtn.addEventListener("click", () => triggerExport("filter"));
-    el.exportXlsxBtn.addEventListener("click", () => triggerExport("filter"));
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    if (exportCsvBtn) exportCsvBtn.addEventListener("click", () => triggerExport("csv"));
+    const exportExcelBtn = document.getElementById("exportExcelBtn");
+    if (exportExcelBtn) exportExcelBtn.addEventListener("click", () => triggerExport("xlsx"));
 
     // Mobile Sidebar
     if (el.menuBtn) {
