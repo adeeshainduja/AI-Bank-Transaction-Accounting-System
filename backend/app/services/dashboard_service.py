@@ -54,7 +54,7 @@ class DashboardService:
         current_month_start = date(today.year, today.month, 1)
         current_month_end = _get_month_end(today.year, today.month)
 
-        # 1. Check if current month has transactions
+        # 1. Check if current month has actual bank transactions
         has_curr = db.scalar(
             select(func.count(BankTransaction.id)).where(
                 BankTransaction.company_id == company_id,
@@ -65,7 +65,7 @@ class DashboardService:
         if has_curr and has_curr > 0:
             return current_month_start, current_month_end
 
-        # 2. Find latest transaction month for this company
+        # 2. Find latest transaction month for this company strictly based on BankTransaction.transaction_date
         latest_tx_date = db.scalar(
             select(BankTransaction.transaction_date)
             .where(BankTransaction.company_id == company_id)
@@ -75,20 +75,7 @@ class DashboardService:
         if latest_tx_date:
             return date(latest_tx_date.year, latest_tx_date.month, 1), _get_month_end(latest_tx_date.year, latest_tx_date.month)
 
-        # 3. Check statement imports for latest period
-        latest_stmt_date = db.scalar(
-            select(BankStatementImport.statement_start_date)
-            .where(
-                BankStatementImport.company_id == company_id,
-                BankStatementImport.statement_start_date.isnot(None),
-            )
-            .order_by(desc(BankStatementImport.statement_start_date))
-            .limit(1)
-        )
-        if latest_stmt_date:
-            return date(latest_stmt_date.year, latest_stmt_date.month, 1), _get_month_end(latest_stmt_date.year, latest_stmt_date.month)
-
-        # 4. Fallback to current calendar month
+        # 3. Fallback to current calendar month if no transactions exist at all
         return current_month_start, current_month_end
 
     @staticmethod
@@ -112,7 +99,7 @@ class DashboardService:
             )
         ) or 0
 
-        # Query distinct year and month of transactions for this company
+        # Query distinct year and month of transactions for this company strictly from BankTransaction.transaction_date
         tx_periods_raw = db.execute(
             select(
                 func.extract("year", BankTransaction.transaction_date).label("yr"),
@@ -140,7 +127,7 @@ class DashboardService:
                     "end_date": _get_month_end(y, m).isoformat(),
                 }
 
-        # Ensure current month is in period_dict even if 0 transactions
+        # Ensure current calendar month is always present in available periods (for selection even if 0 transactions)
         curr_key = f"{current_year:04d}-{current_month:02d}"
         if curr_key not in period_dict:
             period_dict[curr_key] = {
@@ -153,35 +140,6 @@ class DashboardService:
                 "end_date": current_month_end.isoformat(),
             }
 
-        # Check statement imports for any additional periods
-        stmt_periods_raw = db.execute(
-            select(
-                func.extract("year", BankStatementImport.statement_start_date).label("yr"),
-                func.extract("month", BankStatementImport.statement_start_date).label("mo"),
-            )
-            .where(
-                BankStatementImport.company_id == company_id,
-                BankStatementImport.statement_start_date.isnot(None),
-            )
-            .group_by("yr", "mo")
-        ).all()
-
-        for row in stmt_periods_raw:
-            if row.yr and row.mo:
-                y = int(row.yr)
-                m = int(row.mo)
-                key = f"{y:04d}-{m:02d}"
-                if key not in period_dict:
-                    period_dict[key] = {
-                        "year": y,
-                        "month": m,
-                        "period_key": key,
-                        "label": date(y, m, 1).strftime("%B %Y"),
-                        "transaction_count": 0,
-                        "start_date": date(y, m, 1).isoformat(),
-                        "end_date": _get_month_end(y, m).isoformat(),
-                    }
-
         # Sort periods descending by (year, month)
         sorted_periods = sorted(
             list(period_dict.values()),
@@ -189,10 +147,15 @@ class DashboardService:
             reverse=True,
         )
 
-        # Determine default period
+        # Determine default period strictly from BankTransaction.transaction_date
         default_start, default_end = DashboardService.get_default_period_dates(db, company_id)
         default_key = f"{default_start.year:04d}-{default_start.month:02d}"
-        is_fallback = (default_key != curr_key)
+        default_has_tx = (
+            period_dict.get(default_key, {}).get("transaction_count", 0) > 0
+            if default_key in period_dict
+            else False
+        )
+        is_fallback = (default_key != curr_key) and default_has_tx
 
         return {
             "company_id": company_id,
@@ -282,9 +245,40 @@ class DashboardService:
         total_tx = overview_res.total_tx or 0
         money_in: Decimal = overview_res.money_in
         money_out: Decimal = overview_res.money_out
-        needs_review_count = overview_res.needs_review_count or 0
         auto_classified_count = overview_res.auto_classified_count or 0
         user_confirmed_count = overview_res.user_confirmed_count or 0
+
+        # Selected-period pending reviews count (strictly joined to BankTransaction and scoped to date range)
+        period_review_filters = [
+            BankTransaction.company_id == company_id,
+            BankTransaction.transaction_date >= start_date,
+            BankTransaction.transaction_date <= end_date,
+            TransactionReviewQueue.status == ReviewStatus.PENDING,
+        ]
+        if bank_account_id is not None:
+            period_review_filters.append(BankTransaction.bank_account_id == bank_account_id)
+
+        period_needs_review_count = db.scalar(
+            select(func.count(TransactionReviewQueue.id))
+            .join(BankTransaction, TransactionReviewQueue.bank_transaction_id == BankTransaction.id)
+            .where(and_(*period_review_filters))
+        ) or 0
+
+        # Global unresolved reviews count for this active company (matching sidebar badge definition)
+        global_review_filters = [
+            BankTransaction.company_id == company_id,
+            TransactionReviewQueue.status == ReviewStatus.PENDING,
+        ]
+        if bank_account_id is not None:
+            global_review_filters.append(BankTransaction.bank_account_id == bank_account_id)
+
+        global_needs_review_count = db.scalar(
+            select(func.count(TransactionReviewQueue.id))
+            .join(BankTransaction, TransactionReviewQueue.bank_transaction_id == BankTransaction.id)
+            .where(and_(*global_review_filters))
+        ) or 0
+
+        needs_review_count = period_needs_review_count
 
         # Classification rate: (auto_classified + user_confirmed) / total_tx * 100
         classified_count = auto_classified_count + user_confirmed_count
@@ -590,6 +584,7 @@ class DashboardService:
                 money_in=f"{money_in:.2f}",
                 money_out=f"{money_out:.2f}",
                 needs_review=needs_review_count,
+                total_unresolved_reviews=global_needs_review_count,
             ),
             classification=DashboardClassification(
                 auto_classified=auto_classified_count,
@@ -599,6 +594,7 @@ class DashboardService:
                 high_confidence=high_conf,
                 medium_confidence=med_conf,
                 low_confidence=low_conf,
+                total_unresolved_reviews=global_needs_review_count,
             ),
             categories=categories,
             cash_flow=cash_flow,

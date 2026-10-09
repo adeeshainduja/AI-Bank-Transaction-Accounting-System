@@ -19,6 +19,7 @@ class DashboardOverview(BaseModel):
     money_in: str
     money_out: str
     needs_review: int
+    total_unresolved_reviews: int = 0
 
 
 class DashboardClassification(BaseModel):
@@ -29,6 +30,7 @@ class DashboardClassification(BaseModel):
     high_confidence: int
     medium_confidence: int
     low_confidence: int
+    total_unresolved_reviews: Optional[int] = 0
 
 
 class DashboardCategory(BaseModel):

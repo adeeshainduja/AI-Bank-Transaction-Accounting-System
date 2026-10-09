@@ -17,7 +17,7 @@
   let _availablePeriods = [];
   let _defaultPeriod = null;
   let _selectedPeriodKey = null;
-  let _isUserSelected = false;
+  let _periodSource = "AUTO"; // "AUTO" or "USER"
   let _currentRouteParams = {};
 
   // --- Original Page Logic Start ---
@@ -73,7 +73,7 @@ function initDashboardControls() {
 
   if (periodSelect) {
     periodSelect.addEventListener("change", (e) => {
-      _isUserSelected = true;
+      _periodSource = "USER";
       loadDashboard(e.target.value);
     });
   }
@@ -250,31 +250,49 @@ async function loadAvailablePeriods(companyId, preferredYear = null, preferredMo
 
     if (preferredYear && preferredMonth) {
       const prefKey = `${preferredYear}-${String(preferredMonth).padStart(2, "0")}`;
-      const exists = _availablePeriods.some(p => p.period_key === prefKey);
-      if (!exists) {
-        const d = new Date(preferredYear, preferredMonth - 1, 1);
-        const label = d.toLocaleString("en-US", { month: "long", year: "numeric" });
-        const customOpt = document.createElement("option");
-        customOpt.value = prefKey;
-        customOpt.textContent = label;
-        monthlyGroup.appendChild(customOpt);
+      const periodObj = _availablePeriods.find(p => p.period_key === prefKey);
+
+      const now = new Date();
+      const currentCalKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+
+      // A period from URL is treated as deliberate USER choice ONLY IF:
+      // 1) The user explicitly selected it via dropdown (_periodSource === "USER"), OR
+      // 2) It actually contains transactions (periodObj && periodObj.transaction_count > 0), OR
+      // 3) It is NOT the current calendar month that was auto-injected by previous frontend sessions
+      const isStaleAutoCurrentMonth = (_periodSource !== "USER") && (prefKey === currentCalKey) && (!periodObj || periodObj.transaction_count === 0);
+
+      if (!isStaleAutoCurrentMonth && (_periodSource === "USER" || (periodObj && periodObj.transaction_count > 0) || prefKey !== currentCalKey)) {
+        if (!periodObj) {
+          const d = new Date(preferredYear, preferredMonth - 1, 1);
+          const label = d.toLocaleString("en-US", { month: "long", year: "numeric" });
+          const customOpt = document.createElement("option");
+          customOpt.value = prefKey;
+          customOpt.textContent = label;
+          monthlyGroup.appendChild(customOpt);
+        }
+        chosenKey = prefKey;
+        _periodSource = "USER";
+      } else if (_defaultPeriod && _defaultPeriod.period_key) {
+        chosenKey = _defaultPeriod.period_key;
+        _periodSource = "AUTO";
+      } else {
+        chosenKey = currentCalKey;
+        _periodSource = "AUTO";
       }
-      chosenKey = prefKey;
-      _isUserSelected = true;
     } else if (_defaultPeriod && _defaultPeriod.period_key) {
       chosenKey = _defaultPeriod.period_key;
-      _isUserSelected = false;
+      _periodSource = "AUTO";
     } else {
       const now = new Date();
       chosenKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-      _isUserSelected = false;
+      _periodSource = "AUTO";
     }
 
     periodSelect.value = chosenKey;
     _selectedPeriodKey = chosenKey;
 
     if (periodBadge) {
-      if (!_isUserSelected && _defaultPeriod && _defaultPeriod.is_fallback) {
+      if (_periodSource === "AUTO" && _defaultPeriod && _defaultPeriod.is_fallback && _defaultPeriod.period_key === chosenKey) {
         periodBadge.style.display = "inline-flex";
         periodBadge.textContent = "Latest Available Period";
         periodBadge.title = "Current calendar month has no transactions, so latest accounting period is shown.";
@@ -286,8 +304,7 @@ async function loadAvailablePeriods(companyId, preferredYear = null, preferredMo
     return chosenKey;
   } catch (err) {
     console.error("[Dashboard] Error loading available periods:", err);
-    periodSelect.innerHTML = `<option value="quick:this_month">Current Month</option>`;
-    return "quick:this_month";
+    throw err;
   } finally {
     periodSelect.disabled = false;
   }
@@ -361,7 +378,7 @@ async function loadDashboard(overridePeriodKey = null) {
 
   // Update period badge
   if (periodBadge) {
-    if (!_isUserSelected && _defaultPeriod && _defaultPeriod.is_fallback && _defaultPeriod.period_key === monthKey) {
+    if (_periodSource === "AUTO" && _defaultPeriod && _defaultPeriod.is_fallback && _defaultPeriod.period_key === monthKey) {
       periodBadge.style.display = "inline-flex";
     } else {
       periodBadge.style.display = "none";
@@ -479,19 +496,46 @@ function renderOverview(overview) {
   const outEl = document.getElementById("dashboard-money-out");
   const reviewEl = document.getElementById("dashboard-needs-review");
   const reviewCountEl = document.getElementById("dashboard-review-count");
-  const reviewBadge = document.getElementById("dashboard-review-badge");
+  const periodCountEl = document.getElementById("dashboard-review-period-count");
+  const globalCountEl = document.getElementById("dashboard-review-global-count");
+  const reviewBadgeStatus = document.getElementById("dashboard-review-badge-status");
   const reviewBtnText = document.getElementById("dashboard-review-btn-text");
 
   if (totalEl) totalEl.textContent = new Intl.NumberFormat().format(overview.total_transactions);
   if (inEl) inEl.textContent = formatMoney(overview.money_in);
   if (outEl) outEl.textContent = formatMoney(overview.money_out);
 
-  const count = overview.needs_review || 0;
-  if (reviewEl) reviewEl.textContent = count;
-  if (reviewCountEl) reviewCountEl.textContent = count;
-  if (reviewBadge) reviewBadge.textContent = count;
+  const periodReviewCount = overview.needs_review || 0;
+  const globalReviewCount = (overview.total_unresolved_reviews !== undefined && overview.total_unresolved_reviews !== null)
+    ? overview.total_unresolved_reviews
+    : periodReviewCount;
+
+  if (reviewEl) reviewEl.textContent = new Intl.NumberFormat().format(periodReviewCount);
+  if (reviewCountEl) reviewCountEl.textContent = new Intl.NumberFormat().format(periodReviewCount);
+  if (periodCountEl) periodCountEl.textContent = new Intl.NumberFormat().format(periodReviewCount);
+  if (globalCountEl) globalCountEl.textContent = `${new Intl.NumberFormat().format(globalReviewCount)} total unresolved`;
+
+  if (reviewBadgeStatus) {
+    if (periodReviewCount > 0) {
+      reviewBadgeStatus.textContent = "Action Required";
+      reviewBadgeStatus.className = "badge warning";
+      reviewBadgeStatus.style.display = "inline-flex";
+    } else if (globalReviewCount > 0) {
+      reviewBadgeStatus.textContent = "Period Clear";
+      reviewBadgeStatus.className = "badge info";
+      reviewBadgeStatus.style.display = "inline-flex";
+    } else {
+      reviewBadgeStatus.textContent = "All Clear";
+      reviewBadgeStatus.className = "badge success";
+      reviewBadgeStatus.style.display = "inline-flex";
+    }
+  }
+
+  // NOTE: We intentionally do NOT overwrite #dashboard-review-badge here.
+  // The sidebar Review Queue badge is global and managed by app-shell.js (/reviews/summary).
+
   if (reviewBtnText) {
-    reviewBtnText.textContent = count > 0 ? `Review ${count} Transactions` : "Open Review Queue";
+    reviewBtnText.textContent = periodReviewCount > 0 ? `Review ${periodReviewCount} Transactions` : "Open Review Queue";
   }
 
   // Net Cash Flow update
@@ -963,6 +1007,7 @@ function initTransactionFilters() {
     console.log("[PageController] Destroying dashboard");
     _currentLoadedCompanyId = null;
     _currentRouteParams = {};
+    _periodSource = "AUTO";
     while (_activeCleanup.length > 0) {
       const cleanup = _activeCleanup.pop();
       try { cleanup(); } catch (e) { console.warn(e); }
