@@ -70,7 +70,7 @@
           reviewAccess: isSuper ? "Platform" : "Queue Verification",
           accountingAccess: isSuper ? "Platform / N/A" : "Full",
           postingPermission: isSuper ? "Yes" : (u.role === "Administrator" ? "Yes" : "No"),
-          lastLogin: u.last_login_at ? u.last_login_at.replace("T", " ").slice(0, 16) : "Never",
+          lastLogin: u.last_login_at ? (typeof formatDateTime === "function" ? formatDateTime(u.last_login_at) : u.last_login_at.replace("T", " ").slice(0, 16)) : "Never",
           mfa: u.mfa_required ? "Enabled" : "Disabled"
         };
       });

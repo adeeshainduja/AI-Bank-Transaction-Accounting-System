@@ -51,9 +51,9 @@
           const sumCo = document.getElementById("sumCompany");
           if (sumCo) sumCo.textContent = data.is_super_admin ? "Platform (All)" : (data.company_name || "—");
           const kvCr = document.getElementById("kvCreated");
-          if (kvCr) kvCr.textContent = data.created_at ? data.created_at.replace("T", " ").slice(0, 16) : "—";
+          if (kvCr) kvCr.textContent = data.created_at ? (typeof formatDateTime === "function" ? formatDateTime(data.created_at) : data.created_at.replace("T", " ").slice(0, 16)) : "—";
           const kvLog = document.getElementById("kvLastLogin");
-          if (kvLog) kvLog.textContent = data.last_login_at ? data.last_login_at.replace("T", " ").slice(0, 16) : "Never logged in";
+          if (kvLog) kvLog.textContent = data.last_login_at ? (typeof formatDateTime === "function" ? formatDateTime(data.last_login_at) : data.last_login_at.replace("T", " ").slice(0, 16)) : "Never logged in";
           const sumChanges = document.getElementById("sumChanges");
           if (sumChanges) sumChanges.textContent = "0";
           const sumStatus = document.getElementById("sumStatus");
