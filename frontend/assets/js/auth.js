@@ -130,6 +130,7 @@
           window.AppContext.isSuperAdmin = !!userData.is_super_admin;
           window.AppContext.currentCompany = userData.current_company ?? null;
           window.AppContext.currentCompanyId = userData.current_company?.id ?? null;
+          window.AppContext.companyTimezone = userData.company_timezone || userData.current_company?.timezone || null;
           window.AppContext.permissions = Array.isArray(userData.permissions) ? userData.permissions : [];
           window.AppContext.companyModules = Array.isArray(userData.company_modules) ? userData.company_modules : [];
         }

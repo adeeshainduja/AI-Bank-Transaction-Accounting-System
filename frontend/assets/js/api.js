@@ -91,8 +91,21 @@ async function request(path, options = {}) {
     let errorDetails = null;
 
     if (data && typeof data === "object") {
-      errorMessage = data.message || data.detail || errorMessage;
-      errorDetails = data.details || null;
+      errorMessage = data.message || (typeof data.detail === "string" ? data.detail : null) || errorMessage;
+      errorDetails = data.details || (Array.isArray(data.detail) ? data.detail : null);
+
+      if (Array.isArray(errorDetails) && errorDetails.length > 0) {
+        const detailStr = errorDetails
+          .map(err => {
+            const field = err.field || (Array.isArray(err.loc) ? err.loc.slice(-1)[0] : "field");
+            const msg = err.message || err.msg || "invalid";
+            return `${field}: ${msg}`;
+          })
+          .join("; ");
+        if (detailStr) {
+          errorMessage = `${errorMessage || "Validation failed"} (${detailStr})`;
+        }
+      }
     } else if (typeof data === "string" && data.trim()) {
       errorMessage = data;
     }
