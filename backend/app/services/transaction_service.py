@@ -47,13 +47,13 @@ class TransactionService:
             query = query.where(BankTransaction.statement_import_id == statement_import_id)
 
         # Direction / Flow filter
-        if direction:
+        if direction and direction.strip().upper() != "ALL":
             upper_dir = direction.upper().strip()
             if upper_dir in ("IN", "OUT"):
                 query = query.where(BankTransaction.direction == Direction(upper_dir))
 
         # Status filter
-        if status:
+        if status and status.strip().upper() != "ALL":
             upper_st = status.upper().strip()
             if upper_st in ("AUTO", "AUTO_CLASSIFIED"):
                 query = query.where(BankTransaction.processing_status == TransactionStatus.AUTO_CLASSIFIED)
@@ -96,7 +96,7 @@ class TransactionService:
             )
 
         # Quick Chips filter
-        if chip:
+        if chip and chip.strip().lower() != "all":
             c = chip.lower().strip()
             if c == "review":
                 query = query.where(BankTransaction.processing_status == TransactionStatus.NEEDS_REVIEW)
