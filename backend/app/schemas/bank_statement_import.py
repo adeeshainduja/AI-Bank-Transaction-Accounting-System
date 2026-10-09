@@ -85,3 +85,46 @@ class StatementUploadResponse(BaseModel):
     reconciliation_error: Optional[str] = None
     start_classification: bool = True
     summary: Optional[StatementUploadSummary] = None
+    is_exact_duplicate: bool = False
+    duplicate_case: Optional[str] = None
+    existing_import_id: Optional[int] = None
+    existing_batch: Optional[str] = None
+    existing_period: Optional[str] = None
+    existing_tx_count: Optional[int] = None
+    existing_uploaded_at: Optional[str] = None
+    already_imported_count: int = 0
+    new_transactions_count: int = 0
+    account_number_mismatch: bool = False
+
+
+class DetectedAccountInfo(BaseModel):
+    id: int
+    bank_name: str
+    account_name: str
+    masked_account_number: str
+    currency: str
+    coa_name: Optional[str] = None
+    coa_code: Optional[str] = None
+    current_balance: Optional[str] = None
+
+
+class CandidateAccountInfo(BaseModel):
+    id: int
+    bank_name: str
+    account_name: str
+    masked_account_number: str
+    currency: str
+
+
+class AccountDetectionResponse(BaseModel):
+    success: bool
+    statement_account_number: Optional[str] = None
+    statement_start_date: Optional[str] = None
+    statement_end_date: Optional[str] = None
+    matched: bool
+    confidence: str  # HIGH, MEDIUM, UNKNOWN
+    status: str      # MATCHED, AMBIGUOUS, NOT_FOUND
+    message: str
+    matched_account_id: Optional[int] = None
+    matched_account: Optional[DetectedAccountInfo] = None
+    candidates: List[CandidateAccountInfo] = []

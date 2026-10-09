@@ -631,6 +631,245 @@
       .form-actions .buttons{width:100%;display:flex;gap:8px}
       .form-actions .buttons .btn{flex:1}
     }
+
+    /* Duplicate Detection Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(16,24,40,.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 250;
+      padding: 20px;
+    }
+    .modal-backdrop.show { display: flex !important; }
+    .modal-card {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: modalPop .18s ease;
+      border: 1px solid var(--border);
+    }
+    @keyframes modalPop { from { transform: scale(.97); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .modal-head-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-icon-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-icon-badge.warning {
+      background: #fff7ed;
+      color: var(--amber);
+      border: 1px solid #fed7aa;
+    }
+    .modal-icon-badge.error {
+      background: #fef2f2;
+      color: var(--red);
+      border: 1px solid #fecaca;
+    }
+    .modal-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
+    .modal-close-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close-btn:hover { background: var(--soft); color: var(--text); }
+    .modal-body { padding: 20px; }
+    .modal-desc {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.5;
+      margin: 0 0 16px;
+    }
+    .modal-details-grid {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 16px;
+      margin-bottom: 16px;
+    }
+    .modal-detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .modal-detail-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .modal-detail-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .modal-subtext-box {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border-left: 3px solid var(--blue);
+      margin-top: 12px;
+    }
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--soft);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Account Detection & Matching Styles */
+    .detection-panel {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 14px;
+      background: var(--soft);
+      transition: all .2s ease;
+    }
+    .detection-panel.success {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .detection-panel.warning {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+    .detection-panel.info {
+      background: #f8fafc;
+      border-color: var(--border);
+    }
+    .detection-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .detection-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .detected-account-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .detected-bank-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .detected-acc-name {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .detected-meta {
+      font-size: 11px;
+      color: var(--muted-2);
+      margin-top: 4px;
+    }
+    .detection-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 12px;
+      line-height: 1.4;
+    }
+    .detection-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .badge-success {
+      background: #dcfce7;
+      color: #15803d;
+      font-weight: 600;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-warning {
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 600;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mismatch-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--red);
+      font-size: 12px;
+      display: none;
+    }
+    .mismatch-box.show {
+      display: block;
+    }
+    .mismatch-box label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+    }
 </style>
 
 <main class="main page-view">
@@ -652,37 +891,20 @@
             <div class="section-head">
               <div>
                 <span class="step">Step 01</span>
-                <h2>Statement Details</h2>
+                <h2>Company & Reporting Period</h2>
               </div>
               <span class="section-code" id="coaCodeBadge">COA not selected</span>
             </div>
-            <p class="section-desc">Select the company, linked bank account, and statement reporting period.</p>
+            <p class="section-desc">Select the company workspace and reporting cycle for this statement.</p>
 
-            <div class="grid-2">
-              <div class="field">
-                <label for="companySelect">
-                  <span>Legal Entity / Company</span>
-                  <span class="required">*</span>
-                </label>
-                <select id="companySelect">
-                  <option value="">No companies available</option>
-                </select>
-              </div>
-
-              <div class="field">
-                <label for="bankAccountSelect">
-                  <span>Target Bank Account</span>
-                  <span class="required">*</span>
-                </label>
-                <select id="bankAccountSelect">
-                  <option value="">No bank accounts available</option>
-                </select>
-
-                <div class="field-note">
-                  <span class="dot"></span>
-                  <span id="coaLinkText">No bank account selected</span>
-                </div>
-              </div>
+            <div class="field" style="margin-top:14px">
+              <label for="companySelect">
+                <span>Legal Entity / Company</span>
+                <span class="required">*</span>
+              </label>
+              <select id="companySelect">
+                <option value="">No companies available</option>
+              </select>
             </div>
 
             <div class="cycle">
@@ -753,6 +975,7 @@
               </div>
               <span class="section-code">PDF, XLSX, XLS, CSV, TXT</span>
             </div>
+            <p class="section-desc">Select or drop your statement. The target bank account will be auto-detected.</p>
 
             <div class="upload-box" id="uploadBox">
               <input id="fileInput" type="file" accept=".pdf,.xlsx,.xls,.csv,.txt">
@@ -804,9 +1027,120 @@
           </section>
 
           
+          <section class="section" id="targetAccountSection">
+            <div class="section-head">
+              <div>
+                <span class="step">Step 03</span>
+                <h2>Target Bank Account</h2>
+              </div>
+              <span class="section-code" id="detectionStatusBadge">Auto-Detect</span>
+            </div>
+            <p class="section-desc">Identifies registered bank account automatically from statement data.</p>
+
+            <!-- State 1: Before file selected -->
+            <div id="detectionInitialState" class="detection-panel info">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span class="material-symbols-outlined" style="color:var(--blue);font-size:20px">search_check</span>
+                  <span style="font-size:13px;color:var(--text)">Target account will be detected automatically after statement upload.</span>
+                </div>
+                <button type="button" class="text-btn" id="toggleManualAccountBtn" style="font-size:12px">
+                  Choose account manually
+                </button>
+              </div>
+            </div>
+
+            <!-- State 2: Analyzing / Parsing -->
+            <div id="detectionAnalyzingState" class="detection-panel info" style="display:none">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span class="material-symbols-outlined" style="animation:spin 1s linear infinite;color:var(--blue)">hourglass_top</span>
+                <span style="font-size:13px;color:var(--text);font-weight:600">Analyzing statement to detect target bank account...</span>
+              </div>
+            </div>
+
+            <!-- State 3: Confidently Detected (Requirement 8) -->
+            <div id="detectionSuccessState" class="detection-panel success" style="display:none">
+              <div class="detection-header">
+                <div class="detection-title-row">
+                  <span class="material-symbols-outlined" style="color:var(--green)">check_circle</span>
+                  <span>Bank Account Detected</span>
+                </div>
+                <span class="badge badge-success">✓ Matched automatically</span>
+              </div>
+              <div class="detected-account-card">
+                <div class="detected-bank-name" id="detectedBankName">—</div>
+                <div class="detected-acc-name" id="detectedAccountName">— · <span id="detectedMaskedNumber">•••• —</span></div>
+                <div class="detected-meta" id="detectedMeta">—</div>
+              </div>
+              <p class="detection-note">Matched automatically from the account information in this statement.</p>
+              <div class="detection-actions">
+                <button type="button" class="btn primary small-btn" id="confirmDetectedBtn" style="padding:6px 14px;font-size:12px;font-weight:600">
+                  <span class="material-symbols-outlined" style="font-size:14px">check</span>
+                  <span id="confirmBtnLabel">Confirmed</span>
+                </button>
+                <button type="button" class="text-btn" id="changeDetectedBtn" style="font-size:12px">
+                  Change Account
+                </button>
+              </div>
+            </div>
+
+            <!-- State 4: Not Found (Requirement 7) -->
+            <div id="detectionFailedState" class="detection-panel warning" style="display:none">
+              <div style="display:flex;align-items:flex-start;gap:10px">
+                <span class="material-symbols-outlined" style="color:var(--amber);margin-top:2px">info</span>
+                <div>
+                  <strong style="display:block;font-size:13px;color:var(--text)">Bank account could not be detected from this statement.</strong>
+                  <span style="font-size:12px;color:var(--muted);display:block;margin-top:2px">Please select the bank account this statement belongs to below.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- State 5: Ambiguous Match (Requirement 9) -->
+            <div id="detectionAmbiguousState" class="detection-panel warning" style="display:none">
+              <div style="display:flex;align-items:flex-start;gap:10px">
+                <span class="material-symbols-outlined" style="color:var(--amber);margin-top:2px">warning</span>
+                <div>
+                  <strong style="display:block;font-size:13px;color:var(--text)">Multiple bank accounts may match this statement.</strong>
+                  <span style="font-size:12px;color:var(--muted);display:block;margin-top:2px">Please select the correct Target Bank Account below.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Manual Selection / Dropdown Wrapper -->
+            <div id="manualAccountWrapper" style="margin-top:14px;display:none">
+              <div class="field">
+                <label for="bankAccountSelect">
+                  <span>Target Bank Account</span>
+                  <span class="required">*</span>
+                </label>
+                <select id="bankAccountSelect">
+                  <option value="">No bank accounts available</option>
+                </select>
+
+                <div class="field-note">
+                  <span class="dot"></span>
+                  <span id="coaLinkText">No bank account selected</span>
+                </div>
+              </div>
+
+              <!-- Mismatch Warning (Requirement 10) -->
+              <div id="accountMismatchWarning" class="mismatch-box">
+                <div style="display:flex;align-items:center;gap:6px">
+                  <span class="material-symbols-outlined" style="font-size:16px">warning</span>
+                  <strong>Detected account does not match the selected account.</strong>
+                </div>
+                <label>
+                  <input type="checkbox" id="confirmMismatchCheck">
+                  <span>Confirm manual override and proceed with this account</span>
+                </label>
+              </div>
+            </div>
+          </section>
+
+          
           <section class="section">
             <div>
-              <span class="step">Step 03</span>
+              <span class="step">Step 04</span>
               <h2>Import & Automation Controls</h2>
               <p class="section-desc">Apply statement-integrity safeguards and choose whether classification starts after extraction.</p>
             </div>
@@ -865,7 +1199,7 @@
                 <h3>Target Account</h3>
               </div>
 
-              <span class="status-pill"><span class="dot"></span>Active</span>
+              <span class="status-pill" id="sideTargetStatus"><span class="dot"></span>Pending Upload</span>
             </div>
 
             <div class="account-info">
@@ -957,3 +1291,26 @@
         </aside>
       </div>
     </main>
+
+  <!-- Duplicate Detection In-App Modal -->
+  <div class="modal-backdrop" id="duplicateModal" role="dialog" aria-modal="true" aria-labelledby="duplicateModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-head-title">
+          <div class="modal-icon-badge warning" id="duplicateModalBadge">
+            <span class="material-symbols-outlined" id="duplicateModalIcon">warning</span>
+          </div>
+          <h3 id="duplicateModalTitle">Duplicate Statement Detected</h3>
+        </div>
+        <button class="modal-close-btn" id="closeDuplicateModalBtn" type="button" title="Close">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" id="duplicateModalMessage"></p>
+        <div class="modal-details-grid" id="duplicateModalDetails"></div>
+        <div class="modal-subtext-box" id="duplicateModalSubtext"></div>
+      </div>
+      <div class="modal-foot" id="duplicateModalFoot"></div>
+    </div>
+  </div>
