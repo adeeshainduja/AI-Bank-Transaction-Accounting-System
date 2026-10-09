@@ -1,7 +1,7 @@
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from decimal import Decimal
 from typing import Optional
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_serializer
 from app.core.enums import ImportStatus
 
 
@@ -40,6 +40,16 @@ class BankStatementImportResponse(BankStatementImportBase):
     created_at: datetime
     updated_at: datetime
 
+    @field_serializer("uploaded_at", "processed_at", "reconciled_at", "created_at", "updated_at", mode="plain", check_fields=False)
+    def serialize_utc_datetime(self, v: Optional[datetime]) -> Optional[str]:
+        if v is None:
+            return None
+        if v.tzinfo is None:
+            v = v.replace(tzinfo=timezone.utc)
+        else:
+            v = v.astimezone(timezone.utc)
+        return v.strftime("%Y-%m-%dT%H:%M:%SZ")
+
 
 class StatementUploadSummary(BaseModel):
     transaction_count: int
@@ -70,6 +80,7 @@ class StatementUploadResponse(BaseModel):
     statement_start_date: Optional[date] = None
     statement_end_date: Optional[date] = None
     possible_duplicates_count: int = 0
+    duplicate_import_warning: Optional[str] = None
     reconciliation_passed: bool = True
     reconciliation_error: Optional[str] = None
     start_classification: bool = True
