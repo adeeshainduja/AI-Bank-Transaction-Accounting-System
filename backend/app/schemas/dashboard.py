@@ -100,3 +100,39 @@ class DashboardSummaryResponse(BaseModel):
     bank_accounts: List[DashboardBankAccount]
     recent_imports: List[DashboardImport]
     recent_transactions: List[DashboardTransaction]
+
+
+class DashboardPeriodItem(BaseModel):
+    year: int
+    month: int
+    period_key: str
+    label: str
+    transaction_count: int
+    start_date: str
+    end_date: str
+
+
+class DashboardCurrentPeriod(BaseModel):
+    year: int
+    month: int
+    period_key: str
+    label: str
+    has_transactions: bool
+
+
+class DashboardDefaultPeriod(BaseModel):
+    year: int
+    month: int
+    period_key: str
+    label: str
+    is_fallback: bool
+    start_date: str
+    end_date: str
+
+
+class DashboardPeriodsResponse(BaseModel):
+    company_id: int
+    current_period: DashboardCurrentPeriod
+    default_period: DashboardDefaultPeriod
+    periods: List[DashboardPeriodItem]
+

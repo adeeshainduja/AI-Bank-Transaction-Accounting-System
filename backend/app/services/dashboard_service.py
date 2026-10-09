@@ -49,6 +49,173 @@ def _get_month_end(year: int, month: int) -> date:
 
 class DashboardService:
     @staticmethod
+    def get_default_period_dates(db: Session, company_id: int) -> tuple[date, date]:
+        today = date.today()
+        current_month_start = date(today.year, today.month, 1)
+        current_month_end = _get_month_end(today.year, today.month)
+
+        # 1. Check if current month has transactions
+        has_curr = db.scalar(
+            select(func.count(BankTransaction.id)).where(
+                BankTransaction.company_id == company_id,
+                BankTransaction.transaction_date >= current_month_start,
+                BankTransaction.transaction_date <= current_month_end,
+            )
+        )
+        if has_curr and has_curr > 0:
+            return current_month_start, current_month_end
+
+        # 2. Find latest transaction month for this company
+        latest_tx_date = db.scalar(
+            select(BankTransaction.transaction_date)
+            .where(BankTransaction.company_id == company_id)
+            .order_by(desc(BankTransaction.transaction_date))
+            .limit(1)
+        )
+        if latest_tx_date:
+            return date(latest_tx_date.year, latest_tx_date.month, 1), _get_month_end(latest_tx_date.year, latest_tx_date.month)
+
+        # 3. Check statement imports for latest period
+        latest_stmt_date = db.scalar(
+            select(BankStatementImport.statement_start_date)
+            .where(
+                BankStatementImport.company_id == company_id,
+                BankStatementImport.statement_start_date.isnot(None),
+            )
+            .order_by(desc(BankStatementImport.statement_start_date))
+            .limit(1)
+        )
+        if latest_stmt_date:
+            return date(latest_stmt_date.year, latest_stmt_date.month, 1), _get_month_end(latest_stmt_date.year, latest_stmt_date.month)
+
+        # 4. Fallback to current calendar month
+        return current_month_start, current_month_end
+
+    @staticmethod
+    def get_available_periods(db: Session, company_id: int) -> Dict[str, Any]:
+        company = db.get(Company, company_id)
+        if not company:
+            raise EntityNotFoundException("Company", company_id)
+
+        today = date.today()
+        current_year = today.year
+        current_month = today.month
+        current_month_start = date(current_year, current_month, 1)
+        current_month_end = _get_month_end(current_year, current_month)
+
+        # Check current month transactions
+        curr_tx_count = db.scalar(
+            select(func.count(BankTransaction.id)).where(
+                BankTransaction.company_id == company_id,
+                BankTransaction.transaction_date >= current_month_start,
+                BankTransaction.transaction_date <= current_month_end,
+            )
+        ) or 0
+
+        # Query distinct year and month of transactions for this company
+        tx_periods_raw = db.execute(
+            select(
+                func.extract("year", BankTransaction.transaction_date).label("yr"),
+                func.extract("month", BankTransaction.transaction_date).label("mo"),
+                func.count(BankTransaction.id).label("cnt"),
+            )
+            .where(BankTransaction.company_id == company_id)
+            .group_by("yr", "mo")
+            .order_by(desc("yr"), desc("mo"))
+        ).all()
+
+        period_dict: Dict[str, Dict[str, Any]] = {}
+        for row in tx_periods_raw:
+            if row.yr and row.mo:
+                y = int(row.yr)
+                m = int(row.mo)
+                key = f"{y:04d}-{m:02d}"
+                period_dict[key] = {
+                    "year": y,
+                    "month": m,
+                    "period_key": key,
+                    "label": date(y, m, 1).strftime("%B %Y"),
+                    "transaction_count": int(row.cnt or 0),
+                    "start_date": date(y, m, 1).isoformat(),
+                    "end_date": _get_month_end(y, m).isoformat(),
+                }
+
+        # Ensure current month is in period_dict even if 0 transactions
+        curr_key = f"{current_year:04d}-{current_month:02d}"
+        if curr_key not in period_dict:
+            period_dict[curr_key] = {
+                "year": current_year,
+                "month": current_month,
+                "period_key": curr_key,
+                "label": date(current_year, current_month, 1).strftime("%B %Y"),
+                "transaction_count": curr_tx_count,
+                "start_date": current_month_start.isoformat(),
+                "end_date": current_month_end.isoformat(),
+            }
+
+        # Check statement imports for any additional periods
+        stmt_periods_raw = db.execute(
+            select(
+                func.extract("year", BankStatementImport.statement_start_date).label("yr"),
+                func.extract("month", BankStatementImport.statement_start_date).label("mo"),
+            )
+            .where(
+                BankStatementImport.company_id == company_id,
+                BankStatementImport.statement_start_date.isnot(None),
+            )
+            .group_by("yr", "mo")
+        ).all()
+
+        for row in stmt_periods_raw:
+            if row.yr and row.mo:
+                y = int(row.yr)
+                m = int(row.mo)
+                key = f"{y:04d}-{m:02d}"
+                if key not in period_dict:
+                    period_dict[key] = {
+                        "year": y,
+                        "month": m,
+                        "period_key": key,
+                        "label": date(y, m, 1).strftime("%B %Y"),
+                        "transaction_count": 0,
+                        "start_date": date(y, m, 1).isoformat(),
+                        "end_date": _get_month_end(y, m).isoformat(),
+                    }
+
+        # Sort periods descending by (year, month)
+        sorted_periods = sorted(
+            list(period_dict.values()),
+            key=lambda p: (p["year"], p["month"]),
+            reverse=True,
+        )
+
+        # Determine default period
+        default_start, default_end = DashboardService.get_default_period_dates(db, company_id)
+        default_key = f"{default_start.year:04d}-{default_start.month:02d}"
+        is_fallback = (default_key != curr_key)
+
+        return {
+            "company_id": company_id,
+            "current_period": {
+                "year": current_year,
+                "month": current_month,
+                "period_key": curr_key,
+                "label": date(current_year, current_month, 1).strftime("%B %Y"),
+                "has_transactions": curr_tx_count > 0,
+            },
+            "default_period": {
+                "year": default_start.year,
+                "month": default_start.month,
+                "period_key": default_key,
+                "label": default_start.strftime("%B %Y"),
+                "is_fallback": is_fallback,
+                "start_date": default_start.isoformat(),
+                "end_date": default_end.isoformat(),
+            },
+            "periods": sorted_periods,
+        }
+
+    @staticmethod
     def get_summary(
         db: Session,
         company_id: int,
@@ -265,7 +432,7 @@ class DashboardService:
             .join(BankTransaction, TransactionReviewQueue.bank_transaction_id == BankTransaction.id)
             .where(
                 and_(
-                    BankTransaction.company_id == company_id,
+                    *base_filters,
                     TransactionReviewQueue.status == ReviewStatus.PENDING,
                 )
             )
