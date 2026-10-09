@@ -55,6 +55,14 @@ class Settings(BaseSettings):
         return self.GEMINI_MAX_REQUESTS_PER_MINUTE
 
     @property
+    def allowed_origins(self) -> List[str]:
+        if isinstance(self.ALLOWED_ORIGINS, list):
+            return self.ALLOWED_ORIGINS
+        if isinstance(self.ALLOWED_ORIGINS, str):
+            return [o.strip() for o in self.ALLOWED_ORIGINS.split(",") if o.strip()]
+        return []
+
+    @property
     def database_url(self) -> str:
         # PyMySQL connection string
         password_part = f":{self.DB_PASSWORD}" if self.DB_PASSWORD else ""
