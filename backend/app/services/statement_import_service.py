@@ -19,7 +19,7 @@ from app.services.audit_service import AuditService
 from app.services.statement_parser import ParserFactory
 from app.utils.helpers import compute_transaction_fingerprint
 
-ALLOWED_EXTENSIONS = {"pdf", "xlsx", "xls", "csv", "txt"}
+ALLOWED_EXTENSIONS = {"pdf", "xlsx", "xls", "csv", "txt", "jpg", "jpeg", "png", "json"}
 MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024  # 25 MB
 
 
@@ -171,7 +171,9 @@ class StatementImportService:
         original_filename = file.filename or "statement.csv"
         ext = original_filename.rsplit(".", 1)[-1].lower() if "." in original_filename else ""
         if ext not in ALLOWED_EXTENSIONS:
-            raise ValidationException(f"Unsupported file format: .{ext}. Allowed: PDF, XLSX, XLS, CSV, TXT.")
+            raise ValidationException(
+                f"Unsupported file format: .{ext}. Allowed: PDF, XLSX, XLS, CSV, TXT, JPG, JPEG, PNG, JSON."
+            )
 
         file_bytes = file.file.read()
         if len(file_bytes) == 0:
@@ -188,7 +190,7 @@ class StatementImportService:
             f.write(file_bytes)
 
         try:
-            parser = ParserFactory.get_parser(ext)
+            parser = ParserFactory.get_parser_for_file(temp_path, original_filename)
             parsed = parser.parse(temp_path, password=file_password)
         finally:
             if os.path.exists(temp_path):
@@ -281,7 +283,9 @@ class StatementImportService:
         original_filename = file.filename or "statement.csv"
         ext = original_filename.rsplit(".", 1)[-1].lower() if "." in original_filename else ""
         if ext not in ALLOWED_EXTENSIONS:
-            raise ValidationException(f"Unsupported file format: .{ext}. Allowed: PDF, XLSX, XLS, CSV, TXT.")
+            raise ValidationException(
+                f"Unsupported file format: .{ext}. Allowed: PDF, XLSX, XLS, CSV, TXT, JPG, JPEG, PNG, JSON."
+            )
 
         # 4. Read File Content & Check Size
         file_bytes = file.file.read()
@@ -308,8 +312,8 @@ class StatementImportService:
             f.write(file_bytes)
 
         # 6. Parse Statement
-        parser = ParserFactory.get_parser(ext)
         try:
+            parser = ParserFactory.get_parser_for_file(saved_file_path, original_filename)
             parsed = parser.parse(saved_file_path, password=file_password)
         except Exception as e:
             if os.path.exists(saved_file_path):

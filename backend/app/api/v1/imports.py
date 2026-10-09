@@ -29,7 +29,7 @@ router = APIRouter(prefix="/statement-imports", tags=["Statement Imports"])
 def detect_bank_account(
     company_id: int = Form(..., description="Target Legal Entity / Company ID"),
     file_password: Optional[str] = Form(None, description="In-memory password if PDF statement is encrypted"),
-    file: UploadFile = File(..., description="Statement file (.pdf, .xlsx, .xls, .csv, .txt)"),
+    file: UploadFile = File(..., description="Statement file (.pdf, .xlsx, .xls, .csv, .txt, .jpg, .jpeg, .png, .json)"),
     db: Session = Depends(get_db),
 ):
     """
@@ -61,7 +61,7 @@ def upload_statement(
     validate_running_balance: bool = Form(True, description="Enable running balance reconciliation check"),
     start_classification: bool = Form(True, description="Flag indicating if classification pipeline should begin"),
     file_password: Optional[str] = Form(None, description="In-memory password if PDF statement is encrypted"),
-    file: UploadFile = File(..., description="Statement file (.pdf, .xlsx, .xls, .csv, .txt)"),
+    file: UploadFile = File(..., description="Statement file (.pdf, .xlsx, .xls, .csv, .txt, .jpg, .jpeg, .png, .json)"),
     db: Session = Depends(get_db),
 ):
     """
