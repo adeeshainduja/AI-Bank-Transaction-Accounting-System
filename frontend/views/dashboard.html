@@ -16,6 +16,37 @@
 
 <main class="main page-view">
 <div class="error-banner" id="dashboard-error-banner"><span>Unable to load dashboard data. Please verify backend connection.</span><button class="btn secondary" id="dashboard-retry-btn" style="min-height:30px;padding:4px 10px">Retry</button></div>
+
+<section class="page-head" style="display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px;flex-wrap:wrap;">
+  <div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <h1 style="margin:0;font-size:22px;font-weight:700;color:var(--text);">Dashboard</h1>
+      <span class="badge info" id="dashboard-period-badge" style="display:none;font-size:11px;">Latest Available Period</span>
+    </div>
+    <p id="dashboard-company-subtitle" style="margin:4px 0 0;font-size:12px;color:var(--muted);">Overview of bank transactions & accounting</p>
+  </div>
+  
+  <div class="dashboard-period-bar" style="display:flex;align-items:center;gap:12px;">
+    <div style="text-align:right;">
+      <span style="display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#7a8494;">Reporting Period</span>
+      <span style="font-size:11px;color:var(--muted);font-weight:500;" id="dashboard-period-sublabel">Loading...</span>
+    </div>
+    <div class="field" style="position:relative;display:inline-flex;align-items:center;min-width:210px;">
+      <span class="material-symbols-outlined leading" style="position:absolute;left:10px;color:#98a2b3;pointer-events:none;font-size:18px;">calendar_month</span>
+      <select id="dashboard-period-select" style="min-height:38px;padding:8px 34px 8px 36px;width:100%;font-weight:600;font-size:12px;cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);outline:none;appearance:none;box-shadow:var(--shadow);">
+        <option value="">Loading periods...</option>
+      </select>
+      <span class="material-symbols-outlined trailing" style="position:absolute;right:10px;color:#98a2b3;pointer-events:none;font-size:18px;">expand_more</span>
+    </div>
+  </div>
+</section>
+
+<!-- Empty period notification banner -->
+<div class="empty-period-banner" id="dashboard-empty-period-banner" style="display:none;background:#f8fafc;border:1px solid var(--border);color:var(--muted);padding:12px 16px;border-radius:8px;margin-bottom:18px;align-items:center;gap:10px;font-size:12px;">
+  <span class="material-symbols-outlined" style="color:var(--blue);font-size:20px;">info</span>
+  <span id="dashboard-empty-period-text">No transactions found for this reporting period. Displaying zero-balance ledger.</span>
+</div>
+
 <section class="metrics">
 <a class="metric" href="#/transactions"><div class="metric-top"><span class="eyebrow">Total Transactions</span><span class="metric-icon"><span class="material-symbols-outlined">receipt_long</span></span></div><div><div class="metric-value" id="dashboard-total-transactions">—</div><div class="metric-sub green"><span class="material-symbols-outlined" style="font-size:15px">trending_up</span><strong>Active Period</strong><span class="muted">records</span></div></div></a>
 <div class="metric"><div class="metric-top"><span class="eyebrow">Money In</span><span class="metric-icon green"><span class="material-symbols-outlined">south</span></span></div><div><div class="metric-value" id="dashboard-money-in">—</div><div class="metric-sub"><span class="dot green"></span><span id="dashboard-deposits-note">Deposits processed</span></div></div></div>

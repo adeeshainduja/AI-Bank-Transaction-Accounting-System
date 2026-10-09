@@ -12,6 +12,14 @@
     if (typeof fn === "function") _activeCleanup.push(fn);
   }
 
+  // Dashboard Period State
+  let _currentLoadedCompanyId = null;
+  let _availablePeriods = [];
+  let _defaultPeriod = null;
+  let _selectedPeriodKey = null;
+  let _isUserSelected = false;
+  let _currentRouteParams = {};
+
   // --- Original Page Logic Start ---
 /**
  * Dashboard specific controller & live data loader.
@@ -57,18 +65,17 @@ function initMobileSidebar() {
 }
 
 /**
- * Initialize month and bank account selection controls at the top of the dashboard.
+ * Initialize period selector and action controls at the top of the dashboard.
  */
 function initDashboardControls() {
-  const monthSelect = document.getElementById("dashboard-month-select");
-  const bankSelect = document.getElementById("dashboard-bank-select");
+  const periodSelect = document.getElementById("dashboard-period-select");
   const retryBtn = document.getElementById("dashboard-retry-btn");
 
-  if (monthSelect) {
-    monthSelect.addEventListener("change", () => loadDashboard());
-  }
-  if (bankSelect) {
-    bankSelect.addEventListener("change", () => loadDashboard());
+  if (periodSelect) {
+    periodSelect.addEventListener("change", (e) => {
+      _isUserSelected = true;
+      loadDashboard(e.target.value);
+    });
   }
   if (retryBtn) {
     retryBtn.addEventListener("click", () => loadDashboard());
@@ -78,23 +85,212 @@ function initDashboardControls() {
 }
 
 /**
- * Calculate start_date and end_date based on selected "YYYY-MM" value.
+ * Resolve start_date and end_date based on selected period key.
+ * Supports:
+ * - "YYYY-MM" (e.g. "2026-09", "2026-10")
+ * - "quick:this_month"
+ * - "quick:last_month"
+ * - "quick:this_quarter"
+ * - "quick:this_year"
  */
-function getPeriodDates(yearMonthStr) {
-  if (!yearMonthStr) {
-    const now = new Date();
-    yearMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+function resolvePeriodDates(periodKey) {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth() + 1;
+
+  if (periodKey === "quick:this_month") {
+    const yStr = String(currentYear);
+    const mStr = String(currentMonth).padStart(2, "0");
+    const lastDay = new Date(currentYear, currentMonth, 0).getDate();
+    return {
+      startDate: `${yStr}-${mStr}-01`,
+      endDate: `${yStr}-${mStr}-${String(lastDay).padStart(2, "0")}`,
+      label: new Date(currentYear, currentMonth - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" }),
+      monthKey: `${yStr}-${mStr}`,
+      isMonthly: true,
+      year: currentYear,
+      month: currentMonth,
+    };
   }
-  const [yearStr, monthStr] = yearMonthStr.split("-");
-  const year = parseInt(yearStr, 10);
-  const month = parseInt(monthStr, 10);
 
-  const startDate = `${yearStr}-${monthStr.padStart(2, "0")}-01`;
-  // Last day of month
-  const lastDay = new Date(year, month, 0).getDate();
-  const endDate = `${yearStr}-${monthStr.padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
+  if (periodKey === "quick:last_month") {
+    let lastM = currentMonth - 1;
+    let lastY = currentYear;
+    if (lastM <= 0) {
+      lastM = 12;
+      lastY -= 1;
+    }
+    const yStr = String(lastY);
+    const mStr = String(lastM).padStart(2, "0");
+    const lastDay = new Date(lastY, lastM, 0).getDate();
+    return {
+      startDate: `${yStr}-${mStr}-01`,
+      endDate: `${yStr}-${mStr}-${String(lastDay).padStart(2, "0")}`,
+      label: new Date(lastY, lastM - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" }),
+      monthKey: `${yStr}-${mStr}`,
+      isMonthly: true,
+      year: lastY,
+      month: lastM,
+    };
+  }
 
-  return { startDate, endDate };
+  if (periodKey === "quick:this_quarter") {
+    const q = Math.floor((currentMonth - 1) / 3);
+    const startM = q * 3 + 1;
+    const endM = startM + 2;
+    const yStr = String(currentYear);
+    const lastDay = new Date(currentYear, endM, 0).getDate();
+    return {
+      startDate: `${yStr}-${String(startM).padStart(2, "0")}-01`,
+      endDate: `${yStr}-${String(endM).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`,
+      label: `Q${q + 1} ${currentYear}`,
+      monthKey: null,
+      isMonthly: false,
+      year: currentYear,
+      month: null,
+    };
+  }
+
+  if (periodKey === "quick:this_year") {
+    const yStr = String(currentYear);
+    return {
+      startDate: `${yStr}-01-01`,
+      endDate: `${yStr}-12-31`,
+      label: `FY ${currentYear}`,
+      monthKey: null,
+      isMonthly: false,
+      year: currentYear,
+      month: null,
+    };
+  }
+
+  // Monthly: "YYYY-MM"
+  if (periodKey && periodKey.includes("-")) {
+    const [yStr, mStr] = periodKey.split("-");
+    const year = parseInt(yStr, 10);
+    const month = parseInt(mStr, 10);
+    const lastDay = new Date(year, month, 0).getDate();
+    const d = new Date(year, month - 1, 1);
+    const label = d.toLocaleString("en-US", { month: "long", year: "numeric" });
+    return {
+      startDate: `${yStr}-${mStr.padStart(2, "0")}-01`,
+      endDate: `${yStr}-${mStr.padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`,
+      label: label,
+      monthKey: `${yStr}-${mStr.padStart(2, "0")}`,
+      isMonthly: true,
+      year: year,
+      month: month,
+    };
+  }
+
+  // Fallback to current month
+  const yStr = String(currentYear);
+  const mStr = String(currentMonth).padStart(2, "0");
+  const lastDay = new Date(currentYear, currentMonth, 0).getDate();
+  return {
+    startDate: `${yStr}-${mStr}-01`,
+    endDate: `${yStr}-${mStr}-${String(lastDay).padStart(2, "0")}`,
+    label: new Date(currentYear, currentMonth - 1, 1).toLocaleString("en-US", { month: "long", year: "numeric" }),
+    monthKey: `${yStr}-${mStr}`,
+    isMonthly: true,
+    year: currentYear,
+    month: currentMonth,
+  };
+}
+
+/**
+ * Dynamically fetch available reporting periods for the active company and populate select.
+ */
+async function loadAvailablePeriods(companyId, preferredYear = null, preferredMonth = null) {
+  const periodSelect = document.getElementById("dashboard-period-select");
+  const periodBadge = document.getElementById("dashboard-period-badge");
+
+  if (!periodSelect) return null;
+
+  try {
+    periodSelect.disabled = true;
+    const data = await apiGet(`/dashboard/periods?company_id=${companyId}`);
+    _availablePeriods = data.periods || [];
+    _defaultPeriod = data.default_period || null;
+
+    periodSelect.innerHTML = "";
+
+    // Quick periods
+    const quickGroup = document.createElement("optgroup");
+    quickGroup.label = "Quick Periods";
+    const quickOpts = [
+      { value: "quick:this_month", text: "This Month" },
+      { value: "quick:last_month", text: "Last Month" },
+      { value: "quick:this_quarter", text: "This Quarter" },
+      { value: "quick:this_year", text: "This Year" },
+    ];
+    quickOpts.forEach(o => {
+      const opt = document.createElement("option");
+      opt.value = o.value;
+      opt.textContent = o.text;
+      quickGroup.appendChild(opt);
+    });
+    periodSelect.appendChild(quickGroup);
+
+    // Monthly accounting periods
+    const monthlyGroup = document.createElement("optgroup");
+    monthlyGroup.label = "Monthly Accounting Periods";
+
+    _availablePeriods.forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p.period_key;
+      const countSuffix = p.transaction_count > 0 ? ` (${p.transaction_count} tx)` : "";
+      opt.textContent = `${p.label}${countSuffix}`;
+      monthlyGroup.appendChild(opt);
+    });
+    periodSelect.appendChild(monthlyGroup);
+
+    // Determine initial chosen period key
+    let chosenKey = null;
+
+    if (preferredYear && preferredMonth) {
+      const prefKey = `${preferredYear}-${String(preferredMonth).padStart(2, "0")}`;
+      const exists = _availablePeriods.some(p => p.period_key === prefKey);
+      if (!exists) {
+        const d = new Date(preferredYear, preferredMonth - 1, 1);
+        const label = d.toLocaleString("en-US", { month: "long", year: "numeric" });
+        const customOpt = document.createElement("option");
+        customOpt.value = prefKey;
+        customOpt.textContent = label;
+        monthlyGroup.appendChild(customOpt);
+      }
+      chosenKey = prefKey;
+      _isUserSelected = true;
+    } else if (_defaultPeriod && _defaultPeriod.period_key) {
+      chosenKey = _defaultPeriod.period_key;
+      _isUserSelected = false;
+    } else {
+      const now = new Date();
+      chosenKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      _isUserSelected = false;
+    }
+
+    periodSelect.value = chosenKey;
+    _selectedPeriodKey = chosenKey;
+
+    if (periodBadge) {
+      if (!_isUserSelected && _defaultPeriod && _defaultPeriod.is_fallback) {
+        periodBadge.style.display = "inline-flex";
+        periodBadge.textContent = "Latest Available Period";
+        periodBadge.title = "Current calendar month has no transactions, so latest accounting period is shown.";
+      } else {
+        periodBadge.style.display = "none";
+      }
+    }
+
+    return chosenKey;
+  } catch (err) {
+    console.error("[Dashboard] Error loading available periods:", err);
+    periodSelect.innerHTML = `<option value="quick:this_month">Current Month</option>`;
+    return "quick:this_month";
+  } finally {
+    periodSelect.disabled = false;
+  }
 }
 
 function renderZeroCompanyState() {
@@ -119,25 +315,69 @@ function renderZeroCompanyState() {
 /**
  * Main dashboard loader: fetches real aggregated data from FastAPI and renders all UI tiers.
  */
-async function loadDashboard() {
+async function loadDashboard(overridePeriodKey = null) {
   const errorBanner = document.getElementById("dashboard-error-banner");
   if (errorBanner) errorBanner.style.display = "none";
 
-  const companyId = (typeof AppContext !== "undefined" && AppContext.currentCompanyId !== undefined)
+  const companyId = (typeof AppContext !== "undefined" && AppContext.currentCompanyId !== undefined && AppContext.currentCompanyId !== null)
     ? AppContext.currentCompanyId
-    : ((typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null);
+    : ((typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function" && Auth.getActiveCompanyId()) || null);
 
   if (!companyId) {
     renderZeroCompanyState();
     return;
   }
 
-  const monthSelect = document.getElementById("dashboard-month-select");
-  const bankSelect = document.getElementById("dashboard-bank-select");
+  const periodSelect = document.getElementById("dashboard-period-select");
+  const periodBadge = document.getElementById("dashboard-period-badge");
+  const periodSublabel = document.getElementById("dashboard-period-sublabel");
+  const emptyPeriodBanner = document.getElementById("dashboard-empty-period-banner");
+  const emptyPeriodText = document.getElementById("dashboard-empty-period-text");
 
-  const selectedMonth = monthSelect ? monthSelect.value : "2026-10";
-  const { startDate, endDate } = getPeriodDates(selectedMonth);
-  const selectedBankId = bankSelect && bankSelect.value ? bankSelect.value : null;
+  // If company changed, reload available periods
+  if (_currentLoadedCompanyId !== companyId || !_availablePeriods || _availablePeriods.length === 0) {
+    _currentLoadedCompanyId = companyId;
+    const preferredYear = _currentRouteParams?.year ? parseInt(_currentRouteParams.year, 10) : null;
+    const preferredMonth = _currentRouteParams?.month ? parseInt(_currentRouteParams.month, 10) : null;
+    const initKey = await loadAvailablePeriods(companyId, preferredYear, preferredMonth);
+    if (!overridePeriodKey) {
+      overridePeriodKey = initKey;
+    }
+  }
+
+  const activeKey = overridePeriodKey || (periodSelect ? periodSelect.value : _selectedPeriodKey) || "quick:this_month";
+  _selectedPeriodKey = activeKey;
+  if (periodSelect && periodSelect.value !== activeKey) {
+    periodSelect.value = activeKey;
+  }
+
+  const periodDates = resolvePeriodDates(activeKey);
+  const { startDate, endDate, label, monthKey, isMonthly, year, month } = periodDates;
+
+  // Update period sublabel
+  if (periodSublabel) {
+    periodSublabel.textContent = label;
+  }
+
+  // Update period badge
+  if (periodBadge) {
+    if (!_isUserSelected && _defaultPeriod && _defaultPeriod.is_fallback && _defaultPeriod.period_key === monthKey) {
+      periodBadge.style.display = "inline-flex";
+    } else {
+      periodBadge.style.display = "none";
+    }
+  }
+
+  // URL state synchronization (without full reload)
+  if (isMonthly && year && month) {
+    const currentHash = window.location.hash;
+    const targetHash = `#/dashboard?year=${year}&month=${month}`;
+    if (currentHash !== targetHash && !currentHash.includes(`year=${year}&month=${month}`)) {
+      history.replaceState(null, "", targetHash);
+    }
+  }
+
+  if (periodSelect) periodSelect.disabled = true;
 
   const params = new URLSearchParams({
     company_id: String(companyId),
@@ -145,25 +385,32 @@ async function loadDashboard() {
     end_date: endDate,
   });
 
-  if (selectedBankId) {
-    params.append("bank_account_id", selectedBankId);
-  }
-
   try {
     const data = await apiGet(`/dashboard/summary?${params.toString()}`);
-    console.log("Backend connected. Dashboard summary received:", data);
+
+    // Handle Empty Period State
+    if (emptyPeriodBanner) {
+      if (data.overview && data.overview.total_transactions === 0) {
+        emptyPeriodBanner.style.display = "flex";
+        if (emptyPeriodText) {
+          emptyPeriodText.textContent = `No transactions found for ${label}. Displaying zero-balance metrics.`;
+        }
+      } else {
+        emptyPeriodBanner.style.display = "none";
+      }
+    }
 
     renderCompanyInfo(data.company);
     renderOverview(data.overview);
     renderClassification(data.classification);
     renderCategories(data.categories, data.overview.money_out);
-    renderCashFlow(data.cash_flow);
+    renderCashFlow(data.cash_flow, monthKey);
     renderReviewItems(data.review_items);
-    renderBankAccounts(data.bank_accounts, selectedBankId);
+    renderBankAccounts(data.bank_accounts, null);
     renderImports(data.recent_imports);
     renderTransactions(data.recent_transactions);
   } catch (error) {
-    console.error("Dashboard data load error:", error);
+    console.error("[Dashboard] Load error:", error);
     if (error && error.status === 404) {
       renderZeroCompanyState();
       return;
@@ -181,6 +428,8 @@ async function loadDashboard() {
       }
       errorBanner.style.display = "flex";
     }
+  } finally {
+    if (periodSelect) periodSelect.disabled = false;
   }
 }
 
@@ -329,7 +578,7 @@ function renderCategories(categories, totalMoneyOut) {
 /**
  * Render Cash Flow SVG Chart
  */
-function renderCashFlow(cashFlow) {
+function renderCashFlow(cashFlow, activeMonthKey = null) {
   const svg = document.getElementById("dashboard-cash-flow-svg");
   if (!svg) return;
 
@@ -384,16 +633,20 @@ function renderCashFlow(cashFlow) {
 
     const [yr, mo] = cf.period.split("-");
     const label = monthNames[parseInt(mo, 10) - 1] || cf.period;
-    const isCurrent = idx === cashFlow.length - 1;
+    const isSelected = activeMonthKey ? cf.period === activeMonthKey : idx === cashFlow.length - 1;
+
+    const fillIn = isSelected ? "#0f9f6e" : "#86efac";
+    const fillOut = isSelected ? "#111827" : "#94a3b8";
 
     barsSvg += `
-      <rect x="${xBase}" y="${yIn}" width="${barWidth}" height="${hIn}" rx="3" fill="#0f9f6e">
+      ${isSelected ? `<rect x="${xBase - 5}" y="20" width="${barWidth * 2 + pairGap + 10}" height="${usableHeight + 14}" rx="6" fill="#f1f5f9" opacity="0.8"/>` : ""}
+      <rect x="${xBase}" y="${yIn}" width="${barWidth}" height="${hIn}" rx="3" fill="${fillIn}">
         <title>${cf.period} Money In: ${formatMoney(valIn)}</title>
       </rect>
-      <rect x="${xBase + barWidth + pairGap}" y="${yOut}" width="${barWidth}" height="${hOut}" rx="3" fill="#111827">
+      <rect x="${xBase + barWidth + pairGap}" y="${yOut}" width="${barWidth}" height="${hOut}" rx="3" fill="${fillOut}">
         <title>${cf.period} Money Out: ${formatMoney(valOut)}</title>
       </rect>
-      <text x="${xBase + barWidth + 2}" y="207" text-anchor="middle" fill="${isCurrent ? '#172033' : '#667085'}" font-size="10" ${isCurrent ? 'font-weight="700"' : ''}>${label}</text>
+      <text x="${xBase + barWidth + 2}" y="207" text-anchor="middle" fill="${isSelected ? '#111827' : '#667085'}" font-size="10" ${isSelected ? 'font-weight="700"' : ''}>${label}</text>
     `;
   });
 
@@ -408,7 +661,7 @@ function renderReviewItems(items) {
   if (!container) return;
 
   if (!items || items.length === 0) {
-    container.innerHTML = `<div class="empty-state">No transactions currently need review. Excellent work!</div>`;
+    container.innerHTML = `<div class="empty-state">No transactions currently need review for this period. Excellent work!</div>`;
     return;
   }
 
@@ -434,7 +687,7 @@ function renderReviewItems(items) {
           </div>
           <div class="queue-action">
             <div class="${amountClass}">${sign}${formatMoney(item.amount)}</div>
-            <a class="btn primary" href="review-queue.html?transaction_id=${item.transaction_id}">Review</a>
+            <a class="btn primary" href="#/review-queue?transaction_id=${item.transaction_id}">Review</a>
           </div>
         </div>
       `;
@@ -670,6 +923,7 @@ function initTransactionFilters() {
 
   async function init(params = {}) {
     console.log("[PageController] Initializing dashboard with params:", params);
+    _currentRouteParams = params || {};
     // If route provided an ID parameter, ensure URL params reflect it
     if (params && params.id) {
       window._currentRouteParamId = params.id;
@@ -707,6 +961,8 @@ function initTransactionFilters() {
 
   function destroy() {
     console.log("[PageController] Destroying dashboard");
+    _currentLoadedCompanyId = null;
+    _currentRouteParams = {};
     while (_activeCleanup.length > 0) {
       const cleanup = _activeCleanup.pop();
       try { cleanup(); } catch (e) { console.warn(e); }
