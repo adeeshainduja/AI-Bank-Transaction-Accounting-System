@@ -97,7 +97,7 @@
             confidence: Math.round(parseFloat(r.confidence || 1) * 100),
             autoApply: !!r.auto_apply,
             timesUsed: r.times_used || 0,
-            lastUsed: r.last_used_at ? r.last_used_at.replace("T", " ").slice(0, 16) : "Never",
+            lastUsed: r.last_used_at ? (typeof formatDateTime === "function" ? formatDateTime(r.last_used_at) : r.last_used_at.replace("T", " ").slice(0, 16)) : "Never",
             status: r.is_active ? "Active" : "Inactive",
             priority: r.priority || 100,
             company: `Company #${companyId}`,

@@ -277,9 +277,9 @@
         const isExpanded = state.expandedRowId === item.id;
         const entityUrl = getEntityUrl(item.entity_type, item.entity_id);
         const sev = item.severity || "Info";
-        const timeStr = item.timestamp
-          ? String(item.timestamp).replace("T", " ").slice(0, 19)
-          : "—";
+        const timeStr = typeof formatDateTime === "function"
+          ? formatDateTime(item.timestamp, { includeSeconds: true })
+          : (item.timestamp ? String(item.timestamp).replace("T", " ").slice(0, 19) : "—");
         const actorName =
           item.user_name ||
           (item.ai_or_user === "AI" ? "AI Engine" : item.user_id ? `User #${item.user_id}` : "System");
