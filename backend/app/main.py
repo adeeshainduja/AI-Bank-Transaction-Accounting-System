@@ -1,4 +1,5 @@
 import os
+import logging
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,6 +14,8 @@ from app.api.v1.router import api_v1_router
 
 from app.core.database import SessionLocal
 from app.services.permission_seeder import seed_permissions_and_roles
+
+logger = logging.getLogger("app.main")
 
 
 @asynccontextmanager
@@ -72,6 +75,7 @@ async def ensure_cors_headers(request: Request, call_next):
     try:
         response = await call_next(request)
     except Exception as exc:
+        logger.exception("Unhandled error processing request %s %s: %s", request.method, request.url.path, exc)
         headers = {}
         if is_allowed:
             headers = {
@@ -151,6 +155,7 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
 
 @app.exception_handler(Exception)
 async def generic_exception_handler(request: Request, exc: Exception):
+    logger.exception("Unhandled server exception on %s %s: %s", request.method, request.url.path, exc)
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={

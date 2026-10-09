@@ -1,3 +1,5 @@
+import logging
+from typing import Optional, List
 from fastapi import APIRouter, Depends, Request, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import select, and_
@@ -20,6 +22,8 @@ from app.services.auth_service import AuthService
 from app.services.permission_service import PermissionService
 from app.api.deps import get_current_user, get_current_company_id
 
+logger = logging.getLogger(__name__)
+
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
@@ -32,28 +36,37 @@ def login(
     ip_address = request.client.host if request.client else None
     user_agent = request.headers.get("user-agent")
 
-    user = AuthService.authenticate_user(
-        db=db,
-        email=req.email,
-        password=req.password,
-        ip_address=ip_address,
-        user_agent=user_agent,
-    )
+    try:
+        user = AuthService.authenticate_user(
+            db=db,
+            email=req.email,
+            password=req.password,
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
 
-    access_token, refresh_token, company_id = AuthService.create_user_tokens(
-        db=db,
-        user=user,
-        ip_address=ip_address,
-        user_agent=user_agent,
-    )
+        access_token, refresh_token, company_id = AuthService.create_user_tokens(
+            db=db,
+            user=user,
+            ip_address=ip_address,
+            user_agent=user_agent,
+        )
 
-    return TokenResponse(
-        access_token=access_token,
-        token_type="bearer",
-        expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
-        refresh_token=refresh_token,
-        company_id=company_id,
-    )
+        return TokenResponse(
+            access_token=access_token,
+            token_type="bearer",
+            expires_in=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+            refresh_token=refresh_token,
+            company_id=company_id,
+        )
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Unexpected error during login execution for user '%s': %s", req.email, exc)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An unexpected error occurred during login.",
+        )
 
 
 @router.post("/refresh", response_model=TokenResponse, summary="Refresh access token")
