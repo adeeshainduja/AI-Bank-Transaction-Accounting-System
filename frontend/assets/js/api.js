@@ -10,11 +10,12 @@ const API_BASE_URL = "http://127.0.0.1:8000/api/v1";
  * Custom application error class that preserves HTTP status and backend message details.
  */
 class ApiError extends Error {
-  constructor(message, status = 500, details = null) {
+  constructor(message, status = 500, details = null, rawData = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.details = details;
+    this.data = rawData || (details && typeof details === "object" ? details : null);
   }
 }
 
@@ -132,7 +133,7 @@ async function request(path, options = {}) {
         break;
     }
 
-    throw new ApiError(errorMessage, response.status, errorDetails);
+    throw new ApiError(errorMessage, response.status, errorDetails || data, data);
   }
 
   return data;
@@ -245,12 +246,12 @@ async function apiUpload(path, formData) {
 
     if (data && typeof data === "object") {
       errorMessage = data.message || data.detail || errorMessage;
-      errorDetails = data.details || null;
+      errorDetails = data.details || data;
     } else if (typeof data === "string" && data.trim()) {
       errorMessage = data;
     }
 
-    throw new ApiError(errorMessage, response.status, errorDetails);
+    throw new ApiError(errorMessage, response.status, errorDetails || data, data);
   }
 
   return data;
