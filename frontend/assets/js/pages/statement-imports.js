@@ -54,7 +54,7 @@
         <td style="text-align:right;color:var(--green);font-weight:700;">+${formatMoney(imp.total_credit)}</td>
         <td style="text-align:right;color:var(--text);font-weight:700;">-${formatMoney(imp.total_debit)}</td>
         <td style="text-align:center;">${renderStatusBadge(imp.import_status)}</td>
-        <td style="font-family:monospace;font-size:10px;color:var(--muted);">${imp.uploaded_at ? imp.uploaded_at.replace('T', ' ').slice(0, 16) : '—'}</td>
+        <td style="font-family:monospace;font-size:10px;color:var(--muted);">${typeof formatDateTime === 'function' ? formatDateTime(imp.uploaded_at) : (imp.uploaded_at ? imp.uploaded_at.replace('T', ' ').slice(0, 16) : '—')}</td>
         <td style="text-align:right;">
           <div style="display:inline-flex;gap:4px;">
             <a href="#/statement-imports/${imp.id}" class="btn btn-secondary" style="height:26px;padding:0 8px;font-size:10px;">

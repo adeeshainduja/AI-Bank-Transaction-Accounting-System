@@ -467,13 +467,9 @@ console.log("[StatementImportDetail] script loaded", window.location.href);
     if (metaBank) metaBank.textContent = displayValue(bank?.bank_name);
     if (metaAccount) metaAccount.innerHTML = `${displayValue(bank?.account_name)} <strong>${displayValue(bank?.masked_account_number)}</strong>`;
 
-    const uploadDateFormatted = imp.uploaded_at ? new Date(imp.uploaded_at).toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }) : "—";
+    const uploadDateFormatted = typeof formatDateTime === "function"
+      ? formatDateTime(imp.uploaded_at, { format: "human" })
+      : (imp.uploaded_at ? new Date(imp.uploaded_at).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
     if (metaUpload) metaUpload.innerHTML = `Uploaded ${uploadDateFormatted} by <strong>${displayValue(data.uploaded_by_name, "Finance Lead")}</strong>`;
 
     const fileSizeStr = data.file_size_formatted ? ` (${data.file_size_formatted})` : "";

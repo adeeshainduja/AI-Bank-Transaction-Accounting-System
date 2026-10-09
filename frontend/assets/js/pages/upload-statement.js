@@ -271,11 +271,19 @@ async function initUploadStatement() {
         return;
       }
 
+      const activeCid = (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function" && Auth.getActiveCompanyId())
+        || (window.AppContext && window.AppContext.currentCompanyId)
+        || null;
+
       companies.forEach((comp, idx) => {
         const opt = document.createElement("option");
         opt.value = comp.id;
         opt.textContent = comp.name;
-        if (idx === 0) opt.selected = true;
+        if (activeCid && Number(comp.id) === Number(activeCid)) {
+          opt.selected = true;
+        } else if (!activeCid && idx === 0) {
+          opt.selected = true;
+        }
         companySelect.appendChild(opt);
       });
 
@@ -490,6 +498,10 @@ async function initUploadStatement() {
         statusMsg += `<br><span style="color:var(--amber)">⚠ Note: The statement account number differs from the ledger account number. Verified flag set for manual inspection.</span>`;
       }
 
+      if (response.duplicate_import_warning) {
+        statusMsg += `<br><span style="color:var(--amber)">⚠ <strong>Duplicate Statement Warning:</strong> ${escapeHtml(response.duplicate_import_warning)}</span>`;
+      }
+
       statusMsg += `<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">` +
         `<a href="#/statement-imports/${response.import_id}" class="btn primary" style="padding:6px 12px;font-size:12px;border-radius:6px;font-weight:600">View Import Details</a>` +
         `<a href="#/transactions?statement_import_id=${response.import_id}" class="btn" style="background:#fff;border:1px solid var(--border);padding:6px 12px;font-size:12px;border-radius:6px;font-weight:600">Review Transactions</a>` +
@@ -497,6 +509,11 @@ async function initUploadStatement() {
         `</div>`;
 
       showMessage(statusMsg, response.reconciliation_passed ? "info" : "error");
+
+      // Invalidate & refresh shell review queue badge immediately
+      if (window.AppShell && typeof window.AppShell.refreshBadge === "function") {
+        window.AppShell.refreshBadge();
+      }
 
       // Reset file input after successful upload
       resetFile();
