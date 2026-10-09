@@ -92,7 +92,7 @@ async function initUploadStatement() {
   const menuBtn = document.getElementById("menuBtn");
 
   const maxFileSize = 25 * 1024 * 1024;
-  const allowedExtensions = ["pdf", "xlsx", "xls", "csv", "txt"];
+  const allowedExtensions = ["pdf", "xlsx", "xls", "csv", "txt", "jpg", "jpeg", "png", "json"];
 
   // State
   let currentCompanyAccounts = [];
@@ -300,7 +300,7 @@ async function initUploadStatement() {
 
     const ext = file.name.split(".").pop().toLowerCase();
     if (!allowedExtensions.includes(ext)) {
-      showMessage("Unsupported file type. Use PDF, XLSX, XLS, CSV, or TXT.", "error");
+      showMessage("Unsupported file type. Use PDF, XLSX, XLS, CSV, TXT, JPG, JPEG, PNG, or JSON.", "error");
       resetFile();
       return;
     }
@@ -316,7 +316,17 @@ async function initUploadStatement() {
 
     const icon = fileIcon.querySelector(".material-symbols-outlined");
     if (icon) {
-      icon.textContent = ext === "pdf" ? "picture_as_pdf" : ext === "csv" ? "table" : "description";
+      if (ext === "pdf") {
+        icon.textContent = "picture_as_pdf";
+      } else if (ext === "csv" || ext === "xlsx" || ext === "xls") {
+        icon.textContent = "table_chart";
+      } else if (["jpg", "jpeg", "png"].includes(ext)) {
+        icon.textContent = "image";
+      } else if (ext === "json") {
+        icon.textContent = "data_object";
+      } else {
+        icon.textContent = "description";
+      }
     }
 
     filePreview.classList.add("show");
