@@ -8,12 +8,40 @@ from app.core.database import get_db
 from app.core.exceptions import EntityNotFoundException
 from app.models.bank_statement_import import BankStatementImport
 from app.models.bank_transaction import BankTransaction
-from app.schemas.bank_statement_import import BankStatementImportResponse, StatementUploadResponse
+from app.schemas.bank_statement_import import (
+    AccountDetectionResponse,
+    BankStatementImportResponse,
+    StatementUploadResponse,
+)
 from app.services.statement_import_service import StatementImportService
 
 from app.api.deps import require_company_module
 
 router = APIRouter(prefix="/statement-imports", tags=["Statement Imports"])
+
+
+@router.post(
+    "/detect-account",
+    response_model=AccountDetectionResponse,
+    summary="Auto-detect target bank account from statement file",
+    dependencies=[Depends(require_company_module("upload_statement"))],
+)
+def detect_bank_account(
+    company_id: int = Form(..., description="Target Legal Entity / Company ID"),
+    file_password: Optional[str] = Form(None, description="In-memory password if PDF statement is encrypted"),
+    file: UploadFile = File(..., description="Statement file (.pdf, .xlsx, .xls, .csv, .txt)"),
+    db: Session = Depends(get_db),
+):
+    """
+    Parse an uploaded statement file to extract account identifiers and automatically
+    match registered bank accounts for the specified company.
+    """
+    return StatementImportService.detect_bank_account_from_statement(
+        db=db,
+        company_id=company_id,
+        file=file,
+        file_password=file_password,
+    )
 
 
 @router.post(
@@ -25,7 +53,8 @@ router = APIRouter(prefix="/statement-imports", tags=["Statement Imports"])
 )
 def upload_statement(
     company_id: int = Form(..., description="Target Legal Entity / Company ID"),
-    bank_account_id: int = Form(..., description="Target Bank Account ID"),
+    bank_account_id: Optional[int] = Form(None, description="Target Bank Account ID (optional if auto-detected)"),
+    confirm_mismatch: bool = Form(False, description="Confirm manual override if detected account mismatches selected account"),
     statement_start_date: Optional[date] = Form(None, description="Optional custom statement start date"),
     statement_end_date: Optional[date] = Form(None, description="Optional custom statement end date"),
     check_duplicates: bool = Form(True, description="Enable duplicate fingerprint check"),
@@ -43,6 +72,7 @@ def upload_statement(
         db=db,
         company_id=company_id,
         bank_account_id=bank_account_id,
+        confirm_mismatch=confirm_mismatch,
         file=file,
         statement_start_date=statement_start_date,
         statement_end_date=statement_end_date,
