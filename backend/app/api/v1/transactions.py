@@ -39,12 +39,15 @@ def get_transactions_summary(
     active_cid: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
 ):
+    effective_cid = company_id
     if not user.is_super_admin:
-        company_id = active_cid or user.company_id
+        effective_cid = active_cid or user.company_id
+    elif not effective_cid:
+        effective_cid = active_cid
 
     return TransactionService.get_summary(
         db=db,
-        company_id=company_id,
+        company_id=effective_cid,
         bank_account_id=bank_account_id,
         statement_import_id=statement_import_id,
         search=search,
@@ -73,18 +76,24 @@ def list_transactions(
     active_cid: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
 ):
+    effective_cid = company_id
     if not user.is_super_admin:
-        company_id = active_cid or user.company_id
+        effective_cid = active_cid or user.company_id
+    elif not effective_cid:
+        effective_cid = active_cid
 
     actual_page = page
     actual_size = page_size
     if skip is not None and limit is not None:
         actual_page = (skip // limit) + 1
         actual_size = limit
+    elif skip is not None and page_size is not None:
+        actual_page = (skip // page_size) + 1
+        actual_size = page_size
 
     return TransactionService.list_transactions(
         db=db,
-        company_id=company_id,
+        company_id=effective_cid,
         bank_account_id=bank_account_id,
         statement_import_id=statement_import_id,
         search=search,
