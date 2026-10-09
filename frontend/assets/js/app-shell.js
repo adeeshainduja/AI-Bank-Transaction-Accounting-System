@@ -356,14 +356,27 @@
     if (!badgeElements.length) return;
 
     try {
-      const res = await fetch(`${API_BASE}/reviews/summary`, {
-        headers: { "Accept": "application/json" }
-      });
+      const token = localStorage.getItem("ai_accounting_access_token");
+      const activeCid = (window.AppContext && window.AppContext.currentCompanyId)
+        || (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function" && Auth.getActiveCompanyId())
+        || localStorage.getItem("ai_accounting_company_id")
+        || sessionStorage.getItem("ai_accounting_company_id");
+
+      const headers = { "Accept": "application/json" };
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+      if (activeCid) {
+        headers["X-Company-ID"] = String(activeCid);
+      }
+
+      const url = activeCid ? `${API_BASE}/reviews/summary?company_id=${encodeURIComponent(activeCid)}` : `${API_BASE}/reviews/summary`;
+      const res = await fetch(url, { headers });
       if (res.ok) {
         const data = await res.json();
         const pending = typeof data.pending === "number" ? data.pending : 0;
         badgeElements.forEach((el) => {
-          el.textContent = pending > 99 ? "99+" : String(pending);
+          el.textContent = String(pending);
           el.style.display = "grid";
         });
       }
@@ -426,6 +439,7 @@
           }
         }
         applyUserData(userData);
+        await loadReviewQueueBadge();
       }
     } catch (err) {
       console.warn("Unable to load auth context:", err);
