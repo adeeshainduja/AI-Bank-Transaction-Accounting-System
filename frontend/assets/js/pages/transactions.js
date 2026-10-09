@@ -29,7 +29,7 @@
     period: null,
     flow: "",
     status: "",
-    activeChip: "review",
+    activeChip: "",
     search: "",
     page: 1,
     pageSize: 50,
@@ -47,99 +47,138 @@
   };
 
   // DOM Elements
-  const el = {
-    // Top Bar & Navigation
-    menuBtn: document.getElementById("menuBtn"),
-    sidebar: document.getElementById("sidebar"),
-    globalSearch: document.getElementById("globalSearchInput") || document.getElementById("globalSearch"),
+  const el = {};
+
+  function refreshElements() {
+    el.menuBtn = document.getElementById("menuBtn");
+    el.sidebar = document.getElementById("sidebar");
+    el.globalSearch = document.getElementById("globalSearchInput") || document.getElementById("globalSearch");
 
     // Summary Metrics
-    totalTransactionsMetric: document.getElementById("totalTransactionsMetric"),
-    totalInflowMetric: document.getElementById("totalInflowMetric"),
-    totalOutflowMetric: document.getElementById("totalOutflowMetric"),
-    autoClassifiedMetric: document.getElementById("autoClassifiedMetric"),
-    autoClassifiedRate: document.getElementById("autoClassifiedRate"),
-    needsReviewMetric: document.getElementById("needsReviewMetric"),
-    needsReviewCount: document.getElementById("needsReviewCount"),
-    needsReviewPill: document.getElementById("needsReviewPill"),
-    userConfirmedMetric: document.getElementById("userConfirmedMetric"),
+    el.totalTransactionsMetric = document.getElementById("totalTransactionsMetric");
+    el.totalInflowMetric = document.getElementById("totalInflowMetric");
+    el.totalOutflowMetric = document.getElementById("totalOutflowMetric");
+    el.autoClassifiedMetric = document.getElementById("autoClassifiedMetric");
+    el.autoClassifiedRate = document.getElementById("autoClassifiedRate");
+    el.needsReviewMetric = document.getElementById("needsReviewMetric");
+    el.needsReviewCount = document.getElementById("needsReviewCount");
+    el.needsReviewPill = document.getElementById("needsReviewPill");
+    el.userConfirmedMetric = document.getElementById("userConfirmedMetric");
 
     // Filters
-    searchInput: document.getElementById("searchInput"),
-    companyFilter: document.getElementById("companyFilter"),
-    bankFilter: document.getElementById("bankFilter"),
-    batchFilter: document.getElementById("batchFilter"),
-    cycleFilter: document.getElementById("cycleFilter"),
-    flowFilter: document.getElementById("flowFilter"),
-    statusFilter: document.getElementById("statusFilter"),
-    resetFiltersBtn: document.getElementById("resetFiltersBtn"),
-    chips: Array.from(document.querySelectorAll(".chip[data-chip]")),
+    el.searchInput = document.getElementById("searchInput");
+    el.companyFilter = document.getElementById("companyFilter");
+    el.bankFilter = document.getElementById("bankFilter");
+    el.batchFilter = document.getElementById("batchFilter");
+    el.cycleFilter = document.getElementById("cycleFilter");
+    el.flowFilter = document.getElementById("flowFilter");
+    el.statusFilter = document.getElementById("statusFilter");
+    el.resetFiltersBtn = document.getElementById("resetFiltersBtn");
+    el.chips = Array.from(document.querySelectorAll(".chip[data-chip]"));
 
     // Density
-    comfortableBtn: document.getElementById("comfortableBtn"),
-    compactBtn: document.getElementById("compactBtn"),
+    el.comfortableBtn = document.getElementById("comfortableBtn");
+    el.compactBtn = document.getElementById("compactBtn");
 
     // Bulk Bar
-    bulkBar: document.getElementById("bulkBar"),
-    selectedCount: document.getElementById("selectedCount"),
-    bulkAssignBtn: document.getElementById("bulkAssignBtn"),
-    bulkMarkReviewBtn: document.getElementById("bulkMarkReviewBtn"),
-    bulkExportBtn: document.getElementById("bulkExportBtn"),
-    clearSelectionBtn: document.getElementById("clearSelectionBtn"),
+    el.bulkBar = document.getElementById("bulkBar");
+    el.selectedCount = document.getElementById("selectedCount");
+    el.bulkAssignBtn = document.getElementById("bulkAssignBtn");
+    el.bulkMarkReviewBtn = document.getElementById("bulkMarkReviewBtn");
+    el.bulkExportBtn = document.getElementById("bulkExportBtn");
+    el.clearSelectionBtn = document.getElementById("clearSelectionBtn");
 
     // Table
-    transactionTable: document.getElementById("transactionTable"),
-    selectAll: document.getElementById("selectAll"),
-    tableBody: document.getElementById("transactionTableBody"),
-    tableCount: document.getElementById("tableCount"),
+    el.transactionTable = document.getElementById("transactionTable");
+    el.selectAll = document.getElementById("selectAll");
+    el.tableBody = document.getElementById("transactionTableBody");
+    el.tableCount = document.getElementById("tableCount");
 
     // Pagination
-    paginationControls: document.getElementById("paginationControls"),
-    prevPageBtn: document.getElementById("prevPageBtn"),
-    nextPageBtn: document.getElementById("nextPageBtn"),
-    perPageSelect: document.getElementById("perPageSelect"),
+    el.paginationControls = document.getElementById("paginationControls");
+    el.prevPageBtn = document.getElementById("prevPageBtn");
+    el.nextPageBtn = document.getElementById("nextPageBtn");
+    el.perPageSelect = document.getElementById("perPageSelect");
 
     // Export
-    exportBtn: document.getElementById("exportBtn"),
-    exportMenu: document.getElementById("exportMenu"),
-    exportCsvBtn: document.getElementById("exportCsvBtn"),
-    exportExcelBtn: document.getElementById("exportExcelBtn"),
+    el.exportBtn = document.getElementById("exportBtn");
+    el.exportMenu = document.getElementById("exportMenu");
+    el.exportCsvBtn = document.getElementById("exportCsvBtn");
+    el.exportExcelBtn = document.getElementById("exportExcelBtn");
 
     // Audit Drawer
-    auditDrawer: document.getElementById("auditDrawer"),
-    closeAuditBtn: document.getElementById("closeAuditBtn"),
-    auditConfidence: document.getElementById("auditConfidence"),
-    auditRef: document.getElementById("auditRef"),
-    auditNarrative: document.getElementById("auditNarrative"),
-    auditDate: document.getElementById("auditDate"),
-    auditBalance: document.getElementById("auditBalance"),
-    auditAmount: document.getElementById("auditAmount"),
-    auditAccount: document.getElementById("auditAccount"),
-    auditEntity: document.getElementById("auditEntity"),
-    auditClassification: document.getElementById("auditClassification"),
-    auditReason: document.getElementById("auditReason"),
-    auditTier: document.getElementById("auditTier"),
-    counterpartySelect: document.getElementById("counterpartySelect"),
-    classificationSelect: document.getElementById("classificationSelect"),
-    auditMemo: document.getElementById("auditMemo"),
-    confirmClassificationBtn: document.getElementById("confirmClassificationBtn"),
-    splitTransactionBtn: document.getElementById("splitTransactionBtn"),
-    keepInReviewBtn: document.getElementById("keepInReviewBtn"),
-    viewFullDetailLink: document.getElementById("viewFullDetailLink"),
-  };
+    el.auditDrawer = document.getElementById("auditDrawer");
+    el.closeAuditBtn = document.getElementById("closeAuditBtn");
+    el.auditConfidence = document.getElementById("auditConfidence");
+    el.auditRef = document.getElementById("auditRef");
+    el.auditNarrative = document.getElementById("auditNarrative");
+    el.auditDate = document.getElementById("auditDate");
+    el.auditBalance = document.getElementById("auditBalance");
+    el.auditAmount = document.getElementById("auditAmount");
+    el.auditAccount = document.getElementById("auditAccount");
+    el.auditEntity = document.getElementById("auditEntity");
+    el.auditClassification = document.getElementById("auditClassification");
+    el.auditReason = document.getElementById("auditReason");
+    el.auditTier = document.getElementById("auditTier");
+    el.counterpartySelect = document.getElementById("counterpartySelect");
+    el.classificationSelect = document.getElementById("classificationSelect");
+    el.auditMemo = document.getElementById("auditMemo");
+    el.confirmClassificationBtn = document.getElementById("confirmClassificationBtn");
+    el.splitTransactionBtn = document.getElementById("splitTransactionBtn");
+    el.keepInReviewBtn = document.getElementById("keepInReviewBtn");
+    el.viewFullDetailLink = document.getElementById("viewFullDetailLink");
+  }
 
   /**
-   * Parse query parameters from the current URL
+   * Resolve active company ID using Auth / AppContext / Storage single source of truth
    */
-  function parseQueryParams() {
-    const _hashQuery = window.location.hash.includes("?") ? window.location.hash.split("?")[1] : ""; const params = new URLSearchParams(_hashQuery || window.location.search);
-    if (params.get("company_id")) state.companyId = parseInt(params.get("company_id"), 10);
-    if (params.get("bank_account_id")) state.bankAccountId = parseInt(params.get("bank_account_id"), 10);
-    if (params.get("statement_import_id")) state.statementImportId = parseInt(params.get("statement_import_id"), 10);
-    if (params.get("status")) state.status = params.get("status");
-    if (params.get("flow")) state.flow = params.get("flow").toUpperCase();
-    if (params.get("chip")) state.activeChip = params.get("chip");
-    if (params.get("transaction_id")) state.activeTransactionId = parseInt(params.get("transaction_id"), 10);
+  function resolveActiveCompanyId() {
+    if (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function") {
+      const authCid = Auth.getActiveCompanyId();
+      if (authCid) return Number(authCid);
+    }
+    if (window.AppContext && window.AppContext.currentCompanyId) {
+      return Number(window.AppContext.currentCompanyId);
+    }
+    const stored = localStorage.getItem("ai_accounting_company_id") || sessionStorage.getItem("ai_accounting_company_id");
+    if (stored) {
+      const parsed = Number(stored);
+      if (Number.isFinite(parsed) && parsed > 0) return parsed;
+    }
+    return null;
+  }
+
+  /**
+   * Parse query parameters from route params or current URL, resetting filters to clean defaults
+   */
+  function parseQueryParams(routeParams = {}) {
+    const _hashQuery = window.location.hash.includes("?") ? window.location.hash.split("?")[1] : "";
+    const params = new URLSearchParams(_hashQuery || window.location.search);
+
+    const getVal = (key) => (routeParams && routeParams[key] !== undefined ? routeParams[key] : params.get(key));
+
+    const cid = getVal("company_id");
+    if (cid) {
+      state.companyId = parseInt(cid, 10);
+    } else {
+      state.companyId = resolveActiveCompanyId();
+    }
+
+    const baid = getVal("bank_account_id");
+    state.bankAccountId = baid ? parseInt(baid, 10) : null;
+
+    const siid = getVal("statement_import_id");
+    state.statementImportId = siid ? parseInt(siid, 10) : null;
+
+    state.status = getVal("status") || "";
+    state.flow = (getVal("flow") || "").toUpperCase();
+    state.activeChip = getVal("chip") || "";
+    state.period = getVal("period") || null;
+    state.search = getVal("search") || "";
+    const txid = getVal("transaction_id");
+    state.activeTransactionId = txid ? parseInt(txid, 10) : null;
+    state.page = 1;
+    state.selectedIds.clear();
   }
 
   /**
@@ -175,24 +214,31 @@
    */
   async function loadMetadata() {
     try {
+      if (!state.companyId) {
+        state.companyId = resolveActiveCompanyId();
+      }
+
       // 1. Companies
       const companies = await apiGet("/companies");
       state.companies = Array.isArray(companies) ? companies : [];
-      el.companyFilter.innerHTML = '<option value="">All Companies</option>';
-      state.companies.forEach((comp) => {
-        const opt = document.createElement("option");
-        opt.value = comp.id;
-        opt.textContent = comp.name;
-        if (state.companyId && state.companyId === comp.id) {
-          opt.selected = true;
-        }
-        el.companyFilter.appendChild(opt);
-      });
+      if (el.companyFilter) {
+        el.companyFilter.innerHTML = '<option value="">All Companies</option>';
+        state.companies.forEach((comp) => {
+          const opt = document.createElement("option");
+          opt.value = comp.id;
+          opt.textContent = comp.name;
+          if (state.companyId && state.companyId === comp.id) {
+            opt.selected = true;
+          }
+          el.companyFilter.appendChild(opt);
+        });
 
-      // Default to first company if none selected in URL
-      if (!state.companyId && state.companies.length > 0) {
-        state.companyId = state.companies[0].id;
-        el.companyFilter.value = String(state.companyId);
+        // Synchronize company filter dropdown with active company
+        if (state.companyId) {
+          el.companyFilter.value = String(state.companyId);
+        } else {
+          el.companyFilter.value = "";
+        }
       }
 
       // 2. Bank Accounts
@@ -295,9 +341,9 @@
     if (state.bankAccountId) params.append("bank_account_id", state.bankAccountId);
     if (state.statementImportId) params.append("statement_import_id", state.statementImportId);
     if (state.search) params.append("search", state.search);
-    if (state.flow) params.append("direction", state.flow);
-    if (state.status) params.append("status", state.status);
-    if (state.activeChip) params.append("chip", state.activeChip);
+    if (state.flow && state.flow.toUpperCase() !== "ALL") params.append("direction", state.flow);
+    if (state.status && state.status.toUpperCase() !== "ALL") params.append("status", state.status);
+    if (state.activeChip && state.activeChip.toLowerCase() !== "all") params.append("chip", state.activeChip);
     if (state.period) params.append("period", state.period);
     return params;
   }
@@ -307,26 +353,36 @@
    */
   async function fetchSummary() {
     try {
-      const params = buildFilterQuery();
+      // Build summary params: scope to current company / account / batch / search / period
+      // Note: Do not restrict summary aggregates by quick chip so cards represent full metrics
+      const params = new URLSearchParams();
+      if (state.companyId) params.append("company_id", state.companyId);
+      if (state.bankAccountId) params.append("bank_account_id", state.bankAccountId);
+      if (state.statementImportId) params.append("statement_import_id", state.statementImportId);
+      if (state.search) params.append("search", state.search);
+      if (state.period) params.append("period", state.period);
+
       const summary = await apiGet(`/transactions/summary?${params.toString()}`);
 
       if (!summary) return;
 
-      el.totalTransactionsMetric.textContent = (summary.total_transactions || 0).toLocaleString();
-      el.totalInflowMetric.textContent = formatMoney(summary.total_inflow, "LKR", true);
-      el.totalOutflowMetric.textContent = formatMoney(summary.total_outflow, "LKR", false);
-      el.autoClassifiedMetric.textContent = (summary.auto_classified || 0).toLocaleString();
-      el.autoClassifiedRate.textContent = `${summary.classification_rate || 0}%`;
+      if (el.totalTransactionsMetric) el.totalTransactionsMetric.textContent = (summary.total_transactions || 0).toLocaleString();
+      if (el.totalInflowMetric) el.totalInflowMetric.textContent = formatMoney(summary.total_inflow, "LKR", true);
+      if (el.totalOutflowMetric) el.totalOutflowMetric.textContent = formatMoney(summary.total_outflow, "LKR", false);
+      if (el.autoClassifiedMetric) el.autoClassifiedMetric.textContent = (summary.auto_classified || 0).toLocaleString();
+      if (el.autoClassifiedRate) el.autoClassifiedRate.textContent = `${summary.classification_rate || 0}%`;
 
-      el.needsReviewCount.textContent = (summary.needs_review || 0).toLocaleString();
-      if ((summary.needs_review || 0) > 0) {
-        el.needsReviewPill.style.display = "inline-flex";
-        el.needsReviewPill.textContent = "Action Required";
-      } else {
-        el.needsReviewPill.style.display = "none";
+      if (el.needsReviewCount) el.needsReviewCount.textContent = (summary.needs_review || 0).toLocaleString();
+      if (el.needsReviewPill) {
+        if ((summary.needs_review || 0) > 0) {
+          el.needsReviewPill.style.display = "inline-flex";
+          el.needsReviewPill.textContent = "Action Required";
+        } else {
+          el.needsReviewPill.style.display = "none";
+        }
       }
 
-      el.userConfirmedMetric.textContent = (summary.user_confirmed || 0).toLocaleString();
+      if (el.userConfirmedMetric) el.userConfirmedMetric.textContent = (summary.user_confirmed || 0).toLocaleString();
 
       // Update chip badge if present
       const reviewChip = el.chips.find((c) => c.dataset.chip === "review");
@@ -342,6 +398,12 @@
 
     } catch (err) {
       console.error("Failed to fetch transaction summary:", err);
+      if (el.totalTransactionsMetric) el.totalTransactionsMetric.textContent = "—";
+      if (el.totalInflowMetric) el.totalInflowMetric.textContent = "—";
+      if (el.totalOutflowMetric) el.totalOutflowMetric.textContent = "—";
+      if (el.autoClassifiedMetric) el.autoClassifiedMetric.textContent = "—";
+      if (el.needsReviewCount) el.needsReviewCount.textContent = "—";
+      if (el.userConfirmedMetric) el.userConfirmedMetric.textContent = "—";
     }
   }
 
@@ -350,7 +412,9 @@
    */
   async function fetchTransactions() {
     try {
-      el.tableBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--muted)">Loading transactions...</td></tr>`;
+      if (el.tableBody) {
+        el.tableBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--muted)">Loading transactions...</td></tr>`;
+      }
 
       const params = buildFilterQuery();
       params.append("page", state.page);
@@ -358,9 +422,29 @@
 
       const res = await apiGet(`/transactions?${params.toString()}`);
 
-      state.transactions = res.items || [];
-      state.totalPages = res.pages || 1;
-      state.totalRecords = res.total || 0;
+      let items = [];
+      let total = 0;
+      let pages = 1;
+
+      if (res && Array.isArray(res.items)) {
+        items = res.items;
+        total = Number(res.total ?? res.items.length);
+        pages = Number(res.pages ?? Math.max(1, Math.ceil(total / state.pageSize)));
+      } else if (res && Array.isArray(res.data)) {
+        items = res.data;
+        total = Number(res.total ?? res.data.length);
+        pages = Number(res.pages ?? Math.max(1, Math.ceil(total / state.pageSize)));
+      } else if (Array.isArray(res)) {
+        items = res;
+        total = res.length;
+        pages = Math.max(1, Math.ceil(total / state.pageSize));
+      } else {
+        throw new Error("Unexpected API response format from transactions endpoint");
+      }
+
+      state.transactions = items;
+      state.totalPages = pages;
+      state.totalRecords = total;
 
       renderTable();
       renderPagination();
@@ -369,8 +453,7 @@
       // If activeTransactionId is set and matching item exists, auto-open drawer
       if (state.activeTransactionId) {
         openAudit(state.activeTransactionId);
-      } else if (state.transactions.length > 0 && !el.auditDrawer.classList.contains("hidden")) {
-        // Keep currently selected or select first
+      } else if (state.transactions.length > 0 && el.auditDrawer && !el.auditDrawer.classList.contains("hidden")) {
         const found = state.transactions.some((t) => t.id === state.activeTransactionId);
         if (!found) {
           openAudit(state.transactions[0].id);
@@ -379,7 +462,12 @@
 
     } catch (err) {
       console.error("Failed to fetch transactions:", err);
-      el.tableBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--red)">Failed to load transactions: ${escapeHtml(err.message)}</td></tr>`;
+      if (el.tableBody) {
+        el.tableBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--red)"><span class="material-symbols-outlined" style="vertical-align:middle;margin-right:6px">error</span>Failed to load transactions: ${escapeHtml(err.message || String(err))}</td></tr>`;
+      }
+      if (el.tableCount) {
+        el.tableCount.textContent = "Showing 0 transactions";
+      }
     }
   }
 
@@ -512,15 +600,17 @@
    */
   function updateSelectionUI() {
     const count = state.selectedIds.size;
-    el.selectedCount.textContent = count;
-    el.bulkBar.classList.toggle("show", count > 0);
+    if (el.selectedCount) el.selectedCount.textContent = count;
+    if (el.bulkBar) el.bulkBar.classList.toggle("show", count > 0);
 
-    const visibleChecks = Array.from(el.tableBody.querySelectorAll(".row-check"));
+    const visibleChecks = el.tableBody ? Array.from(el.tableBody.querySelectorAll(".row-check")) : [];
     const allChecked = visibleChecks.length > 0 && visibleChecks.every((cb) => cb.checked);
     const someChecked = visibleChecks.some((cb) => cb.checked);
 
-    el.selectAll.checked = allChecked;
-    el.selectAll.indeterminate = someChecked && !allChecked;
+    if (el.selectAll) {
+      el.selectAll.checked = allChecked;
+      el.selectAll.indeterminate = someChecked && !allChecked;
+    }
   }
 
   /**
@@ -530,64 +620,74 @@
     state.activeTransactionId = id;
 
     // Highlight row
-    el.tableBody.querySelectorAll("tr").forEach((row) => {
-      row.classList.toggle("focused", row.dataset.id === String(id));
-    });
+    if (el.tableBody) {
+      el.tableBody.querySelectorAll("tr").forEach((row) => {
+        row.classList.toggle("focused", row.dataset.id === String(id));
+      });
+    }
 
     try {
-      el.auditDrawer.classList.remove("hidden");
-      el.auditConfidence.textContent = "Loading...";
+      if (el.auditDrawer) el.auditDrawer.classList.remove("hidden");
+      if (el.auditConfidence) el.auditConfidence.textContent = "Loading...";
 
       const detail = await apiGet(`/transactions/${id}/detail`);
       if (!detail) return;
 
       // Header
-      el.auditConfidence.textContent = `${detail.confidence}% AI CONF`;
-      el.auditRef.textContent = `Ref: ${detail.transaction_reference} · ${detail.import_batch}`;
+      if (el.auditConfidence) el.auditConfidence.textContent = `${detail.confidence}% AI CONF`;
+      if (el.auditRef) el.auditRef.textContent = `Ref: ${detail.transaction_reference} · ${detail.import_batch}`;
 
       // Source Bank Data (Immutable)
-      el.auditNarrative.textContent = detail.original_description;
-      el.auditDate.textContent = detail.transaction_date;
-      el.auditBalance.textContent = detail.balance;
-      el.auditAmount.textContent = detail.formatted_amount;
-      el.auditAmount.style.color = detail.amount_color;
-      el.auditAccount.textContent = detail.bank_account;
+      if (el.auditNarrative) el.auditNarrative.textContent = detail.original_description;
+      if (el.auditDate) el.auditDate.textContent = detail.transaction_date;
+      if (el.auditBalance) el.auditBalance.textContent = detail.balance;
+      if (el.auditAmount) {
+        el.auditAmount.textContent = detail.formatted_amount;
+        el.auditAmount.style.color = detail.amount_color;
+      }
+      if (el.auditAccount) el.auditAccount.textContent = detail.bank_account;
 
       // Diagnostics
-      el.auditTier.textContent = detail.confidence_tier;
-      el.auditReason.innerHTML = `<strong>Reason:</strong> ${escapeHtml(detail.reason)}`;
-      el.auditEntity.textContent = detail.normalized_entity;
-      el.auditEntity.style.color = detail.normalized_entity === "Unknown Counterparty" ? "var(--red)" : "var(--text)";
-      el.auditClassification.textContent = detail.classification;
+      if (el.auditTier) el.auditTier.textContent = detail.confidence_tier;
+      if (el.auditReason) el.auditReason.innerHTML = `<strong>Reason:</strong> ${escapeHtml(detail.reason)}`;
+      if (el.auditEntity) {
+        el.auditEntity.textContent = detail.normalized_entity;
+        el.auditEntity.style.color = detail.normalized_entity === "Unknown Counterparty" ? "var(--red)" : "var(--text)";
+      }
+      if (el.auditClassification) el.auditClassification.textContent = detail.classification;
 
       // Review Fields
-      if (detail.counterparty_id) {
-        el.counterpartySelect.value = String(detail.counterparty_id);
-      } else {
-        // Try match by name
-        const match = state.contacts.find((c) => c.name.toLowerCase() === (detail.normalized_entity || "").toLowerCase());
-        el.counterpartySelect.value = match ? String(match.id) : "";
+      if (el.counterpartySelect) {
+        if (detail.counterparty_id) {
+          el.counterpartySelect.value = String(detail.counterparty_id);
+        } else {
+          const match = state.contacts.find((c) => c.name.toLowerCase() === (detail.normalized_entity || "").toLowerCase());
+          el.counterpartySelect.value = match ? String(match.id) : "";
+        }
       }
 
-      if (detail.suggested_account_id) {
-        el.classificationSelect.value = String(detail.suggested_account_id);
-      } else {
-        // Try match by name
-        const match = state.chartOfAccounts.find((coa) => coa.account_name.toLowerCase() === (detail.classification || "").toLowerCase());
-        el.classificationSelect.value = match ? String(match.id) : "";
+      if (el.classificationSelect) {
+        if (detail.suggested_account_id) {
+          el.classificationSelect.value = String(detail.suggested_account_id);
+        } else {
+          const match = state.chartOfAccounts.find((coa) => coa.account_name.toLowerCase() === (detail.classification || "").toLowerCase());
+          el.classificationSelect.value = match ? String(match.id) : "";
+        }
       }
 
-      el.auditMemo.value = "";
+      if (el.auditMemo) el.auditMemo.value = "";
 
       if (el.viewFullDetailLink) {
         el.viewFullDetailLink.href = `transaction-detail.html?id=${id}`;
       }
 
       // Button state
-      if (detail.user_confirmed) {
-        el.confirmClassificationBtn.innerHTML = `<span class="material-symbols-outlined">verified</span> Classification Confirmed`;
-      } else {
-        el.confirmClassificationBtn.innerHTML = `<span class="material-symbols-outlined">verified</span> Confirm Classification`;
+      if (el.confirmClassificationBtn) {
+        if (detail.user_confirmed) {
+          el.confirmClassificationBtn.innerHTML = `<span class="material-symbols-outlined">verified</span> Classification Confirmed`;
+        } else {
+          el.confirmClassificationBtn.innerHTML = `<span class="material-symbols-outlined">verified</span> Confirm Classification`;
+        }
       }
 
     } catch (err) {
@@ -752,28 +852,43 @@
     }
   }
 
+  function addListener(target, evt, fn) {
+    if (target) {
+      target.addEventListener(evt, fn);
+      registerCleanup(() => {
+        try { target.removeEventListener(evt, fn); } catch (_) {}
+      });
+    }
+  }
+
   /**
    * Wire Event Listeners
    */
   function initEvents() {
     // Select All
-    el.selectAll.addEventListener("change", () => {
+    addListener(el.selectAll, "change", () => {
       const isChecked = el.selectAll.checked;
-      el.tableBody.querySelectorAll(".row-check").forEach((cb) => {
-        cb.checked = isChecked;
-        const id = parseInt(cb.dataset.id, 10);
-        if (isChecked) state.selectedIds.add(id);
-        else state.selectedIds.delete(id);
-      });
+      if (el.tableBody) {
+        el.tableBody.querySelectorAll(".row-check").forEach((cb) => {
+          cb.checked = isChecked;
+          const id = parseInt(cb.dataset.id, 10);
+          if (isChecked) state.selectedIds.add(id);
+          else state.selectedIds.delete(id);
+        });
+      }
       updateSelectionUI();
     });
 
     // Clear Selection
-    el.clearSelectionBtn.addEventListener("click", () => {
+    addListener(el.clearSelectionBtn, "click", () => {
       state.selectedIds.clear();
-      el.selectAll.checked = false;
-      el.selectAll.indeterminate = false;
-      el.tableBody.querySelectorAll(".row-check").forEach((cb) => (cb.checked = false));
+      if (el.selectAll) {
+        el.selectAll.checked = false;
+        el.selectAll.indeterminate = false;
+      }
+      if (el.tableBody) {
+        el.tableBody.querySelectorAll(".row-check").forEach((cb) => (cb.checked = false));
+      }
       updateSelectionUI();
     });
 
@@ -788,16 +903,16 @@
       }, 300);
     }
 
-    el.searchInput.addEventListener("input", (e) => onSearchInput(e.target.value));
+    addListener(el.searchInput, "input", (e) => onSearchInput(e.target.value));
     if (el.globalSearch) {
-      el.globalSearch.addEventListener("input", (e) => {
-        el.searchInput.value = e.target.value;
+      addListener(el.globalSearch, "input", (e) => {
+        if (el.searchInput) el.searchInput.value = e.target.value;
         onSearchInput(e.target.value);
       });
     }
 
     // Filter Change Handlers
-    el.companyFilter.addEventListener("change", async (e) => {
+    addListener(el.companyFilter, "change", async (e) => {
       state.companyId = e.target.value ? parseInt(e.target.value, 10) : null;
       state.bankAccountId = null;
       state.statementImportId = null;
@@ -809,7 +924,7 @@
       fetchTransactions();
     });
 
-    el.bankFilter.addEventListener("change", async (e) => {
+    addListener(el.bankFilter, "change", async (e) => {
       state.bankAccountId = e.target.value ? parseInt(e.target.value, 10) : null;
       state.statementImportId = null;
       state.page = 1;
@@ -818,21 +933,21 @@
       fetchTransactions();
     });
 
-    el.batchFilter.addEventListener("change", (e) => {
+    addListener(el.batchFilter, "change", (e) => {
       state.statementImportId = e.target.value ? parseInt(e.target.value, 10) : null;
       state.page = 1;
       fetchSummary();
       fetchTransactions();
     });
 
-    el.flowFilter.addEventListener("change", (e) => {
+    addListener(el.flowFilter, "change", (e) => {
       state.flow = e.target.value;
       state.page = 1;
       fetchSummary();
       fetchTransactions();
     });
 
-    el.statusFilter.addEventListener("change", (e) => {
+    addListener(el.statusFilter, "change", (e) => {
       state.status = e.target.value;
       state.page = 1;
       fetchSummary();
@@ -840,24 +955,26 @@
     });
 
     // Chips
-    el.chips.forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const chipVal = chip.dataset.chip;
-        if (state.activeChip === chipVal) {
-          state.activeChip = "";
-          chip.classList.remove("active");
-        } else {
-          state.activeChip = chipVal;
-          el.chips.forEach((c) => c.classList.toggle("active", c === chip));
-        }
-        state.page = 1;
-        fetchSummary();
-        fetchTransactions();
+    if (Array.isArray(el.chips)) {
+      el.chips.forEach((chip) => {
+        addListener(chip, "click", () => {
+          const chipVal = chip.dataset.chip;
+          if (state.activeChip === chipVal) {
+            state.activeChip = "";
+            chip.classList.remove("active");
+          } else {
+            state.activeChip = chipVal;
+            el.chips.forEach((c) => c.classList.toggle("active", c === chip));
+          }
+          state.page = 1;
+          fetchSummary();
+          fetchTransactions();
+        });
       });
-    });
+    }
 
     // Reset Filters
-    el.resetFiltersBtn.addEventListener("click", () => {
+    addListener(el.resetFiltersBtn, "click", () => {
       state.search = "";
       state.bankAccountId = null;
       state.statementImportId = null;
@@ -867,62 +984,73 @@
       state.activeChip = "";
       state.page = 1;
 
-      el.searchInput.value = "";
+      // Keep active company context intact or restore if empty
+      state.companyId = state.companyId || resolveActiveCompanyId();
+      if (el.companyFilter) {
+        el.companyFilter.value = state.companyId ? String(state.companyId) : "";
+      }
+
+      if (el.searchInput) el.searchInput.value = "";
       if (el.globalSearch) el.globalSearch.value = "";
-      el.bankFilter.value = "";
-      el.batchFilter.value = "";
-      el.cycleFilter.value = "";
-      el.flowFilter.value = "";
-      el.statusFilter.value = "";
-      el.chips.forEach((c) => c.classList.remove("active"));
+      if (el.bankFilter) el.bankFilter.value = "";
+      if (el.batchFilter) el.batchFilter.value = "";
+      if (el.cycleFilter) el.cycleFilter.value = "";
+      if (el.flowFilter) el.flowFilter.value = "";
+      if (el.statusFilter) el.statusFilter.value = "";
+      if (el.chips) el.chips.forEach((c) => c.classList.remove("active"));
 
       fetchSummary();
       fetchTransactions();
     });
 
     // Needs Review Metric Click
-    el.needsReviewMetric.addEventListener("click", () => {
-      state.activeChip = "review";
-      el.chips.forEach((c) => c.classList.toggle("active", c.dataset.chip === "review"));
+    addListener(el.needsReviewMetric, "click", () => {
+      if (state.activeChip === "review") {
+        state.activeChip = "";
+        if (el.chips) el.chips.forEach((c) => c.classList.remove("active"));
+      } else {
+        state.activeChip = "review";
+        if (el.chips) el.chips.forEach((c) => c.classList.toggle("active", c.dataset.chip === "review"));
+      }
       state.page = 1;
       fetchSummary();
       fetchTransactions();
     });
 
     // Page Size
-    el.perPageSelect.addEventListener("change", (e) => {
+    addListener(el.perPageSelect, "change", (e) => {
       state.pageSize = parseInt(e.target.value, 10);
       state.page = 1;
       fetchTransactions();
     });
 
     // Density
-    el.compactBtn.addEventListener("click", () => {
-      el.comfortableBtn.classList.remove("active");
-      el.compactBtn.classList.add("active");
+    addListener(el.compactBtn, "click", () => {
+      if (el.comfortableBtn) el.comfortableBtn.classList.remove("active");
+      if (el.compactBtn) el.compactBtn.classList.add("active");
       document.querySelectorAll("#transactionTable td").forEach((cell) => {
         cell.style.paddingTop = cell.style.paddingBottom = "5px";
       });
     });
 
-    el.comfortableBtn.addEventListener("click", () => {
-      el.compactBtn.classList.remove("active");
-      el.comfortableBtn.classList.add("active");
+    addListener(el.comfortableBtn, "click", () => {
+      if (el.compactBtn) el.compactBtn.classList.remove("active");
+      if (el.comfortableBtn) el.comfortableBtn.classList.add("active");
       document.querySelectorAll("#transactionTable td").forEach((cell) => {
         cell.style.paddingTop = cell.style.paddingBottom = "9px";
       });
     });
 
     // Audit Drawer Controls
-    el.closeAuditBtn.addEventListener("click", () => {
-      el.auditDrawer.classList.add("hidden");
-      el.tableBody.querySelectorAll("tr").forEach((r) => r.classList.remove("focused"));
+    addListener(el.closeAuditBtn, "click", () => {
+      if (el.auditDrawer) el.auditDrawer.classList.add("hidden");
+      if (el.tableBody) el.tableBody.querySelectorAll("tr").forEach((r) => r.classList.remove("focused"));
       state.activeTransactionId = null;
     });
 
-    el.confirmClassificationBtn.addEventListener("click", submitConfirmClassification);
+    addListener(el.confirmClassificationBtn, "click", submitConfirmClassification);
 
-    el.keepInReviewBtn.addEventListener("click", async () => {
+    addListener(el.keepInReviewBtn, "click", async () => {
       if (!state.activeTransactionId) return;
       try {
         await apiPost("/transactions/bulk/mark-review", {
@@ -938,46 +1066,38 @@
     });
 
     // Bulk Bar Buttons
-    if (el.bulkMarkReviewBtn) el.bulkMarkReviewBtn.addEventListener("click", handleBulkMarkReview);
-    if (el.bulkExportBtn) el.bulkExportBtn.addEventListener("click", () => exportTransactions("csv"));
+    addListener(el.bulkMarkReviewBtn, "click", handleBulkMarkReview);
+    addListener(el.bulkExportBtn, "click", () => exportTransactions("csv"));
 
     // Export Dropdown
-    if (el.exportBtn) {
-      el.exportBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (el.exportMenu) el.exportMenu.classList.toggle("open");
-      });
-    }
+    addListener(el.exportBtn, "click", (e) => {
+      e.stopPropagation();
+      if (el.exportMenu) el.exportMenu.classList.toggle("open");
+    });
 
-    if (el.exportCsvBtn) {
-      el.exportCsvBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (el.exportMenu) el.exportMenu.classList.remove("open");
-        exportTransactions("csv");
-      });
-    }
+    addListener(el.exportCsvBtn, "click", (e) => {
+      e.stopPropagation();
+      if (el.exportMenu) el.exportMenu.classList.remove("open");
+      exportTransactions("csv");
+    });
 
-    if (el.exportExcelBtn) {
-      el.exportExcelBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (el.exportMenu) el.exportMenu.classList.remove("open");
-        exportTransactions("xlsx");
-      });
-    }
+    addListener(el.exportExcelBtn, "click", (e) => {
+      e.stopPropagation();
+      if (el.exportMenu) el.exportMenu.classList.remove("open");
+      exportTransactions("xlsx");
+    });
 
-    document.addEventListener("click", (e) => {
+    addListener(document, "click", (e) => {
       if (el.exportMenu && el.exportBtn && !el.exportMenu.contains(e.target) && !el.exportBtn.contains(e.target)) {
         el.exportMenu.classList.remove("open");
       }
     });
 
     // Mobile Sidebar
-    if (el.menuBtn) {
-      el.menuBtn.addEventListener("click", () => document.body.classList.toggle("menu-open"));
-    }
+    addListener(el.menuBtn, "click", () => document.body.classList.toggle("menu-open"));
 
     // Keyboard Shortcuts (Ctrl+K, Esc)
-    window.addEventListener("keydown", (e) => {
+    addListener(window, "keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         if (el.searchInput) el.searchInput.focus();
@@ -990,7 +1110,11 @@
   }
 
   // Initialize
-  async function init() {
+  async function init(params = {}) {
+    refreshElements();
+    parseQueryParams(params);
+    initEvents();
+
     // Check export permission to visually update button
     if (window.Auth && typeof window.Auth.hasPermission === "function") {
       if (!window.Auth.hasPermission("transactions.export") && el.exportBtn) {
@@ -998,13 +1122,12 @@
       }
     }
 
-    parseQueryParams();
-    initEvents();
-
     // Set active chip button state
-    el.chips.forEach((c) => {
-      c.classList.toggle("active", c.dataset.chip === state.activeChip);
-    });
+    if (el.chips && el.chips.length > 0) {
+      el.chips.forEach((c) => {
+        c.classList.toggle("active", Boolean(state.activeChip) && c.dataset.chip === state.activeChip);
+      });
+    }
 
     await loadMetadata();
     await fetchSummary();
@@ -1012,12 +1135,6 @@
   }
 
   window.initTransactionsPage = init;
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
-  }
 })();
 
   // --- Original Page Logic End ---
@@ -1055,12 +1172,15 @@
       try { await initUploadStatement(); } catch(e) { console.warn(e); }
     }
     if (typeof initTransactionsPage === "function") {
-      try { await initTransactionsPage(); } catch(e) { console.warn(e); }
+      try { await initTransactionsPage(params); } catch(e) { console.warn(e); }
     }
   }
 
   function destroy() {
     console.log("[PageController] Destroying transactions");
+    if (typeof state !== "undefined" && state.searchDebounceTimer) {
+      clearTimeout(state.searchDebounceTimer);
+    }
     while (_activeCleanup.length > 0) {
       const cleanup = _activeCleanup.pop();
       try { cleanup(); } catch (e) { console.warn(e); }
