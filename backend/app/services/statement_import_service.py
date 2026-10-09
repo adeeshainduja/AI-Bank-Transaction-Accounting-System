@@ -236,6 +236,22 @@ class StatementImportService:
             auto_count = clf_res.get("auto_classified", 0)
             needs_review_count = clf_res.get("needs_review", 0)
 
+        # Check if an identical statement has already been imported for same bank account
+        duplicate_import_warning = None
+        if check_duplicates and possible_duplicates_count == len(tx_records) and len(tx_records) > 0:
+            existing_stmt = db.scalars(
+                select(BankStatementImport).where(
+                    BankStatementImport.company_id == company_id,
+                    BankStatementImport.bank_account_id == bank_account_id,
+                    BankStatementImport.id != statement_import.id,
+                ).order_by(BankStatementImport.id.desc())
+            ).first()
+            if existing_stmt:
+                duplicate_import_warning = (
+                    f"An identical statement (Batch #{existing_stmt.id}, '{existing_stmt.file_name}') "
+                    f"has already been imported. All {len(tx_records)} transactions in this file are duplicates of existing records."
+                )
+
         return {
             "success": True,
             "import_id": statement_import.id,
@@ -255,6 +271,7 @@ class StatementImportService:
             "statement_start_date": statement_import.statement_start_date,
             "statement_end_date": statement_import.statement_end_date,
             "possible_duplicates_count": possible_duplicates_count,
+            "duplicate_import_warning": duplicate_import_warning,
             "reconciliation_passed": reconciliation_passed,
             "reconciliation_error": reconciliation_error,
             "start_classification": start_classification,

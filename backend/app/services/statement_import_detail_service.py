@@ -39,6 +39,16 @@ def format_file_size(size_bytes: Optional[int]) -> Optional[str]:
         return f"{(size_bytes / (1024 * 1024)):.2f} MB"
 
 
+def to_utc_iso(dt: Optional[datetime]) -> Optional[str]:
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    else:
+        dt = dt.astimezone(timezone.utc)
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 class StatementImportDetailService:
     @staticmethod
     def get_statement_import_detail(db: Session, import_id: int) -> Dict:
@@ -238,13 +248,13 @@ class StatementImportDetailService:
         if not history_items:
             history_items = [
                 {
-                    "timestamp": stmt.uploaded_at.isoformat(),
+                    "timestamp": to_utc_iso(stmt.uploaded_at),
                     "time": stmt.uploaded_at.strftime("%I:%M:%S %p"),
                     "event": "STATEMENT_UPLOADED",
                     "message": "Statement uploaded and parsed.",
                 },
                 {
-                    "timestamp": (stmt.processed_at or stmt.uploaded_at).isoformat(),
+                    "timestamp": to_utc_iso(stmt.processed_at or stmt.uploaded_at),
                     "time": (stmt.processed_at or stmt.uploaded_at).strftime("%I:%M:%S %p"),
                     "event": "STATEMENT_EXTRACTED",
                     "message": f"{total_tx} raw transactions extracted and validated.",
@@ -332,9 +342,9 @@ class StatementImportDetailService:
                 "total_credit": f"{total_credit:.2f}",
                 "transaction_count": total_tx,
                 "import_status": stmt.import_status.value,
-                "uploaded_at": stmt.uploaded_at.isoformat(),
-                "processed_at": stmt.processed_at.isoformat() if stmt.processed_at else None,
-                "reconciled_at": stmt.reconciled_at.isoformat() if stmt.reconciled_at else None,
+                "uploaded_at": to_utc_iso(stmt.uploaded_at),
+                "processed_at": to_utc_iso(stmt.processed_at),
+                "reconciled_at": to_utc_iso(stmt.reconciled_at),
                 "period_title": period_str,
             },
             "company": {
