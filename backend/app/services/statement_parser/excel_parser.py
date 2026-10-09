@@ -3,14 +3,70 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Dict, List, Optional
 import openpyxl
+
 from app.core.enums import Direction
 from app.core.exceptions import AppException
 from app.services.statement_parser.base import BaseStatementParser, ParsedStatement, ParsedTransaction
-from app.services.statement_parser.csv_parser import clean_decimal, parse_date
+from app.services.statement_parser.common import (
+    FieldAliasMapper,
+    clean_decimal,
+    parse_date,
+    post_process_statement,
+)
 
 
 class ExcelStatementParser(BaseStatementParser):
+    """
+    Parser for Excel statements supporting modern .xlsx and legacy .xls formats.
+    Utilizes openpyxl for .xlsx and xlrd (if available) for .xls.
+    """
+
     def parse(self, file_path: str, password: Optional[str] = None) -> ParsedStatement:
+        # Check if legacy .xls or .xlsx
+        is_legacy_xls = self._is_legacy_xls(file_path)
+
+        if is_legacy_xls:
+            return self._parse_legacy_xls(file_path)
+        else:
+            return self._parse_xlsx(file_path)
+
+    def _is_legacy_xls(self, file_path: str) -> bool:
+        """Check OLE2 magic bytes for legacy XLS."""
+        try:
+            with open(file_path, "rb") as f:
+                header = f.read(8)
+            return header == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+        except Exception:
+            return False
+
+    def _parse_legacy_xls(self, file_path: str) -> ParsedStatement:
+        """Parse legacy Excel .xls files using xlrd if available."""
+        try:
+            import xlrd  # type: ignore
+        except ImportError:
+            raise AppException(
+                "Legacy Excel format (.xls) requires the 'xlrd' library or conversion to modern Excel (.xlsx) / CSV format. "
+                "Please save the file as .xlsx or .csv and try again."
+            )
+
+        try:
+            wb = xlrd.open_workbook(file_path)
+            sheet = wb.sheet_by_index(0)
+        except Exception as e:
+            raise AppException(f"Failed to read legacy Excel (.xls) statement: {str(e)}")
+
+        rows: List[List[str]] = []
+        for row_idx in range(sheet.nrows):
+            row_vals = []
+            for col_idx in range(sheet.ncols):
+                val = sheet.cell_value(row_idx, col_idx)
+                row_vals.append(str(val).strip() if val is not None else "")
+            rows.append(row_vals)
+
+        return self._extract_statement_from_grid(rows)
+
+    def _parse_xlsx(self, file_path: str) -> ParsedStatement:
+        """Parse modern .xlsx files using openpyxl."""
         try:
             wb = openpyxl.load_workbook(file_path, data_only=True)
         except Exception as e:
@@ -20,23 +76,36 @@ class ExcelStatementParser(BaseStatementParser):
         if not sheet:
             raise AppException("The Excel statement has no active sheet.")
 
+        rows: List[List[str]] = []
+        for row in sheet.iter_rows(values_only=True):
+            row_vals = [str(val).strip() if val is not None else "" for val in row]
+            rows.append(row_vals)
+
+        return self._extract_statement_from_grid(rows)
+
+    def _extract_statement_from_grid(self, rows: List[List[str]]) -> ParsedStatement:
+        if not rows:
+            raise AppException("The Excel statement contains no data.")
+
         parsed_statement = ParsedStatement()
 
-        account_regex = re.compile(r"(?:account\s*(?:no\.?|num\.?|number)?|a/c)[\s:]+([0-9A-Za-z-]+)", re.IGNORECASE)
+        account_regex = re.compile(
+            r"(?:statement\s*of\s*account\s*number|account\s*(?:no\.?|num\.?|number)?|a/c)[\s:]+([0-9A-Za-z-]+)",
+            re.IGNORECASE,
+        )
         open_bal_regex = re.compile(r"(?:opening\s*balance|beginning\s*balance)[\s:]*([0-9,.-]+)", re.IGNORECASE)
         close_bal_regex = re.compile(r"(?:closing\s*balance|ending\s*balance)[\s:]*([0-9,.-]+)", re.IGNORECASE)
 
-        rows: List[List[str]] = []
         header_row_index = -1
 
-        for r_idx, row in enumerate(sheet.iter_rows(values_only=True)):
-            row_vals = [str(val).strip() if val is not None else "" for val in row]
-            rows.append(row_vals)
+        for r_idx, row_vals in enumerate(rows[:25]):
             row_str = " ".join(row_vals)
 
             acc_match = account_regex.search(row_str)
             if acc_match and not parsed_statement.statement_account_number:
-                parsed_statement.statement_account_number = acc_match.group(1).strip()
+                cand = acc_match.group(1).strip()
+                if len(cand) >= 4 and not cand.lower().startswith("xxxx"):
+                    parsed_statement.statement_account_number = cand
 
             op_match = open_bal_regex.search(row_str)
             if op_match and parsed_statement.opening_balance is None:
@@ -47,10 +116,9 @@ class ExcelStatementParser(BaseStatementParser):
             if cl_match and parsed_statement.closing_balance is None:
                 parsed_statement.closing_balance = clean_decimal(cl_match.group(1))
 
-            lowered = [c.lower() for c in row_vals]
-            if any("date" in c for c in lowered) and (
-                any("desc" in c or "particular" in c or "narrat" in c for c in lowered)
-                or any("debit" in c or "credit" in c or "amount" in c for c in lowered)
+            col_map_cand = FieldAliasMapper.map_headers(row_vals)
+            if "date" in col_map_cand and (
+                "debit" in col_map_cand or "credit" in col_map_cand or "amount" in col_map_cand or "balance" in col_map_cand
             ):
                 if header_row_index == -1:
                     header_row_index = r_idx
@@ -58,30 +126,13 @@ class ExcelStatementParser(BaseStatementParser):
         if header_row_index == -1:
             header_row_index = 0
 
-        header_cols = [c.lower() for c in rows[header_row_index]]
-        col_map: Dict[str, int] = {}
-        for idx, name in enumerate(header_cols):
-            if "date" in name and "value" not in name and "trans_date" not in col_map:
-                col_map["date"] = idx
-            elif any(k in name for k in ["desc", "particular", "narrat", "detail", "memo"]):
-                if "desc" not in col_map:
-                    col_map["desc"] = idx
-            elif "debit" in name or "withdrawal" in name or "dr" == name:
-                col_map["debit"] = idx
-            elif "credit" in name or "deposit" in name or "cr" == name:
-                col_map["credit"] = idx
-            elif "balance" in name:
-                col_map["balance"] = idx
-            elif "amount" in name:
-                col_map["amount"] = idx
-            elif "type" in name:
-                col_map["type"] = idx
-            elif any(k in name for k in ["ref", "cheque", "chq", "check"]):
-                col_map["ref"] = idx
+        headers = rows[header_row_index]
+        col_map = FieldAliasMapper.map_headers(headers)
+
+        if "date" not in col_map:
+            raise AppException("Unable to locate 'Date' column in the Excel statement.")
 
         transactions: List[ParsedTransaction] = []
-        total_debits = Decimal("0.00")
-        total_credits = Decimal("0.00")
 
         for row_idx in range(header_row_index + 1, len(rows)):
             row = rows[row_idx]
@@ -93,35 +144,45 @@ class ExcelStatementParser(BaseStatementParser):
                 continue
 
             raw_date = row[date_col_idx]
-            # Handle excel datetime objects formatted as string
             if " " in raw_date:
                 raw_date = raw_date.split(" ")[0]
             tx_date = parse_date(raw_date)
             if not tx_date:
+                # Check for footer closing balance
+                row_str = " ".join(row)
+                cl_match = close_bal_regex.search(row_str)
+                if cl_match and parsed_statement.closing_balance is None:
+                    parsed_statement.closing_balance = clean_decimal(cl_match.group(1))
                 continue
 
-            desc_idx = col_map.get("desc")
-            desc = row[desc_idx].strip() if desc_idx is not None and desc_idx < len(row) else "Bank Transaction"
+            desc_idx = col_map.get("description")
+            desc = row[desc_idx].strip() if desc_idx is not None and desc_idx < len(row) and row[desc_idx].strip() else "Bank Transaction"
 
-            ref_idx = col_map.get("ref")
-            ref = row[ref_idx].strip() if ref_idx is not None and ref_idx < len(row) else None
+            ref_idx = col_map.get("reference")
+            ref = row[ref_idx].strip() if ref_idx is not None and ref_idx < len(row) and row[ref_idx].strip() else None
+
+            chq_idx = col_map.get("cheque")
+            chq = row[chq_idx].strip() if chq_idx is not None and chq_idx < len(row) and row[chq_idx].strip() else None
 
             type_idx = col_map.get("type")
-            tx_type = row[type_idx].strip() if type_idx is not None and type_idx < len(row) else None
+            tx_type = row[type_idx].strip() if type_idx is not None and type_idx < len(row) and row[type_idx].strip() else None
 
             bal_idx = col_map.get("balance")
-            balance = clean_decimal(row[bal_idx]) if bal_idx is not None and bal_idx < len(row) and row[bal_idx].strip() else None
+            balance = (
+                clean_decimal(row[bal_idx])
+                if bal_idx is not None and bal_idx < len(row) and row[bal_idx].strip()
+                else None
+            )
 
-            debit_amt = Decimal("0.00")
-            credit_amt = Decimal("0.00")
+            debit_idx = col_map.get("debit")
+            credit_idx = col_map.get("credit")
+            amt_idx = col_map.get("amount")
 
-            if "debit" in col_map or "credit" in col_map:
-                if "debit" in col_map and col_map["debit"] < len(row):
-                    debit_amt = clean_decimal(row[col_map["debit"]])
-                if "credit" in col_map and col_map["credit"] < len(row):
-                    credit_amt = clean_decimal(row[col_map["credit"]])
-            elif "amount" in col_map and col_map["amount"] < len(row):
-                raw_amt = clean_decimal(row[col_map["amount"]])
+            debit_amt = clean_decimal(row[debit_idx]) if debit_idx is not None and debit_idx < len(row) else Decimal("0.00")
+            credit_amt = clean_decimal(row[credit_idx]) if credit_idx is not None and credit_idx < len(row) else Decimal("0.00")
+
+            if debit_amt == Decimal("0.00") and credit_amt == Decimal("0.00") and amt_idx is not None and amt_idx < len(row):
+                raw_amt = clean_decimal(row[amt_idx])
                 if raw_amt < Decimal("0.00"):
                     debit_amt = abs(raw_amt)
                 elif tx_type and any(d in tx_type.lower() for d in ["dr", "debit", "withdrawal"]):
@@ -132,11 +193,9 @@ class ExcelStatementParser(BaseStatementParser):
             if debit_amt > Decimal("0.00"):
                 direction = Direction.OUT
                 amount = debit_amt
-                total_debits += debit_amt
             elif credit_amt > Decimal("0.00"):
                 direction = Direction.IN
                 amount = credit_amt
-                total_credits += credit_amt
             else:
                 continue
 
@@ -148,7 +207,8 @@ class ExcelStatementParser(BaseStatementParser):
                 amount=amount,
                 direction=direction,
                 balance=balance,
-                transaction_reference=ref,
+                transaction_reference=ref or chq,
+                cheque_number=chq,
                 transaction_type=tx_type,
                 source_row_number=row_idx + 1,
             )
@@ -157,18 +217,5 @@ class ExcelStatementParser(BaseStatementParser):
         if not transactions:
             raise AppException("No valid transactions found in the Excel statement.")
 
-        dates = [t.transaction_date for t in transactions]
         parsed_statement.transactions = transactions
-        parsed_statement.statement_start_date = min(dates)
-        parsed_statement.statement_end_date = max(dates)
-        parsed_statement.total_debit = total_debits
-        parsed_statement.total_credit = total_credits
-
-        if parsed_statement.opening_balance is None and transactions[0].balance is not None:
-            first_tx = transactions[0]
-            parsed_statement.opening_balance = first_tx.balance + first_tx.debit_amount - first_tx.credit_amount
-            parsed_statement.opening_balance_source = "DERIVED"
-        elif parsed_statement.opening_balance is not None:
-            parsed_statement.opening_balance_source = "PRINTED"
-
-        return parsed_statement
+        return post_process_statement(parsed_statement)
