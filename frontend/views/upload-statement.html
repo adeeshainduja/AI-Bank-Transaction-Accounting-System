@@ -1,1316 +1,1668 @@
 <style>
-:root{
-      --primary:#111827;
-      --blue:#0051d5;
-      --blue-dark:#003ea8;
-      --green:#069669;
-      --amber:#d97706;
-      --red:#ba1a1a;
-      --bg:#f8f9ff;
-      --surface:#ffffff;
-      --soft:#f4f7fb;
-      --soft-blue:#eef4ff;
-      --text:#0b1c30;
-      --muted:#667085;
-      --muted-2:#98a2b3;
-      --border:#e1e6ee;
-      --border-strong:#c6ccd6;
-      --shadow:0 1px 3px rgba(16,24,40,.06);
-      --shadow-lg:0 16px 40px rgba(16,24,40,.12);
-      --radius:10px;
-    }
-
-    *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
-
-    a{text-decoration:none;color:inherit}
-    button,input,select{font:inherit}
-    button{cursor:pointer}
-    .material-symbols-outlined{font-size:18px;line-height:1;vertical-align:middle}
-
-    /* Main View */
-    .main{
-      padding:0;
-      max-width:100%;
-      width:100%;
-      margin:0;
-    }
-
-    .page-head{
-      display:flex;
-      align-items:flex-start;
-      justify-content:space-between;
-      gap:20px;
-      margin-bottom:20px;
-    }
-
-    .page-head h1{
-      margin:0;
-      font-size:24px;
-      line-height:1.25;
-      letter-spacing:-.02em;
-    }
-
-    .page-head p{
-      margin:5px 0 0;
-      color:var(--muted);
-      font-size:12px;
-    }
-
-    .link{
-      display:inline-flex;
-      align-items:center;
-      gap:5px;
-      color:var(--blue);
-      font-weight:600;
-      font-size:11px;
-    }
-
-    .layout{
-      display:grid;
-      grid-template-columns:minmax(0,2fr) minmax(300px,1fr);
-      gap:20px;
-      align-items:start;
-    }
-
-    .card{
-      background:#fff;
-      border:1px solid var(--border);
-      border-radius:var(--radius);
-      box-shadow:var(--shadow);
-    }
-
-    .form-card{padding:20px}
-    .section{
-      padding:0;
-    }
-
-    .section + .section{
-      margin-top:22px;
-      padding-top:22px;
-      border-top:1px solid var(--border);
-    }
-
-    .section-head{
-      display:flex;
-      align-items:flex-start;
-      justify-content:space-between;
-      gap:12px;
-    }
-
-    .step{
-      display:block;
-      margin-bottom:3px;
-      color:var(--muted);
-      font-size:9px;
-      font-weight:700;
-      letter-spacing:.08em;
-      text-transform:uppercase;
-    }
-
-    .section h2{
-      margin:0;
-      font-size:17px;
-    }
-
-    .section-desc{
-      margin:4px 0 0;
-      color:var(--muted);
-      font-size:11px;
-    }
-
-    .section-code{
-      padding:3px 7px;
-      border:1px solid var(--border);
-      border-radius:6px;
-      background:var(--soft);
-      color:var(--muted);
-      font-size:9px;
-      white-space:nowrap;
-    }
-
-    .grid-2{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:12px;
-    }
-
-    .field{margin-top:14px}
-    .field label{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:8px;
-      margin-bottom:5px;
-      font-size:10px;
-      font-weight:600;
-    }
-
-    .required{color:var(--red)}
-    .field input,
-    .field select{
-      width:100%;
-      height:40px;
-      padding:8px 10px;
-      border:1px solid var(--border-strong);
-      border-radius:8px;
-      background:#fff;
-      color:var(--text);
-      outline:none;
-    }
-
-    .field input:focus,
-    .field select:focus{
-      border-color:#9eb8f8;
-      box-shadow:0 0 0 3px rgba(0,81,213,.08);
-    }
-
-    .field-note{
-      margin-top:5px;
-      display:flex;
-      align-items:center;
-      gap:6px;
-      color:var(--muted);
-      font-size:9px;
-    }
-
-    .field-note .dot{
-      width:6px;height:6px;border-radius:50%;background:var(--green)
-    }
-
-    .cycle{
-      margin-top:17px;
-      padding-top:15px;
-      border-top:1px solid var(--border);
-    }
-
-    .cycle-head{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      margin-bottom:8px;
-    }
-
-    .cycle-title{font-size:10px;font-weight:600}
-    .text-btn{
-      border:0;
-      background:transparent;
-      padding:0;
-      color:var(--blue);
-      font-size:9px;
-      font-weight:600;
-    }
-
-    .cycle-grid{
-      display:grid;
-      grid-template-columns:1fr 1fr 2fr;
-      gap:9px;
-      align-items:end;
-    }
-
-    .mini-label{
-      display:block;
-      margin-bottom:4px;
-      color:var(--muted);
-      font-size:9px;
-    }
-
-    .period-display{
-      height:40px;
-      padding:8px 10px;
-      border:1px solid var(--border);
-      border-radius:8px;
-      background:var(--soft);
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-      font-size:10px;
-      color:var(--muted);
-    }
-
-    .period-display strong{color:var(--text);font-weight:600}
-
-    .custom-range{
-      display:none;
-      grid-template-columns:1fr 1fr;
-      gap:10px;
-      margin-top:10px;
-    }
-
-    .custom-range.show{display:grid}
-
-    /* Upload zone */
-    .upload-box{
-      margin-top:14px;
-      padding:17px;
-      border:1.5px dashed var(--border-strong);
-      border-radius:10px;
-      background:#fbfcff;
-      text-align:center;
-      transition:.18s ease;
-      cursor:pointer;
-    }
-
-    .upload-box:hover,
-    .upload-box.dragover{
-      border-color:#8faaf0;
-      background:#f5f8ff;
-    }
-
-    .upload-box input{display:none}
-    .upload-icon{
-      width:42px;
-      height:42px;
-      margin:0 auto 8px;
-      border-radius:10px;
-      background:var(--soft-blue);
-      color:var(--blue);
-      display:grid;
-      place-items:center;
-    }
-
-    .upload-title{font-size:11px;font-weight:600}
-    .upload-title span{color:var(--blue);text-decoration:underline}
-    .upload-help{margin-top:4px;color:var(--muted);font-size:9px}
-
-    .file-preview{
-      display:none;
-      margin-top:12px;
-      padding:12px;
-      border:1px solid var(--border);
-      border-radius:9px;
-      background:var(--soft);
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-    }
-
-    .file-preview.show{display:flex}
-    .file-left{display:flex;align-items:center;gap:10px;min-width:0}
-    .file-icon{
-      width:38px;height:38px;border-radius:8px;
-      background:var(--sidebar);color:#fff;display:grid;place-items:center;flex:0 0 auto
-    }
-
-    .file-name{
-      max-width:420px;
-      overflow:hidden;
-      text-overflow:ellipsis;
-      white-space:nowrap;
-      font-size:11px;
-      font-weight:600;
-    }
-
-    .file-meta{margin-top:2px;color:var(--muted);font-size:9px}
-    .file-actions{display:flex;gap:6px;flex:0 0 auto}
-
-    .small-btn{
-      min-height:30px;
-      padding:5px 9px;
-      border:1px solid var(--border);
-      border-radius:7px;
-      background:#fff;
-      color:var(--text);
-      font-size:9px;
-      font-weight:600;
-    }
-
-    .small-btn:hover{background:var(--soft)}
-    .small-btn.danger{color:var(--red)}
-
-    .password-row{
-      margin-top:12px;
-      padding:12px;
-      border:1px solid var(--border);
-      border-radius:8px;
-      background:#fff;
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-    }
-
-    .password-left{display:flex;align-items:flex-start;gap:8px}
-    .password-copy strong{display:block;font-size:10px}
-    .password-copy span{display:block;margin-top:2px;color:var(--muted);font-size:9px}
-    .password-control{display:flex;align-items:center;gap:8px}
-    .password-control label{font-size:9px;color:var(--muted)}
-    .password-input{
-      width:185px;
-      height:34px;
-      padding:7px 9px;
-      border:1px solid var(--border);
-      border-radius:7px;
-      background:var(--soft);
-      outline:none;
-      display:none;
-    }
-    .password-input.show{display:block}
-
-    /* Options */
-    .option-list{
-      display:grid;
-      gap:9px;
-      margin-top:13px;
-    }
-
-    .option{
-      padding:11px;
-      border:1px solid var(--border);
-      border-radius:8px;
-      background:#fff;
-      display:flex;
-      align-items:flex-start;
-      gap:9px;
-    }
-
-    .option input{
-      margin-top:2px;
-      accent-color:var(--primary);
-    }
-
-    .option strong{display:block;font-size:10px}
-    .option p{margin:3px 0 0;color:var(--muted);font-size:9px}
-    .recommended{
-      margin-left:6px;
-      padding:2px 5px;
-      border-radius:5px;
-      background:var(--soft-blue);
-      color:var(--blue);
-      font-size:8px;
-      font-weight:700;
-    }
-
-    .form-actions{
-      margin-top:20px;
-      padding-top:16px;
-      border-top:1px solid var(--border);
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:12px;
-    }
-
-    .estimate{
-      display:flex;
-      align-items:center;
-      gap:6px;
-      color:var(--muted);
-      font-size:9px;
-    }
-
-    .btn{
-      min-height:38px;
-      padding:8px 13px;
-      border:1px solid var(--border);
-      border-radius:8px;
-      background:#fff;
-      color:var(--text);
-      display:inline-flex;
-      align-items:center;
-      justify-content:center;
-      gap:7px;
-      font-size:10px;
-      font-weight:600;
-      transition:.18s ease;
-    }
-
-    .btn:hover{background:var(--soft)}
-    .btn.primary{
-      background:var(--primary);
-      border-color:var(--primary);
-      color:#fff;
-    }
-
-    .btn.primary:hover{background:#283344}
-    .btn.primary:disabled{opacity:.55;cursor:not-allowed}
-
-    .message{
-      display:none;
-      margin-top:12px;
-      padding:10px 11px;
-      border-radius:8px;
-      font-size:10px;
-    }
-
-    .message.error{
-      display:block;
-      background:#fff3f3;
-      border:1px solid #f1b7b7;
-      color:#9d1d1d;
-    }
-
-    .message.info{
-      display:block;
-      background:#eff8ff;
-      border:1px solid #b2ddff;
-      color:#175cd3;
-    }
-
-    /* Right rail */
-    .right-rail{
-      display:grid;
-      gap:14px;
-    }
-
-    .side-card{padding:15px}
-    .side-card-head{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      padding-bottom:11px;
-      border-bottom:1px solid var(--border);
-    }
-
-    .side-title{
-      display:flex;
-      align-items:center;
-      gap:8px;
-    }
-
-    .side-icon{
-      width:28px;height:28px;border-radius:7px;
-      background:var(--soft-blue);color:var(--blue);
-      display:grid;place-items:center;
-    }
-
-    .side-card h3{margin:0;font-size:14px}
-    .status-pill{
-      display:inline-flex;
-      align-items:center;
-      gap:5px;
-      padding:3px 7px;
-      border-radius:999px;
-      background:#ecfdf3;
-      color:#067647;
-      border:1px solid #abefc6;
-      font-size:8px;
-      font-weight:700;
-    }
-
-    .status-pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
-
-    .account-info{
-      display:grid;
-      gap:10px;
-      padding-top:12px;
-    }
-
-    .info-block span{
-      display:block;
-      color:var(--muted);
-      font-size:9px;
-    }
-
-    .info-block strong{
-      display:block;
-      margin-top:2px;
-      font-size:10px;
-    }
-
-    .info-grid{
-      display:grid;
-      grid-template-columns:1fr 1fr;
-      gap:10px;
-    }
-
-    .balance-box{
-      margin-top:3px;
-      padding:10px;
-      border:1px solid var(--border);
-      border-radius:8px;
-      background:var(--soft);
-    }
-
-    .balance-label{color:var(--muted);font-size:9px}
-    .balance-row{
-      margin-top:3px;
-      display:flex;
-      align-items:flex-end;
-      justify-content:space-between;
-      gap:10px;
-    }
-
-    .balance-row strong{font-size:16px;font-variant-numeric:tabular-nums}
-    .balance-row span{color:var(--muted);font-size:8px}
-
-    .last-upload{
-      display:flex;
-      align-items:center;
-      gap:6px;
-      color:var(--muted);
-      font-size:9px;
-    }
-
-    .flow-intro{margin:3px 0 13px;color:var(--muted);font-size:9px}
-    .flow{
-      display:grid;
-      gap:12px;
-    }
-
-    .flow-step{
-      display:flex;
-      align-items:flex-start;
-      gap:9px;
-    }
-
-    .flow-num{
-      width:24px;height:24px;border-radius:50%;
-      background:var(--soft);border:1px solid var(--border);
-      color:var(--blue);display:grid;place-items:center;
-      flex:0 0 auto;font-size:9px;font-weight:700
-    }
-
-    .flow-step strong{display:block;font-size:10px}
-    .flow-step span{display:block;margin-top:2px;color:var(--muted);font-size:9px}
-
-    .recent-head{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      margin-bottom:8px;
-    }
-
-    .recent-head span{color:var(--muted);font-size:9px}
-    .recent-list{display:grid}
-    .recent-item{
-      padding:9px 0;
-      border-top:1px solid var(--border);
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-    }
-
-    .recent-item:first-child{border-top:0}
-    .recent-item strong{display:block;font-size:10px}
-    .recent-item span{display:block;margin-top:1px;color:var(--muted);font-size:9px}
-
-    .recent-status{
-      text-align:right;
-      font-size:8px;
-      font-weight:700;
-      color:var(--green);
-    }
-
-    .review-pill{
-      display:inline-block;
-      margin-bottom:2px;
-      padding:2px 5px;
-      border-radius:5px;
-      background:#fff7ed;
-      color:var(--amber);
-      border:1px solid #fed7aa;
-      font-size:8px;
-    }
-
-    @media(max-width:1050px){
-      .layout{grid-template-columns:1fr}
-      .right-rail{grid-template-columns:repeat(2,minmax(0,1fr))}
-      .right-rail .card:last-child{grid-column:1/-1}
-    }
-
-    @media(max-width:700px){
-      .page-head{flex-direction:column}
-      .grid-2,
-      .cycle-grid,
-      .custom-range,
-      .right-rail{grid-template-columns:1fr}
-      .right-rail .card:last-child{grid-column:auto}
-      .file-preview,
-      .password-row,
-      .form-actions{align-items:flex-start;flex-direction:column}
-      .file-actions{width:100%}
-      .small-btn{flex:1}
-      .password-control{width:100%;align-items:flex-start;flex-direction:column}
-      .password-input{width:100%}
-      .form-actions .buttons{width:100%;display:flex;gap:8px}
-      .form-actions .buttons .btn{flex:1}
-    }
-
-    /* Duplicate Detection Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(16,24,40,.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 250;
-      padding: 20px;
-    }
-    .modal-backdrop.show { display: flex !important; }
-    .modal-card {
-      background: #fff;
-      border-radius: 12px;
+  :root {
+    --primary: #111827;
+    --blue: #0051d5;
+    --blue-dark: #003ea8;
+    --green: #069669;
+    --amber: #d97706;
+    --red: #ba1a1a;
+    --bg: #f8f9ff;
+    --surface: #ffffff;
+    --soft: #f4f7fb;
+    --soft-blue: #eef4ff;
+    --text: #0b1c30;
+    --muted: #667085;
+    --muted-2: #98a2b3;
+    --border: #e1e6ee;
+    --border-strong: #c6ccd6;
+    --shadow: 0 1px 3px rgba(16, 24, 40, .06);
+    --shadow-lg: 0 16px 40px rgba(16, 24, 40, .12);
+    --radius: 10px;
+  }
+
+  * {
+    box-sizing: border-box
+  }
+
+  html {
+    scroll-behavior: smooth
+  }
+
+  a {
+    text-decoration: none;
+    color: inherit
+  }
+
+  button,
+  input,
+  select {
+    font: inherit
+  }
+
+  button {
+    cursor: pointer
+  }
+
+  .material-symbols-outlined {
+    font-size: 18px;
+    line-height: 1;
+    vertical-align: middle
+  }
+
+  /* Main View */
+  .main {
+    padding: 0;
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+  }
+
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .page-head h1 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.25;
+    letter-spacing: -.02em;
+  }
+
+  .page-head p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--blue);
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .form-card {
+    padding: 20px
+  }
+
+  .section {
+    padding: 0;
+  }
+
+  .section+.section {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .step {
+    display: block;
+    margin-bottom: 3px;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .section h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  .section-desc {
+    margin: 4px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .section-code {
+    padding: 3px 7px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 9px;
+    white-space: nowrap;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .field {
+    margin-top: 14px
+  }
+
+  .field label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .required {
+    color: var(--red)
+  }
+
+  .field input {
+    width: 100%;
+    height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+    font-size: 12px;
+  }
+
+  .field select,
+  .cycle-grid select,
+  .form-select {
+    width: 100%;
+    height: 40px;
+    padding: 8px 30px 8px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: #fff url('data:image/svg+xml;utf8,<svg fill="%23667085" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>') no-repeat right 9px center;
+    appearance: none;
+    -webkit-appearance: none;
+    color: var(--text);
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .cycle-grid select:focus,
+  .form-select:focus {
+    border-color: #9eb8f8;
+    box-shadow: 0 0 0 3px rgba(0, 81, 213, .08);
+  }
+
+  .field select:hover,
+  .cycle-grid select:hover,
+  .form-select:hover {
+    border-color: #9eb8f8;
+  }
+
+  .field-note {
+    margin-top: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 9px;
+  }
+
+  .field-note .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green)
+  }
+
+  .cycle {
+    margin-top: 17px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border);
+  }
+
+  .cycle-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .cycle-title {
+    font-size: 10px;
+    font-weight: 600
+  }
+
+  .text-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--blue);
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  .cycle-grid {
+    display: grid;
+    grid-template-columns: minmax(190px, 220px) minmax(130px, 150px) minmax(220px, 1fr);
+    gap: 12px;
+    align-items: end;
+  }
+
+  .mini-label {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--text);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .period-display {
+    height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .period-display strong {
+    color: var(--text);
+    font-weight: 600
+  }
+
+  .custom-range {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .custom-range.show {
+    display: grid
+  }
+
+  /* Upload zone */
+  .upload-box {
+    margin-top: 14px;
+    padding: 17px;
+    border: 1.5px dashed var(--border-strong);
+    border-radius: 10px;
+    background: #fbfcff;
+    text-align: center;
+    transition: .18s ease;
+    cursor: pointer;
+  }
+
+  .upload-box:hover,
+  .upload-box.dragover {
+    border-color: #8faaf0;
+    background: #f5f8ff;
+  }
+
+  .upload-box input {
+    display: none
+  }
+
+  .upload-icon {
+    width: 42px;
+    height: 42px;
+    margin: 0 auto 8px;
+    border-radius: 10px;
+    background: var(--soft-blue);
+    color: var(--blue);
+    display: grid;
+    place-items: center;
+  }
+
+  .upload-title {
+    font-size: 11px;
+    font-weight: 600
+  }
+
+  .upload-title span {
+    color: var(--blue);
+    text-decoration: underline
+  }
+
+  .upload-help {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 9px
+  }
+
+  .file-preview {
+    display: none;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--soft);
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .file-preview.show {
+    display: flex
+  }
+
+  .file-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0
+  }
+
+  .file-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--sidebar);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto
+  }
+
+  .file-name {
+    max-width: 420px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .file-meta {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 9px
+  }
+
+  .file-actions {
+    display: flex;
+    gap: 6px;
+    flex: 0 0 auto
+  }
+
+  .small-btn {
+    min-height: 30px;
+    padding: 5px 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--text);
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  .small-btn:hover {
+    background: var(--soft)
+  }
+
+  .small-btn.danger {
+    color: var(--red)
+  }
+
+  .password-row {
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .password-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px
+  }
+
+  .password-copy strong {
+    display: block;
+    font-size: 10px
+  }
+
+  .password-copy span {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 9px
+  }
+
+  .password-control {
+    display: flex;
+    align-items: center;
+    gap: 8px
+  }
+
+  .password-control label {
+    font-size: 9px;
+    color: var(--muted)
+  }
+
+  .password-input {
+    width: 185px;
+    height: 34px;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--soft);
+    outline: none;
+    display: none;
+  }
+
+  .password-input.show {
+    display: block
+  }
+
+  /* Options */
+  .option-list {
+    display: grid;
+    gap: 9px;
+    margin-top: 13px;
+  }
+
+  .option {
+    padding: 11px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .option input {
+    margin-top: 2px;
+    accent-color: var(--primary);
+  }
+
+  .option strong {
+    display: block;
+    font-size: 10px
+  }
+
+  .option p {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 9px
+  }
+
+  .recommended {
+    margin-left: 6px;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: var(--soft-blue);
+    color: var(--blue);
+    font-size: 8px;
+    font-weight: 700;
+  }
+
+  .form-actions {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .estimate {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 9px;
+  }
+
+  .btn {
+    min-height: 38px;
+    padding: 8px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 10px;
+    font-weight: 600;
+    transition: .18s ease;
+  }
+
+  .btn:hover {
+    background: var(--soft)
+  }
+
+  .btn.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+
+  .btn.primary:hover {
+    background: #283344
+  }
+
+  .btn.primary:disabled {
+    opacity: .55;
+    cursor: not-allowed
+  }
+
+  .message {
+    display: none;
+    margin-top: 12px;
+    padding: 10px 11px;
+    border-radius: 8px;
+    font-size: 10px;
+  }
+
+  .message.error {
+    display: block;
+    background: #fff3f3;
+    border: 1px solid #f1b7b7;
+    color: #9d1d1d;
+  }
+
+  .message.info {
+    display: block;
+    background: #eff8ff;
+    border: 1px solid #b2ddff;
+    color: #175cd3;
+  }
+
+  /* Right rail */
+  .right-rail {
+    display: grid;
+    gap: 14px;
+  }
+
+  .side-card {
+    padding: 15px
+  }
+
+  .side-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 11px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .side-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .side-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: var(--soft-blue);
+    color: var(--blue);
+    display: grid;
+    place-items: center;
+  }
+
+  .side-card h3 {
+    margin: 0;
+    font-size: 14px
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: #ecfdf3;
+    color: #067647;
+    border: 1px solid #abefc6;
+    font-size: 8px;
+    font-weight: 700;
+  }
+
+  .status-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor
+  }
+
+  .account-info {
+    display: grid;
+    gap: 10px;
+    padding-top: 12px;
+  }
+
+  .info-block span {
+    display: block;
+    color: var(--muted);
+    font-size: 9px;
+  }
+
+  .info-block strong {
+    display: block;
+    margin-top: 2px;
+    font-size: 10px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .balance-box {
+    margin-top: 3px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--soft);
+  }
+
+  .balance-label {
+    color: var(--muted);
+    font-size: 9px
+  }
+
+  .balance-row {
+    margin-top: 3px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .balance-row strong {
+    font-size: 16px;
+    font-variant-numeric: tabular-nums
+  }
+
+  .balance-row span {
+    color: var(--muted);
+    font-size: 8px
+  }
+
+  .last-upload {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 9px;
+  }
+
+  .flow-intro {
+    margin: 3px 0 13px;
+    color: var(--muted);
+    font-size: 9px
+  }
+
+  .flow {
+    display: grid;
+    gap: 12px;
+  }
+
+  .flow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+  }
+
+  .flow-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--soft);
+    border: 1px solid var(--border);
+    color: var(--blue);
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    font-size: 9px;
+    font-weight: 700
+  }
+
+  .flow-step strong {
+    display: block;
+    font-size: 10px
+  }
+
+  .flow-step span {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 9px
+  }
+
+  .recent-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .recent-head span {
+    color: var(--muted);
+    font-size: 9px
+  }
+
+  .recent-list {
+    display: grid
+  }
+
+  .recent-item {
+    padding: 9px 0;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .recent-item:first-child {
+    border-top: 0
+  }
+
+  .recent-item strong {
+    display: block;
+    font-size: 10px
+  }
+
+  .recent-item span {
+    display: block;
+    margin-top: 1px;
+    color: var(--muted);
+    font-size: 9px
+  }
+
+  .recent-status {
+    text-align: right;
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--green);
+  }
+
+  .review-pill {
+    display: inline-block;
+    margin-bottom: 2px;
+    padding: 2px 5px;
+    border-radius: 5px;
+    background: #fff7ed;
+    color: var(--amber);
+    border: 1px solid #fed7aa;
+    font-size: 8px;
+  }
+
+  @media(max-width:1050px) {
+    .layout {
+      grid-template-columns: 1fr
+    }
+
+    .right-rail {
+      grid-template-columns: repeat(2, minmax(0, 1fr))
+    }
+
+    .right-rail .card:last-child {
+      grid-column: 1/-1
+    }
+  }
+
+  @media(max-width:860px) and (min-width:701px) {
+    .cycle-grid {
+      grid-template-columns: minmax(160px, 1fr) minmax(110px, 140px);
+    }
+
+    .cycle-grid>div:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media(max-width:700px) {
+    .page-head {
+      flex-direction: column
+    }
+
+    .grid-2,
+    .cycle-grid,
+    .custom-range,
+    .right-rail {
+      grid-template-columns: 1fr
+    }
+
+    .right-rail .card:last-child {
+      grid-column: auto
+    }
+
+    .file-preview,
+    .password-row,
+    .form-actions {
+      align-items: flex-start;
+      flex-direction: column
+    }
+
+    .file-actions {
+      width: 100%
+    }
+
+    .small-btn {
+      flex: 1
+    }
+
+    .password-control {
       width: 100%;
-      max-width: 520px;
-      box-shadow: var(--shadow-lg);
-      overflow: hidden;
-      animation: modalPop .18s ease;
-      border: 1px solid var(--border);
-    }
-    @keyframes modalPop { from { transform: scale(.97); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-
-    .modal-head {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .modal-head-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .modal-icon-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .modal-icon-badge.warning {
-      background: #fff7ed;
-      color: var(--amber);
-      border: 1px solid #fed7aa;
-    }
-    .modal-icon-badge.error {
-      background: #fef2f2;
-      color: var(--red);
-      border: 1px solid #fecaca;
-    }
-    .modal-head h3 { margin: 0; font-size: 15px; font-weight: 700; color: var(--text); }
-    .modal-close-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 4px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .modal-close-btn:hover { background: var(--soft); color: var(--text); }
-    .modal-body { padding: 20px; }
-    .modal-desc {
-      font-size: 13px;
-      color: var(--text);
-      line-height: 1.5;
-      margin: 0 0 16px;
-    }
-    .modal-details-grid {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 16px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px 16px;
-      margin-bottom: 16px;
-    }
-    .modal-detail-item {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .modal-detail-label {
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: .03em;
-      color: var(--muted);
-      font-weight: 600;
-    }
-    .modal-detail-val {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-    }
-    .modal-subtext-box {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.45;
-      padding: 10px 12px;
-      border-radius: 6px;
-      background: #f8fafc;
-      border-left: 3px solid var(--blue);
-      margin-top: 12px;
-    }
-    .modal-foot {
-      padding: 14px 20px;
-      border-top: 1px solid var(--border);
-      background: var(--soft);
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-      flex-wrap: wrap;
+      align-items: flex-start;
+      flex-direction: column
     }
 
-    /* Account Detection & Matching Styles */
-    .detection-panel {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
-      margin-top: 14px;
-      background: var(--soft);
-      transition: all .2s ease;
+    .password-input {
+      width: 100%
     }
-    .detection-panel.success {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
-    }
-    .detection-panel.warning {
-      background: #fffbeb;
-      border-color: #fde68a;
-    }
-    .detection-panel.info {
-      background: #f8fafc;
-      border-color: var(--border);
-    }
-    .detection-header {
+
+    .form-actions .buttons {
+      width: 100%;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
+      gap: 8px
     }
-    .detection-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
+
+    .form-actions .buttons .btn {
+      flex: 1
     }
-    .detected-account-card {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+  }
+
+  /* Duplicate Detection Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 24, 40, .6);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 250;
+    padding: 20px;
+  }
+
+  .modal-backdrop.show {
+    display: flex !important;
+  }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    animation: modalPop .18s ease;
+    border: 1px solid var(--border);
+  }
+
+  @keyframes modalPop {
+    from {
+      transform: scale(.97);
+      opacity: 0;
     }
-    .detected-bank-name {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text);
+
+    to {
+      transform: scale(1);
+      opacity: 1;
     }
-    .detected-acc-name {
-      font-size: 13px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .detected-meta {
-      font-size: 11px;
-      color: var(--muted-2);
-      margin-top: 4px;
-    }
-    .detection-note {
-      font-size: 12px;
-      color: var(--muted);
-      margin: 0 0 12px;
-      line-height: 1.4;
-    }
-    .detection-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .badge-success {
-      background: #dcfce7;
-      color: #15803d;
-      font-weight: 600;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .badge-warning {
-      background: #fef3c7;
-      color: #b45309;
-      font-weight: 600;
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .mismatch-box {
-      margin-top: 10px;
-      padding: 10px 14px;
-      border-radius: 6px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: var(--red);
-      font-size: 12px;
-      display: none;
-    }
-    .mismatch-box.show {
-      display: block;
-    }
-    .mismatch-box label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-top: 6px;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-    }
+  }
+
+  .modal-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .modal-head-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .modal-icon-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .modal-icon-badge.warning {
+    background: #fff7ed;
+    color: var(--amber);
+    border: 1px solid #fed7aa;
+  }
+
+  .modal-icon-badge.error {
+    background: #fef2f2;
+    color: var(--red);
+    border: 1px solid #fecaca;
+  }
+
+  .modal-head h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .modal-close-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-close-btn:hover {
+    background: var(--soft);
+    color: var(--text);
+  }
+
+  .modal-body {
+    padding: 20px;
+  }
+
+  .modal-desc {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+    margin: 0 0 16px;
+  }
+
+  .modal-details-grid {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 16px;
+    margin-bottom: 16px;
+  }
+
+  .modal-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .modal-detail-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .modal-detail-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .modal-subtext-box {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #f8fafc;
+    border-left: 3px solid var(--blue);
+    margin-top: 12px;
+  }
+
+  .modal-foot {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--soft);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Account Detection & Matching Styles */
+  .detection-panel {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 14px;
+    background: var(--soft);
+    transition: all .2s ease;
+  }
+
+  .detection-panel.success {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+  }
+
+  .detection-panel.warning {
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+
+  .detection-panel.info {
+    background: #f8fafc;
+    border-color: var(--border);
+  }
+
+  .detection-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .detection-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .detected-account-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+  }
+
+  .detected-bank-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .detected-acc-name {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .detected-meta {
+    font-size: 11px;
+    color: var(--muted-2);
+    margin-top: 4px;
+  }
+
+  .detection-note {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 12px;
+    line-height: 1.4;
+  }
+
+  .detection-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-success {
+    background: #dcfce7;
+    color: #15803d;
+    font-weight: 600;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .badge-warning {
+    background: #fef3c7;
+    color: #b45309;
+    font-weight: 600;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mismatch-box {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: var(--red);
+    font-size: 12px;
+    display: none;
+  }
+
+  .mismatch-box.show {
+    display: block;
+  }
+
+  .mismatch-box label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+  }
 </style>
 
 <main class="main page-view">
-      <section class="page-head">
-        <div>
-          <h1>Upload Bank Statement</h1>
-          <p>Import a bank statement to extract, validate, and classify transactions.</p>
+  <section class="page-head">
+    <div>
+      <h1>Upload Bank Statement</h1>
+      <p>Import a bank statement to extract, validate, and classify transactions.</p>
+    </div>
+    <a class="link" href="#/statement-imports">
+      View Statement Imports
+      <span class="material-symbols-outlined" style="font-size:15px">arrow_forward</span>
+    </a>
+  </section>
+
+  <div class="layout">
+    <div class="card form-card">
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <span class="step">Step 01</span>
+            <h2>Company & Reporting Period</h2>
+          </div>
+          <span class="section-code" id="coaCodeBadge">COA not selected</span>
         </div>
-        <a class="link" href="#/statement-imports">
-          View Statement Imports
-          <span class="material-symbols-outlined" style="font-size:15px">arrow_forward</span>
-        </a>
-      </section>
+        <p class="section-desc">Select the company workspace and reporting cycle for this statement.</p>
 
-      <div class="layout">
-        <div class="card form-card">
-          
-          <section class="section">
-            <div class="section-head">
-              <div>
-                <span class="step">Step 01</span>
-                <h2>Company & Reporting Period</h2>
-              </div>
-              <span class="section-code" id="coaCodeBadge">COA not selected</span>
-            </div>
-            <p class="section-desc">Select the company workspace and reporting cycle for this statement.</p>
+        <div class="field" style="margin-top:14px">
+          <label for="companySelect">
+            <span>Legal Entity / Company</span>
+            <span class="required">*</span>
+          </label>
+          <select id="companySelect" class="form-select">
+            <option value="">No companies available</option>
+          </select>
+        </div>
 
-            <div class="field" style="margin-top:14px">
-              <label for="companySelect">
-                <span>Legal Entity / Company</span>
-                <span class="required">*</span>
-              </label>
-              <select id="companySelect">
-                <option value="">No companies available</option>
+        <div class="cycle">
+          <div class="cycle-head">
+            <span class="cycle-title">Statement Reporting Cycle</span>
+            <button class="text-btn" id="customRangeBtn" type="button">
+              <span class="material-symbols-outlined" style="font-size:13px">tune</span>
+              Custom date range
+            </button>
+          </div>
+
+          <div class="cycle-grid">
+            <div>
+              <label class="mini-label" for="monthSelect">Month</label>
+              <select id="monthSelect" class="form-select">
+                <option value="0">January</option>
+                <option value="1">February</option>
+                <option value="2">March</option>
+                <option value="3">April</option>
+                <option value="4">May</option>
+                <option value="5">June</option>
+                <option value="6">July</option>
+                <option value="7">August</option>
+                <option value="8">September</option>
+                <option value="9" selected>October</option>
+                <option value="10">November</option>
+                <option value="11">December</option>
               </select>
             </div>
 
-            <div class="cycle">
-              <div class="cycle-head">
-                <span class="cycle-title">Statement Reporting Cycle</span>
-                <button class="text-btn" id="customRangeBtn" type="button">
-                  <span class="material-symbols-outlined" style="font-size:13px">tune</span>
-                  Custom date range
-                </button>
-              </div>
-
-              <div class="cycle-grid">
-                <div>
-                  <label class="mini-label" for="monthSelect">Month</label>
-                  <select id="monthSelect">
-                    <option value="0">January</option>
-                    <option value="1">February</option>
-                    <option value="2">March</option>
-                    <option value="3">April</option>
-                    <option value="4">May</option>
-                    <option value="5">June</option>
-                    <option value="6">July</option>
-                    <option value="7">August</option>
-                    <option value="8">September</option>
-                    <option value="9" selected>October</option>
-                    <option value="10">November</option>
-                    <option value="11">December</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="mini-label" for="yearSelect">Year</label>
-                  <select id="yearSelect">
-                    <option>2025</option>
-                    <option selected>2026</option>
-                    <option>2027</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label class="mini-label">Calculated Period</label>
-                  <div class="period-display">
-                    <strong id="periodText">01 Oct 2026 – 31 Oct 2026</strong>
-                    <span id="periodDays">31 days</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="custom-range" id="customRange">
-                <div class="field" style="margin-top:0">
-                  <label for="customStart">Start Date</label>
-                  <input id="customStart" type="date">
-                </div>
-                <div class="field" style="margin-top:0">
-                  <label for="customEnd">End Date</label>
-                  <input id="customEnd" type="date">
-                </div>
-              </div>
-            </div>
-          </section>
-
-          
-          <section class="section">
-            <div class="section-head">
-              <div>
-                <span class="step">Step 02</span>
-                <h2>Upload Statement</h2>
-              </div>
-              <span class="section-code">PDF, XLSX, XLS, CSV, TXT</span>
-            </div>
-            <p class="section-desc">Select or drop your statement. The target bank account will be auto-detected.</p>
-
-            <div class="upload-box" id="uploadBox">
-              <input id="fileInput" type="file" accept=".pdf,.xlsx,.xls,.csv,.txt">
-              <div class="upload-icon">
-                <span class="material-symbols-outlined" style="font-size:23px">upload_file</span>
-              </div>
-              <div class="upload-title">
-                Drag and drop your statement here or <span>Choose File</span>
-              </div>
-              <div class="upload-help">
-                Supported formats: PDF, XLSX, XLS, CSV, TXT · Maximum 25 MB
-              </div>
-            </div>
-
-            <div class="file-preview" id="filePreview">
-              <div class="file-left">
-                <div class="file-icon" id="fileIcon">
-                  <span class="material-symbols-outlined">description</span>
-                </div>
-                <div style="min-width:0">
-                  <div class="file-name" id="fileName">statement.pdf</div>
-                  <div class="file-meta" id="fileMeta">PDF · 0 KB · Ready for upload</div>
-                </div>
-              </div>
-
-              <div class="file-actions">
-                <button class="small-btn" id="replaceFileBtn" type="button">Replace File</button>
-                <button class="small-btn danger" id="removeFileBtn" type="button">Remove</button>
-              </div>
-            </div>
-
-            <div class="password-row">
-              <div class="password-left">
-                <span class="material-symbols-outlined" style="color:var(--muted)">lock</span>
-                <div class="password-copy">
-                  <strong>Password-protected statement?</strong>
-                  <span>Use this only if your bank encrypts the uploaded PDF.</span>
-                </div>
-              </div>
-
-              <div class="password-control">
-                <label>
-                  <input id="protectedToggle" type="checkbox">
-                  Protected PDF
-                </label>
-                <input class="password-input" id="pdfPassword" type="password" placeholder="Enter file password">
-              </div>
-            </div>
-          </section>
-
-          
-          <section class="section" id="targetAccountSection">
-            <div class="section-head">
-              <div>
-                <span class="step">Step 03</span>
-                <h2>Target Bank Account</h2>
-              </div>
-              <span class="section-code" id="detectionStatusBadge">Auto-Detect</span>
-            </div>
-            <p class="section-desc">Identifies registered bank account automatically from statement data.</p>
-
-            <!-- State 1: Before file selected -->
-            <div id="detectionInitialState" class="detection-panel info">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-                <div style="display:flex;align-items:center;gap:10px">
-                  <span class="material-symbols-outlined" style="color:var(--blue);font-size:20px">search_check</span>
-                  <span style="font-size:13px;color:var(--text)">Target account will be detected automatically after statement upload.</span>
-                </div>
-                <button type="button" class="text-btn" id="toggleManualAccountBtn" style="font-size:12px">
-                  Choose account manually
-                </button>
-              </div>
-            </div>
-
-            <!-- State 2: Analyzing / Parsing -->
-            <div id="detectionAnalyzingState" class="detection-panel info" style="display:none">
-              <div style="display:flex;align-items:center;gap:10px">
-                <span class="material-symbols-outlined" style="animation:spin 1s linear infinite;color:var(--blue)">hourglass_top</span>
-                <span style="font-size:13px;color:var(--text);font-weight:600">Analyzing statement to detect target bank account...</span>
-              </div>
-            </div>
-
-            <!-- State 3: Confidently Detected (Requirement 8) -->
-            <div id="detectionSuccessState" class="detection-panel success" style="display:none">
-              <div class="detection-header">
-                <div class="detection-title-row">
-                  <span class="material-symbols-outlined" style="color:var(--green)">check_circle</span>
-                  <span>Bank Account Detected</span>
-                </div>
-                <span class="badge badge-success">✓ Matched automatically</span>
-              </div>
-              <div class="detected-account-card">
-                <div class="detected-bank-name" id="detectedBankName">—</div>
-                <div class="detected-acc-name" id="detectedAccountName">— · <span id="detectedMaskedNumber">•••• —</span></div>
-                <div class="detected-meta" id="detectedMeta">—</div>
-              </div>
-              <p class="detection-note">Matched automatically from the account information in this statement.</p>
-              <div class="detection-actions">
-                <button type="button" class="btn primary small-btn" id="confirmDetectedBtn" style="padding:6px 14px;font-size:12px;font-weight:600">
-                  <span class="material-symbols-outlined" style="font-size:14px">check</span>
-                  <span id="confirmBtnLabel">Confirmed</span>
-                </button>
-                <button type="button" class="text-btn" id="changeDetectedBtn" style="font-size:12px">
-                  Change Account
-                </button>
-              </div>
-            </div>
-
-            <!-- State 4: Not Found (Requirement 7) -->
-            <div id="detectionFailedState" class="detection-panel warning" style="display:none">
-              <div style="display:flex;align-items:flex-start;gap:10px">
-                <span class="material-symbols-outlined" style="color:var(--amber);margin-top:2px">info</span>
-                <div>
-                  <strong style="display:block;font-size:13px;color:var(--text)">Bank account could not be detected from this statement.</strong>
-                  <span style="font-size:12px;color:var(--muted);display:block;margin-top:2px">Please select the bank account this statement belongs to below.</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- State 5: Ambiguous Match (Requirement 9) -->
-            <div id="detectionAmbiguousState" class="detection-panel warning" style="display:none">
-              <div style="display:flex;align-items:flex-start;gap:10px">
-                <span class="material-symbols-outlined" style="color:var(--amber);margin-top:2px">warning</span>
-                <div>
-                  <strong style="display:block;font-size:13px;color:var(--text)">Multiple bank accounts may match this statement.</strong>
-                  <span style="font-size:12px;color:var(--muted);display:block;margin-top:2px">Please select the correct Target Bank Account below.</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Manual Selection / Dropdown Wrapper -->
-            <div id="manualAccountWrapper" style="margin-top:14px;display:none">
-              <div class="field">
-                <label for="bankAccountSelect">
-                  <span>Target Bank Account</span>
-                  <span class="required">*</span>
-                </label>
-                <select id="bankAccountSelect">
-                  <option value="">No bank accounts available</option>
-                </select>
-
-                <div class="field-note">
-                  <span class="dot"></span>
-                  <span id="coaLinkText">No bank account selected</span>
-                </div>
-              </div>
-
-              <!-- Mismatch Warning (Requirement 10) -->
-              <div id="accountMismatchWarning" class="mismatch-box">
-                <div style="display:flex;align-items:center;gap:6px">
-                  <span class="material-symbols-outlined" style="font-size:16px">warning</span>
-                  <strong>Detected account does not match the selected account.</strong>
-                </div>
-                <label>
-                  <input type="checkbox" id="confirmMismatchCheck">
-                  <span>Confirm manual override and proceed with this account</span>
-                </label>
-              </div>
-            </div>
-          </section>
-
-          
-          <section class="section">
             <div>
-              <span class="step">Step 04</span>
-              <h2>Import & Automation Controls</h2>
-              <p class="section-desc">Apply statement-integrity safeguards and choose whether classification starts after extraction.</p>
+              <label class="mini-label" for="yearSelect">Year</label>
+              <select id="yearSelect" class="form-select">
+                <option>2025</option>
+                <option selected>2026</option>
+                <option>2027</option>
+              </select>
             </div>
 
-            <div class="option-list">
-              <label class="option">
-                <input id="duplicateCheck" type="checkbox" checked>
-                <div>
-                  <strong>Check for duplicate transactions</strong>
-                  <p>Use stable transaction fingerprints and statement-period overlap checks to flag possible duplicates without deleting legitimate repeated payments.</p>
-                </div>
-              </label>
-
-              <label class="option">
-                <input id="balanceCheck" type="checkbox" checked>
-                <div>
-                  <strong>Validate running statement balance</strong>
-                  <p>Validate each row using previous balance − debit + credit = current balance and stop the import for review if the statement does not reconcile.</p>
-                </div>
-              </label>
-
-              <label class="option">
-                <input id="classificationCheck" type="checkbox" checked>
-                <div>
-                  <strong>Start classification after successful extraction <span class="recommended">Recommended</span></strong>
-                  <p>Apply confirmed rules and historical mappings first, then use AI only when deterministic methods cannot confidently classify the transaction. Uncertain items go to Review Queue.</p>
-                </div>
-              </label>
+            <div>
+              <label class="mini-label">Calculated Period</label>
+              <div class="period-display">
+                <strong id="periodText">01 Oct 2026 – 31 Oct 2026</strong>
+                <span id="periodDays">31 days</span>
+              </div>
             </div>
-          </section>
+          </div>
 
-          <div class="message" id="messageBox"></div>
-
-          <div class="form-actions">
-            <div class="estimate">
-              <span class="material-symbols-outlined" style="font-size:14px">info</span>
-              File processing begins after validation.
+          <div class="custom-range" id="customRange">
+            <div class="field" style="margin-top:0">
+              <label for="customStart">Start Date</label>
+              <input id="customStart" type="date">
             </div>
+            <div class="field" style="margin-top:0">
+              <label for="customEnd">End Date</label>
+              <input id="customEnd" type="date">
+            </div>
+          </div>
+        </div>
+      </section>
 
-            <div class="buttons">
-              <a class="btn" href="#/bank-accounts">Cancel</a>
-              <button class="btn primary" id="processBtn" type="button">
-                <span>Process Statement & Extract Transactions</span>
-                <span class="material-symbols-outlined">arrow_forward</span>
-              </button>
+
+      <section class="section">
+        <div class="section-head">
+          <div>
+            <span class="step">Step 02</span>
+            <h2>Upload Statement</h2>
+          </div>
+          <span class="section-code">PDF, XLSX, XLS, CSV, TXT</span>
+        </div>
+        <p class="section-desc">Select or drop your statement. The target bank account will be auto-detected.</p>
+
+        <div class="upload-box" id="uploadBox">
+          <input id="fileInput" type="file" accept=".pdf,.xlsx,.xls,.csv,.txt">
+          <div class="upload-icon">
+            <span class="material-symbols-outlined" style="font-size:23px">upload_file</span>
+          </div>
+          <div class="upload-title">
+            Drag and drop your statement here or <span>Choose File</span>
+          </div>
+          <div class="upload-help">
+            Supported formats: PDF, XLSX, XLS, CSV, TXT · Maximum 25 MB
+          </div>
+        </div>
+
+        <div class="file-preview" id="filePreview">
+          <div class="file-left">
+            <div class="file-icon" id="fileIcon">
+              <span class="material-symbols-outlined">description</span>
+            </div>
+            <div style="min-width:0">
+              <div class="file-name" id="fileName">statement.pdf</div>
+              <div class="file-meta" id="fileMeta">PDF · 0 KB · Ready for upload</div>
+            </div>
+          </div>
+
+          <div class="file-actions">
+            <button class="small-btn" id="replaceFileBtn" type="button">Replace File</button>
+            <button class="small-btn danger" id="removeFileBtn" type="button">Remove</button>
+          </div>
+        </div>
+
+        <div class="password-row">
+          <div class="password-left">
+            <span class="material-symbols-outlined" style="color:var(--muted)">lock</span>
+            <div class="password-copy">
+              <strong>Password-protected statement?</strong>
+              <span>Use this only if your bank encrypts the uploaded PDF.</span>
+            </div>
+          </div>
+
+          <div class="password-control">
+            <label>
+              <input id="protectedToggle" type="checkbox">
+              Protected PDF
+            </label>
+            <input class="password-input" id="pdfPassword" type="password" placeholder="Enter file password">
+          </div>
+        </div>
+      </section>
+
+
+      <section class="section" id="targetAccountSection">
+        <div class="section-head">
+          <div>
+            <span class="step">Step 03</span>
+            <h2>Target Bank Account</h2>
+          </div>
+          <span class="section-code" id="detectionStatusBadge">Auto-Detect</span>
+        </div>
+        <p class="section-desc">Identifies registered bank account automatically from statement data.</p>
+
+        <!-- State 1: Before file selected -->
+        <div id="detectionInitialState" class="detection-panel info">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="material-symbols-outlined" style="color:var(--blue);font-size:20px">search_check</span>
+              <span style="font-size:13px;color:var(--text)">Target account will be detected automatically after
+                statement upload.</span>
+            </div>
+            <button type="button" class="text-btn" id="toggleManualAccountBtn" style="font-size:12px">
+              Choose account manually
+            </button>
+          </div>
+        </div>
+
+        <!-- State 2: Analyzing / Parsing -->
+        <div id="detectionAnalyzingState" class="detection-panel info" style="display:none">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span class="material-symbols-outlined"
+              style="animation:spin 1s linear infinite;color:var(--blue)">hourglass_top</span>
+            <span style="font-size:13px;color:var(--text);font-weight:600">Analyzing statement to detect target bank
+              account...</span>
+          </div>
+        </div>
+
+        <!-- State 3: Confidently Detected (Requirement 8) -->
+        <div id="detectionSuccessState" class="detection-panel success" style="display:none">
+          <div class="detection-header">
+            <div class="detection-title-row">
+              <span class="material-symbols-outlined" style="color:var(--green)">check_circle</span>
+              <span>Bank Account Detected</span>
+            </div>
+            <span class="badge badge-success">✓ Matched automatically</span>
+          </div>
+          <div class="detected-account-card">
+            <div class="detected-bank-name" id="detectedBankName">—</div>
+            <div class="detected-acc-name" id="detectedAccountName">— · <span id="detectedMaskedNumber">•••• —</span>
+            </div>
+            <div class="detected-meta" id="detectedMeta">—</div>
+          </div>
+          <p class="detection-note">Matched automatically from the account information in this statement.</p>
+          <div class="detection-actions">
+            <button type="button" class="btn primary small-btn" id="confirmDetectedBtn"
+              style="padding:6px 14px;font-size:12px;font-weight:600">
+              <span class="material-symbols-outlined" style="font-size:14px">check</span>
+              <span id="confirmBtnLabel">Confirmed</span>
+            </button>
+            <button type="button" class="text-btn" id="changeDetectedBtn" style="font-size:12px">
+              Change Account
+            </button>
+          </div>
+        </div>
+
+        <!-- State 4: Not Found (Requirement 7) -->
+        <div id="detectionFailedState" class="detection-panel warning" style="display:none">
+          <div style="display:flex;align-items:flex-start;gap:10px">
+            <span class="material-symbols-outlined" style="color:var(--amber);margin-top:2px">info</span>
+            <div>
+              <strong style="display:block;font-size:13px;color:var(--text)">Bank account could not be detected from
+                this statement.</strong>
+              <span style="font-size:12px;color:var(--muted);display:block;margin-top:2px">Please select the bank
+                account this statement belongs to below.</span>
             </div>
           </div>
         </div>
 
-        
-        <aside class="right-rail">
-          <section class="card side-card">
-            <div class="side-card-head">
-              <div class="side-title">
-                <div class="side-icon"><span class="material-symbols-outlined">account_balance</span></div>
-                <h3>Target Account</h3>
-              </div>
-
-              <span class="status-pill" id="sideTargetStatus"><span class="dot"></span>Pending Upload</span>
+        <!-- State 5: Ambiguous Match (Requirement 9) -->
+        <div id="detectionAmbiguousState" class="detection-panel warning" style="display:none">
+          <div style="display:flex;align-items:flex-start;gap:10px">
+            <span class="material-symbols-outlined" style="color:var(--amber);margin-top:2px">warning</span>
+            <div>
+              <strong style="display:block;font-size:13px;color:var(--text)">Multiple bank accounts may match this
+                statement.</strong>
+              <span style="font-size:12px;color:var(--muted);display:block;margin-top:2px">Please select the correct
+                Target Bank Account below.</span>
             </div>
-
-            <div class="account-info">
-              <div class="info-block">
-                <span>Banking Institution</span>
-                <strong id="sideBank">—</strong>
-              </div>
-
-              <div class="info-block">
-                <span>Account Identifier</span>
-                <strong id="sideAccount">—</strong>
-              </div>
-
-              <div class="info-grid">
-                <div class="info-block">
-                  <span>Currency</span>
-                  <strong id="sideCurrency">—</strong>
-                </div>
-                <div class="info-block">
-                  <span>Chart of Accounts</span>
-                  <strong id="sideCoa">Not mapped</strong>
-                </div>
-              </div>
-
-              <div class="balance-box">
-                <div class="balance-label">Current Ledger Balance</div>
-                <div class="balance-row">
-                  <strong id="sideBalance">LKR 0.00</strong>
-                  <span>latest known balance</span>
-                </div>
-              </div>
-
-              <div class="last-upload">
-                <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">info</span>
-                <span id="sideLastUpload">No previous statement</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="card side-card">
-            <h3>Import Execution Flow</h3>
-            <p class="flow-intro">Processing stages used after the file is received:</p>
-
-            <div class="flow">
-              <div class="flow-step">
-                <div class="flow-num">1</div>
-                <div>
-                  <strong>File & Statement Parsing</strong>
-                  <span>Read the statement format, extract statement metadata and transaction rows, and preserve original bank values.</span>
-                </div>
-              </div>
-
-              <div class="flow-step">
-                <div class="flow-num">2</div>
-                <div>
-                  <strong>Account & Duplicate Validation</strong>
-                  <span>Confirm the statement belongs to the selected bank account and flag possible duplicate or overlapping records.</span>
-                </div>
-              </div>
-
-              <div class="flow-step">
-                <div class="flow-num">3</div>
-                <div>
-                  <strong>Balance Reconciliation</strong>
-                  <span>Validate running balances and opening/closing totals before an import can be considered reconciled.</span>
-                </div>
-              </div>
-
-              <div class="flow-step">
-                <div class="flow-num">4</div>
-                <div>
-                  <strong>Classification Pipeline</strong>
-                  <span>Apply company rules and confirmed history first. Low-confidence items are placed in the Review Queue.</span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="card side-card">
-            <div class="recent-head">
-              <h3>Recent Cycles</h3>
-              <span id="recentBank">—</span>
-            </div>
-
-            <div class="recent-list">
-              <div style="font-size:12px;color:var(--muted);padding:8px 0;">No previous statements uploaded</div>
-            </div>
-          </section>
-        </aside>
-      </div>
-    </main>
-
-  <!-- Duplicate Detection In-App Modal -->
-  <div class="modal-backdrop" id="duplicateModal" role="dialog" aria-modal="true" aria-labelledby="duplicateModalTitle">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div class="modal-head-title">
-          <div class="modal-icon-badge warning" id="duplicateModalBadge">
-            <span class="material-symbols-outlined" id="duplicateModalIcon">warning</span>
           </div>
-          <h3 id="duplicateModalTitle">Duplicate Statement Detected</h3>
         </div>
-        <button class="modal-close-btn" id="closeDuplicateModalBtn" type="button" title="Close">
-          <span class="material-symbols-outlined">close</span>
-        </button>
+
+        <!-- Manual Selection / Dropdown Wrapper -->
+        <div id="manualAccountWrapper" style="margin-top:14px;display:none">
+          <div class="field">
+            <label for="bankAccountSelect">
+              <span>Target Bank Account</span>
+              <span class="required">*</span>
+            </label>
+            <select id="bankAccountSelect" class="form-select">
+              <option value="">No bank accounts available</option>
+            </select>
+
+            <div class="field-note">
+              <span class="dot"></span>
+              <span id="coaLinkText">No bank account selected</span>
+            </div>
+          </div>
+
+          <!-- Mismatch Warning (Requirement 10) -->
+          <div id="accountMismatchWarning" class="mismatch-box">
+            <div style="display:flex;align-items:center;gap:6px">
+              <span class="material-symbols-outlined" style="font-size:16px">warning</span>
+              <strong>Detected account does not match the selected account.</strong>
+            </div>
+            <label>
+              <input type="checkbox" id="confirmMismatchCheck">
+              <span>Confirm manual override and proceed with this account</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+
+      <section class="section">
+        <div>
+          <span class="step">Step 04</span>
+          <h2>Import & Automation Controls</h2>
+          <p class="section-desc">Apply statement-integrity safeguards and choose whether classification starts after
+            extraction.</p>
+        </div>
+
+        <div class="option-list">
+          <label class="option">
+            <input id="duplicateCheck" type="checkbox" checked>
+            <div>
+              <strong>Check for duplicate transactions</strong>
+              <p>Use stable transaction fingerprints and statement-period overlap checks to flag possible duplicates
+                without deleting legitimate repeated payments.</p>
+            </div>
+          </label>
+
+          <label class="option">
+            <input id="balanceCheck" type="checkbox" checked>
+            <div>
+              <strong>Validate running statement balance</strong>
+              <p>Validate each row using previous balance − debit + credit = current balance and stop the import for
+                review if the statement does not reconcile.</p>
+            </div>
+          </label>
+
+          <label class="option">
+            <input id="classificationCheck" type="checkbox" checked>
+            <div>
+              <strong>Start classification after successful extraction <span
+                  class="recommended">Recommended</span></strong>
+              <p>Apply confirmed rules and historical mappings first, then use AI only when deterministic methods cannot
+                confidently classify the transaction. Uncertain items go to Review Queue.</p>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <div class="message" id="messageBox"></div>
+
+      <div class="form-actions">
+        <div class="estimate">
+          <span class="material-symbols-outlined" style="font-size:14px">info</span>
+          File processing begins after validation.
+        </div>
+
+        <div class="buttons">
+          <a class="btn" href="#/bank-accounts">Cancel</a>
+          <button class="btn primary" id="processBtn" type="button">
+            <span>Process Statement & Extract Transactions</span>
+            <span class="material-symbols-outlined">arrow_forward</span>
+          </button>
+        </div>
       </div>
-      <div class="modal-body">
-        <p class="modal-desc" id="duplicateModalMessage"></p>
-        <div class="modal-details-grid" id="duplicateModalDetails"></div>
-        <div class="modal-subtext-box" id="duplicateModalSubtext"></div>
-      </div>
-      <div class="modal-foot" id="duplicateModalFoot"></div>
     </div>
+
+
+    <aside class="right-rail">
+      <section class="card side-card">
+        <div class="side-card-head">
+          <div class="side-title">
+            <div class="side-icon"><span class="material-symbols-outlined">account_balance</span></div>
+            <h3>Target Account</h3>
+          </div>
+
+          <span class="status-pill" id="sideTargetStatus"><span class="dot"></span>Pending Upload</span>
+        </div>
+
+        <div class="account-info">
+          <div class="info-block">
+            <span>Banking Institution</span>
+            <strong id="sideBank">—</strong>
+          </div>
+
+          <div class="info-block">
+            <span>Account Identifier</span>
+            <strong id="sideAccount">—</strong>
+          </div>
+
+          <div class="info-grid">
+            <div class="info-block">
+              <span>Currency</span>
+              <strong id="sideCurrency">—</strong>
+            </div>
+            <div class="info-block">
+              <span>Chart of Accounts</span>
+              <strong id="sideCoa">Not mapped</strong>
+            </div>
+          </div>
+
+          <div class="balance-box">
+            <div class="balance-label">Current Ledger Balance</div>
+            <div class="balance-row">
+              <strong id="sideBalance">LKR 0.00</strong>
+              <span>latest known balance</span>
+            </div>
+          </div>
+
+          <div class="last-upload">
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--muted)">info</span>
+            <span id="sideLastUpload">No previous statement</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card side-card">
+        <h3>Import Execution Flow</h3>
+        <p class="flow-intro">Processing stages used after the file is received:</p>
+
+        <div class="flow">
+          <div class="flow-step">
+            <div class="flow-num">1</div>
+            <div>
+              <strong>File & Statement Parsing</strong>
+              <span>Read the statement format, extract statement metadata and transaction rows, and preserve original
+                bank values.</span>
+            </div>
+          </div>
+
+          <div class="flow-step">
+            <div class="flow-num">2</div>
+            <div>
+              <strong>Account & Duplicate Validation</strong>
+              <span>Confirm the statement belongs to the selected bank account and flag possible duplicate or
+                overlapping records.</span>
+            </div>
+          </div>
+
+          <div class="flow-step">
+            <div class="flow-num">3</div>
+            <div>
+              <strong>Balance Reconciliation</strong>
+              <span>Validate running balances and opening/closing totals before an import can be considered
+                reconciled.</span>
+            </div>
+          </div>
+
+          <div class="flow-step">
+            <div class="flow-num">4</div>
+            <div>
+              <strong>Classification Pipeline</strong>
+              <span>Apply company rules and confirmed history first. Low-confidence items are placed in the Review
+                Queue.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card side-card">
+        <div class="recent-head">
+          <h3>Recent Cycles</h3>
+          <span id="recentBank">—</span>
+        </div>
+
+        <div class="recent-list">
+          <div style="font-size:12px;color:var(--muted);padding:8px 0;">No previous statements uploaded</div>
+        </div>
+      </section>
+    </aside>
   </div>
+</main>
+
+<!-- Duplicate Detection In-App Modal -->
+<div class="modal-backdrop" id="duplicateModal" role="dialog" aria-modal="true" aria-labelledby="duplicateModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-head-title">
+        <div class="modal-icon-badge warning" id="duplicateModalBadge">
+          <span class="material-symbols-outlined" id="duplicateModalIcon">warning</span>
+        </div>
+        <h3 id="duplicateModalTitle">Duplicate Statement Detected</h3>
+      </div>
+      <button class="modal-close-btn" id="closeDuplicateModalBtn" type="button" title="Close">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc" id="duplicateModalMessage"></p>
+      <div class="modal-details-grid" id="duplicateModalDetails"></div>
+      <div class="modal-subtext-box" id="duplicateModalSubtext"></div>
+    </div>
+    <div class="modal-foot" id="duplicateModalFoot"></div>
+  </div>
+</div>
