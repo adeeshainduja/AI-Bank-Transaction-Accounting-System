@@ -268,7 +268,7 @@
               reviewCount: 0,
               duplicates: 0,
               status: i.import_status === "RECONCILED" ? "Completed" : "Needs Review",
-              importedAt: i.uploaded_at ? i.uploaded_at.replace("T", " ").slice(0, 16) : "—"
+              importedAt: typeof formatDateTime === "function" ? formatDateTime(i.uploaded_at) : (i.uploaded_at ? i.uploaded_at.replace("T", " ").slice(0, 16) : "—")
             }));
           } else {
             importsData = [];
