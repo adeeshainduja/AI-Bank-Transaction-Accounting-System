@@ -41,11 +41,64 @@ app = FastAPI(
 # CORS Middleware configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.ALLOWED_ORIGINS,
+    allow_origins=settings.allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["*"],
 )
+
+
+def get_cors_headers(request: Request) -> dict:
+    origin = request.headers.get("origin")
+    allowed = settings.allowed_origins
+    if origin and ("*" in allowed or origin in allowed or origin.rstrip("/") in [o.rstrip("/") for o in allowed]):
+        return {
+            "Access-Control-Allow-Origin": origin,
+            "Access-Control-Allow-Credentials": "true",
+            "Access-Control-Allow-Methods": "*",
+            "Access-Control-Allow-Headers": "*",
+            "Access-Control-Expose-Headers": "*",
+        }
+    return {}
+
+
+@app.middleware("http")
+async def ensure_cors_headers(request: Request, call_next):
+    origin = request.headers.get("origin")
+    allowed = settings.allowed_origins
+    is_allowed = origin and ("*" in allowed or origin in allowed or origin.rstrip("/") in [o.rstrip("/") for o in allowed])
+
+    try:
+        response = await call_next(request)
+    except Exception as exc:
+        headers = {}
+        if is_allowed:
+            headers = {
+                "Access-Control-Allow-Origin": origin,
+                "Access-Control-Allow-Credentials": "true",
+                "Access-Control-Allow-Methods": "*",
+                "Access-Control-Allow-Headers": "*",
+                "Access-Control-Expose-Headers": "*",
+            }
+        return JSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={
+                "success": False,
+                "message": "An internal server error occurred",
+                "details": str(exc) if settings.DEBUG else None,
+            },
+            headers=headers,
+        )
+
+    if is_allowed and "access-control-allow-origin" not in response.headers:
+        response.headers["Access-Control-Allow-Origin"] = origin
+        response.headers["Access-Control-Allow-Credentials"] = "true"
+        response.headers["Access-Control-Allow-Methods"] = "*"
+        response.headers["Access-Control-Allow-Headers"] = "*"
+        response.headers["Access-Control-Expose-Headers"] = "*"
+
+    return response
 
 
 # Exception Handlers
@@ -58,6 +111,7 @@ async def app_exception_handler(request: Request, exc: AppException):
             "message": exc.message,
             "details": exc.details,
         },
+        headers=get_cors_headers(request),
     )
 
 
@@ -78,6 +132,7 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
             "message": "Request validation failed",
             "details": errors,
         },
+        headers=get_cors_headers(request),
     )
 
 
@@ -90,6 +145,7 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
             "message": exc.detail,
             "details": None,
         },
+        headers=get_cors_headers(request),
     )
 
 
@@ -102,6 +158,7 @@ async def generic_exception_handler(request: Request, exc: Exception):
             "message": "An internal server error occurred",
             "details": str(exc) if settings.DEBUG else None,
         },
+        headers=get_cors_headers(request),
     )
 
 

@@ -1,5 +1,5 @@
 from typing import Optional, Callable
-from fastapi import Depends, HTTPException, Header, status
+from fastapi import Depends, HTTPException, Header, Request, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from sqlalchemy import select
@@ -57,6 +57,7 @@ def get_current_user(
 
 
 def get_current_company_id(
+    request: Request,
     auth: Optional[HTTPAuthorizationCredentials] = Depends(security),
     x_company_id: Optional[str] = Header(None, alias="X-Company-ID"),
     db: Session = Depends(get_db),
@@ -65,11 +66,20 @@ def get_current_company_id(
     Extract active company ID.
     Priority:
     1. Header 'X-Company-ID' if supplied and valid.
-    2. JWT token claims 'company_id'.
+    2. Query parameter 'company_id' if supplied and valid.
+    3. JWT token claims 'company_id'.
     """
     if x_company_id:
         try:
             return int(x_company_id)
+        except ValueError:
+            pass
+
+    # Fallback to query parameter if provided
+    query_cid = request.query_params.get("company_id")
+    if query_cid:
+        try:
+            return int(query_cid)
         except ValueError:
             pass
 
