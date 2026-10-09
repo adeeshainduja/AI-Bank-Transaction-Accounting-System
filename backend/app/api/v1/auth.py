@@ -150,10 +150,12 @@ def get_me(
 
     effective_role_name = current_role_name or user.role or ("Administrator" if user.is_super_admin else None)
 
+    current_company_tz = existing_comp.timezone if (active_company_id and existing_comp and existing_comp.timezone) else "UTC"
+
     from app.schemas.auth import UserBasicInfo, CompanyBasicInfo, RoleBasicInfo
     user_basic = UserBasicInfo(id=user.id, name=user.name, email=user.email, phone=user.phone, company_id=user.company_id)
     current_company_obj = (
-        CompanyBasicInfo(id=active_company_id, name=current_company_name)
+        CompanyBasicInfo(id=active_company_id, name=current_company_name, timezone=current_company_tz)
         if (active_company_id and current_company_name)
         else None
     )
@@ -168,6 +170,7 @@ def get_me(
         status=user.status,
         company_id=active_company_id,
         company_name=current_company_name,
+        company_timezone=current_company_tz if active_company_id else None,
         role_name=effective_role_name,
         company_modules=company_modules,
         permissions=effective_perms,

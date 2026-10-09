@@ -47,6 +47,7 @@ class RoleBasicInfo(BaseModel):
 class CompanyBasicInfo(BaseModel):
     id: int
     name: str
+    timezone: Optional[str] = "UTC"
 
 
 class CurrentUserResponse(BaseModel):
@@ -58,6 +59,7 @@ class CurrentUserResponse(BaseModel):
     status: str
     company_id: Optional[int] = None
     company_name: Optional[str] = None
+    company_timezone: Optional[str] = None
     role_name: Optional[str] = None
     company_modules: List[str] = Field(default_factory=list)
     permissions: List[str]
