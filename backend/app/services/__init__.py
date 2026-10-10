@@ -8,6 +8,8 @@ from app.services.reconciliation_service import ReconciliationService
 from app.services.ai_classifier import AIClassifier
 from app.services.classification_pipeline import ClassificationPipeline
 
+from app.services.classification_memory_service import ClassificationMemoryService
+
 __all__ = [
     "AuditService",
     "DuplicateDetector",
@@ -18,4 +20,5 @@ __all__ = [
     "ReconciliationService",
     "AIClassifier",
     "ClassificationPipeline",
+    "ClassificationMemoryService",
 ]
