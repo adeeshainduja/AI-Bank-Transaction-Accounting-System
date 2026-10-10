@@ -54,3 +54,12 @@ class TransactionRuleResponse(TransactionRuleBase):
     is_active: bool
     created_at: datetime
     updated_at: datetime
+
+
+class TransactionRuleSummaryResponse(BaseModel):
+    active_rules: int = 0
+    auto_apply: int = 0
+    user_confirmed: int = 0
+    transactions_matched: int = 0
+    review_only: int = 0
+    needs_attention: int = 0
