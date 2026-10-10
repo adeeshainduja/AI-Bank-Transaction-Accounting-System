@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     GEMINI_CLASSIFICATION_ENABLED: bool = True
     GEMINI_TIMEOUT_SECONDS: int = 60
     GEMINI_MAX_REQUESTS_PER_MINUTE: int = 5
+    # Classification memory and rule learning configuration
+    CONFIRMED_MAPPING_PROMOTION_COUNT: int = 3
 
     @property
     def gemini_api_key(self) -> str | None:
@@ -53,6 +55,10 @@ class Settings(BaseSettings):
     @property
     def gemini_max_requests_per_minute(self) -> int:
         return self.GEMINI_MAX_REQUESTS_PER_MINUTE
+
+    @property
+    def confirmed_mapping_promotion_count(self) -> int:
+        return self.CONFIRMED_MAPPING_PROMOTION_COUNT
 
     @property
     def allowed_origins(self) -> List[str]:
