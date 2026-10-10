@@ -15,6 +15,7 @@ from app.models.transaction_classification import TransactionClassification
 import logging
 from app.models.user import User
 from app.schemas.review_queue import ReviewQueueResponse, ReviewQueueResolve
+from app.services.classification_memory_service import ClassificationMemoryService
 
 from app.api.deps import require_company_module, get_current_user_optional, get_current_company_id
 
@@ -310,14 +311,48 @@ def resolve_review(
         if rq.status == ReviewStatus.RESOLVED:
             tx.processing_status = TransactionStatus.CONFIRMED
 
-    # Update classification confirmation status if exists
+    # Update classification confirmation status and learn user-confirmed decision
+    final_account_id = res_in.confirmed_account_id or rq.suggested_account_id
+    final_classification = res_in.confirmed_classification or rq.suggested_classification
+    final_merchant = res_in.confirmed_merchant
+
     tc = db.execute(
         select(TransactionClassification).where(TransactionClassification.bank_transaction_id == rq.bank_transaction_id)
     ).scalar_one_or_none()
     if tc:
+        if res_in.confirmed_account_id:
+            tc.suggested_account_id = res_in.confirmed_account_id
+        if res_in.confirmed_classification:
+            tc.classification_type = res_in.confirmed_classification
+            tc.transaction_purpose = res_in.confirmed_classification
+        if res_in.confirmed_merchant:
+            tc.merchant_name = res_in.confirmed_merchant
+        elif not final_merchant:
+            final_merchant = tc.merchant_name
+
+        if not final_account_id:
+            final_account_id = tc.suggested_account_id
+        if not final_classification:
+            final_classification = tc.classification_type
+
         tc.user_confirmed = True
         tc.confirmed_at = datetime.now(timezone.utc).replace(tzinfo=None)
         tc.requires_review = False
 
     db.commit()
+
+    # Learn user confirmation: strengthens memory and evaluates promotion to Company Rule
+    if rq.status == ReviewStatus.RESOLVED and final_account_id:
+        try:
+            ClassificationMemoryService.record_user_confirmation(
+                db=db,
+                bank_transaction_id=rq.bank_transaction_id,
+                confirmed_account_id=final_account_id,
+                classification_type=final_classification,
+                merchant_name=final_merchant,
+                user_id=None,
+            )
+        except Exception as e:
+            logger.error(f"Error recording classification memory for review #{rq.id}: {str(e)}")
+
     return {"message": "Review item resolved successfully", "id": rq.id}
