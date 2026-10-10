@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.enums import RuleMatchType, ClassificationSource, Direction
 from app.models.bank_transaction import BankTransaction
 from app.models.transaction_rule import TransactionRule
+from app.models.chart_of_account import ChartOfAccount
 from app.models.transaction_classification import TransactionClassification
 from app.models.contact import Contact
 
@@ -28,12 +29,16 @@ class RuleEngine:
         """
         Evaluate active rules for the transaction's company.
         Orders by priority (lowest number = highest priority).
+        Ensures target COA is active and valid for posting.
         """
         stmt = (
             select(TransactionRule)
+            .join(ChartOfAccount, ChartOfAccount.id == TransactionRule.account_id)
             .where(
                 TransactionRule.company_id == transaction.company_id,
                 TransactionRule.is_active.is_(True),
+                ChartOfAccount.company_id == transaction.company_id,
+                ChartOfAccount.is_active.is_(True),
             )
             .order_by(TransactionRule.priority.asc(), TransactionRule.id.asc())
         )
@@ -87,15 +92,18 @@ class RuleEngine:
         if not text:
             return None
 
-        # Look for confirmed historical classifications for this company
+        # Look for confirmed historical classifications for this company with active target COA
         stmt = (
             select(TransactionClassification)
             .join(BankTransaction, BankTransaction.id == TransactionClassification.bank_transaction_id)
+            .join(ChartOfAccount, ChartOfAccount.id == TransactionClassification.suggested_account_id)
             .where(
                 TransactionClassification.company_id == transaction.company_id,
                 TransactionClassification.user_confirmed.is_(True),
                 BankTransaction.id != transaction.id,
                 BankTransaction.direction == transaction.direction,
+                ChartOfAccount.company_id == transaction.company_id,
+                ChartOfAccount.is_active.is_(True),
             )
             .order_by(TransactionClassification.confirmed_at.desc())
         )
@@ -104,10 +112,10 @@ class RuleEngine:
         for cand in candidates:
             # Check matching merchant name or narrative
             cand_merchant = (cand.merchant_name or "").strip().lower()
-            if cand_merchant and cand_merchant in text:
+            if cand_merchant and len(cand_merchant) >= 3 and cand_merchant in text:
                 return cand
             cand_norm = (cand.normalized_description or "").strip().lower()
-            if cand_norm and cand_norm in text:
+            if cand_norm and len(cand_norm) >= 3 and cand_norm in text:
                 return cand
 
         return None

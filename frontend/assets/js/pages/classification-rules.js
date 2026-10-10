@@ -16,6 +16,8 @@
   let coaAccounts = [];
   let selectedIds = new Set();
   let currentFilterChip = null;
+  let currentMetricCard = 'all'; // 'all' (Active Rules), 'auto_apply', 'user_confirmed', 'matched', 'review_only', 'needs_attention'
+  let rulesLoadFailed = false;
   let activeDropdownRuleId = null;
   let editingRuleId = null;
 
@@ -44,13 +46,13 @@
       if (!companyId) {
         rulesData = [];
         coaAccounts = [];
-        renderTable();
+        await renderCurrentView();
         updateMetrics();
         const tbody = document.getElementById('rulesTableBody');
         if (tbody) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="11" style="text-align:center;padding:48px 20px;">
+              <td colspan="15" style="text-align:center;padding:48px 20px;">
                 <div style="max-width:480px;margin:0 auto;">
                   <span class="material-symbols-outlined" style="font-size:36px;color:var(--muted);display:block;margin-bottom:10px;">domain_disabled</span>
                   <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;">No company selected</div>
@@ -66,10 +68,21 @@
         return;
       }
 
-      const [resRules, resCoa] = await Promise.allSettled([
-        apiGet(`/rules?company_id=${companyId}`),
-        apiGet(`/coa?company_id=${companyId}`)
+      rulesLoadFailed = false;
+      let summaryMetrics = null;
+      const [resRules, resCoa, resSummary] = await Promise.allSettled([
+        apiGet(`/rules?company_id=${companyId}&limit=500`),
+        apiGet(`/coa?company_id=${companyId}`),
+        apiGet(`/rules/summary?company_id=${companyId}`)
       ]);
+
+      if (resRules.status === "rejected") {
+        rulesLoadFailed = true;
+      }
+
+      if (resSummary.status === "fulfilled" && resSummary.value) {
+        summaryMetrics = resSummary.value;
+      }
 
       if (resCoa.status === "fulfilled" && Array.isArray(resCoa.value)) {
         coaAccounts = resCoa.value;
@@ -81,7 +94,18 @@
       if (resRules.status === "fulfilled" && Array.isArray(resRules.value)) {
         rulesData = resRules.value.map(r => {
           const matchedCoa = coaAccounts.find(a => a.id === r.account_id);
-          const coaName = matchedCoa ? `${matchedCoa.account_code} · ${matchedCoa.account_name}` : `Account #${r.account_id}`;
+          const coaName = matchedCoa ? `${matchedCoa.account_code} · ${matchedCoa.account_name}` : (r.account_id ? `Account #${r.account_id}` : 'Unassigned');
+          const isCoaActive = matchedCoa ? (matchedCoa.status === 'ACTIVE' || matchedCoa.is_active !== false) : false;
+
+          let issueReason = null;
+          if (!r.match_pattern || !r.match_pattern.trim()) {
+            issueReason = 'Missing match pattern';
+          } else if (!r.account_id || !matchedCoa) {
+            issueReason = 'Missing or invalid target COA';
+          } else if (!isCoaActive) {
+            issueReason = 'Target COA is inactive';
+          }
+          const hasIssue = !!issueReason;
 
           return {
             id: r.id,
@@ -97,11 +121,15 @@
             confidence: Math.round(parseFloat(r.confidence || 1) * 100),
             autoApply: !!r.auto_apply,
             timesUsed: r.times_used || 0,
-            lastUsed: r.last_used_at ? (typeof formatDateTime === "function" ? formatDateTime(r.last_used_at) : r.last_used_at.replace("T", " ").slice(0, 16)) : "Never",
+            lastUsed: r.last_used_at
+              ? (typeof formatDateTime === "function" ? formatDateTime(r.last_used_at) : r.last_used_at.replace("T", " ").slice(0, 16))
+              : ((r.times_used || 0) > 0 ? "—" : "Never"),
             status: r.is_active ? "Active" : "Inactive",
             priority: r.priority || 100,
             company: `Company #${companyId}`,
             userConfirmed: !!r.user_confirmed,
+            needsAttention: hasIssue,
+            attentionReason: issueReason,
             createdDate: r.created_at ? r.created_at.slice(0, 10) : "—",
             description: ""
           };
@@ -109,13 +137,16 @@
       } else {
         rulesData = [];
       }
+
+      await renderCurrentView();
+      updateMetrics(summaryMetrics);
     } catch (e) {
       console.warn("[ClassificationRules] Error loading data from API:", e);
       rulesData = [];
+      rulesLoadFailed = true;
+      await renderCurrentView();
+      updateMetrics(null);
     }
-
-    renderTable();
-    updateMetrics();
   }
 
   function populateCoaDropdowns() {
@@ -141,21 +172,79 @@
     }
   }
 
-  function updateMetrics() {
-    const total = rulesData.length;
-    const active = rulesData.filter(r => r.status === 'Active').length;
-    const autoApply = rulesData.filter(r => r.autoApply && r.status === 'Active').length;
-    const inactive = rulesData.filter(r => r.status === 'Inactive').length;
-
+  function updateMetrics(summaryMetrics = null) {
     const setEl = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.textContent = val;
     };
 
-    setEl('metricTotal', total);
-    setEl('metricActive', active);
-    setEl('metricAutoApply', autoApply);
-    setEl('metricInactive', inactive);
+    const tableActiveCount = rulesData.filter(r => r.status === 'Active').length;
+    const tableAutoApplyCount = rulesData.filter(r => r.autoApply && r.status === 'Active').length;
+    const tableAttentionCount = rulesData.filter(r => r.needsAttention).length;
+
+    if (summaryMetrics && typeof summaryMetrics === 'object') {
+      const activeVal = summaryMetrics.active_rules !== undefined && summaryMetrics.active_rules !== null
+        ? summaryMetrics.active_rules
+        : tableActiveCount;
+      const autoApplyVal = summaryMetrics.auto_apply !== undefined && summaryMetrics.auto_apply !== null
+        ? summaryMetrics.auto_apply
+        : tableAutoApplyCount;
+      const matchedVal = summaryMetrics.transactions_matched !== undefined && summaryMetrics.transactions_matched !== null
+        ? summaryMetrics.transactions_matched
+        : "—";
+
+      setEl('metricActiveRules', activeVal);
+      setEl('metricActive', activeVal);
+      setEl('metricAutoApply', autoApplyVal);
+      setEl('metricConfirmed', summaryMetrics.user_confirmed ?? rulesData.filter(r => r.userConfirmed).length);
+      setEl('metricMatched', matchedVal);
+      setEl('metricReviewOnly', summaryMetrics.review_only ?? rulesData.filter(r => !r.autoApply && r.status === 'Active').length);
+      setEl('metricAttention', summaryMetrics.needs_attention ?? tableAttentionCount);
+    } else {
+      // Summary endpoint failed or unavailable
+      const confirmed = rulesData.filter(r => r.userConfirmed).length;
+      const reviewOnly = rulesData.filter(r => !r.autoApply && r.status === 'Active').length;
+
+      setEl('metricActiveRules', tableActiveCount);
+      setEl('metricActive', tableActiveCount);
+      setEl('metricAutoApply', tableAutoApplyCount);
+      setEl('metricConfirmed', confirmed);
+      setEl('metricMatched', "—");
+      setEl('metricReviewOnly', reviewOnly);
+      setEl('metricAttention', tableAttentionCount);
+    }
+  }
+
+  function updateEmptyState(icon, title, desc, showReset = true) {
+    const emptyState = document.getElementById('emptyState');
+    const emptyIcon = document.getElementById('emptyStateIcon');
+    const emptyTitle = document.getElementById('emptyStateTitle');
+    const emptyDesc = document.getElementById('emptyStateDesc');
+    const resetBtn = document.getElementById('emptyResetBtn');
+
+    if (emptyState) emptyState.style.display = 'block';
+    if (emptyIcon) emptyIcon.textContent = icon;
+    if (emptyTitle) emptyTitle.textContent = title;
+    if (emptyDesc) emptyDesc.textContent = desc;
+    if (resetBtn) resetBtn.style.display = showReset ? 'inline-flex' : 'none';
+  }
+
+  function hasActiveCustomFilters() {
+    const searchVal = (document.getElementById('ruleSearch')?.value || '').trim();
+    const statusVal = document.getElementById('statusFilter')?.value || 'all';
+    const matchTypeVal = document.getElementById('matchTypeFilter')?.value || 'all';
+    const directionVal = document.getElementById('directionFilter')?.value || 'all';
+    const autoApplyVal = document.getElementById('autoApplyFilter')?.value || 'all';
+    const accountVal = document.getElementById('accountFilter')?.value || 'all';
+    return (
+      searchVal.length > 0 ||
+      statusVal !== 'all' ||
+      matchTypeVal !== 'all' ||
+      directionVal !== 'all' ||
+      autoApplyVal !== 'all' ||
+      accountVal !== 'all' ||
+      currentFilterChip !== null
+    );
   }
 
   function getFilteredRules() {
@@ -167,14 +256,31 @@
     const accountVal = document.getElementById('accountFilter')?.value || 'all';
 
     return rulesData.filter(r => {
+      // 1. Metric card base drill-down dataset
+      if (currentMetricCard === 'auto_apply') {
+        if (!r.autoApply || r.status !== 'Active') return false;
+      } else if (currentMetricCard === 'user_confirmed') {
+        if (!r.userConfirmed) return false;
+      } else if (currentMetricCard === 'review_only') {
+        if (r.autoApply || r.status !== 'Active') return false;
+      } else if (currentMetricCard === 'needs_attention') {
+        if (!r.needsAttention) return false;
+      } else {
+        // 'all' / Active Rules card
+        if (r.status !== 'Active') return false;
+      }
+
+      // 2. Search query filter
       if (searchVal) {
         const queryMatch =
           r.name.toLowerCase().includes(searchVal) ||
           r.pattern.toLowerCase().includes(searchVal) ||
-          r.targetCOA.toLowerCase().includes(searchVal);
+          r.targetCOA.toLowerCase().includes(searchVal) ||
+          (r.merchant && r.merchant.toLowerCase().includes(searchVal));
         if (!queryMatch) return false;
       }
 
+      // 3. Dropdown filters
       if (statusVal !== 'all' && r.status !== statusVal) return false;
       if (matchTypeVal !== 'all' && r.matchType !== matchTypeVal) return false;
       if (directionVal !== 'all' && r.direction !== directionVal) return false;
@@ -182,10 +288,16 @@
       if (autoApplyVal === 'no' && r.autoApply) return false;
       if (accountVal !== 'all' && String(r.account_id) !== String(accountVal)) return false;
 
+      // 4. Quick chip filter
       if (currentFilterChip) {
-        if (currentFilterChip === 'Active' && r.status !== 'Active') return false;
-        if (currentFilterChip === 'Auto-Apply' && (!r.autoApply || r.status !== 'Active')) return false;
-        if (currentFilterChip === 'Inactive' && r.status !== 'Inactive') return false;
+        if (currentFilterChip === 'active' && r.status !== 'Active') return false;
+        if (currentFilterChip === 'auto_apply' && (!r.autoApply || r.status !== 'Active')) return false;
+        if (currentFilterChip === 'in_rules' && r.direction !== 'IN') return false;
+        if (currentFilterChip === 'out_rules' && r.direction !== 'OUT') return false;
+        if (currentFilterChip === 'exact_match' && r.matchType !== 'EXACT') return false;
+        if (currentFilterChip === 'merchant_rules' && (!r.merchant || r.merchant === 'None')) return false;
+        if (currentFilterChip === 'recently_used' && (!r.lastUsed || r.lastUsed === 'Never' || r.lastUsed === '—')) return false;
+        if (currentFilterChip === 'unused' && r.timesUsed > 0) return false;
       }
 
       return true;
@@ -197,6 +309,8 @@
   let totalFilteredRulesCount = 0;
 
   function renderTable() {
+    const rulesTable = document.getElementById('rulesTable');
+    const matchedTable = document.getElementById('matchedTransactionsTable');
     const tbody = document.getElementById('rulesTableBody');
     const emptyState = document.getElementById('emptyState');
     const selectAllCheckbox = document.getElementById('selectAllCheckbox');
@@ -204,6 +318,23 @@
     const prevBtn = document.getElementById('prevPageBtn');
     const nextBtn = document.getElementById('nextPageBtn');
     const currBtn = document.getElementById('currentPageBtn');
+    const chipRow = document.querySelector('.chip-row');
+    const searchInput = document.getElementById('ruleSearch');
+
+    if (matchedTable) matchedTable.style.display = 'none';
+    if (chipRow) chipRow.style.display = 'flex';
+    if (searchInput) searchInput.placeholder = 'Search rule name, pattern, merchant or target account...';
+
+    // Restore rule filters
+    const matchTypeSelect = document.getElementById('matchTypeFilter');
+    const autoApplySelect = document.getElementById('autoApplyFilter');
+    const accountSelect = document.getElementById('accountFilter');
+    const statusSelect = document.getElementById('statusFilter');
+    if (matchTypeSelect) matchTypeSelect.style.display = 'inline-block';
+    if (autoApplySelect) autoApplySelect.style.display = 'inline-block';
+    if (accountSelect) accountSelect.style.display = 'inline-block';
+    if (statusSelect) statusSelect.style.display = 'inline-block';
+
     if (!tbody) return;
 
     const filtered = getFilteredRules();
@@ -215,9 +346,37 @@
     tbody.innerHTML = '';
 
     if (totalFilteredRulesCount === 0) {
-      if (emptyState) emptyState.style.display = 'block';
+      if (rulesTable) rulesTable.style.display = 'none';
+      if (rulesLoadFailed && currentMetricCard === 'needs_attention') {
+        updateEmptyState('error', 'Unable to load rules requiring attention.', 'An error occurred while fetching classification rules from the server. Please try again.', false);
+        if (paginationSummary) paginationSummary.textContent = 'Showing 0 of 0';
+      } else {
+        const hasCustomFilters = hasActiveCustomFilters();
+        if (hasCustomFilters) {
+          updateEmptyState('search_off', 'No matching rules found', 'No classification rules matched your current search filters.', true);
+          if (paginationSummary) {
+            paginationSummary.textContent = currentMetricCard === 'needs_attention' ? 'Showing 0 of 0' : 'Showing 0 rules';
+          }
+        } else {
+          if (currentMetricCard === 'auto_apply') {
+            updateEmptyState('bolt', 'No auto-apply rules', 'No active classification rules are currently configured with auto-apply enabled.', false);
+            if (paginationSummary) paginationSummary.textContent = 'Showing 0 rules';
+          } else if (currentMetricCard === 'user_confirmed') {
+            updateEmptyState('verified_user', 'No user-confirmed rules', 'No classification rules have been created or confirmed from manual classification decisions.', false);
+            if (paginationSummary) paginationSummary.textContent = 'Showing 0 rules';
+          } else if (currentMetricCard === 'review_only') {
+            updateEmptyState('rate_review', 'No review-only classification rules', 'No classification rules are currently configured for suggestion-only review.', false);
+            if (paginationSummary) paginationSummary.textContent = 'Showing 0 rules';
+          } else if (currentMetricCard === 'needs_attention') {
+            updateEmptyState('task_alt', 'No classification rules need attention.', 'All active rules are currently valid.', false);
+            if (paginationSummary) paginationSummary.textContent = 'Showing 0 of 0';
+          } else {
+            updateEmptyState('check_circle', 'No active classification rules', 'There are currently no active classification rules configured for this company.', false);
+            if (paginationSummary) paginationSummary.textContent = 'Showing 0 rules';
+          }
+        }
+      }
       if (selectAllCheckbox) selectAllCheckbox.checked = false;
-      if (paginationSummary) paginationSummary.textContent = 'Showing 0 rules';
       if (prevBtn) prevBtn.disabled = true;
       if (nextBtn) nextBtn.disabled = true;
       if (currBtn) currBtn.textContent = '1';
@@ -226,6 +385,7 @@
     }
 
     if (emptyState) emptyState.style.display = 'none';
+    if (rulesTable) rulesTable.style.display = 'table';
 
     const startIdx = (page - 1) * pageSize;
     const paged = filtered.slice(startIdx, startIdx + pageSize);
@@ -251,19 +411,28 @@
         ? `<span class="badge" style="background:#ecfdf3;color:#027a48;font-weight:700">AUTO</span>`
         : `<span class="badge" style="background:#f2f4f7;color:#667085">MANUAL</span>`;
 
+      const attentionPill = r.needsAttention && r.attentionReason
+        ? `<div style="margin-top:4px"><span class="badge" style="background:#fef3f2;color:#b42318;font-weight:600;font-size:10px;display:inline-flex;align-items:center;gap:3px;"><span class="material-symbols-outlined" style="font-size:12px">warning</span>${escapeHtml(r.attentionReason)}</span></div>`
+        : '';
+
       tr.innerHTML = `
         <td class="center"><input type="checkbox" class="checkbox row-checkbox" data-id="${r.id}" ${selectedIds.has(r.id) ? 'checked' : ''}></td>
         <td>${statusBadge}</td>
+        <td class="mono center">${r.priority}</td>
         <td>
           <a href="#/classification-rules/${r.id}" style="font-weight:600;color:var(--text);text-decoration:none">${escapeHtml(r.name)}</a>
+          ${attentionPill}
         </td>
         <td><span class="pill">${escapeHtml(r.matchType)}</span></td>
-        <td class="mono" style="font-size:11px;font-weight:600">${escapeHtml(r.pattern)}</td>
-        <td><span class="pill">${escapeHtml(r.direction)}</span></td>
+        <td class="mono" style="font-size:11px;font-weight:600">${escapeHtml(r.pattern || '—')}</td>
+        <td class="center"><span class="pill">${escapeHtml(r.direction)}</span></td>
+        <td>${escapeHtml(r.merchant)}</td>
+        <td>${escapeHtml(r.classification)}</td>
         <td>${escapeHtml(r.targetCOA)}</td>
-        <td class="center">${autoApplyBadge}</td>
         <td class="center" style="font-weight:700">${r.confidence}%</td>
-        <td class="mono center">${r.priority}</td>
+        <td class="center">${autoApplyBadge}</td>
+        <td class="right mono" style="font-weight:600">${r.timesUsed}</td>
+        <td style="font-size:11px;color:var(--muted)">${r.lastUsed}</td>
         <td class="center">
           <button class="btn-icon row-more-btn" data-id="${r.id}" title="Actions">
             <span class="material-symbols-outlined">more_vert</span>
@@ -277,6 +446,128 @@
       selectAllCheckbox.checked = filtered.length > 0 && filtered.every(r => selectedIds.has(r.id));
     }
     updateBulkBar();
+  }
+
+  async function renderMatchedTransactions() {
+    const rulesTable = document.getElementById('rulesTable');
+    const matchedTable = document.getElementById('matchedTransactionsTable');
+    const tbody = document.getElementById('matchedTransactionsTableBody');
+    const emptyState = document.getElementById('emptyState');
+    const paginationSummary = document.getElementById('paginationSummary');
+    const prevBtn = document.getElementById('prevPageBtn');
+    const nextBtn = document.getElementById('nextPageBtn');
+    const currBtn = document.getElementById('currentPageBtn');
+    const chipRow = document.querySelector('.chip-row');
+    const bulkBar = document.getElementById('bulkBar');
+    const searchInput = document.getElementById('ruleSearch');
+
+    if (rulesTable) rulesTable.style.display = 'none';
+    if (bulkBar) bulkBar.style.display = 'none';
+    if (chipRow) chipRow.style.display = 'none';
+    if (matchedTable) matchedTable.style.display = 'table';
+    if (searchInput) searchInput.placeholder = 'Search matched transaction narrative, merchant, or rule...';
+
+    // Hide rule-specific filters that do not apply to transactions
+    const matchTypeSelect = document.getElementById('matchTypeFilter');
+    const autoApplySelect = document.getElementById('autoApplyFilter');
+    const accountSelect = document.getElementById('accountFilter');
+    const statusSelect = document.getElementById('statusFilter');
+    if (matchTypeSelect) matchTypeSelect.style.display = 'none';
+    if (autoApplySelect) autoApplySelect.style.display = 'none';
+    if (accountSelect) accountSelect.style.display = 'none';
+    if (statusSelect) statusSelect.style.display = 'none';
+
+    const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
+    if (!companyId) {
+      if (tbody) tbody.innerHTML = '';
+      if (matchedTable) matchedTable.style.display = 'none';
+      updateEmptyState('domain_disabled', 'No company selected', 'Select an active company to view matched transactions.', false);
+      if (paginationSummary) paginationSummary.textContent = 'Showing 0 transactions';
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+      if (currBtn) currBtn.textContent = '1';
+      return;
+    }
+
+    const searchVal = (document.getElementById('ruleSearch')?.value || '').trim();
+    const directionVal = document.getElementById('directionFilter')?.value || 'all';
+    const startIdx = (page - 1) * pageSize;
+
+    try {
+      let url = `/rules/matched-transactions?company_id=${companyId}&skip=${startIdx}&limit=${pageSize}`;
+      if (searchVal) url += `&search=${encodeURIComponent(searchVal)}`;
+      if (directionVal !== 'all') url += `&direction=${encodeURIComponent(directionVal)}`;
+
+      const res = await apiGet(url);
+      const total = res && typeof res.total === 'number' ? res.total : 0;
+      const items = res && Array.isArray(res.items) ? res.items : [];
+
+      totalFilteredRulesCount = total;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (page > totalPages) page = totalPages;
+      if (page < 1) page = 1;
+
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (total === 0) {
+        if (matchedTable) matchedTable.style.display = 'none';
+        if (searchVal || directionVal !== 'all') {
+          updateEmptyState('search_off', 'No matching transactions found', 'No matched transactions matched your current search filters.', true);
+        } else {
+          updateEmptyState('done_all', 'No current transactions have been matched by classification rules', 'No current bank transactions in this company have been resolved by deterministic classification rules.', false);
+        }
+        if (paginationSummary) paginationSummary.textContent = 'Showing 0 transactions';
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) nextBtn.disabled = true;
+        if (currBtn) currBtn.textContent = '1';
+        return;
+      }
+
+      if (emptyState) emptyState.style.display = 'none';
+      if (matchedTable) matchedTable.style.display = 'table';
+
+      const from = startIdx + 1;
+      const to = Math.min(startIdx + pageSize, total);
+      if (paginationSummary) {
+        paginationSummary.textContent = `Showing ${from}–${to} of ${total} transactions`;
+      }
+      if (prevBtn) prevBtn.disabled = page <= 1;
+      if (nextBtn) nextBtn.disabled = page >= totalPages;
+      if (currBtn) currBtn.textContent = page;
+
+      tbody.innerHTML = items.map(t => `
+        <tr>
+          <td class="mono" style="font-size:11px;white-space:nowrap">${escapeHtml(t.transaction_date || '—')}</td>
+          <td style="font-weight:600;color:var(--text);max-width:280px">${escapeHtml(t.original_description)}</td>
+          <td><span class="pill" style="font-weight:600;background:#eef4ff;color:#0051d5;border-color:#b2ccff">${escapeHtml(t.matched_rule)}</span></td>
+          <td class="center"><span class="pill">${escapeHtml(t.direction)}</span></td>
+          <td class="right mono" style="font-weight:700">${escapeHtml(t.currency)} ${t.amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+          <td>${escapeHtml(t.classification)}</td>
+          <td style="font-size:11px">${escapeHtml(t.target_coa)}</td>
+          <td class="center" style="font-weight:700">${t.confidence}%</td>
+          <td style="font-size:11px;color:var(--muted)">${escapeHtml(t.bank_account)}</td>
+          <td style="font-size:11px;color:var(--muted);white-space:nowrap">${t.matched_at ? (typeof formatDateTime === 'function' ? formatDateTime(t.matched_at) : t.matched_at.replace('T', ' ').slice(0, 16)) : '—'}</td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      console.error("[ClassificationRules] Error loading matched transactions:", err);
+      if (tbody) tbody.innerHTML = '';
+      if (matchedTable) matchedTable.style.display = 'none';
+      updateEmptyState('error', 'Unable to load this classification detail', 'An error occurred while fetching matched transactions from the server. Please try again.', false);
+      if (paginationSummary) paginationSummary.textContent = 'Showing 0 transactions';
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.disabled = true;
+      if (currBtn) currBtn.textContent = '1';
+    }
+  }
+
+  async function renderCurrentView() {
+    if (currentMetricCard === 'matched') {
+      await renderMatchedTransactions();
+    } else {
+      renderTable();
+    }
   }
 
   function updateBulkBar() {
@@ -529,7 +820,7 @@
     document.querySelectorAll('#quickChips .chip').forEach(b => b.classList.remove('active'));
     selectedIds.clear();
     page = 1;
-    renderTable();
+    renderCurrentView();
     showToast('Filters reset');
   }
 
@@ -547,12 +838,12 @@
       addListener(el, 'input', () => {
         selectedIds.clear();
         page = 1;
-        renderTable();
+        renderCurrentView();
       });
       addListener(el, 'change', () => {
         selectedIds.clear();
         page = 1;
-        renderTable();
+        renderCurrentView();
       });
     });
 
@@ -573,7 +864,23 @@
         }
         selectedIds.clear();
         page = 1;
-        renderTable();
+        renderCurrentView();
+      });
+    });
+
+    // Summary cards metric filter clicking
+    document.querySelectorAll('.summary-card').forEach(card => {
+      addListener(card, 'click', () => {
+        const filterType = card.getAttribute('data-filter');
+        document.querySelectorAll('.summary-card').forEach(c => c.classList.remove('active-metric'));
+        card.classList.add('active-metric');
+
+        currentMetricCard = filterType;
+        currentFilterChip = null;
+        document.querySelectorAll('#quickChips .chip').forEach(b => b.classList.remove('active'));
+        selectedIds.clear();
+        page = 1;
+        renderCurrentView();
       });
     });
 
@@ -581,7 +888,7 @@
     addListener(prevBtn, 'click', () => {
       if (page > 1) {
         page--;
-        renderTable();
+        renderCurrentView();
       }
     });
 
@@ -590,7 +897,7 @@
       const totalPages = Math.max(1, Math.ceil(totalFilteredRulesCount / pageSize));
       if (page < totalPages) {
         page++;
-        renderTable();
+        renderCurrentView();
       }
     });
 
@@ -598,7 +905,7 @@
     addListener(pageSizeSelect, 'change', (e) => {
       pageSize = parseInt(e.target.value, 10) || 25;
       page = 1;
-      renderTable();
+      renderCurrentView();
     });
 
     // Select all
@@ -671,7 +978,7 @@
     // Bulk buttons
     addListener(document.getElementById('bulkClearBtn'), 'click', () => {
       selectedIds.clear();
-      renderTable();
+      renderCurrentView();
     });
     addListener(document.getElementById('bulkActivateBtn'), 'click', handleBulkActivate);
     addListener(document.getElementById('bulkDeactivateBtn'), 'click', handleBulkDeactivate);

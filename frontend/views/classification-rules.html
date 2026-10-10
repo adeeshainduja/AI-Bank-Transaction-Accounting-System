@@ -121,49 +121,6 @@
     .summary-val.c-amber { color: var(--amber); }
     .summary-val.c-red { color: var(--red); }
 
-    /* ---------- Info Banner: Execution Order ---------- */
-    .execution-banner {
-      background: #fff;
-      border: 1px solid #d0d5dd;
-      border-left: 4px solid var(--blue);
-      border-radius: 8px;
-      padding: 10px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      box-shadow: var(--shadow);
-      flex-wrap: wrap;
-    }
-    .banner-left { display: flex; align-items: center; gap: 10px; }
-    .banner-icon { color: var(--blue); font-size: 20px; }
-    .banner-text { font-size: 11px; }
-    .banner-text strong { color: var(--text); font-weight: 700; }
-    .banner-text span { color: var(--muted); margin-left: 4px; }
-    .order-pipeline {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 9px;
-      flex-wrap: wrap;
-    }
-    .step-pill {
-      background: var(--soft);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 2px 7px;
-      color: var(--muted);
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    .step-pill.highlight {
-      background: var(--soft-blue);
-      border-color: #b2ccff;
-      color: var(--blue);
-      font-weight: 700;
-    }
-    .step-arrow { color: var(--muted-2); font-size: 11px; }
 
     /* ---------- Filter Box ---------- */
     .filter-box {
@@ -857,31 +814,6 @@
         </div>
       </section>
 
-      
-      <section class="execution-banner">
-        <div class="banner-left">
-          <span class="material-symbols-outlined banner-icon">tune</span>
-          <div class="banner-text">
-            <strong>Classification Order:</strong>
-            <span>Rules on this page are evaluated before AI fallback.</span>
-          </div>
-        </div>
-        <div class="order-pipeline">
-          <span class="step-pill">1. Bank Rules</span>
-          <span class="step-arrow">&rarr;</span>
-          <span class="step-pill highlight">2. Confirmed Company Rules</span>
-          <span class="step-arrow">&rarr;</span>
-          <span class="step-pill">3. Historical Mappings</span>
-          <span class="step-arrow">&rarr;</span>
-          <span class="step-pill">4. Merchant Patterns</span>
-          <span class="step-arrow">&rarr;</span>
-          <span class="step-pill">5. Recurring</span>
-          <span class="step-arrow">&rarr;</span>
-          <span class="step-pill">6. Similarity</span>
-          <span class="step-arrow">&rarr;</span>
-          <span class="step-pill">7. AI Fallback</span>
-        </div>
-      </section>
 
       
       <section class="filter-box">
@@ -1018,13 +950,32 @@
               
             </tbody>
           </table>
+
+          <table id="matchedTransactionsTable" style="display:none">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Bank Narrative</th>
+                <th>Matched Rule</th>
+                <th class="center">Direction</th>
+                <th class="right">Amount</th>
+                <th>Classification</th>
+                <th>Target COA</th>
+                <th class="center">Confidence</th>
+                <th>Bank Account</th>
+                <th>Matched At</th>
+              </tr>
+            </thead>
+            <tbody id="matchedTransactionsTableBody">
+            </tbody>
+          </table>
         </div>
 
         
         <div class="empty-state" id="emptyState">
-          <div class="empty-icon"><span class="material-symbols-outlined">rule_settings</span></div>
-          <h3>No matching rules found</h3>
-          <p>No deterministic classification rules matched your current search filters.</p>
+          <div class="empty-icon"><span class="material-symbols-outlined" id="emptyStateIcon">rule_settings</span></div>
+          <h3 id="emptyStateTitle">No matching rules found</h3>
+          <p id="emptyStateDesc">No deterministic classification rules matched your current search filters.</p>
           <button class="btn btn-secondary" id="emptyResetBtn" type="button">Clear Filters</button>
         </div>
 

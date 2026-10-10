@@ -21,6 +21,9 @@ class ReviewQueueCreate(ReviewQueueBase):
 class ReviewQueueResolve(BaseModel):
     user_answer: str
     status: ReviewStatus = ReviewStatus.RESOLVED
+    confirmed_account_id: Optional[int] = None
+    confirmed_classification: Optional[str] = None
+    confirmed_merchant: Optional[str] = None
 
 
 class ReviewQueueResponse(ReviewQueueBase):

@@ -1,4 +1,5 @@
 import logging
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional, Dict, Any, List
 from sqlalchemy import select
@@ -23,6 +24,8 @@ from app.services.duplicate_detector import DuplicateDetector
 from app.services.rule_engine import RuleEngine
 from app.services.similarity_engine import SimilarityEngine
 from app.services.ai_classifier import AIClassifier, is_risky_or_ambiguous
+from app.services.transaction_normalizer import TransactionNormalizer
+from app.services.classification_memory_service import ClassificationMemoryService
 
 logger = logging.getLogger(__name__)
 
@@ -94,21 +97,41 @@ class ClassificationPipeline:
             confidence_decimal = rule.confidence
             requires_review = not rule.auto_apply or (confidence_decimal < Decimal("0.90"))
             reason = f"Deterministic Rule: {rule.rule_name}"
-            # Increment rule usage
-            rule.times_used = (rule.times_used or 0) + 1
+            
+            # Idempotent rule usage tracking: only increment if this transaction wasn't already classified by this rule
+            already_applied_by_rule = (
+                existing_clf is not None
+                and existing_clf.classification_source == ClassificationSource.RULE
+                and existing_clf.ai_reason == reason
+            )
+            if not already_applied_by_rule:
+                rule.times_used = (rule.times_used or 0) + 1
+                rule.last_used_at = datetime.now(timezone.utc)
 
-        # Step 4: Confirmed Historical Mappings
+        # Step 4: Confirmed Historical Mappings & Learned Company Memory
         if not deterministic_matched:
-            hist = RuleEngine.find_historical_match(db, transaction)
-            if hist:
+            # Check learned historical memory mappings first
+            learned_map = ClassificationMemoryService.find_mapping_match(db, transaction)
+            if learned_map:
                 deterministic_matched = True
                 matched_source = ClassificationSource.HISTORY
-                suggested_account_id = hist.suggested_account_id
-                merchant_name = hist.merchant_name
-                classification_type = hist.classification_type
-                confidence_decimal = Decimal("0.9500")
-                requires_review = False
-                reason = f"Historical Mapping: matched confirmed transaction #{hist.bank_transaction_id}"
+                suggested_account_id = learned_map.account_id
+                merchant_name = learned_map.normalized_merchant
+                confidence_decimal = learned_map.confidence or Decimal("0.9000")
+                # Auto-apply if verified user-confirmed with 2+ confirmations or confidence >= 92%
+                requires_review = (learned_map.times_used < 2) or (confidence_decimal < Decimal("0.9000"))
+                reason = f"Learned Historical Memory: matched pattern '{learned_map.transaction_pattern}' (confirmed {learned_map.times_used}x)"
+            else:
+                hist = RuleEngine.find_historical_match(db, transaction)
+                if hist:
+                    deterministic_matched = True
+                    matched_source = ClassificationSource.HISTORY
+                    suggested_account_id = hist.suggested_account_id
+                    merchant_name = hist.merchant_name
+                    classification_type = hist.classification_type
+                    confidence_decimal = Decimal("0.9200")
+                    requires_review = False
+                    reason = f"Historical Mapping: matched confirmed transaction #{hist.bank_transaction_id}"
 
         # Step 5: Merchant Mapping
         if not deterministic_matched:

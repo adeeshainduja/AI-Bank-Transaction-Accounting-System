@@ -229,6 +229,8 @@
     const purpose = document.getElementById("selectPurpose")?.value || "";
     const classType = document.getElementById("selectClassType")?.value || "REVENUE";
     const memo = document.getElementById("auditMemoInput")?.value || "";
+    const selectedCoaId = document.getElementById("selectCoa")?.value;
+    const coaIdNum = selectedCoaId ? parseInt(selectedCoaId, 10) : null;
 
     try {
       if (confirmBtn) confirmBtn.disabled = true;
@@ -236,7 +238,9 @@
 
       await apiPost(`/reviews/${currentReviewId}/resolve`, {
         user_answer: `Confirmed: ${purpose} (${classType}). Memo: ${memo}`.trim(),
-        status: "RESOLVED"
+        status: "RESOLVED",
+        confirmed_account_id: coaIdNum && !isNaN(coaIdNum) ? coaIdNum : undefined,
+        confirmed_classification: purpose || undefined
       });
 
       if (statusBadge) {
