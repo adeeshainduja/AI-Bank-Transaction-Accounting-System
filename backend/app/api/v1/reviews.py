@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 from app.core.database import get_db
 from app.core.exceptions import EntityNotFoundException
-from app.core.enums import ReviewStatus, TransactionStatus, Direction
+from app.core.enums import ReviewStatus, TransactionStatus, Direction, DuplicateStatus, ClassificationSource, COAStatus
 from app.models.transaction_review_queue import TransactionReviewQueue
 from app.models.bank_transaction import BankTransaction
 from app.models.chart_of_account import ChartOfAccount
@@ -16,6 +16,7 @@ import logging
 from app.models.user import User
 from app.schemas.review_queue import ReviewQueueResponse, ReviewQueueResolve
 from app.services.classification_memory_service import ClassificationMemoryService
+from app.services.audit_service import AuditService
 
 from app.api.deps import require_company_module, get_current_user_optional, get_current_user, get_current_company_id, verify_company_access
 
@@ -276,6 +277,7 @@ def get_review(
     return {
         "id": rq.id,
         "bank_transaction_id": rq.bank_transaction_id,
+        "company_id": tx.company_id if tx else None,
         "question": rq.question,
         "status": status_str,
         "confidence": conf_pct,
@@ -283,9 +285,11 @@ def get_review(
         "suggested_account_id": rq.suggested_account_id,
         "suggested_account_name": coa.account_name if coa else None,
         "user_answer": rq.user_answer,
+        "resolved_by": rq.resolved_by,
         "resolved_at": rq.resolved_at.isoformat() if rq.resolved_at else None,
         "transaction": {
             "id": tx.id if tx else None,
+            "company_id": tx.company_id if tx else None,
             "date": date_str,
             "raw_description": tx.original_description if tx else None,
             "clean_description": tx.original_description if tx else None,
@@ -306,70 +310,213 @@ def resolve_review(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    current_stage = "lookup_review_and_transaction"
     rq = db.get(TransactionReviewQueue, id)
     if not rq:
         raise EntityNotFoundException("TransactionReviewQueue", id)
 
     tx = db.get(BankTransaction, rq.bank_transaction_id)
-    if tx and not user.is_super_admin:
+    if not tx:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Bank transaction #{rq.bank_transaction_id} not found for review item #{id}.",
+        )
+
+    # Stage: Company Authorization (Section 8)
+    current_stage = "authorize_company"
+    if not user.is_super_admin:
         if not verify_company_access(db, user, tx.company_id):
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
-                detail="Forbidden: You do not have access to this review item.",
+                detail="Forbidden: You do not have access to this company's review items.",
             )
 
+    # Stage: Idempotency check (Section 14)
+    target_status = res_in.status or ReviewStatus.RESOLVED
     already_resolved = (
         (rq.status == ReviewStatus.RESOLVED)
         or (hasattr(rq.status, "value") and rq.status.value == "RESOLVED")
         or (str(rq.status) == "RESOLVED")
     )
 
-    rq.user_answer = res_in.user_answer
-    rq.status = res_in.status or ReviewStatus.RESOLVED
-    rq.resolved_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    if already_resolved and target_status == ReviewStatus.RESOLVED:
+        logger.info(
+            "Idempotent resolve request: Review #%s (tx #%s) is already RESOLVED. Returning existing record.",
+            rq.id, tx.id
+        )
+        return {
+            "message": "Review item is already resolved",
+            "id": rq.id,
+            "status": "RESOLVED",
+            "bank_transaction_id": rq.bank_transaction_id,
+            "already_resolved": True,
+        }
 
-    # Update associated bank transaction status
-    if tx:
-        if rq.status == ReviewStatus.RESOLVED:
+    # Stage: Validation (Sections 5, 6, 7)
+    current_stage = "validate_user_selection"
+    final_account_id = None
+    final_classification = None
+
+    if target_status == ReviewStatus.RESOLVED:
+        # 1. Classification validation: UNKNOWN must NOT become confirmed
+        candidate_class = (res_in.confirmed_classification or rq.suggested_classification or "").strip()
+        if not candidate_class or candidate_class.upper() in ("UNKNOWN", "UNCLASSIFIED", "NONE", "NEEDS HUMAN REVIEW"):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Select a classification and target account before confirming. UNKNOWN is not a completed accounting classification.",
+            )
+        final_classification = candidate_class
+
+        # 2. Target COA validation
+        raw_account_id = res_in.confirmed_account_id if res_in.confirmed_account_id is not None else rq.suggested_account_id
+        if not raw_account_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Select a valid target account from Chart of Accounts before confirming.",
+            )
+
+        # Lookup COA by primary key ID first
+        target_coa = db.get(ChartOfAccount, raw_account_id)
+        # Fallback: if raw_account_id was passed as an account code (e.g. 4200), resolve by code
+        if not target_coa:
+            target_coa = db.scalar(
+                select(ChartOfAccount).where(
+                    ChartOfAccount.company_id == tx.company_id,
+                    ChartOfAccount.account_code == str(raw_account_id),
+                )
+            )
+
+        if not target_coa or target_coa.company_id != tx.company_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Target account #{raw_account_id} not found in the authorized Chart of Accounts for company #{tx.company_id}.",
+            )
+
+        if not target_coa.is_active or (hasattr(target_coa, "status") and target_coa.status != COAStatus.ACTIVE):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Target account '{target_coa.account_code} - {target_coa.account_name}' is inactive.",
+            )
+
+        final_account_id = target_coa.id
+    else:
+        final_account_id = rq.suggested_account_id
+        final_classification = rq.suggested_classification
+
+    # Atomic Database Operations
+    prev_status = rq.status.value if hasattr(rq.status, "value") else str(rq.status)
+    prev_account_id = rq.suggested_account_id
+    prev_classification = rq.suggested_classification
+    now_utc = datetime.now(timezone.utc).replace(tzinfo=None)
+
+    tc = None
+    try:
+        current_stage = "update_review_queue"
+        rq.user_answer = res_in.user_answer
+        rq.status = target_status
+        rq.resolved_by = user.id
+        rq.resolved_at = now_utc
+
+        current_stage = "update_bank_transaction"
+        if target_status == ReviewStatus.RESOLVED:
             tx.processing_status = TransactionStatus.CONFIRMED
 
-    # Update classification confirmation status and learn user-confirmed decision
-    final_account_id = res_in.confirmed_account_id or rq.suggested_account_id
-    final_classification = res_in.confirmed_classification or rq.suggested_classification
-    final_merchant = res_in.confirmed_merchant
+        current_stage = "update_classification_record"
+        tc = db.execute(
+            select(TransactionClassification).where(
+                TransactionClassification.bank_transaction_id == rq.bank_transaction_id
+            )
+        ).scalar_one_or_none()
 
-    tc = db.execute(
-        select(TransactionClassification).where(TransactionClassification.bank_transaction_id == rq.bank_transaction_id)
-    ).scalar_one_or_none()
+        final_merchant = (res_in.confirmed_merchant or (tc.merchant_name if tc else None) or "").strip() or None
 
-    already_confirmed = False
-    if tc:
-        already_confirmed = tc.user_confirmed
-        if res_in.confirmed_account_id:
-            tc.suggested_account_id = res_in.confirmed_account_id
-        if res_in.confirmed_classification:
-            tc.classification_type = res_in.confirmed_classification
-            tc.transaction_purpose = res_in.confirmed_classification
-        if res_in.confirmed_merchant:
-            tc.merchant_name = res_in.confirmed_merchant
-        elif not final_merchant:
-            final_merchant = tc.merchant_name
+        if tc:
+            if final_account_id:
+                tc.suggested_account_id = final_account_id
+            if final_classification:
+                tc.classification_type = final_classification
+                tc.transaction_purpose = final_classification
+            if final_merchant:
+                tc.merchant_name = final_merchant
+            if target_status == ReviewStatus.RESOLVED:
+                tc.user_confirmed = True
+                tc.confirmed_by = user.id
+                tc.confirmed_at = now_utc
+                tc.requires_review = False
+        else:
+            tc = TransactionClassification(
+                bank_transaction_id=tx.id,
+                company_id=tx.company_id,
+                classification_type=final_classification,
+                transaction_purpose=final_classification,
+                suggested_account_id=final_account_id,
+                merchant_name=final_merchant,
+                user_confirmed=(target_status == ReviewStatus.RESOLVED),
+                confirmed_by=user.id if target_status == ReviewStatus.RESOLVED else None,
+                confirmed_at=now_utc if target_status == ReviewStatus.RESOLVED else None,
+                requires_review=(target_status != ReviewStatus.RESOLVED),
+                classification_source=ClassificationSource.USER,
+            )
+            db.add(tc)
 
-        if not final_account_id:
-            final_account_id = tc.suggested_account_id
-        if not final_classification:
-            final_classification = tc.classification_type
+        current_stage = "audit_logging"
+        action_name = "REVIEW_RESOLVED" if target_status == ReviewStatus.RESOLVED else f"REVIEW_{target_status.value if hasattr(target_status, 'value') else target_status}"
+        AuditService.log_event(
+            db=db,
+            company_id=tx.company_id,
+            entity_type="TransactionReviewQueue",
+            entity_id=rq.id,
+            action=action_name,
+            old_value={
+                "review_id": rq.id,
+                "bank_transaction_id": rq.bank_transaction_id,
+                "previous_classification": prev_classification,
+                "previous_account_id": prev_account_id,
+                "previous_status": prev_status,
+            },
+            new_value={
+                "review_id": rq.id,
+                "bank_transaction_id": rq.bank_transaction_id,
+                "final_classification": final_classification,
+                "confirmed_account_id": final_account_id,
+                "status": target_status.value if hasattr(target_status, "value") else str(target_status),
+                "user_answer": rq.user_answer,
+            },
+            user_id=user.id,
+            ai_or_user="USER",
+        )
 
-        tc.user_confirmed = True
-        tc.confirmed_by = user.id
-        tc.confirmed_at = datetime.now(timezone.utc).replace(tzinfo=None)
-        tc.requires_review = False
+        current_stage = "database_commit"
+        db.commit()
 
-    db.commit()
+    except HTTPException:
+        db.rollback()
+        raise
+    except Exception as exc:
+        db.rollback()
+        logger.error(
+            "Resolve review failed: review_id=%s, bank_tx_id=%s, company_id=%s, user_id=%s, stage='%s', exc_type=%s, exc_msg=%s",
+            rq.id if rq else id,
+            tx.id if tx else None,
+            tx.company_id if tx else None,
+            user.id if user else None,
+            current_stage,
+            type(exc).__name__,
+            str(exc),
+            exc_info=True,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="An internal server error occurred while resolving the review item.",
+        )
 
-    # Learn user confirmation: strengthens memory and evaluates promotion to Company Rule
-    # Idempotent safeguard: only record new learning if not already confirmed/resolved
-    if rq.status == ReviewStatus.RESOLVED and final_account_id and not (already_resolved and already_confirmed):
+    # Learning Service Side Effect (Post-Commit Isolation, Sections 12, 15, 16, 17)
+    is_duplicate_tx = False
+    if tx.duplicate_status:
+        dup_val = tx.duplicate_status.value if hasattr(tx.duplicate_status, "value") else str(tx.duplicate_status)
+        is_duplicate_tx = dup_val != "UNIQUE"
+
+    if target_status == ReviewStatus.RESOLVED and final_account_id and not is_duplicate_tx:
         try:
             ClassificationMemoryService.record_user_confirmation(
                 db=db,
@@ -389,7 +536,16 @@ def resolve_review(
                     merchant_name=final_merchant,
                     user_id=user.id,
                 )
-        except Exception as e:
-            logger.error(f"Error recording classification memory for review #{rq.id}: {str(e)}")
+        except Exception as mem_err:
+            logger.error(
+                "ClassificationMemoryService learning warning for review #%s (tx #%s): %s: %s",
+                rq.id, rq.bank_transaction_id, type(mem_err).__name__, str(mem_err),
+                exc_info=True,
+            )
+    elif is_duplicate_tx:
+        logger.info(
+            "Transaction #%s is marked duplicate (%s). Skipping classification memory strengthening.",
+            tx.id, tx.duplicate_status
+        )
 
-    return {"message": "Review item resolved successfully", "id": rq.id}
+    return {"message": "Review item resolved successfully", "id": rq.id, "status": "RESOLVED"}
