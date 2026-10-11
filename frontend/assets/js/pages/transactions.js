@@ -7,6 +7,8 @@
   "use strict";
 
   let _activeCleanup = [];
+  let _pageInit = null;
+  let _pageDestroyed = false;
 
   function registerCleanup(fn) {
     if (typeof fn === "function") _activeCleanup.push(fn);
@@ -257,10 +259,12 @@
 
   async function reloadBankAccounts() {
     try {
+      if (_pageDestroyed || !el.bankFilter) return;
       el.bankFilter.innerHTML = '<option value="">All Bank Accounts</option>';
       if (!state.companyId) return;
 
       const accounts = await apiGet(`/bank-accounts?company_id=${state.companyId}`);
+      if (_pageDestroyed || !el.bankFilter) return;
       state.bankAccounts = Array.isArray(accounts) ? accounts : [];
 
       state.bankAccounts.forEach((acc) => {
@@ -279,6 +283,7 @@
 
   async function reloadStatementImports() {
     try {
+      if (_pageDestroyed || !el.batchFilter) return;
       el.batchFilter.innerHTML = '<option value="">All Statement Imports</option>';
       let path = "/statement-imports?";
       const params = new URLSearchParams();
@@ -286,6 +291,7 @@
       if (state.bankAccountId) params.append("bank_account_id", state.bankAccountId);
 
       const imports = await apiGet(path + params.toString());
+      if (_pageDestroyed || !el.batchFilter) return;
       state.statementImports = Array.isArray(imports) ? imports : [];
 
       state.statementImports.forEach((imp) => {
@@ -304,29 +310,35 @@
 
   async function reloadAuditDropdowns() {
     try {
-      if (!state.companyId) return;
+      if (_pageDestroyed || !state.companyId) return;
 
       // Contacts
       const contacts = await apiGet(`/contacts?company_id=${state.companyId}`);
+      if (_pageDestroyed) return;
       state.contacts = Array.isArray(contacts) ? contacts : [];
-      el.counterpartySelect.innerHTML = '<option value="">Select existing counterparty...</option>';
-      state.contacts.forEach((c) => {
-        const opt = document.createElement("option");
-        opt.value = c.id;
-        opt.textContent = `${c.name} (${c.type})`;
-        el.counterpartySelect.appendChild(opt);
-      });
+      if (el.counterpartySelect) {
+        el.counterpartySelect.innerHTML = '<option value="">Select existing counterparty...</option>';
+        state.contacts.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c.id;
+          opt.textContent = `${c.name} (${c.type})`;
+          el.counterpartySelect.appendChild(opt);
+        });
+      }
 
       // Chart of Accounts
       const coas = await apiGet(`/chart-of-accounts?company_id=${state.companyId}&is_active=true`);
+      if (_pageDestroyed) return;
       state.chartOfAccounts = Array.isArray(coas) ? coas : [];
-      el.classificationSelect.innerHTML = '<option value="">Select classification...</option>';
-      state.chartOfAccounts.forEach((coa) => {
-        const opt = document.createElement("option");
-        opt.value = coa.id;
-        opt.textContent = `${coa.account_code} - ${coa.account_name} (${coa.account_type})`;
-        el.classificationSelect.appendChild(opt);
-      });
+      if (el.classificationSelect) {
+        el.classificationSelect.innerHTML = '<option value="">Select classification...</option>';
+        state.chartOfAccounts.forEach((coa) => {
+          const opt = document.createElement("option");
+          opt.value = coa.id;
+          opt.textContent = `${coa.account_code} - ${coa.account_name} (${coa.account_type})`;
+          el.classificationSelect.appendChild(opt);
+        });
+      }
     } catch (err) {
       console.error("Failed to load audit drawer dropdowns:", err);
     }
@@ -353,6 +365,7 @@
    */
   async function fetchSummary() {
     try {
+      if (_pageDestroyed) return;
       // Build summary params: scope to current company / account / batch / search / period
       // Note: Do not restrict summary aggregates by quick chip so cards represent full metrics
       const params = new URLSearchParams();
@@ -364,7 +377,7 @@
 
       const summary = await apiGet(`/transactions/summary?${params.toString()}`);
 
-      if (!summary) return;
+      if (_pageDestroyed || !summary) return;
 
       if (el.totalTransactionsMetric) el.totalTransactionsMetric.textContent = (summary.total_transactions || 0).toLocaleString();
       if (el.totalInflowMetric) el.totalInflowMetric.textContent = formatMoney(summary.total_inflow, "LKR", true);
@@ -385,15 +398,17 @@
       if (el.userConfirmedMetric) el.userConfirmedMetric.textContent = (summary.user_confirmed || 0).toLocaleString();
 
       // Update chip badge if present
-      const reviewChip = el.chips.find((c) => c.dataset.chip === "review");
-      if (reviewChip) {
-        const badge = reviewChip.querySelector("span:last-child");
-        if (badge) badge.textContent = summary.needs_review || 0;
-      }
+      if (el.chips && el.chips.length > 0) {
+        const reviewChip = el.chips.find((c) => c.dataset.chip === "review");
+        if (reviewChip) {
+          const badge = reviewChip.querySelector("span:last-child");
+          if (badge) badge.textContent = summary.needs_review || 0;
+        }
 
-      const dupChip = el.chips.find((c) => c.dataset.chip === "duplicates");
-      if (dupChip) {
-        dupChip.textContent = `Possible Duplicates (${summary.possible_duplicates || 0})`;
+        const dupChip = el.chips.find((c) => c.dataset.chip === "duplicates");
+        if (dupChip) {
+          dupChip.textContent = `Possible Duplicates (${summary.possible_duplicates || 0})`;
+        }
       }
 
     } catch (err) {
@@ -412,6 +427,7 @@
    */
   async function fetchTransactions() {
     try {
+      if (_pageDestroyed) return;
       if (el.tableBody) {
         el.tableBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--muted)">Loading transactions...</td></tr>`;
       }
@@ -421,6 +437,7 @@
       params.append("page_size", state.pageSize);
 
       const res = await apiGet(`/transactions?${params.toString()}`);
+      if (_pageDestroyed) return;
 
       let items = [];
       let total = 0;
@@ -475,9 +492,14 @@
    * Render table rows
    */
   function renderTable() {
+    if (_pageDestroyed) return;
     if (!state.transactions || state.transactions.length === 0) {
-      el.tableBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:36px;color:var(--muted)">No transactions match the selected filters.</td></tr>`;
-      el.tableCount.textContent = "Showing 0 transactions";
+      if (el.tableBody) {
+        el.tableBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:36px;color:var(--muted)">No transactions match the selected filters.</td></tr>`;
+      }
+      if (el.tableCount) {
+        el.tableCount.textContent = "Showing 0 transactions";
+      }
       return;
     }
 
@@ -545,23 +567,26 @@
       `;
     }).join("");
 
-    el.tableBody.innerHTML = html;
+    if (el.tableBody) {
+      el.tableBody.innerHTML = html;
 
-    // Attach row events
-    el.tableBody.querySelectorAll(".row-check").forEach((cb) => {
-      cb.addEventListener("change", (e) => {
-        const id = parseInt(e.target.dataset.id, 10);
-        if (e.target.checked) state.selectedIds.add(id);
-        else state.selectedIds.delete(id);
-        updateSelectionUI();
+      // Attach row events
+      el.tableBody.querySelectorAll(".row-check").forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          const id = parseInt(e.target.dataset.id, 10);
+          if (e.target.checked) state.selectedIds.add(id);
+          else state.selectedIds.delete(id);
+          updateSelectionUI();
+        });
       });
-    });
+    }
   }
 
   /**
    * Render pagination controls
    */
   function renderPagination() {
+    if (_pageDestroyed || !el.paginationControls) return;
     el.paginationControls.innerHTML = "";
 
     const prevBtn = document.createElement("button");
@@ -1134,50 +1159,28 @@
     await fetchTransactions();
   }
 
-  window.initTransactionsPage = init;
+  _pageInit = init;
+  try {
+    delete window.initTransactionsPage;
+  } catch (_) {}
 })();
 
   // --- Original Page Logic End ---
 
   async function init(params = {}) {
     console.log("[PageController] Initializing transactions with params:", params);
-    // If route provided an ID parameter, ensure URL params reflect it
     if (params && params.id) {
       window._currentRouteParamId = params.id;
     }
-
-    // Trigger page-specific initializers if defined
-    if (typeof loadData === "function") {
-      try { await loadData(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initPage === "function") {
-      try { await initPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initBankAccountsPage === "function") {
-      try { await initBankAccountsPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDashboardControls === "function") {
-      try { initDashboardControls(); } catch(e) { console.warn(e); }
-    }
-    if (typeof loadDashboard === "function") {
-      try { await loadDashboard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDetailGuard === "function") {
-      try { await initDetailGuard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof setupKeyboardShortcuts === "function") {
-      try { setupKeyboardShortcuts(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initUploadStatement === "function") {
-      try { await initUploadStatement(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initTransactionsPage === "function") {
-      try { await initTransactionsPage(params); } catch(e) { console.warn(e); }
+    _pageDestroyed = false;
+    if (typeof _pageInit === "function") {
+      await _pageInit(params);
     }
   }
 
   function destroy() {
     console.log("[PageController] Destroying transactions");
+    _pageDestroyed = true;
     if (typeof state !== "undefined" && state.searchDebounceTimer) {
       clearTimeout(state.searchDebounceTimer);
     }

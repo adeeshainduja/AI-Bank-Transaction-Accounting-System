@@ -14,9 +14,9 @@
 
   // --- Original Page Logic Start ---
 // Detail loader and empty state enforcement
-    (async function initDetailGuard() {
+    async function initDetailGuard(routeParams = {}) {
       const _hashQuery = window.location.hash.includes("?") ? window.location.hash.split("?")[1] : ""; const params = new URLSearchParams(_hashQuery || window.location.search);
-      const recordId = (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || params.get("id"));
+      const recordId = (routeParams && routeParams.id) || (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || params.get("id"));
       if (!recordId) {
         renderDetailEmptyState(".main", "No Transaction Selected", "No transaction ID was provided or no record was selected.", "transactions.html", "Return to Transactions");
         return;
@@ -32,14 +32,12 @@
       } catch (err) {
         renderDetailEmptyState(".main", "Transaction Not Found", "No transaction record found with ID #" + recordId + " in the database.", "transactions.html", "Return to Transactions");
       }
-    })();
+    }
 
-    (function () {
-      "use strict";
-
+    function setupTransactionDetail(routeParams = {}) {
       // 1. URL Parameter extraction
       const urlParams = new URLSearchParams(window.location.search);
-      const rawId = (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || urlParams.get("id"));
+      const rawId = (routeParams && routeParams.id) || (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || urlParams.get("id"));
       const currentTxId = rawId ? parseInt(rawId, 10) : 1052;
 
       // Update Prev / Next Links dynamically
@@ -265,43 +263,20 @@
         }
       });
 
-    })();
+    }
   // --- Original Page Logic End ---
 
   async function init(params = {}) {
     console.log("[PageController] Initializing transaction-detail with params:", params);
-    // If route provided an ID parameter, ensure URL params reflect it
     if (params && params.id) {
       window._currentRouteParamId = params.id;
     }
 
-    // Trigger page-specific initializers if defined
-    if (typeof loadData === "function") {
-      try { await loadData(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initPage === "function") {
-      try { await initPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initBankAccountsPage === "function") {
-      try { await initBankAccountsPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDashboardControls === "function") {
-      try { initDashboardControls(); } catch(e) { console.warn(e); }
-    }
-    if (typeof loadDashboard === "function") {
-      try { await loadDashboard(); } catch(e) { console.warn(e); }
+    if (typeof setupTransactionDetail === "function") {
+      setupTransactionDetail(params);
     }
     if (typeof initDetailGuard === "function") {
-      try { await initDetailGuard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof setupKeyboardShortcuts === "function") {
-      try { setupKeyboardShortcuts(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initUploadStatement === "function") {
-      try { await initUploadStatement(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initTransactionsPage === "function") {
-      try { await initTransactionsPage(); } catch(e) { console.warn(e); }
+      await initDetailGuard(params);
     }
   }
 
