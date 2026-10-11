@@ -245,8 +245,6 @@
       const companyId = (compSelectVal && Number(compSelectVal) > 0 ? Number(compSelectVal) : null)
         || (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function" && Auth.getActiveCompanyId())
         || (window.AppContext && window.AppContext.currentCompanyId)
-        || localStorage.getItem("ai_accounting_company_id")
-        || sessionStorage.getItem("ai_accounting_company_id")
         || null;
 
       if (!companyId) {
