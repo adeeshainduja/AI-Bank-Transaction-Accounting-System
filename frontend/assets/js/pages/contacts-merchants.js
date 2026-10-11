@@ -1,6 +1,6 @@
 /**
  * Page Controller for contacts-merchants
- * Route: #contacts-merchants
+ * Route: #/contacts-merchants
  */
 
 (function () {
@@ -18,6 +18,8 @@
   let currentFilterChip = null;
   let activeDropdownContactId = null;
   let editingContactId = null;
+  let currentPage = 1;
+  let pageSize = 50;
 
   function escapeHtml(str) {
     if (!str) return "";
@@ -28,21 +30,30 @@
       .replace(/"/g, "&quot;");
   }
 
+  function formatCurrency(val) {
+    const num = parseFloat(val);
+    if (isNaN(num)) return "0.00";
+    return num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
   function showToast(msg, type = "success") {
-    const toastMessage = document.getElementById('toastMessage');
-    const toastNotification = document.getElementById('toastNotification');
+    const toastMessage = document.getElementById("toastMessage");
+    const toastNotification = document.getElementById("toastNotification");
     if (toastMessage && toastNotification) {
       toastMessage.textContent = msg;
       toastNotification.style.background = type === "error" ? "var(--red, #b42318)" : "";
-      toastNotification.classList.add('show');
+      toastNotification.classList.add("show");
       setTimeout(() => {
-        toastNotification.classList.remove('show');
+        toastNotification.classList.remove("show");
         toastNotification.style.background = "";
       }, 3200);
     }
   }
 
   async function loadData() {
+    const tbody = document.getElementById("contactsTableBody");
+    const emptyState = document.getElementById("emptyState");
+
     try {
       const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
       if (!companyId) {
@@ -50,11 +61,10 @@
         coaAccounts = [];
         renderTable();
         updateMetrics();
-        const tbody = document.getElementById('contactsTableBody');
         if (tbody) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="11" style="text-align:center;padding:48px 20px;">
+              <td colspan="12" style="text-align:center;padding:48px 20px;">
                 <div style="max-width:480px;margin:0 auto;">
                   <span class="material-symbols-outlined" style="font-size:36px;color:var(--muted);display:block;margin-bottom:10px;">domain_disabled</span>
                   <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;">No company selected</div>
@@ -70,9 +80,22 @@
         return;
       }
 
-      const [resContacts, resCoa] = await Promise.allSettled([
-        apiGet(`/contacts?company_id=${companyId}`),
-        apiGet(`/chart-of-accounts?company_id=${companyId}`)
+      // Show transient loading state
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="12" style="text-align:center;padding:36px 20px;color:var(--muted);">
+              <span class="material-symbols-outlined" style="font-size:24px;vertical-align:middle;animation:spin 1s linear infinite;margin-right:8px;">progress_activity</span>
+              Loading contacts and merchants...
+            </td>
+          </tr>
+        `;
+      }
+
+      const [resContacts, resCoa, resSummary] = await Promise.allSettled([
+        apiGet(`/contacts?company_id=${companyId}&limit=500`),
+        apiGet(`/chart-of-accounts?company_id=${companyId}`),
+        apiGet(`/contacts/summary?company_id=${companyId}`)
       ]);
 
       if (resCoa.status === "fulfilled" && Array.isArray(resCoa.value)) {
@@ -84,51 +107,70 @@
 
       if (resContacts.status === "fulfilled" && Array.isArray(resContacts.value)) {
         contactsData = resContacts.value.map(c => {
-          const matchedCoa = coaAccounts.find(a => a.id === c.default_account_id);
-          const defaultCoaStr = matchedCoa ? `${matchedCoa.account_code} · ${matchedCoa.account_name}` : "None";
+          const defaultCoaStr = (c.default_account_code && c.default_account_name)
+            ? `${c.default_account_code} · ${c.default_account_name}`
+            : null;
 
           return {
             id: c.id,
+            company_id: c.company_id,
             name: c.name,
             legalName: c.name,
             type: c.type || "OTHER",
-            patterns: [],
-            default_account_id: c.default_account_id || null,
-            defaultCOA: defaultCoaStr,
-            secondaryCOA: "None",
             email: c.email || "",
             phone: c.phone || "",
             taxNumber: c.tax_number || "",
-            transactionsCount: 0,
-            totalInflow: 0.00,
-            totalOutflow: 0.00,
-            lastSeen: "—",
-            rulesCount: 0,
-            status: c.is_active ? (c.default_account_id ? "Active" : "Needs Mapping") : "Inactive",
-            userConfirmed: true,
-            company: `Company #${companyId}`,
-            notes: ""
+            default_account_id: c.default_account_id || null,
+            default_account_code: c.default_account_code || null,
+            default_account_name: c.default_account_name || null,
+            defaultCOA: defaultCoaStr,
+            matched_patterns: Array.isArray(c.matched_patterns) ? c.matched_patterns : [],
+            transactionsCount: Number(c.transactions_count) || 0,
+            totalInflow: c.total_inflow || "0.00",
+            totalOutflow: c.total_outflow || "0.00",
+            lastSeen: c.last_seen || null,
+            rulesCount: Number(c.rules_count) || 0,
+            is_active: Boolean(c.is_active),
+            status: c.is_active ? (defaultCoaStr ? "Active" : "Needs Mapping") : "Inactive",
           };
         });
       } else {
-        contactsData = [];
+        throw new Error(resContacts.reason?.message || "Failed to load contacts");
       }
+
+      if (resSummary.status === "fulfilled" && resSummary.value) {
+        updateMetrics(resSummary.value);
+      } else {
+        updateMetrics();
+      }
+
+      renderTable();
     } catch (e) {
-      console.warn("[Contacts] Error loading data from API:", e);
+      console.error("[Contacts] Error loading data from API:", e);
       contactsData = [];
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="12" style="text-align:center;padding:36px 20px;color:var(--red);">
+              <span class="material-symbols-outlined" style="font-size:24px;vertical-align:middle;margin-right:8px;">error</span>
+              Unable to load contacts and merchants.
+            </td>
+          </tr>
+        `;
+      }
+      if (emptyState) emptyState.style.display = "none";
     }
-    renderTable();
-    updateMetrics();
   }
 
   function populateCoaDropdowns() {
-    const defaultSelect = document.getElementById('formDefaultCOA');
-    const bulkSelect = document.getElementById('bulkCOASelect');
+    const defaultSelect = document.getElementById("formDefaultCOA");
+    const bulkSelect = document.getElementById("bulkCOASelect");
+    const accountFilter = document.getElementById("accountFilter");
 
     const buildOptions = (includeNone = true) => {
       let html = includeNone ? '<option value="">-- Needs Mapping (None) --</option>' : '';
       coaAccounts.forEach(acc => {
-        html += `<option value="${acc.id}">${acc.account_code} · ${acc.account_name} (${acc.type})</option>`;
+        html += `<option value="${acc.id}">${acc.account_code} · ${acc.account_name} (${acc.account_type || acc.type || ''})</option>`;
       });
       return html;
     };
@@ -139,57 +181,115 @@
     if (bulkSelect) {
       bulkSelect.innerHTML = buildOptions(false);
     }
+
+    if (accountFilter) {
+      let filterHtml = '<option value="all">All Default Accounts</option>';
+      filterHtml += '<option value="none">Needs Mapping (None)</option>';
+      coaAccounts.forEach(acc => {
+        filterHtml += `<option value="${acc.id}">${acc.account_code} · ${acc.account_name}</option>`;
+      });
+      accountFilter.innerHTML = filterHtml;
+    }
   }
 
-  function updateMetrics() {
-    const suppliers = contactsData.filter(c => c.type === 'SUPPLIER').length;
-    const customers = contactsData.filter(c => c.type === 'CUSTOMER').length;
-    const employees = contactsData.filter(c => c.type === 'EMPLOYEE').length;
-    const directors = contactsData.filter(c => c.type === 'DIRECTOR').length;
-    const unmapped = contactsData.filter(c => !c.default_account_id || c.status === 'Needs Mapping').length;
-
+  function updateMetrics(summaryData = null) {
     const setEl = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.textContent = val;
     };
 
-    setEl('metricTotal', contactsData.length);
-    setEl('metricSuppliers', suppliers);
-    setEl('metricCustomers', customers);
-    setEl('metricEmployees', employees);
-    setEl('metricDirectors', directors);
-    setEl('metricUnmapped', unmapped);
+    if (summaryData) {
+      setEl("metricTotal", summaryData.total ?? 0);
+      setEl("metricSuppliers", summaryData.suppliers ?? 0);
+      setEl("metricCustomers", summaryData.customers ?? 0);
+      setEl("metricEmployees", summaryData.employees ?? 0);
+      setEl("metricDirectors", summaryData.directors ?? 0);
+      setEl("metricUnmapped", summaryData.unmapped ?? 0);
+    } else {
+      const suppliers = contactsData.filter(c => c.type === "SUPPLIER").length;
+      const customers = contactsData.filter(c => c.type === "CUSTOMER").length;
+      const employees = contactsData.filter(c => c.type === "EMPLOYEE").length;
+      const directors = contactsData.filter(c => c.type === "DIRECTOR").length;
+      const unmapped = contactsData.filter(c => !c.default_account_code || c.status === "Needs Mapping").length;
+
+      setEl("metricTotal", contactsData.length);
+      setEl("metricSuppliers", suppliers);
+      setEl("metricCustomers", customers);
+      setEl("metricEmployees", employees);
+      setEl("metricDirectors", directors);
+      setEl("metricUnmapped", unmapped);
+    }
   }
 
   function getFilteredContacts() {
-    const contactSearch = document.getElementById('contactSearch');
-    const typeFilter = document.getElementById('typeFilter');
-    const statusFilter = document.getElementById('statusFilter');
+    const contactSearch = document.getElementById("contactSearch");
+    const typeFilter = document.getElementById("typeFilter");
+    const statusFilter = document.getElementById("statusFilter");
+    const accountFilter = document.getElementById("accountFilter");
+    const hasRulesFilter = document.getElementById("hasRulesFilter");
+    const activityFilter = document.getElementById("activityFilter");
 
-    const query = (contactSearch?.value || '').trim().toLowerCase();
-    const type = typeFilter?.value || 'all';
-    const status = statusFilter?.value || 'all';
+    const query = (contactSearch?.value || "").trim().toLowerCase();
+    const type = typeFilter?.value || "all";
+    const status = statusFilter?.value || "all";
+    const account = accountFilter?.value || "all";
+    const hasRules = hasRulesFilter?.value || "all";
+    const activity = activityFilter?.value || "all";
+
+    const now = new Date();
+    const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+    const last90Start = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
 
     return contactsData.filter(c => {
+      // Quick Chip filter
+      if (currentFilterChip) {
+        if (currentFilterChip === "SUPPLIER" && c.type !== "SUPPLIER") return false;
+        if (currentFilterChip === "CUSTOMER" && c.type !== "CUSTOMER") return false;
+        if (currentFilterChip === "EMPLOYEE" && c.type !== "EMPLOYEE") return false;
+        if (currentFilterChip === "DIRECTOR" && c.type !== "DIRECTOR") return false;
+        if (currentFilterChip === "BANK" && c.type !== "BANK") return false;
+        if ((currentFilterChip === "unmapped" || currentFilterChip === "needs_mapping") && (c.default_account_code && c.status !== "Needs Mapping")) return false;
+        if (currentFilterChip === "frequent" && c.transactionsCount <= 0) return false;
+      }
+
+      // Search query
       if (query) {
+        const patternsMatch = c.matched_patterns && c.matched_patterns.some(p => p.toLowerCase().includes(query));
         const matchQuery =
           c.name.toLowerCase().includes(query) ||
-          (c.legalName && c.legalName.toLowerCase().includes(query)) ||
           (c.email && c.email.toLowerCase().includes(query)) ||
           (c.phone && c.phone.toLowerCase().includes(query)) ||
-          (c.defaultCOA && c.defaultCOA.toLowerCase().includes(query));
+          (c.taxNumber && c.taxNumber.toLowerCase().includes(query)) ||
+          (c.defaultCOA && c.defaultCOA.toLowerCase().includes(query)) ||
+          patternsMatch;
+
         if (!matchQuery) return false;
       }
 
-      if (type !== 'all' && c.type !== type) return false;
-      if (status !== 'all' && c.status !== status) return false;
+      // Type filter
+      if (type !== "all" && c.type !== type) return false;
 
-      if (currentFilterChip) {
-        if (currentFilterChip === 'SUPPLIER' && c.type !== 'SUPPLIER') return false;
-        if (currentFilterChip === 'CUSTOMER' && c.type !== 'CUSTOMER') return false;
-        if (currentFilterChip === 'EMPLOYEE' && c.type !== 'EMPLOYEE') return false;
-        if (currentFilterChip === 'DIRECTOR' && c.type !== 'DIRECTOR') return false;
-        if (currentFilterChip === 'Needs Mapping' && c.status !== 'Needs Mapping') return false;
+      // Status filter
+      if (status !== "all" && c.status !== status) return false;
+
+      // Account filter
+      if (account === "none") {
+        if (c.default_account_code) return false;
+      } else if (account !== "all") {
+        if (String(c.default_account_id) !== String(account)) return false;
+      }
+
+      // Rules coverage filter
+      if (hasRules === "yes" && c.rulesCount === 0) return false;
+      if (hasRules === "no" && c.rulesCount > 0) return false;
+
+      // Activity filter
+      if (activity === "this_month") {
+        if (!c.lastSeen || c.lastSeen < thisMonthStart) return false;
+      } else if (activity === "last_90") {
+        if (!c.lastSeen || c.lastSeen < last90Start) return false;
+      } else if (activity === "never") {
+        if (c.transactionsCount > 0) return false;
       }
 
       return true;
@@ -197,48 +297,115 @@
   }
 
   function renderTable() {
-    const tbody = document.getElementById('contactsTableBody');
-    const emptyState = document.getElementById('emptyState');
-    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const tbody = document.getElementById("contactsTableBody");
+    const emptyState = document.getElementById("emptyState");
+    const selectAllCheckbox = document.getElementById("selectAllCheckbox");
+    const paginationSummary = document.getElementById("paginationSummary");
+    const paginationContainer = document.querySelector(".table-footer .pagination");
     if (!tbody) return;
 
     const filtered = getFilteredContacts();
-    tbody.innerHTML = '';
+    tbody.innerHTML = "";
 
     if (filtered.length === 0) {
-      if (emptyState) emptyState.style.display = 'block';
+      if (emptyState) emptyState.style.display = "block";
       if (selectAllCheckbox) selectAllCheckbox.checked = false;
+      if (paginationSummary) paginationSummary.textContent = "Showing 0 of 0 contacts";
+      if (paginationContainer) paginationContainer.innerHTML = "";
       updateBulkBar();
       return;
     }
 
-    if (emptyState) emptyState.style.display = 'none';
+    if (emptyState) emptyState.style.display = "none";
 
-    filtered.forEach(c => {
-      const tr = document.createElement('tr');
-      tr.className = selectedContactIds.has(c.id) ? 'focused' : '';
+    // Pagination calculations
+    const totalCount = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+    if (currentPage < 1) currentPage = 1;
 
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = Math.min(totalCount, startIndex + pageSize);
+    const pageItems = filtered.slice(startIndex, endIndex);
+
+    if (paginationSummary) {
+      paginationSummary.textContent = `Showing ${startIndex + 1}–${endIndex} of ${totalCount} contacts`;
+    }
+
+    renderPaginationControls(paginationContainer, totalPages);
+
+    pageItems.forEach(c => {
+      const tr = document.createElement("tr");
+      tr.className = selectedContactIds.has(c.id) ? "focused" : "";
+
+      // 1. Status badge
       let statusBadge = `<span class="status-pill active"><span class="material-symbols-outlined" style="font-size:10px">check_circle</span>Active</span>`;
-      if (c.status === 'Inactive') {
+      if (c.status === "Inactive") {
         statusBadge = `<span class="status-pill inactive"><span class="material-symbols-outlined" style="font-size:10px">cancel</span>Inactive</span>`;
-      } else if (c.status === 'Needs Mapping') {
+      } else if (c.status === "Needs Mapping") {
         statusBadge = `<span class="status-pill needs-mapping"><span class="material-symbols-outlined" style="font-size:10px">warning</span>Needs Mapping</span>`;
       }
 
-      const typeClass = `type-${(c.type || 'other').toLowerCase()}`;
+      // 2. Type badge
+      const typeClass = `type-${(c.type || "other").toLowerCase()}`;
       const typeBadge = `<span class="type-badge ${typeClass}">${c.type}</span>`;
 
+      // 3. Matched Patterns
+      let patternsHtml = `<span style="color:var(--muted-2);font-size:11px">—</span>`;
+      if (c.matched_patterns && c.matched_patterns.length > 0) {
+        const visiblePatterns = c.matched_patterns.slice(0, 3);
+        const overflow = c.matched_patterns.length - visiblePatterns.length;
+        patternsHtml = `
+          <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
+            ${visiblePatterns.map(p => `<span style="font-size:9px;background:var(--soft);padding:1px 6px;border-radius:4px;border:1px solid var(--border);font-family:monospace">${escapeHtml(p)}</span>`).join("")}
+            ${overflow > 0 ? `<span style="font-size:9px;color:var(--muted);font-weight:600">+${overflow}</span>` : ""}
+          </div>
+        `;
+      }
+
+      // 4. Default COA
+      let coaHtml = `<span style="color:var(--amber);font-size:10px;font-weight:600;display:inline-flex;align-items:center;gap:3px"><span class="material-symbols-outlined" style="font-size:12px">warning</span>Needs Mapping</span>`;
+      if (c.defaultCOA) {
+        coaHtml = `<span style="font-weight:500;font-size:11px">${escapeHtml(c.defaultCOA)}</span>`;
+      }
+
+      // 5. Contact subtext for Email and Phone
+      let contactMeta = "";
+      if (c.email || c.phone) {
+        contactMeta = `
+          <div style="font-size:10px;color:var(--muted);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap">
+            ${c.email ? `<span title="Email: ${escapeHtml(c.email)}"><span class="material-symbols-outlined" style="font-size:11px;vertical-align:-1px;margin-right:2px">mail</span>${escapeHtml(c.email)}</span>` : ""}
+            ${c.phone ? `<span title="Phone: ${escapeHtml(c.phone)}"><span class="material-symbols-outlined" style="font-size:11px;vertical-align:-1px;margin-right:2px">call</span>${escapeHtml(c.phone)}</span>` : ""}
+          </div>
+        `;
+      }
+
+      // 6. Transactions drill-down link
+      const txCountHtml = c.transactionsCount > 0
+        ? `<a href="#/transactions?search=${encodeURIComponent(c.name)}" style="font-weight:600;color:var(--blue);text-decoration:none">${c.transactionsCount.toLocaleString()}</a>`
+        : `<span style="color:var(--muted-2)">0</span>`;
+
+      // 7. Rules drill-down link
+      const rulesCountHtml = c.rulesCount > 0
+        ? `<a href="#/classification-rules?search=${encodeURIComponent(c.name)}" style="font-weight:600;color:var(--blue);background:var(--soft-blue);padding:2px 7px;border-radius:10px;text-decoration:none">${c.rulesCount}</a>`
+        : `<span style="color:var(--muted-2);font-size:11px">0</span>`;
+
+      // Exactly 12 columns matching 12 thead th elements
       tr.innerHTML = `
-        <td class="center"><input type="checkbox" class="checkbox row-checkbox" data-id="${c.id}" ${selectedContactIds.has(c.id) ? 'checked' : ''}></td>
+        <td class="center"><input type="checkbox" class="checkbox row-checkbox" data-id="${c.id}" ${selectedContactIds.has(c.id) ? "checked" : ""}></td>
         <td>${statusBadge}</td>
         <td>
           <a href="#/contacts-merchants/${c.id}" style="font-weight:600;color:var(--text);text-decoration:none">${escapeHtml(c.name)}</a>
+          ${contactMeta}
         </td>
         <td>${typeBadge}</td>
-        <td>${escapeHtml(c.defaultCOA)}</td>
-        <td>${escapeHtml(c.email || '—')}</td>
-        <td>${escapeHtml(c.phone || '—')}</td>
-        <td class="mono">${escapeHtml(c.taxNumber || '—')}</td>
+        <td>${patternsHtml}</td>
+        <td>${coaHtml}</td>
+        <td class="right">${txCountHtml}</td>
+        <td class="right mono">LKR ${formatCurrency(c.totalInflow)}</td>
+        <td class="right mono">LKR ${formatCurrency(c.totalOutflow)}</td>
+        <td>${c.lastSeen ? escapeHtml(c.lastSeen) : '<span style="color:var(--muted-2)">—</span>'}</td>
+        <td class="center">${rulesCountHtml}</td>
         <td class="center">
           <button class="btn-icon row-more-btn" data-id="${c.id}" title="Actions">
             <span class="material-symbols-outlined">more_vert</span>
@@ -249,38 +416,81 @@
     });
 
     if (selectAllCheckbox) {
-      selectAllCheckbox.checked = filtered.length > 0 && filtered.every(c => selectedContactIds.has(c.id));
+      selectAllCheckbox.checked = pageItems.length > 0 && pageItems.every(c => selectedContactIds.has(c.id));
     }
     updateBulkBar();
   }
 
-  function updateBulkBar() {
-    const bulkBar = document.getElementById('bulkBar');
-    const bulkCount = document.getElementById('bulkCount');
-    if (!bulkBar) return;
-    const count = selectedContactIds.size;
-    if (bulkCount) bulkCount.textContent = count;
-    bulkBar.classList.toggle('show', count > 0);
+  function renderPaginationControls(container, totalPages) {
+    if (!container) return;
+    container.innerHTML = "";
+
+    const prevBtn = document.createElement("button");
+    prevBtn.className = "page-btn";
+    prevBtn.innerHTML = "&lsaquo;";
+    prevBtn.disabled = currentPage <= 1;
+    prevBtn.onclick = () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderTable();
+      }
+    };
+    container.appendChild(prevBtn);
+
+    const startP = Math.max(1, currentPage - 2);
+    const endP = Math.min(totalPages, startP + 4);
+
+    for (let p = startP; p <= endP; p++) {
+      const pBtn = document.createElement("button");
+      pBtn.className = `page-btn ${p === currentPage ? "active" : ""}`;
+      pBtn.textContent = p;
+      pBtn.onclick = () => {
+        currentPage = p;
+        renderTable();
+      };
+      container.appendChild(pBtn);
+    }
+
+    const nextBtn = document.createElement("button");
+    nextBtn.className = "page-btn";
+    nextBtn.innerHTML = "&rsaquo;";
+    nextBtn.disabled = currentPage >= totalPages;
+    nextBtn.onclick = () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderTable();
+      }
+    };
+    container.appendChild(nextBtn);
   }
 
-  function addPatternRow(pattern = { matchType: 'PREFIX', text: '', direction: 'OUT', confidence: 95 }) {
-    const patternRepeater = document.getElementById('patternRepeater');
+  function updateBulkBar() {
+    const bulkBar = document.getElementById("bulkBar");
+    const bulkCount = document.getElementById("bulkCount");
+    if (!bulkBar) return;
+    const count = selectedContactIds.size;
+    if (bulkCount) bulkCount.textContent = `${count} contact${count === 1 ? "" : "s"} selected`;
+    bulkBar.classList.toggle("show", count > 0);
+  }
+
+  function addPatternRow(pattern = { matchType: "PREFIX", text: "", direction: "OUT", confidence: 95 }) {
+    const patternRepeater = document.getElementById("patternRepeater");
     if (!patternRepeater) return;
-    const row = document.createElement('div');
-    row.className = 'pattern-row';
+    const row = document.createElement("div");
+    row.className = "pattern-row";
     row.innerHTML = `
       <select class="form-select pattern-match-type" style="height:30px;font-size:10px">
-        <option value="PREFIX" ${pattern.matchType === 'PREFIX' ? 'selected' : ''}>PREFIX</option>
-        <option value="CONTAINS" ${pattern.matchType === 'CONTAINS' ? 'selected' : ''}>CONTAINS</option>
-        <option value="EXACT" ${pattern.matchType === 'EXACT' ? 'selected' : ''}>EXACT</option>
-        <option value="REGEX" ${pattern.matchType === 'REGEX' ? 'selected' : ''}>REGEX</option>
-        <option value="NORMALIZED_MERCHANT" ${pattern.matchType === 'NORMALIZED_MERCHANT' ? 'selected' : ''}>NORMALIZED</option>
+        <option value="PREFIX" ${pattern.matchType === "PREFIX" ? "selected" : ""}>PREFIX</option>
+        <option value="CONTAINS" ${pattern.matchType === "CONTAINS" ? "selected" : ""}>CONTAINS</option>
+        <option value="EXACT" ${pattern.matchType === "EXACT" ? "selected" : ""}>EXACT</option>
+        <option value="REGEX" ${pattern.matchType === "REGEX" ? "selected" : ""}>REGEX</option>
+        <option value="NORMALIZED_MERCHANT" ${pattern.matchType === "NORMALIZED_MERCHANT" ? "selected" : ""}>NORMALIZED</option>
       </select>
-      <input type="text" class="form-input pattern-text" style="height:30px;font-size:10px" placeholder="E.g. AWS EMEA" value="${escapeHtml(pattern.text)}">
+      <input type="text" class="form-input pattern-text" style="height:30px;font-size:10px" placeholder="E.g. DIALOG AXIATA" value="${escapeHtml(pattern.text)}">
       <select class="form-select pattern-direction" style="height:30px;font-size:10px">
-        <option value="OUT" ${pattern.direction === 'OUT' ? 'selected' : ''}>OUT</option>
-        <option value="IN" ${pattern.direction === 'IN' ? 'selected' : ''}>IN</option>
-        <option value="ANY" ${pattern.direction === 'ANY' ? 'selected' : ''}>ANY</option>
+        <option value="OUT" ${pattern.direction === "OUT" ? "selected" : ""}>OUT</option>
+        <option value="IN" ${pattern.direction === "IN" ? "selected" : ""}>IN</option>
+        <option value="ANY" ${pattern.direction === "ANY" ? "selected" : ""}>ANY</option>
       </select>
       <input type="number" class="form-input pattern-confidence" style="height:30px;font-size:10px" value="${pattern.confidence || 95}" min="1" max="100">
       <button type="button" class="btn-icon-del" title="Remove pattern">&times;</button>
@@ -291,29 +501,29 @@
   function openCreateContactModal() {
     const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
     if (!companyId) {
-      showToast("Please select or create an active company first.", "error");
+      showToast("Please select an active company first.", "error");
       return;
     }
     editingContactId = null;
-    const title = document.getElementById('contactModalTitle');
-    if (title) title.textContent = 'Create Contact / Merchant';
-    const form = document.getElementById('contactForm');
+    const title = document.getElementById("contactModalTitle");
+    if (title) title.textContent = "Create Contact / Merchant";
+    const form = document.getElementById("contactForm");
     if (form) form.reset();
 
-    const activeCb = document.getElementById('formActive');
+    const activeCb = document.getElementById("formActive");
     if (activeCb) activeCb.checked = true;
 
     populateCoaDropdowns();
 
-    const patternRepeater = document.getElementById('patternRepeater');
+    const patternRepeater = document.getElementById("patternRepeater");
     if (patternRepeater) {
-      const existingRows = patternRepeater.querySelectorAll('.pattern-row:not(.pattern-row-head)');
+      const existingRows = patternRepeater.querySelectorAll(".pattern-row:not(.pattern-row-head)");
       existingRows.forEach(r => r.remove());
       addPatternRow();
     }
 
-    const modal = document.getElementById('contactModal');
-    if (modal) modal.classList.add('show');
+    const modal = document.getElementById("contactModal");
+    if (modal) modal.classList.add("show");
   }
 
   function openEditContactModal(id) {
@@ -321,60 +531,71 @@
     if (!c) return;
     editingContactId = id;
 
-    const title = document.getElementById('contactModalTitle');
+    const title = document.getElementById("contactModalTitle");
     if (title) title.textContent = `Edit Contact: ${c.name}`;
 
     populateCoaDropdowns();
 
     const setVal = (fid, val) => {
       const el = document.getElementById(fid);
-      if (el) el.value = val || '';
+      if (el) el.value = val || "";
     };
 
-    setVal('formContactName', c.name);
-    setVal('formLegalName', c.legalName);
-    setVal('formType', c.type);
-    setVal('formEmail', c.email);
-    setVal('formPhone', c.phone);
-    setVal('formTaxNumber', c.taxNumber);
+    setVal("formContactName", c.name);
+    setVal("formLegalName", c.legalName || c.name);
+    setVal("formType", c.type);
+    setVal("formEmail", c.email);
+    setVal("formPhone", c.phone);
+    setVal("formTaxNumber", c.taxNumber);
 
-    const coaSelect = document.getElementById('formDefaultCOA');
-    if (coaSelect && c.default_account_id) {
-      coaSelect.value = c.default_account_id;
+    const coaSelect = document.getElementById("formDefaultCOA");
+    if (coaSelect) {
+      coaSelect.value = c.default_account_id ? String(c.default_account_id) : "";
     }
 
-    const activeCb = document.getElementById('formActive');
-    if (activeCb) activeCb.checked = c.status !== 'Inactive';
+    const activeCb = document.getElementById("formActive");
+    if (activeCb) activeCb.checked = c.is_active;
 
-    const modal = document.getElementById('contactModal');
-    if (modal) modal.classList.add('show');
+    const patternRepeater = document.getElementById("patternRepeater");
+    if (patternRepeater) {
+      const existingRows = patternRepeater.querySelectorAll(".pattern-row:not(.pattern-row-head)");
+      existingRows.forEach(r => r.remove());
+      if (c.matched_patterns && c.matched_patterns.length > 0) {
+        c.matched_patterns.forEach(p => addPatternRow({ matchType: "PREFIX", text: p, direction: "OUT", confidence: 95 }));
+      } else {
+        addPatternRow({ matchType: "PREFIX", text: c.name, direction: "OUT", confidence: 95 });
+      }
+    }
+
+    const modal = document.getElementById("contactModal");
+    if (modal) modal.classList.add("show");
   }
 
   function openDeactivateModal(id) {
     const c = contactsData.find(x => x.id === id);
     if (!c) return;
     activeDropdownContactId = id;
-    const title = document.getElementById('deactivateTitle');
+    const title = document.getElementById("deactivateTitle");
     if (title) title.textContent = `Deactivate ${c.name}?`;
-    const modal = document.getElementById('deactivateModal');
-    if (modal) modal.classList.add('show');
+    const modal = document.getElementById("deactivateModal");
+    if (modal) modal.classList.add("show");
   }
 
   async function saveContact(andCreateRule) {
-    const nameInput = document.getElementById('formContactName');
-    const name = nameInput ? nameInput.value.trim() : '';
+    const nameInput = document.getElementById("formContactName");
+    const name = nameInput ? nameInput.value.trim() : "";
     if (!name) {
-      showToast('Contact Name is required.', 'error');
+      showToast("Contact Name is required.", "error");
       return;
     }
 
-    const type = document.getElementById('formType')?.value || 'OTHER';
-    const email = document.getElementById('formEmail')?.value.trim() || null;
-    const phone = document.getElementById('formPhone')?.value.trim() || null;
-    const taxNumber = document.getElementById('formTaxNumber')?.value.trim() || null;
-    const coaVal = document.getElementById('formDefaultCOA')?.value;
+    const type = document.getElementById("formType")?.value || "OTHER";
+    const emailVal = document.getElementById("formEmail")?.value.trim() || null;
+    const phoneVal = document.getElementById("formPhone")?.value.trim() || null;
+    const taxNumberVal = document.getElementById("formTaxNumber")?.value.trim() || null;
+    const coaVal = document.getElementById("formDefaultCOA")?.value;
     const default_account_id = coaVal ? parseInt(coaVal, 10) : null;
-    const isActive = document.getElementById('formActive')?.checked ?? true;
+    const isActive = document.getElementById("formActive")?.checked ?? true;
 
     const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
     if (!companyId) {
@@ -387,9 +608,9 @@
         const payload = {
           name,
           type,
-          email,
-          phone,
-          tax_number: taxNumber,
+          email: emailVal,
+          phone: phoneVal,
+          tax_number: taxNumberVal,
           default_account_id,
           is_active: isActive
         };
@@ -400,41 +621,59 @@
           company_id: parseInt(companyId, 10),
           name,
           type,
-          email,
-          phone,
-          tax_number: taxNumber,
+          email: emailVal,
+          phone: phoneVal,
+          tax_number: taxNumberVal,
           default_account_id,
           is_active: isActive
         };
-        await apiPost('/contacts', payload);
+        await apiPost("/contacts", payload);
         showToast(`Contact "${name}" created successfully.`);
       }
 
-      const modal = document.getElementById('contactModal');
-      if (modal) modal.classList.remove('show');
+      const modal = document.getElementById("contactModal");
+      if (modal) modal.classList.remove("show");
 
       await loadData();
 
       if (andCreateRule) {
-        window.location.hash = `#/classification-rules?contact=${encodeURIComponent(name)}`;
+        window.location.hash = `#/classification-rules?search=${encodeURIComponent(name)}`;
       }
     } catch (err) {
       console.error("[Contacts] Save contact failed:", err);
-      showToast("Failed to save contact: " + (err.message || err), "error");
+      const errMsg = err?.message || err?.detail || "Failed to save contact.";
+      showToast(errMsg, "error");
     }
   }
 
   async function handleConfirmDeactivate() {
     if (!activeDropdownContactId) return;
-    const modal = document.getElementById('deactivateModal');
+    const modal = document.getElementById("deactivateModal");
 
     try {
       await apiPatch(`/contacts/${activeDropdownContactId}/deactivate`);
       showToast("Contact deactivated successfully.");
-      if (modal) modal.classList.remove('show');
+      if (modal) modal.classList.remove("show");
       await loadData();
     } catch (err) {
       showToast("Failed to deactivate contact: " + (err.message || err), "error");
+    }
+  }
+
+  async function handleToggleActivate(id) {
+    const c = contactsData.find(x => x.id === id);
+    if (!c) return;
+
+    try {
+      if (c.is_active) {
+        openDeactivateModal(id);
+      } else {
+        await apiPatch(`/contacts/${id}/activate`);
+        showToast(`Contact "${c.name}" activated successfully.`);
+        await loadData();
+      }
+    } catch (err) {
+      showToast("Failed to toggle status: " + (err.message || err), "error");
     }
   }
 
@@ -442,7 +681,7 @@
     if (selectedContactIds.size === 0) return;
     const ids = Array.from(selectedContactIds);
     try {
-      await Promise.all(ids.map(id => apiPut(`/contacts/${id}`, { is_active: true })));
+      await Promise.all(ids.map(id => apiPatch(`/contacts/${id}/activate`)));
       showToast(`${ids.length} contacts activated.`);
       selectedContactIds.clear();
       await loadData();
@@ -466,7 +705,7 @@
 
   async function handleBulkAssignCoa() {
     if (selectedContactIds.size === 0) return;
-    const coaVal = document.getElementById('bulkCOASelect')?.value;
+    const coaVal = document.getElementById("bulkCOASelect")?.value;
     if (!coaVal) {
       showToast("Please select a Chart of Accounts entry.", "error");
       return;
@@ -477,8 +716,8 @@
     try {
       await Promise.all(ids.map(id => apiPut(`/contacts/${id}`, { default_account_id: coaId })));
       showToast(`Assigned account to ${ids.length} contacts.`);
-      const modal = document.getElementById('bulkCOAModal');
-      if (modal) modal.classList.remove('show');
+      const modal = document.getElementById("bulkCOAModal");
+      if (modal) modal.classList.remove("show");
       selectedContactIds.clear();
       await loadData();
     } catch (err) {
@@ -489,11 +728,11 @@
   function handleBulkExport() {
     const list = contactsData.filter(c => selectedContactIds.has(c.id));
     const target = list.length > 0 ? list : contactsData;
-    let csv = "ID,Name,Type,DefaultAccount,Email,Phone,TaxNumber,Status\n";
+    let csv = "ID,Name,Type,DefaultAccount,Email,Phone,TaxNumber,Transactions,TotalInflow,TotalOutflow,LastSeen,Rules,Status\n";
     target.forEach(c => {
-      csv += `"${c.id}","${c.name}","${c.type}","${c.defaultCOA}","${c.email}","${c.phone}","${c.taxNumber}","${c.status}"\n`;
+      csv += `"${c.id}","${escapeHtml(c.name)}","${c.type}","${escapeHtml(c.defaultCOA || 'None')}","${escapeHtml(c.email)}","${escapeHtml(c.phone)}","${escapeHtml(c.taxNumber)}","${c.transactionsCount}","${c.totalInflow}","${c.totalOutflow}","${c.lastSeen || ''}","${c.rulesCount}","${c.status}"\n`;
     });
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = `contacts_export_${new Date().toISOString().slice(0, 10)}.csv`;
@@ -502,20 +741,29 @@
   }
 
   function resetFilters() {
-    const s = document.getElementById('contactSearch');
-    if (s) s.value = '';
-    const t = document.getElementById('typeFilter');
-    if (t) t.value = 'all';
-    const st = document.getElementById('statusFilter');
-    if (st) st.value = 'all';
+    const s = document.getElementById("contactSearch");
+    if (s) s.value = "";
+    const t = document.getElementById("typeFilter");
+    if (t) t.value = "all";
+    const st = document.getElementById("statusFilter");
+    if (st) st.value = "all";
+    const acc = document.getElementById("accountFilter");
+    if (acc) acc.value = "all";
+    const hr = document.getElementById("hasRulesFilter");
+    if (hr) hr.value = "all";
+    const act = document.getElementById("activityFilter");
+    if (act) act.value = "all";
+
     currentFilterChip = null;
-    document.querySelectorAll('#quickChips .chip').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('#metricsStrip .summary-card').forEach(c => c.classList.remove('active-metric'));
+    currentPage = 1;
+    document.querySelectorAll("#quickChips .chip").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll("#metricsStrip .summary-card").forEach(c => c.classList.remove("active-metric"));
     const allMetric = document.querySelector('#metricsStrip .summary-card[data-filter="all"]');
-    if (allMetric) allMetric.classList.add('active-metric');
+    if (allMetric) allMetric.classList.add("active-metric");
+
     selectedContactIds.clear();
     renderTable();
-    showToast('Filters reset');
+    showToast("Filters reset");
   }
 
   function openImportContactsModal() {
@@ -624,7 +872,7 @@
     const file = fileInput?.files?.[0];
     if (!file) {
       if (alertBox) {
-        alertBox.textContent = "Please select a CSV file to import.";
+        alertBox.textContent = "Please select a CSV or Excel file to import.";
         alertBox.style.background = "#fef3f2";
         alertBox.style.color = "#b42318";
         alertBox.style.display = "block";
@@ -749,209 +997,278 @@
     };
 
     // Mobile sidebar
-    addListener(document.getElementById('menuBtn'), 'click', () => {
-      document.body.classList.toggle('menu-open');
+    addListener(document.getElementById("menuBtn"), "click", () => {
+      document.body.classList.toggle("menu-open");
     });
 
     // Density toggle
-    const denseComfortable = document.getElementById('denseComfortable');
-    const denseCompact = document.getElementById('denseCompact');
-    addListener(denseComfortable, 'click', () => {
-      document.getElementById('contactsTable')?.classList.remove('compact');
-      denseComfortable?.classList.add('active');
-      denseCompact?.classList.remove('active');
+    const denseComfortable = document.getElementById("denseComfortable");
+    const denseCompact = document.getElementById("denseCompact");
+    addListener(denseComfortable, "click", () => {
+      document.getElementById("contactsTable")?.classList.remove("compact");
+      denseComfortable?.classList.add("active");
+      denseCompact?.classList.remove("active");
     });
-    addListener(denseCompact, 'click', () => {
-      document.getElementById('contactsTable')?.classList.add('compact');
-      denseCompact?.classList.add('active');
-      denseComfortable?.classList.remove('active');
+    addListener(denseCompact, "click", () => {
+      document.getElementById("contactsTable")?.classList.add("compact");
+      denseCompact?.classList.add("active");
+      denseComfortable?.classList.remove("active");
     });
 
     // Filter elements
-    ['contactSearch', 'typeFilter', 'statusFilter', 'accountFilter', 'hasRulesFilter', 'activityFilter'].forEach(id => {
+    ["contactSearch", "typeFilter", "statusFilter", "accountFilter", "hasRulesFilter", "activityFilter"].forEach(id => {
       const el = document.getElementById(id);
-      addListener(el, 'input', () => {
+      addListener(el, "input", () => {
+        currentPage = 1;
         selectedContactIds.clear();
         renderTable();
       });
-      addListener(el, 'change', () => {
+      addListener(el, "change", () => {
+        currentPage = 1;
         selectedContactIds.clear();
         renderTable();
       });
     });
 
-    addListener(document.getElementById('resetFiltersBtn'), 'click', resetFilters);
-    addListener(document.getElementById('emptyResetBtn'), 'click', resetFilters);
+    // Page size change
+    const pageSizeSelect = document.getElementById("pageSizeSelect");
+    if (pageSizeSelect) {
+      addListener(pageSizeSelect, "change", (e) => {
+        pageSize = parseInt(e.target.value, 10) || 50;
+        currentPage = 1;
+        renderTable();
+      });
+    }
+
+    addListener(document.getElementById("resetFiltersBtn"), "click", resetFilters);
+    addListener(document.getElementById("emptyResetBtn"), "click", resetFilters);
+
+    // Summary strip metric cards click filters
+    document.querySelectorAll("#metricsStrip .summary-card").forEach(card => {
+      addListener(card, "click", () => {
+        const filterVal = card.getAttribute("data-filter");
+        document.querySelectorAll("#metricsStrip .summary-card").forEach(c => c.classList.remove("active-metric"));
+        card.classList.add("active-metric");
+
+        const typeFilter = document.getElementById("typeFilter");
+        const statusFilter = document.getElementById("statusFilter");
+        const accountFilter = document.getElementById("accountFilter");
+
+        if (filterVal === "all") {
+          if (typeFilter) typeFilter.value = "all";
+          if (statusFilter) statusFilter.value = "all";
+          if (accountFilter) accountFilter.value = "all";
+          currentFilterChip = null;
+        } else if (filterVal === "NEEDS_MAPPING") {
+          if (typeFilter) typeFilter.value = "all";
+          if (statusFilter) statusFilter.value = "all";
+          if (accountFilter) accountFilter.value = "none";
+          currentFilterChip = "unmapped";
+        } else {
+          if (typeFilter) typeFilter.value = filterVal;
+          if (statusFilter) statusFilter.value = "all";
+          if (accountFilter) accountFilter.value = "all";
+          currentFilterChip = filterVal;
+        }
+
+        // Highlight matching chip if available
+        document.querySelectorAll("#quickChips .chip").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-chip") === currentFilterChip);
+        });
+
+        currentPage = 1;
+        selectedContactIds.clear();
+        renderTable();
+      });
+    });
 
     // Quick chips
-    document.querySelectorAll('#quickChips .chip').forEach(btn => {
-      addListener(btn, 'click', () => {
-        const chipType = btn.getAttribute('data-chip');
+    document.querySelectorAll("#quickChips .chip").forEach(btn => {
+      addListener(btn, "click", () => {
+        const chipType = btn.getAttribute("data-chip");
         if (currentFilterChip === chipType) {
           currentFilterChip = null;
-          btn.classList.remove('active');
+          btn.classList.remove("active");
         } else {
-          document.querySelectorAll('#quickChips .chip').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll("#quickChips .chip").forEach(b => b.classList.remove("active"));
           currentFilterChip = chipType;
-          btn.classList.add('active');
+          btn.classList.add("active");
         }
+        currentPage = 1;
         selectedContactIds.clear();
         renderTable();
       });
     });
 
     // Select all
-    addListener(document.getElementById('selectAllCheckbox'), 'change', (e) => {
+    addListener(document.getElementById("selectAllCheckbox"), "change", (e) => {
       const filtered = getFilteredContacts();
+      const startIndex = (currentPage - 1) * pageSize;
+      const endIndex = Math.min(filtered.length, startIndex + pageSize);
+      const pageItems = filtered.slice(startIndex, endIndex);
+
       if (e.target.checked) {
-        filtered.forEach(c => selectedContactIds.add(c.id));
+        pageItems.forEach(c => selectedContactIds.add(c.id));
       } else {
-        selectedContactIds.clear();
+        pageItems.forEach(c => selectedContactIds.delete(c.id));
       }
       renderTable();
     });
 
     // Table body delegation
-    const contactsTableBody = document.getElementById('contactsTableBody');
+    const contactsTableBody = document.getElementById("contactsTableBody");
     if (contactsTableBody) {
-      addListener(contactsTableBody, 'change', (e) => {
-        if (e.target.classList.contains('row-checkbox')) {
-          const id = parseInt(e.target.getAttribute('data-id'), 10);
+      addListener(contactsTableBody, "change", (e) => {
+        if (e.target.classList.contains("row-checkbox")) {
+          const id = parseInt(e.target.getAttribute("data-id"), 10);
           if (e.target.checked) selectedContactIds.add(id);
           else selectedContactIds.delete(id);
           updateBulkBar();
-          e.target.closest('tr')?.classList.toggle('focused', e.target.checked);
+          e.target.closest("tr")?.classList.toggle("focused", e.target.checked);
         }
       });
 
-      addListener(contactsTableBody, 'click', (e) => {
-        const btn = e.target.closest('.row-more-btn');
+      addListener(contactsTableBody, "click", (e) => {
+        const btn = e.target.closest(".row-more-btn");
         if (btn) {
           e.stopPropagation();
-          const id = parseInt(btn.getAttribute('data-id'), 10);
+          const id = parseInt(btn.getAttribute("data-id"), 10);
           activeDropdownContactId = id;
-          const rowDropdown = document.getElementById('rowDropdown');
+          const c = contactsData.find(x => x.id === id);
+
+          const rowDropdown = document.getElementById("rowDropdown");
+          const menuDeact = document.getElementById("menuDeactivate");
+          if (menuDeact && c) {
+            if (c.is_active) {
+              menuDeact.className = "dropdown-item danger";
+              menuDeact.innerHTML = '<span class="material-symbols-outlined">person_off</span>Deactivate Contact';
+            } else {
+              menuDeact.className = "dropdown-item";
+              menuDeact.innerHTML = '<span class="material-symbols-outlined">check_circle</span>Activate Contact';
+            }
+          }
+
           if (rowDropdown) {
             const rect = btn.getBoundingClientRect();
             rowDropdown.style.top = `${rect.bottom + window.scrollY + 4}px`;
             rowDropdown.style.left = `${Math.min(rect.left + window.scrollX - 100, window.innerWidth - 180)}px`;
-            rowDropdown.classList.add('show');
+            rowDropdown.classList.add("show");
           }
         }
       });
     }
 
     // Dropdown items
-    addListener(document.getElementById('menuView'), 'click', () => {
+    addListener(document.getElementById("menuView"), "click", () => {
       if (activeDropdownContactId) window.location.hash = `#/contacts-merchants/${activeDropdownContactId}`;
-      document.getElementById('rowDropdown')?.classList.remove('show');
+      document.getElementById("rowDropdown")?.classList.remove("show");
     });
-    addListener(document.getElementById('menuEdit'), 'click', () => {
+    addListener(document.getElementById("menuEdit"), "click", () => {
       if (activeDropdownContactId) openEditContactModal(activeDropdownContactId);
-      document.getElementById('rowDropdown')?.classList.remove('show');
+      document.getElementById("rowDropdown")?.classList.remove("show");
     });
-    addListener(document.getElementById('menuCreateRule'), 'click', () => {
+    addListener(document.getElementById("menuCreateRule"), "click", () => {
       if (activeDropdownContactId) {
         const c = contactsData.find(x => x.id === activeDropdownContactId);
-        window.location.hash = `#/classification-rules?contact=${encodeURIComponent(c?.name || '')}`;
+        window.location.hash = `#/classification-rules?search=${encodeURIComponent(c?.name || "")}`;
       }
-      document.getElementById('rowDropdown')?.classList.remove('show');
+      document.getElementById("rowDropdown")?.classList.remove("show");
     });
-    addListener(document.getElementById('menuTransactions'), 'click', () => {
+    addListener(document.getElementById("menuTransactions"), "click", () => {
       if (activeDropdownContactId) {
         const c = contactsData.find(x => x.id === activeDropdownContactId);
-        window.location.hash = `#/transactions?search=${encodeURIComponent(c?.name || '')}`;
+        window.location.hash = `#/transactions?search=${encodeURIComponent(c?.name || "")}`;
       }
-      document.getElementById('rowDropdown')?.classList.remove('show');
+      document.getElementById("rowDropdown")?.classList.remove("show");
     });
-    addListener(document.getElementById('menuDeactivate'), 'click', () => {
-      if (activeDropdownContactId) openDeactivateModal(activeDropdownContactId);
-      document.getElementById('rowDropdown')?.classList.remove('show');
+    addListener(document.getElementById("menuDeactivate"), "click", () => {
+      if (activeDropdownContactId) handleToggleActivate(activeDropdownContactId);
+      document.getElementById("rowDropdown")?.classList.remove("show");
     });
 
     // Close dropdown on outside click
     const docClickHandler = (e) => {
-      if (!e.target.closest('#rowDropdown') && !e.target.closest('.row-more-btn')) {
-        document.getElementById('rowDropdown')?.classList.remove('show');
+      if (!e.target.closest("#rowDropdown") && !e.target.closest(".row-more-btn")) {
+        document.getElementById("rowDropdown")?.classList.remove("show");
       }
     };
-    document.addEventListener('click', docClickHandler);
-    registerCleanup(() => document.removeEventListener('click', docClickHandler));
+    document.addEventListener("click", docClickHandler);
+    registerCleanup(() => document.removeEventListener("click", docClickHandler));
 
     // Deactivate Modal
-    addListener(document.getElementById('cancelDeactivateBtn'), 'click', () => {
-      document.getElementById('deactivateModal')?.classList.remove('show');
+    addListener(document.getElementById("cancelDeactivateBtn"), "click", () => {
+      document.getElementById("deactivateModal")?.classList.remove("show");
     });
-    addListener(document.getElementById('confirmDeactivateBtn'), 'click', handleConfirmDeactivate);
+    addListener(document.getElementById("confirmDeactivateBtn"), "click", handleConfirmDeactivate);
 
     // Bulk buttons
-    addListener(document.getElementById('bulkClearBtn'), 'click', () => {
+    addListener(document.getElementById("bulkClearBtn"), "click", () => {
       selectedContactIds.clear();
       renderTable();
     });
-    addListener(document.getElementById('bulkActivateBtn'), 'click', handleBulkActivate);
-    addListener(document.getElementById('bulkDeactivateBtn'), 'click', handleBulkDeactivate);
-    addListener(document.getElementById('bulkAssignCOABtn'), 'click', () => {
-      document.getElementById('bulkCOAModal')?.classList.add('show');
+    addListener(document.getElementById("bulkActivateBtn"), "click", handleBulkActivate);
+    addListener(document.getElementById("bulkDeactivateBtn"), "click", handleBulkDeactivate);
+    addListener(document.getElementById("bulkAssignCOABtn"), "click", () => {
+      document.getElementById("bulkCOAModal")?.classList.add("show");
     });
-    addListener(document.getElementById('cancelBulkCOABtn'), 'click', () => {
-      document.getElementById('bulkCOAModal')?.classList.remove('show');
+    addListener(document.getElementById("cancelBulkCOABtn"), "click", () => {
+      document.getElementById("bulkCOAModal")?.classList.remove("show");
     });
-    addListener(document.getElementById('confirmBulkCOABtn'), 'click', handleBulkAssignCoa);
-    addListener(document.getElementById('bulkExportBtn'), 'click', handleBulkExport);
+    addListener(document.getElementById("confirmBulkCOABtn"), "click", handleBulkAssignCoa);
+    addListener(document.getElementById("bulkExportBtn"), "click", handleBulkExport);
 
     // Header buttons
-    addListener(document.getElementById('createContactBtn'), 'click', openCreateContactModal);
-    const importBtn = document.getElementById('importContactsButton') || document.getElementById('importContactsBtn');
-    addListener(importBtn, 'click', openImportContactsModal);
+    addListener(document.getElementById("createContactBtn"), "click", openCreateContactModal);
+    const importBtn = document.getElementById("importContactsButton") || document.getElementById("importContactsBtn");
+    addListener(importBtn, "click", openImportContactsModal);
 
     // Import modal controls
-    addListener(document.getElementById('importContactsModalCloseBtn'), 'click', closeImportContactsModal);
-    addListener(document.getElementById('importCancelBtn'), 'click', closeImportContactsModal);
-    addListener(document.getElementById('downloadContactTemplateBtn'), 'click', handleDownloadContactTemplate);
-    addListener(document.getElementById('importContactsForm'), 'submit', handleImportContactsSubmit);
+    addListener(document.getElementById("importContactsModalCloseBtn"), "click", closeImportContactsModal);
+    addListener(document.getElementById("importCancelBtn"), "click", closeImportContactsModal);
+    addListener(document.getElementById("downloadContactTemplateBtn"), "click", handleDownloadContactTemplate);
+    addListener(document.getElementById("importContactsForm"), "submit", handleImportContactsSubmit);
 
     // Modal controls
-    addListener(document.getElementById('modalCloseBtn'), 'click', () => {
-      document.getElementById('contactModal')?.classList.remove('show');
+    addListener(document.getElementById("modalCloseBtn"), "click", () => {
+      document.getElementById("contactModal")?.classList.remove("show");
     });
-    addListener(document.getElementById('modalCancelBtn'), 'click', () => {
-      document.getElementById('contactModal')?.classList.remove('show');
+    addListener(document.getElementById("modalCancelBtn"), "click", () => {
+      document.getElementById("contactModal")?.classList.remove("show");
     });
-    addListener(document.getElementById('contactForm'), 'submit', (e) => {
+    addListener(document.getElementById("contactForm"), "submit", (e) => {
       e.preventDefault();
       saveContact(false);
     });
-    addListener(document.getElementById('modalSaveAndCreateRuleBtn'), 'click', () => {
+    addListener(document.getElementById("modalSaveAndCreateRuleBtn"), "click", () => {
       saveContact(true);
     });
-    addListener(document.getElementById('addPatternRowBtn'), 'click', () => addPatternRow());
+    addListener(document.getElementById("addPatternRowBtn"), "click", () => addPatternRow());
 
-    const patternRepeater = document.getElementById('patternRepeater');
+    const patternRepeater = document.getElementById("patternRepeater");
     if (patternRepeater) {
-      addListener(patternRepeater, 'click', (e) => {
-        const delBtn = e.target.closest('.btn-icon-del');
+      addListener(patternRepeater, "click", (e) => {
+        const delBtn = e.target.closest(".btn-icon-del");
         if (delBtn) {
-          delBtn.closest('.pattern-row')?.remove();
+          delBtn.closest(".pattern-row")?.remove();
         }
       });
     }
 
     // Keyboard shortcut
     const keyHandler = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        document.getElementById('contactSearch')?.focus();
+        document.getElementById("contactSearch")?.focus();
       }
-      if (e.key === 'Escape') {
-        document.getElementById('contactModal')?.classList.remove('show');
-        document.getElementById('deactivateModal')?.classList.remove('show');
-        document.getElementById('bulkCOAModal')?.classList.remove('show');
-        document.getElementById('rowDropdown')?.classList.remove('show');
+      if (e.key === "Escape") {
+        document.getElementById("contactModal")?.classList.remove("show");
+        document.getElementById("deactivateModal")?.classList.remove("show");
+        document.getElementById("bulkCOAModal")?.classList.remove("show");
+        document.getElementById("rowDropdown")?.classList.remove("show");
       }
     };
-    document.addEventListener('keydown', keyHandler);
-    registerCleanup(() => document.removeEventListener('keydown', keyHandler));
+    document.addEventListener("keydown", keyHandler);
+    registerCleanup(() => document.removeEventListener("keydown", keyHandler));
   }
 
   async function init(params = {}) {
