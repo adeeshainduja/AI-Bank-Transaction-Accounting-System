@@ -1,5 +1,5 @@
 from typing import List, Optional
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, status, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import select, func, and_, or_
 from datetime import datetime, timezone
@@ -17,7 +17,7 @@ from app.models.user import User
 from app.schemas.review_queue import ReviewQueueResponse, ReviewQueueResolve
 from app.services.classification_memory_service import ClassificationMemoryService
 
-from app.api.deps import require_company_module, get_current_user_optional, get_current_company_id
+from app.api.deps import require_company_module, get_current_user_optional, get_current_user, get_current_company_id, verify_company_access
 
 logger = logging.getLogger(__name__)
 
@@ -247,6 +247,7 @@ def get_reviews_summary(
 @router.get("/{id}", summary="Get review item by ID with full transaction context")
 def get_review(
     id: int,
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     rq = db.get(TransactionReviewQueue, id)
@@ -254,6 +255,13 @@ def get_review(
         raise EntityNotFoundException("TransactionReviewQueue", id)
 
     tx = db.get(BankTransaction, rq.bank_transaction_id)
+    if tx and not user.is_super_admin:
+        if not verify_company_access(db, user, tx.company_id):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Forbidden: You do not have access to this review item.",
+            )
+
     ba = db.get(BankAccount, tx.bank_account_id) if tx else None
     coa = db.get(ChartOfAccount, rq.suggested_account_id) if rq.suggested_account_id else None
 
@@ -295,18 +303,32 @@ def get_review(
 def resolve_review(
     id: int,
     res_in: ReviewQueueResolve,
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
     rq = db.get(TransactionReviewQueue, id)
     if not rq:
         raise EntityNotFoundException("TransactionReviewQueue", id)
 
+    tx = db.get(BankTransaction, rq.bank_transaction_id)
+    if tx and not user.is_super_admin:
+        if not verify_company_access(db, user, tx.company_id):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Forbidden: You do not have access to this review item.",
+            )
+
+    already_resolved = (
+        (rq.status == ReviewStatus.RESOLVED)
+        or (hasattr(rq.status, "value") and rq.status.value == "RESOLVED")
+        or (str(rq.status) == "RESOLVED")
+    )
+
     rq.user_answer = res_in.user_answer
     rq.status = res_in.status or ReviewStatus.RESOLVED
     rq.resolved_at = datetime.now(timezone.utc).replace(tzinfo=None)
 
     # Update associated bank transaction status
-    tx = db.get(BankTransaction, rq.bank_transaction_id)
     if tx:
         if rq.status == ReviewStatus.RESOLVED:
             tx.processing_status = TransactionStatus.CONFIRMED
@@ -319,7 +341,10 @@ def resolve_review(
     tc = db.execute(
         select(TransactionClassification).where(TransactionClassification.bank_transaction_id == rq.bank_transaction_id)
     ).scalar_one_or_none()
+
+    already_confirmed = False
     if tc:
+        already_confirmed = tc.user_confirmed
         if res_in.confirmed_account_id:
             tc.suggested_account_id = res_in.confirmed_account_id
         if res_in.confirmed_classification:
@@ -336,13 +361,15 @@ def resolve_review(
             final_classification = tc.classification_type
 
         tc.user_confirmed = True
+        tc.confirmed_by = user.id
         tc.confirmed_at = datetime.now(timezone.utc).replace(tzinfo=None)
         tc.requires_review = False
 
     db.commit()
 
     # Learn user confirmation: strengthens memory and evaluates promotion to Company Rule
-    if rq.status == ReviewStatus.RESOLVED and final_account_id:
+    # Idempotent safeguard: only record new learning if not already confirmed/resolved
+    if rq.status == ReviewStatus.RESOLVED and final_account_id and not (already_resolved and already_confirmed):
         try:
             ClassificationMemoryService.record_user_confirmation(
                 db=db,
@@ -350,8 +377,18 @@ def resolve_review(
                 confirmed_account_id=final_account_id,
                 classification_type=final_classification,
                 merchant_name=final_merchant,
-                user_id=None,
+                user_id=user.id,
             )
+            if getattr(res_in, "create_rule", False) and tc:
+                ClassificationMemoryService.create_rule_from_review(
+                    db=db,
+                    company_id=tc.company_id,
+                    bank_transaction_id=rq.bank_transaction_id,
+                    account_id=final_account_id,
+                    classification_type=final_classification,
+                    merchant_name=final_merchant,
+                    user_id=user.id,
+                )
         except Exception as e:
             logger.error(f"Error recording classification memory for review #{rq.id}: {str(e)}")
 
