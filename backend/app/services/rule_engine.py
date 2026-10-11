@@ -70,9 +70,19 @@ class RuleEngine:
                 elif rule.match_type == RuleMatchType.CONTAINS:
                     matched = pattern.lower() in text.lower()
                 elif rule.match_type == RuleMatchType.REGEX:
-                    matched = bool(re.search(pattern, text, re.IGNORECASE))
-                elif rule.match_type in (RuleMatchType.NORMALIZED_MERCHANT, RuleMatchType.SIMILARITY):
-                    matched = pattern.lower() in text.lower()
+                    try:
+                        matched = bool(re.search(pattern, text, re.IGNORECASE))
+                    except re.error:
+                        matched = False
+                elif rule.match_type == RuleMatchType.NORMALIZED_MERCHANT:
+                    from app.services.transaction_normalizer import TransactionNormalizer
+                    clean_text = TransactionNormalizer.clean_pattern(text)
+                    target_merchant = (rule.merchant_name or pattern).strip().lower()
+                    matched = target_merchant in clean_text.lower() or target_merchant in text.lower()
+                elif rule.match_type == RuleMatchType.SIMILARITY:
+                    from difflib import SequenceMatcher
+                    ratio = SequenceMatcher(None, pattern.lower(), text.lower()).ratio()
+                    matched = ratio >= 0.75
             except Exception:
                 matched = False
 
@@ -153,9 +163,14 @@ class RuleEngine:
     ) -> Optional[TransactionClassification]:
         """
         Step 6: Detect recurring transaction pattern (similar narrative, identical direction, repeating amount).
+        Requires narrative similarity or merchant overlap in addition to identical amount.
         """
+        from app.services.transaction_normalizer import TransactionNormalizer
+        from difflib import SequenceMatcher
+
+        curr_pattern = TransactionNormalizer.clean_pattern(transaction.original_description or "")
         stmt = (
-            select(TransactionClassification)
+            select(TransactionClassification, BankTransaction)
             .join(BankTransaction, BankTransaction.id == TransactionClassification.bank_transaction_id)
             .where(
                 TransactionClassification.company_id == transaction.company_id,
@@ -165,6 +180,13 @@ class RuleEngine:
                 TransactionClassification.user_confirmed.is_(True),
             )
             .order_by(TransactionClassification.id.desc())
+            .limit(20)
         )
-        candidate = db.scalar(stmt)
-        return candidate
+        candidates = list(db.execute(stmt).all())
+        for clf, prev_tx in candidates:
+            prev_pattern = TransactionNormalizer.clean_pattern(prev_tx.original_description or "")
+            if curr_pattern and prev_pattern:
+                ratio = SequenceMatcher(None, curr_pattern, prev_pattern).ratio()
+                if ratio >= 0.65 or (clf.merchant_name and clf.merchant_name.lower() in (transaction.original_description or "").lower()):
+                    return clf
+        return None
