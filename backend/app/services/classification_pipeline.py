@@ -141,7 +141,8 @@ class ClassificationPipeline:
                 matched_source = ClassificationSource.MERCHANT_MAPPING
                 suggested_account_id = contact.default_account_id
                 merchant_name = contact.name
-                classification_type = contact.name
+                ctype_str = contact.type.value.upper() if (hasattr(contact, "type") and contact.type) else "VENDOR"
+                classification_type = f"{ctype_str}_PAYMENT" if transaction.direction.value == "OUT" else f"{ctype_str}_RECEIPT"
                 confidence_decimal = Decimal("0.9200")
                 requires_review = False
                 reason = f"Merchant Contact Mapping: recognized contact '{contact.name}'"
@@ -295,10 +296,14 @@ class ClassificationPipeline:
             reason = f"[Duplicate Flag] {reason}"
 
         # Step 10: Persist Classification & Review Queue Escalation
+        norm_desc = TransactionNormalizer.clean_pattern(transaction.original_description or "")
+        rule_fk_id = rule.id if (deterministic_matched and matched_source == ClassificationSource.RULE and rule) else None
+
         if not existing_clf:
             clf = TransactionClassification(
                 bank_transaction_id=transaction.id,
                 company_id=transaction.company_id,
+                normalized_description=norm_desc[:500] if norm_desc else None,
                 merchant_name=merchant_name,
                 classification_type=classification_type,
                 transaction_purpose=classification_type,
@@ -308,10 +313,12 @@ class ClassificationPipeline:
                 requires_review=requires_review,
                 user_confirmed=False,
                 ai_reason=reason,
+                matched_rule_id=rule_fk_id,
             )
             db.add(clf)
         else:
             clf = existing_clf
+            clf.normalized_description = norm_desc[:500] if norm_desc else None
             clf.merchant_name = merchant_name
             clf.classification_type = classification_type
             clf.transaction_purpose = classification_type
@@ -320,6 +327,8 @@ class ClassificationPipeline:
             clf.classification_source = matched_source
             clf.requires_review = requires_review
             clf.ai_reason = reason
+            if rule_fk_id:
+                clf.matched_rule_id = rule_fk_id
 
         # Determine BankTransaction status (NEVER mark CONFIRMED by AI)
         if requires_review:
