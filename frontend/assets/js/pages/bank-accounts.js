@@ -222,11 +222,14 @@ function renderZeroCompanyState() {
         <td colspan="9" style="text-align:center;padding:48px 20px;">
           <div style="max-width:480px;margin:0 auto;">
             <span class="material-symbols-outlined" style="font-size:36px;color:var(--muted);display:block;margin-bottom:10px;">domain_disabled</span>
-            <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;">No company configured.</div>
+            <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:6px;">No company selected</div>
             <div style="font-size:12px;color:var(--muted);line-height:1.4;margin-bottom:16px;">
-              Create a company before adding bank accounts.
+              Select a company workspace before managing bank accounts.
             </div>
-            <a href="#/companies" class="btn primary" style="font-size:11px;">Create Company</a>
+            <div style="display:inline-flex;gap:8px;">
+              <button type="button" class="btn primary" style="font-size:11px;" onclick="if(window.AppShell&&window.AppShell.openCompanySelectorModal)window.AppShell.openCompanySelectorModal();else window.location.hash='#/companies';">Select Company</button>
+              <a href="#/companies" class="btn secondary" style="font-size:11px;">Go to Companies</a>
+            </div>
           </div>
         </td>
       </tr>
