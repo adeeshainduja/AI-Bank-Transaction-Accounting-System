@@ -39,11 +39,15 @@ def get_transactions_summary(
     active_cid: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
 ):
-    effective_cid = company_id
-    if not user.is_super_admin:
-        effective_cid = active_cid or user.company_id
-    elif not effective_cid:
-        effective_cid = active_cid
+    effective_cid = company_id or active_cid
+    if not effective_cid and not user.is_super_admin:
+        effective_cid = user.company_id
+
+    if not effective_cid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Active company context is required for transaction metrics.",
+        )
 
     return TransactionService.get_summary(
         db=db,
@@ -76,11 +80,15 @@ def list_transactions(
     active_cid: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
 ):
-    effective_cid = company_id
-    if not user.is_super_admin:
-        effective_cid = active_cid or user.company_id
-    elif not effective_cid:
-        effective_cid = active_cid
+    effective_cid = company_id or active_cid
+    if not effective_cid and not user.is_super_admin:
+        effective_cid = user.company_id
+
+    if not effective_cid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Active company context is required to list transactions.",
+        )
 
     actual_page = page
     actual_size = page_size
