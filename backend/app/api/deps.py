@@ -106,10 +106,52 @@ def require_super_admin(
     return user
 
 
+def verify_company_access(db: Session, user: User, target_company_id: int) -> bool:
+    """Check if the user is authorized to access target_company_id."""
+    if user.is_super_admin:
+        return True
+    if user.company_id == target_company_id:
+        return True
+    from app.models.user_company_access import UserCompanyAccess
+    membership = db.scalar(
+        select(UserCompanyAccess).where(
+            UserCompanyAccess.user_id == user.id,
+            UserCompanyAccess.company_id == target_company_id,
+            UserCompanyAccess.is_active.is_(True),
+        )
+    )
+    return membership is not None
+
+
+def get_authorized_company_context(
+    user: User = Depends(get_current_user),
+    company_id: Optional[int] = Depends(get_current_company_id),
+    db: Session = Depends(get_db),
+) -> int:
+    """Resolve and enforce authorized company context for the authenticated user."""
+    effective_cid = company_id or user.company_id
+    if not effective_cid:
+        if user.is_super_admin:
+            first_comp = db.scalar(select(Company.id).where(Company.is_active.is_(True)).order_by(Company.id.asc()))
+            if first_comp:
+                return first_comp
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: No active company context specified.",
+        )
+
+    if not verify_company_access(db, user, effective_cid):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: You do not have access to this company.",
+        )
+    return effective_cid
+
+
 def require_company_module(module_key: str) -> Callable:
     """
     Dependency factory checking if the target module is enabled for the active company.
-    Super Admins bypass this constraint.
+    Super Admins bypass module check, but company access is strictly validated for non-superadmins.
     """
     def _module_checker(
         user: User = Depends(get_current_user),
@@ -126,7 +168,12 @@ def require_company_module(module_key: str) -> Callable:
                 detail="Forbidden: No active company context specified.",
             )
 
-        from app.models.company import Company
+        if not verify_company_access(db, user, effective_cid):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Forbidden: You do not have access to this company.",
+            )
+
         comp = db.get(Company, effective_cid)
         if not comp or not comp.is_active:
             raise HTTPException(
