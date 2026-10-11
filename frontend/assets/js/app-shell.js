@@ -359,29 +359,37 @@
       const token = localStorage.getItem("ai_accounting_access_token");
       const activeCid = (window.AppContext && window.AppContext.currentCompanyId)
         || (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function" && Auth.getActiveCompanyId())
-        || localStorage.getItem("ai_accounting_company_id")
-        || sessionStorage.getItem("ai_accounting_company_id");
+        || null;
+
+      // In Platform Administration mode or when no company is selected, hide the company badge
+      if (!activeCid) {
+        badgeElements.forEach((el) => {
+          el.textContent = "0";
+          el.style.display = "none";
+        });
+        return;
+      }
 
       const headers = { "Accept": "application/json" };
       if (token) {
         headers["Authorization"] = `Bearer ${token}`;
       }
-      if (activeCid) {
-        headers["X-Company-ID"] = String(activeCid);
-      }
+      headers["X-Company-ID"] = String(activeCid);
 
-      const url = activeCid ? `${API_BASE}/reviews/summary?company_id=${encodeURIComponent(activeCid)}` : `${API_BASE}/reviews/summary`;
+      const url = `${API_BASE}/reviews/summary?company_id=${encodeURIComponent(activeCid)}`;
       const res = await fetch(url, { headers });
       if (res.ok) {
         const data = await res.json();
         const pending = typeof data.pending === "number" ? data.pending : 0;
         badgeElements.forEach((el) => {
           el.textContent = String(pending);
-          el.style.display = "grid";
+          el.style.display = pending > 0 ? "grid" : "none";
         });
       }
     } catch (_) {
-      // Keep initial 0
+      badgeElements.forEach((el) => {
+        el.style.display = "none";
+      });
     }
   }
 
@@ -431,11 +439,9 @@
         if (window.AppContext) {
           window.AppContext.user = userData.user || userData;
           window.AppContext.isSuperAdmin = !!userData.is_super_admin;
-          window.AppContext.currentCompany = userData.current_company ?? null;
-          window.AppContext.currentCompanyId = userData.current_company?.id ?? null;
-          if (!window.AppContext.currentCompany) {
-            localStorage.removeItem("ai_accounting_company_id");
-            sessionStorage.removeItem("ai_accounting_company_id");
+          if (userData.current_company) {
+            window.AppContext.currentCompany = userData.current_company;
+            window.AppContext.currentCompanyId = userData.current_company.id;
           }
         }
         applyUserData(userData);
@@ -449,7 +455,9 @@
   function applyUserData(user) {
     const name = user.name || user.full_name || "User";
     const role = user.role_name || user.role || (user.is_super_admin ? "Administrator" : "Viewer");
-    let company = user.company_name;
+    let company = (window.AppContext && window.AppContext.currentCompany && window.AppContext.currentCompany.name)
+      || user.company_name
+      || (user.current_company && user.current_company.name);
     if (!company) {
       company = user.is_super_admin ? "Platform Administration" : "No company selected";
     }
@@ -457,12 +465,10 @@
     // Topbar Profile
     const nameEl = document.getElementById("topbarUserName");
     const roleEl = document.getElementById("topbarUserRole");
-    const compEl = document.getElementById("topbarCompanyName");
     if (nameEl) nameEl.textContent = name;
     if (roleEl) roleEl.textContent = role;
-    if (compEl) {
-      compEl.textContent = company;
-    }
+
+    syncTopbarCompanyContext();
 
     // Bridge legacy dashboard elements
     const dashName = document.getElementById("dashboard-user-name");
@@ -549,8 +555,185 @@
 
   }
 
-  // Delegated event handling for logout across SPA
+  function syncTopbarCompanyContext() {
+    const isSuper = (window.AppContext && window.AppContext.isSuperAdmin)
+      || (typeof Auth !== "undefined" && Auth.getCurrentUser()?.is_super_admin);
+    const activeCid = (window.AppContext && window.AppContext.currentCompanyId)
+      || (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function" && Auth.getActiveCompanyId())
+      || null;
+    const companyObj = window.AppContext?.currentCompany;
+    const compName = companyObj?.name;
+
+    const compEl = document.getElementById("topbarCompanyName");
+    const exitBtn = document.getElementById("topbarExitWorkspaceBtn");
+
+    if (compEl) {
+      if (activeCid && compName) {
+        compEl.innerHTML = `${compName} <span class="material-symbols-outlined" style="font-size:12px;opacity:0.7;">expand_more</span>`;
+      } else {
+        compEl.innerHTML = `${isSuper ? "Platform Administration" : "No company selected"} <span class="material-symbols-outlined" style="font-size:12px;opacity:0.7;">expand_more</span>`;
+      }
+    }
+
+    if (exitBtn) {
+      if (isSuper && activeCid) {
+        exitBtn.style.display = "inline-flex";
+      } else {
+        exitBtn.style.display = "none";
+      }
+    }
+  }
+
+  async function openCompanySelectorModal() {
+    let modal = document.getElementById("companyWorkspaceSelectorModal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "companyWorkspaceSelectorModal";
+      modal.style.cssText = "position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(16,24,40,0.5);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
+      document.body.appendChild(modal);
+    }
+
+    modal.style.display = "flex";
+    modal.innerHTML = `
+      <div style="background:#fff;border-radius:12px;border:1px solid #e4e7ec;box-shadow:0 12px 24px rgba(16,24,40,.12);width:100%;max-width:520px;overflow:hidden;animation:fadeIn 0.15s ease-out;">
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #e4e7ec;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="material-symbols-outlined" style="color:#2563eb;font-size:20px;">domain</span>
+            <h3 style="font-size:16px;font-weight:700;margin:0;color:#172033;">Select Company Workspace</h3>
+          </div>
+          <button type="button" id="closeCompanySelectorModalBtn" style="border:none;background:transparent;cursor:pointer;color:#667085;padding:4px;border-radius:4px;display:flex;">
+            <span class="material-symbols-outlined" style="font-size:20px;">close</span>
+          </button>
+        </div>
+        <div id="companySelectorList" style="padding:20px;max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;">
+          <div style="text-align:center;padding:24px;color:#667085;font-size:13px;">
+            <span class="material-symbols-outlined" style="animation:spin 1s linear infinite;font-size:24px;color:#2563eb;display:block;margin-bottom:8px;">progress_activity</span>
+            Loading accessible companies...
+          </div>
+        </div>
+        <div style="padding:12px 20px;border-top:1px solid #e4e7ec;background:#f8fafc;display:flex;align-items:center;justify-content:space-between;">
+          <a href="#/companies" id="manageCompaniesLink" style="font-size:12px;color:#2563eb;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:4px;">
+            <span class="material-symbols-outlined" style="font-size:16px;">settings</span> Manage Companies
+          </a>
+          <button type="button" id="exitWorkspaceModalBtn" class="btn secondary" style="font-size:12px;padding:6px 12px;display:none;">
+            Exit to Platform Administration
+          </button>
+        </div>
+      </div>
+    `;
+
+    const closeBtn = document.getElementById("closeCompanySelectorModalBtn");
+    if (closeBtn) closeBtn.onclick = () => { modal.style.display = "none"; };
+    modal.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+    const manageLink = document.getElementById("manageCompaniesLink");
+    if (manageLink) manageLink.onclick = () => { modal.style.display = "none"; };
+
+    const activeCid = (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function") ? Auth.getActiveCompanyId() : null;
+    const exitBtn = document.getElementById("exitWorkspaceModalBtn");
+    if (exitBtn) {
+      if (activeCid) {
+        exitBtn.style.display = "inline-flex";
+        exitBtn.onclick = async () => {
+          modal.style.display = "none";
+          if (typeof Auth !== "undefined" && typeof Auth.exitCompanyWorkspace === "function") {
+            await Auth.exitCompanyWorkspace();
+          }
+        };
+      } else {
+        exitBtn.style.display = "none";
+      }
+    }
+
+    try {
+      const token = typeof Auth !== "undefined" ? Auth.getAccessToken() : null;
+      const res = await fetch(`${API_BASE}/companies?is_active=true`, {
+        headers: token ? { "Authorization": `Bearer ${token}` } : {}
+      });
+      if (!res.ok) throw new Error("Failed to load companies");
+      const companies = await res.json();
+
+      const listEl = document.getElementById("companySelectorList");
+      if (!listEl) return;
+
+      if (!Array.isArray(companies) || companies.length === 0) {
+        listEl.innerHTML = `
+          <div style="text-align:center;padding:24px;color:#667085;">
+            <span class="material-symbols-outlined" style="font-size:32px;color:#94a3b8;display:block;margin-bottom:8px;">domain_disabled</span>
+            <p style="margin:0 0 12px;font-size:13px;font-weight:600;">No companies available</p>
+            <a href="#/companies" class="btn primary" style="font-size:12px;padding:6px 14px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+              <span class="material-symbols-outlined" style="font-size:16px;">add_business</span> Create Company
+            </a>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = companies.map(c => {
+        const isActive = activeCid && Number(c.id) === Number(activeCid);
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid ${isActive ? '#2563eb' : '#e4e7ec'};background:${isActive ? '#eff6ff' : '#fff'};border-radius:8px;gap:12px;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:13px;color:#172033;display:flex;align-items:center;gap:6px;">
+                <span class="material-symbols-outlined" style="font-size:18px;color:#2563eb;">business</span>
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</span>
+                ${isActive ? '<span style="background:#2563eb;color:#fff;font-size:10px;padding:1px 6px;border-radius:4px;font-weight:600;">Active</span>' : ''}
+              </div>
+              <div style="font-size:11px;color:#667085;margin-top:2px;">
+                ${c.base_currency || c.currency || 'LKR'} &bull; ${c.country || 'LK'}
+              </div>
+            </div>
+            <div>
+              ${isActive ? `
+                <button type="button" class="btn secondary" style="font-size:11px;height:30px;padding:0 10px;" onclick="document.getElementById('companyWorkspaceSelectorModal').style.display='none';window.location.hash='#/dashboard';">
+                  Current
+                </button>
+              ` : `
+                <button type="button" class="btn primary" style="font-size:11px;height:30px;padding:0 12px;display:inline-flex;align-items:center;gap:4px;" onclick="window._enterWorkspaceFromModal(${c.id})">
+                  <span class="material-symbols-outlined" style="font-size:14px;">login</span> Enter Workspace
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      window._enterWorkspaceFromModal = async (cid) => {
+        const chosen = companies.find(item => item.id === cid);
+        if (chosen) {
+          modal.style.display = "none";
+          if (typeof Auth !== "undefined" && typeof Auth.enterCompanyWorkspace === "function") {
+            await Auth.enterCompanyWorkspace(chosen);
+          }
+        }
+      };
+    } catch (err) {
+      const listEl = document.getElementById("companySelectorList");
+      if (listEl) {
+        listEl.innerHTML = `<div style="text-align:center;padding:24px;color:#b42318;font-size:13px;">Failed to load companies: ${err.message}</div>`;
+      }
+    }
+  }
+
+  // Delegated event handling for logout and company workspace controls across SPA
   document.addEventListener("click", async (event) => {
+    const exitBtn = event.target.closest("#topbarExitWorkspaceBtn");
+    if (exitBtn) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (typeof Auth !== "undefined" && typeof Auth.exitCompanyWorkspace === "function") {
+        await Auth.exitCompanyWorkspace();
+      }
+      return;
+    }
+
+    const companyWrap = event.target.closest("#topbarCompanyBadgeWrap");
+    if (companyWrap) {
+      event.preventDefault();
+      event.stopPropagation();
+      openCompanySelectorModal();
+      return;
+    }
+
     const logoutBtn = event.target.closest('[data-action="logout"], #logoutButton, #topbarLogoutBtn');
     if (!logoutBtn) return;
     event.preventDefault();
@@ -592,6 +775,8 @@
   window.AppShell = {
     init: initShell,
     refreshBadge: loadReviewQueueBadge,
-    updateActive: updateActiveNavigation
+    updateActive: updateActiveNavigation,
+    syncTopbarCompanyContext: syncTopbarCompanyContext,
+    openCompanySelectorModal: openCompanySelectorModal
   };
 })();

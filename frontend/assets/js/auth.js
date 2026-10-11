@@ -56,7 +56,6 @@
     isLoggingOut: false,
 
     getCurrentUser() {
-      console.debug("[AUTH] getCurrentUser:call");
       if (window.AppContext && window.AppContext.user) {
         return window.AppContext.user;
       }
@@ -76,7 +75,6 @@
     },
 
     getActiveCompanyId() {
-      console.debug("[AUTH] getActiveCompanyId:call");
       let id = window.AppContext?.currentCompanyId;
 
       if (id === null || id === undefined || id === "") {
@@ -107,7 +105,6 @@
     },
 
     setSession(tokenData, userData = null) {
-      console.debug("[AUTH] setSession:call");
       if (tokenData && tokenData.access_token) {
         localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, tokenData.access_token);
       }
@@ -119,11 +116,9 @@
         if (userData.current_company && userData.current_company.id) {
           localStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(userData.current_company.id));
           sessionStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(userData.current_company.id));
-        } else {
+        } else if (!userData.is_super_admin) {
           localStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
           sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
-          localStorage.removeItem("ai_accounting_company_id");
-          sessionStorage.removeItem("ai_accounting_company_id");
         }
         if (window.AppContext) {
           window.AppContext.user = userData.user || userData;
@@ -143,8 +138,6 @@
       localStorage.removeItem(STORAGE_KEYS.CURRENT_USER);
       localStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
       sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
-      localStorage.removeItem("ai_accounting_company_id");
-      sessionStorage.removeItem("ai_accounting_company_id");
       _authContextPromise = null;
       if (window.AppContext) {
         window.AppContext.user = null;
@@ -157,7 +150,6 @@
     },
 
     async login(email, password) {
-      console.debug("[AUTH] login:start");
       const res = await fetch(`${API_AUTH_BASE}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -170,13 +162,18 @@
         throw new Error(errorMsg);
       }
 
-      console.debug("[AUTH] login:token-received");
       this.setSession(data);
-      // Fetch full profile and effective permissions
-      console.debug("[AUTH] me:start");
+      // Fetch profile and effective permissions
       const userData = await this.fetchCurrentUser();
-      console.debug("[AUTH] me:received");
-      console.debug("[AUTH] context:synchronized");
+      if (userData && userData.is_super_admin) {
+        // Platform Super Admin starts in Platform Administration mode without active company context
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+        sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+        if (window.AppContext) {
+          window.AppContext.currentCompany = null;
+          window.AppContext.currentCompanyId = null;
+        }
+      }
       return data;
     },
 
@@ -217,23 +214,27 @@
       if (window.AppContext) {
         window.AppContext.user = userData.user || userData;
         window.AppContext.isSuperAdmin = !!userData.is_super_admin;
-        window.AppContext.currentCompany = userData.current_company ?? null;
-        window.AppContext.currentCompanyId = userData.current_company?.id ?? null;
+        window.AppContext.permissions = Array.isArray(userData.permissions) ? userData.permissions : [];
+        window.AppContext.companyModules = Array.isArray(userData.company_modules) ? userData.company_modules : [];
       }
 
       if (userData.current_company && userData.current_company.id) {
         localStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(userData.current_company.id));
         sessionStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(userData.current_company.id));
-      } else {
+        if (window.AppContext) {
+          window.AppContext.currentCompany = userData.current_company;
+          window.AppContext.currentCompanyId = userData.current_company.id;
+          window.AppContext.companyTimezone = userData.company_timezone || userData.current_company?.timezone || null;
+        }
+      } else if (!userData.is_super_admin) {
         localStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
         sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
-        localStorage.removeItem("ai_accounting_company_id");
-        sessionStorage.removeItem("ai_accounting_company_id");
         if (window.AppContext) {
           window.AppContext.currentCompany = null;
           window.AppContext.currentCompanyId = null;
         }
       }
+
       return userData;
     },
 
@@ -266,6 +267,204 @@
       }
     },
 
+    /**
+     * Resolves the active company context distinguishing 3 states:
+     * - CASE 1: 0 companies in DB -> { status: "NO_COMPANIES", companies: [] }
+     * - CASE 2: No active company selected -> { status: "NO_COMPANY_SELECTED", companies }
+     * - CASE 3: Active company already selected and valid -> { status: "RESOLVED", companyId, company }
+     */
+    async resolveCompanyContext() {
+      const token = this.getAccessToken();
+      if (!token) return { status: "UNAUTHENTICATED" };
+
+      const user = this.getCurrentUser();
+      const isSuperAdmin = user ? !!user.is_super_admin : (window.AppContext?.isSuperAdmin ?? false);
+
+      let storedId = this.getActiveCompanyId();
+
+      // Normal company user tied to user.company_id
+      if (!isSuperAdmin && user && user.company_id) {
+        storedId = user.company_id;
+      }
+
+      // Fetch active accessible companies to validate
+      let companies = [];
+      try {
+        const headers = { "Authorization": `Bearer ${token}` };
+        const base = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "http://127.0.0.1:8000/api/v1";
+        const res = await fetch(`${base}/companies?is_active=true`, { headers });
+        if (!res.ok) {
+          return { status: "ERROR", message: "Unable to load company information." };
+        }
+        companies = await res.json();
+        if (!Array.isArray(companies)) {
+          return { status: "ERROR", message: "Unable to load company information." };
+        }
+      } catch (err) {
+        console.error("[Auth] Failed to fetch accessible companies:", err);
+        return { status: "ERROR", message: err.message || "Unable to load company information." };
+      }
+
+      // Case 1: No active companies exist in the system
+      if (companies.length === 0) {
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+        sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+        if (window.AppContext) {
+          window.AppContext.currentCompanyId = null;
+          window.AppContext.currentCompany = null;
+        }
+        return { status: "NO_COMPANIES", companies: [] };
+      }
+
+      // Case 3: Stored company ID is present - validate that it actually exists and is active
+      if (storedId) {
+        const matched = companies.find(c => c.id === storedId && c.is_active);
+        if (matched) {
+          if (!window.AppContext?.currentCompany || window.AppContext?.currentCompanyId !== matched.id) {
+            if (window.AppContext) {
+              window.AppContext.currentCompanyId = matched.id;
+              window.AppContext.currentCompany = matched;
+            }
+          }
+          return { status: "RESOLVED", companyId: matched.id, company: matched };
+        } else {
+          // Stored ID is stale/invalid/inactive! Clear ONLY stale company key.
+          console.warn(`[Auth] Stored company ID ${storedId} is invalid or inactive. Clearing stale context.`);
+          localStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+          sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+          if (window.AppContext) {
+            window.AppContext.currentCompanyId = null;
+            window.AppContext.currentCompany = null;
+          }
+          storedId = null;
+        }
+      }
+
+      // Case 2: No active company currently selected (Never auto-select silently)
+      return { status: "NO_COMPANY_SELECTED", companies };
+    },
+
+    /**
+     * Explicitly enter a company workspace.
+     */
+    async enterCompanyWorkspace(company) {
+      if (!company || !company.id) return;
+      const cid = Number(company.id);
+      localStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(cid));
+      sessionStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(cid));
+
+      if (window.AppContext) {
+        window.AppContext.currentCompanyId = cid;
+        window.AppContext.currentCompany = company;
+        if (company.timezone) {
+          window.AppContext.companyTimezone = company.timezone;
+        }
+      }
+
+      // Notify backend switch-company to synchronize active company in token claims
+      try {
+        const token = this.getAccessToken();
+        if (token) {
+          const res = await fetch(`${API_AUTH_BASE}/switch-company`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ company_id: cid })
+          });
+          if (res.ok) {
+            const tokenData = await res.json();
+            if (tokenData.access_token) {
+              localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, tokenData.access_token);
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("[Auth] switch-company notification warning:", e);
+      }
+
+      // Update topbar display & sync exit workspace controls
+      if (window.AppShell && typeof window.AppShell.syncTopbarCompanyContext === "function") {
+        window.AppShell.syncTopbarCompanyContext();
+      } else {
+        const compEl = document.getElementById("topbarCompanyName");
+        if (compEl) compEl.textContent = company.name;
+        const exitBtn = document.getElementById("topbarExitWorkspaceBtn");
+        if (exitBtn) exitBtn.style.display = "inline-flex";
+      }
+
+      // Refresh sidebar review badge for newly selected company
+      if (window.AppShell && typeof window.AppShell.loadReviewQueueBadge === "function") {
+        window.AppShell.loadReviewQueueBadge();
+      }
+
+      // Navigate to dashboard
+      window.location.hash = "#/dashboard";
+    },
+
+    /**
+     * Set active company context (alias to enterCompanyWorkspace).
+     */
+    async setActiveCompany(company) {
+      return this.enterCompanyWorkspace(company);
+    },
+
+    /**
+     * Explicitly exit the company workspace and return to Platform Administration mode.
+     */
+    async exitCompanyWorkspace() {
+      // Clear ONLY active company context
+      localStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+      sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+
+      if (window.AppContext) {
+        window.AppContext.currentCompanyId = null;
+        window.AppContext.currentCompany = null;
+      }
+
+      // Notify backend switch-company to return to platform scope
+      try {
+        const token = this.getAccessToken();
+        if (token) {
+          const res = await fetch(`${API_AUTH_BASE}/switch-company`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ company_id: null })
+          });
+          if (res.ok) {
+            const tokenData = await res.json();
+            if (tokenData.access_token) {
+              localStorage.setItem(STORAGE_KEYS.ACCESS_TOKEN, tokenData.access_token);
+            }
+          }
+        }
+      } catch (e) {
+        console.warn("[Auth] switch-company (platform) notification warning:", e);
+      }
+
+      // Update topbar display
+      if (window.AppShell && typeof window.AppShell.syncTopbarCompanyContext === "function") {
+        window.AppShell.syncTopbarCompanyContext();
+      } else {
+        const compEl = document.getElementById("topbarCompanyName");
+        if (compEl) compEl.textContent = "Platform Administration";
+        const exitBtn = document.getElementById("topbarExitWorkspaceBtn");
+        if (exitBtn) exitBtn.style.display = "none";
+      }
+
+      // Clear sidebar review queue badge in Platform Administration mode
+      if (window.AppShell && typeof window.AppShell.loadReviewQueueBadge === "function") {
+        window.AppShell.loadReviewQueueBadge();
+      }
+
+      // Return to Companies page or re-render
+      window.location.hash = "#/companies";
+    },
+
     async switchCompany(newCompanyId) {
       const token = this.getAccessToken();
       const cid = (newCompanyId !== null && newCompanyId !== undefined && newCompanyId !== "" && newCompanyId !== "platform") ? parseInt(newCompanyId, 10) : null;
@@ -285,6 +484,13 @@
 
       const data = await res.json();
       this.setSession(data);
+      if (cid) {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(cid));
+        sessionStorage.setItem(STORAGE_KEYS.ACTIVE_COMPANY_ID, String(cid));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+        sessionStorage.removeItem(STORAGE_KEYS.ACTIVE_COMPANY_ID);
+      }
       await this.fetchCurrentUser();
       window.location.reload();
     },
@@ -314,10 +520,6 @@
       }
     },
 
-    /**
-     * Enforce client-side route protection. Redirects to login.html if unauthenticated,
-     * or 403.html if user lacks permission for the current page.
-     */
     enforcePageAccess() {
       const path = window.location.pathname.split("/").pop().replace(".html", "") || "dashboard";
       const publicPages = ["login", "403"];
@@ -367,6 +569,8 @@
       } catch (e) {
         console.warn("[Auth] Failed to ensure auth context:", e);
         return null;
+      } finally {
+        _authContextPromise = null;
       }
     })();
     return _authContextPromise;
