@@ -15,6 +15,8 @@ from app.api.v1.router import api_v1_router
 from app.core.database import SessionLocal
 from app.services.permission_seeder import seed_permissions_and_roles
 
+from app.core.schema_check import verify_db_schema_version
+
 logger = logging.getLogger("app.main")
 
 
@@ -22,6 +24,8 @@ logger = logging.getLogger("app.main")
 async def lifespan(app: FastAPI):
     # Ensure upload directory exists
     os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
+    # Safe check of database schema revision
+    verify_db_schema_version()
     # Automatically seed permission catalog and default roles
     try:
         with SessionLocal() as db:
