@@ -377,7 +377,7 @@ document.addEventListener("DOMContentLoaded", function () {
       // -------------------------------------------------------------
       // 6. Save & Discard Handlers
       // -------------------------------------------------------------
-      function saveSettings() {
+      async function saveSettings() {
         if (!validateThresholds()) {
           activateSection("classification");
           showToast("Validation failed. Check threshold requirements.", "error");
@@ -461,6 +461,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
         // Sync display name
         document.getElementById("genCompanyDisplay").textContent = data.name;
+
+        const targetCid = data.companyDetailId || currentCompanyKey;
+        if (targetCid && typeof apiPatch === "function") {
+          try {
+            await apiPatch(`/companies/${targetCid}`, {
+              name: data.name,
+              base_currency: data.currency,
+              timezone: data.timezone,
+            });
+          } catch (err) {
+            console.warn("[Settings] Backend patch warning:", err);
+          }
+        }
 
         markClean();
         showToast("Settings saved successfully.");

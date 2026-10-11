@@ -102,17 +102,31 @@
       document.getElementById("disableUserModal").classList.remove("show");
     }
 
-    function handleSaveEdit(e) {
+    function getUserId() {
+      const _hashQuery = window.location.hash.includes("?") ? window.location.hash.split("?")[1] : "";
+      const params = new URLSearchParams(_hashQuery || window.location.search);
+      return (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || params.get("id"));
+    }
+
+    async function handleSaveEdit(e) {
       e.preventDefault();
+      const userId = getUserId();
       const name = document.getElementById("euName").value;
       const email = document.getElementById("euEmail").value;
-      document.getElementById("headUserName").textContent = name;
-      document.getElementById("breadUserName").textContent = name;
-      document.getElementById("headUserEmail").textContent = email;
-      document.getElementById("kvFullName").textContent = name;
-      document.getElementById("kvEmail").textContent = email;
-      closeEditModal();
-      showToast("User profile updated successfully");
+      try {
+        if (typeof apiPut === "function" && userId) {
+          await apiPut(`/users/${userId}`, { name, email });
+        }
+        document.getElementById("headUserName").textContent = name;
+        document.getElementById("breadUserName").textContent = name;
+        document.getElementById("headUserEmail").textContent = email;
+        document.getElementById("kvFullName").textContent = name;
+        document.getElementById("kvEmail").textContent = email;
+        closeEditModal();
+        showToast("User profile updated successfully");
+      } catch (err) {
+        showToast("Error updating user: " + (err.message || err));
+      }
     }
 
     function confirmResetPassword() {
@@ -120,13 +134,21 @@
       showToast("Password reset link sent to sue@example.com");
     }
 
-    function confirmDisableUser() {
-      closeDisableModal();
-      document.getElementById("headStatusBadge").className = "badge badge-inactive";
-      document.getElementById("headStatusBadge").textContent = "Inactive";
-      document.getElementById("sumStatus").className = "summary-val";
-      document.getElementById("sumStatus").textContent = "Inactive";
-      showToast("User account has been disabled");
+    async function confirmDisableUser() {
+      const userId = getUserId();
+      try {
+        if (typeof apiPut === "function" && userId) {
+          await apiPut(`/users/${userId}`, { status: "INACTIVE", is_active: false });
+        }
+        closeDisableModal();
+        document.getElementById("headStatusBadge").className = "badge badge-inactive";
+        document.getElementById("headStatusBadge").textContent = "Inactive";
+        document.getElementById("sumStatus").className = "summary-val";
+        document.getElementById("sumStatus").textContent = "Inactive";
+        showToast("User account has been disabled");
+      } catch (err) {
+        showToast("Error disabling user: " + (err.message || err));
+      }
     }
 
     function handleResendInvite() {

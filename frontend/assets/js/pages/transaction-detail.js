@@ -117,30 +117,45 @@
       if (editClassBtn) editClassBtn.addEventListener("click", scrollToEdit);
       if (bottomEditBtn) bottomEditBtn.addEventListener("click", scrollToEdit);
 
-      // 5. Confirm Classification Action (Frontend demo)
-      function handleConfirmClassification() {
-        const statusBadge = document.getElementById("statusBadge");
-        const figStatus = document.getElementById("figStatus");
-        const bottomConfirmBtn = document.getElementById("bottomConfirmBtn");
-        const confirmClassBtn = document.getElementById("confirmClassBtn");
+      // 5. Confirm Classification Action (Real API Persistence)
+      async function handleConfirmClassification() {
+        const coaSelect = document.getElementById("overrideCoa");
+        const merchantInput = document.getElementById("overrideMerchant");
+        const memoInput = document.getElementById("overrideMemo");
+        const payload = {};
+        if (coaSelect && coaSelect.value) payload.suggested_account_id = parseInt(coaSelect.value, 10);
+        if (merchantInput && merchantInput.value.trim()) payload.merchant_name = merchantInput.value.trim();
+        if (memoInput && memoInput.value.trim()) payload.audit_memo = memoInput.value.trim();
 
-        if (statusBadge) {
-          statusBadge.className = "badge confirmed";
-          statusBadge.innerHTML = `<span class="material-symbols-outlined" style="font-size:12px">verified</span>User Confirmed`;
-        }
-        if (figStatus) {
-          figStatus.textContent = "Confirmed by User";
-        }
-        if (bottomConfirmBtn) {
-          bottomConfirmBtn.disabled = true;
-          bottomConfirmBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
-        }
-        if (confirmClassBtn) {
-          confirmClassBtn.disabled = true;
-          confirmClassBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
-        }
+        try {
+          if (typeof apiPost === "function") {
+            await apiPost(`/transactions/${currentTxId}/confirm-classification`, payload);
+          }
+          const statusBadge = document.getElementById("statusBadge");
+          const figStatus = document.getElementById("figStatus");
+          const bottomConfirmBtn = document.getElementById("bottomConfirmBtn");
+          const confirmClassBtn = document.getElementById("confirmClassBtn");
 
-        showToast(`Transaction #${currentTxId} classification confirmed.`);
+          if (statusBadge) {
+            statusBadge.className = "badge confirmed";
+            statusBadge.innerHTML = `<span class="material-symbols-outlined" style="font-size:12px">verified</span>User Confirmed`;
+          }
+          if (figStatus) {
+            figStatus.textContent = "Confirmed by User";
+          }
+          if (bottomConfirmBtn) {
+            bottomConfirmBtn.disabled = true;
+            bottomConfirmBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
+          }
+          if (confirmClassBtn) {
+            confirmClassBtn.disabled = true;
+            confirmClassBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
+          }
+
+          showToast(`Transaction #${currentTxId} classification confirmed.`);
+        } catch (err) {
+          showToast("Failed to confirm classification: " + (err.message || err));
+        }
       }
 
       const confirmClassBtn = document.getElementById("confirmClassBtn");
@@ -149,8 +164,15 @@
       if (bottomConfirmBtn) bottomConfirmBtn.addEventListener("click", handleConfirmClassification);
 
       // 6. Keep in Review Queue Action
-      function handleKeepInReview() {
-        showToast(`Transaction #${currentTxId} kept in Review Queue for audit review.`);
+      async function handleKeepInReview() {
+        try {
+          if (typeof apiPost === "function") {
+            await apiPost(`/transactions/bulk/mark-review`, { transaction_ids: [currentTxId], question: "Kept in Review Queue by user" });
+          }
+          showToast(`Transaction #${currentTxId} kept in Review Queue for audit review.`);
+        } catch (err) {
+          showToast("Error updating review state: " + (err.message || err));
+        }
       }
       const bottomKeepReviewBtn = document.getElementById("bottomKeepReviewBtn");
       const menuMarkReviewBtn = document.getElementById("menuMarkReviewBtn");

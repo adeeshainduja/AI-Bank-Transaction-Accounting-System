@@ -6,7 +6,7 @@ from app.api.v1.dashboard import router as dashboard_router
 from app.api.v1.companies import router as companies_router
 from app.api.v1.users import router as users_router
 from app.api.v1.bank_accounts import router as bank_accounts_router
-from app.api.v1.chart_of_accounts import router as chart_of_accounts_router
+from app.api.v1.chart_of_accounts import router as chart_of_accounts_router, coa_router
 from app.api.v1.contacts import router as contacts_router
 from app.api.v1.imports import router as imports_router
 from app.api.v1.transactions import router as transactions_router
@@ -25,6 +25,7 @@ api_v1_router.include_router(companies_router)
 api_v1_router.include_router(users_router)
 api_v1_router.include_router(bank_accounts_router)
 api_v1_router.include_router(chart_of_accounts_router)
+api_v1_router.include_router(coa_router)
 api_v1_router.include_router(contacts_router)
 api_v1_router.include_router(imports_router)
 api_v1_router.include_router(transactions_router)

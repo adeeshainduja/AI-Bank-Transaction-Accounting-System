@@ -84,5 +84,14 @@ class Settings(BaseSettings):
             return [origin.strip() for origin in v.split(",") if origin.strip()]
         return v
 
+    @field_validator("SECRET_KEY", mode="after")
+    @classmethod
+    def validate_secret_key(cls, v: str) -> str:
+        import os
+        env = os.getenv("APP_ENV", "development").lower()
+        if env == "production" and ("change-this-secret-key" in v or len(v) < 32):
+            raise ValueError("In production, SECRET_KEY must be set securely and contain at least 32 characters.")
+        return v
+
 
 settings = Settings()

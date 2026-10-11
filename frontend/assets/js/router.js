@@ -288,7 +288,7 @@
       }
 
       const script = document.createElement("script");
-      script.src = `assets/js/pages/${controllerName}.js`;
+      script.src = `assets/js/pages/${controllerName}.js?_v=${Date.now()}`;
       script.setAttribute("data-controller", controllerName);
       script.onload = () => {
         resolve(window.PageControllers ? window.PageControllers[controllerName] : null);
@@ -342,8 +342,8 @@
         return;
       }
 
-      // Fetch view HTML
-      const response = await fetch(config.view);
+      // Fetch view HTML with cache: "no-cache" to prevent stale template cache
+      const response = await fetch(config.view, { cache: "no-cache" });
       if (!response.ok) {
         throw new Error(`Failed to load view template: ${config.view} (${response.status})`);
       }

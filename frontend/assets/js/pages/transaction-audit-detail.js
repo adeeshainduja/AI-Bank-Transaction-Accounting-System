@@ -108,20 +108,36 @@
         rulePanel.classList.toggle("open", ruleCheck.checked);
       });
 
-      // Confirm Classification Action Demo
-      function handleConfirm() {
-        showToast("Classification confirmed. Review item resolved. Raw bank transaction unchanged. No journal entry created.", "verified");
-        const badge = document.getElementById("badgeReview");
-        badge.className = "badge badge-success";
-        badge.innerHTML = `<span class="material-symbols-outlined" style="font-size:12px;">check_circle</span>Confirmed`;
+      // Confirm Classification Action (Real API Persistence)
+      async function handleConfirm() {
+        try {
+          if (typeof apiPost === "function") {
+            await apiPost(`/transactions/${txId}/confirm-classification`, {});
+          }
+          showToast("Classification confirmed. Review item resolved. Raw bank transaction unchanged. No journal entry created.", "verified");
+          const badge = document.getElementById("badgeReview");
+          if (badge) {
+            badge.className = "badge badge-success";
+            badge.innerHTML = `<span class="material-symbols-outlined" style="font-size:12px;">check_circle</span>Confirmed`;
+          }
+        } catch (err) {
+          showToast("Failed to confirm classification: " + (err.message || err), "error");
+        }
       }
 
       document.getElementById("formConfirmBtn").addEventListener("click", handleConfirm);
       document.getElementById("bottomConfirmBtn").addEventListener("click", handleConfirm);
 
-      // Keep in Review Action Demo
-      function handleKeepInReview() {
-        showToast("Transaction marked to remain in Review Queue for further documentation", "queue");
+      // Keep in Review Action (Real API Persistence)
+      async function handleKeepInReview() {
+        try {
+          if (typeof apiPost === "function") {
+            await apiPost(`/transactions/bulk/mark-review`, { transaction_ids: [parseInt(txId, 10)], question: "Kept in Review Queue by user" });
+          }
+          showToast("Transaction marked to remain in Review Queue for further documentation", "queue");
+        } catch (err) {
+          showToast("Error updating review state: " + (err.message || err), "error");
+        }
       }
       document.getElementById("formKeepReviewBtn").addEventListener("click", handleKeepInReview);
       document.getElementById("bottomKeepReviewBtn").addEventListener("click", handleKeepInReview);

@@ -72,7 +72,7 @@
 
       const [resContacts, resCoa] = await Promise.allSettled([
         apiGet(`/contacts?company_id=${companyId}`),
-        apiGet(`/coa?company_id=${companyId}`)
+        apiGet(`/chart-of-accounts?company_id=${companyId}`)
       ]);
 
       if (resCoa.status === "fulfilled" && Array.isArray(resCoa.value)) {
