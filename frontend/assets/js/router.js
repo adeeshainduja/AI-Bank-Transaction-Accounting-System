@@ -192,6 +192,118 @@
     }
   };
 
+  // Authoritative route classifications
+  const PLATFORM_ROUTES = new Set([
+    "companies",
+    "company-detail",
+    "users-roles",
+    "user-detail",
+    "role-detail",
+    "settings",
+    "audit-log"
+  ]);
+
+  const COMPANY_SCOPED_ROUTES = new Set([
+    "dashboard",
+    "bank-accounts",
+    "upload-statement",
+    "statement-imports",
+    "statement-import-detail",
+    "transactions",
+    "transaction-detail",
+    "transaction-audit-detail",
+    "review-queue",
+    "review-detail",
+    "classification-rules",
+    "classification-rule-detail",
+    "contacts-merchants",
+    "contact-detail",
+    "chart-of-accounts",
+    "account-detail",
+    "import-summary",
+    "import-summary-detail",
+    "audit-event-detail"
+  ]);
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  async function renderCompanyRequiredState(container, routeKey, config) {
+    let hasCompanies = true;
+    try {
+      const token = typeof Auth !== "undefined" ? Auth.getAccessToken() : null;
+      if (token) {
+        const base = typeof API_BASE_URL !== "undefined" ? API_BASE_URL : "http://127.0.0.1:8000/api/v1";
+        const res = await fetch(`${base}/companies?is_active=true`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const comps = await res.json();
+          if (Array.isArray(comps) && comps.length === 0) {
+            hasCompanies = false;
+          }
+        }
+      }
+    } catch (_) {}
+
+    if (!hasCompanies) {
+      container.innerHTML = `
+        <div style="background:#fff;border:1px solid var(--border,#e4e7ec);border-radius:12px;padding:48px 24px;text-align:center;max-width:640px;margin:40px auto;box-shadow:var(--shadow,0 1px 3px rgba(16,24,40,.06));">
+          <div style="width:56px;height:56px;border-radius:28px;background:#eff6ff;color:var(--blue,#2563eb);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+            <span class="material-symbols-outlined" style="font-size:28px;">business</span>
+          </div>
+          <h2 style="font-size:20px;font-weight:700;margin:0 0 8px;color:var(--text,#172033);">No company has been created yet.</h2>
+          <p style="font-size:13px;color:var(--muted,#667085);margin:0 0 24px;line-height:1.5;">
+            Create your first company to begin using the accounting system.
+          </p>
+          <a href="#/companies" class="btn primary" style="min-height:38px;padding:8px 18px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;border-radius:8px;text-decoration:none;">
+            <span class="material-symbols-outlined" style="font-size:18px;">add_business</span>Create Company
+          </a>
+        </div>
+      `;
+      return;
+    }
+
+    const sectionName = config.title || "accounting data";
+    container.innerHTML = `
+      <div style="background:#fff;border:1px solid var(--border,#e4e7ec);border-radius:12px;padding:48px 24px;text-align:center;max-width:640px;margin:40px auto;box-shadow:var(--shadow,0 1px 3px rgba(16,24,40,.06));">
+        <div style="width:56px;height:56px;border-radius:28px;background:#eff6ff;color:var(--blue,#2563eb);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+          <span class="material-symbols-outlined" style="font-size:28px;">domain</span>
+        </div>
+        <h2 style="font-size:20px;font-weight:700;margin:0 0 8px;color:var(--text,#172033);">No company selected</h2>
+        <p style="font-size:13px;color:var(--muted,#667085);margin:0 0 24px;line-height:1.5;">
+          Select a company workspace before accessing ${escapeHtml(sectionName.toLowerCase())}.
+        </p>
+        <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;">
+          <button id="routerSelectCompanyBtn" class="btn primary" type="button" style="min-height:38px;padding:8px 18px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;">
+            <span class="material-symbols-outlined" style="font-size:18px;">domain</span>Select Company
+          </button>
+          <a href="#/companies" class="btn secondary" style="min-height:38px;padding:8px 18px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;border-radius:8px;text-decoration:none;">
+            <span class="material-symbols-outlined" style="font-size:18px;">arrow_forward</span>Go to Companies
+          </a>
+        </div>
+      </div>
+    `;
+
+    const selectBtn = document.getElementById("routerSelectCompanyBtn");
+    if (selectBtn) {
+      selectBtn.addEventListener("click", () => {
+        if (window.AppShell && typeof window.AppShell.openCompanySelectorModal === "function") {
+          window.AppShell.openCompanySelectorModal();
+        } else {
+          window.location.hash = "#/companies";
+        }
+      });
+    }
+  }
+
   let activeController = null;
   let isNavigating = false;
 
@@ -339,6 +451,33 @@
       const container = document.getElementById("pageContent");
       if (!container) {
         console.error("[Router] Container #pageContent not found in DOM");
+        return;
+      }
+
+      // CENTRAL COMPANY GUARD:
+      // Verify active company context for company-scoped routes
+      const isCompanyScoped = COMPANY_SCOPED_ROUTES.has(routeKey);
+      const activeCompanyId = (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function")
+        ? Auth.getActiveCompanyId()
+        : (window.AppContext?.currentCompanyId ?? null);
+
+      if (isCompanyScoped && !activeCompanyId) {
+        // Update topbar title and subtitle
+        const topTitleEl = document.getElementById("topbarPageTitle");
+        const topSubtitleEl = document.getElementById("topbarSubtitle");
+        if (topTitleEl && config.title) topTitleEl.textContent = config.title;
+        if (topSubtitleEl) topSubtitleEl.textContent = "Company workspace required";
+
+        // Synchronize active navigation element
+        const navTarget = config.nav || routeKey;
+        document.body.setAttribute("data-page", navTarget);
+        if (window.AppShell && typeof window.AppShell.updateActive === "function") {
+          window.AppShell.updateActive();
+        }
+
+        // Render company required state and stop execution (prevent controller execution / API calls)
+        await renderCompanyRequiredState(container, routeKey, config);
+        window.scrollTo(0, 0);
         return;
       }
 
