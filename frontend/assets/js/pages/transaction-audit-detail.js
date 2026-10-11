@@ -82,10 +82,10 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    function initTransactionAuditDetail(routeParams = {}) {
       // Parse ?id= query param
       const urlParams = new URLSearchParams(window.location.search);
-      const txId = (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || urlParams.get("id")) || "1052";
+      const txId = (routeParams && routeParams.id) || (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || urlParams.get("id")) || "1052";
 
       document.getElementById("crumbTxId").textContent = `#${txId}`;
       document.getElementById("txHeaderId").textContent = `#${txId}`;
@@ -203,7 +203,7 @@
           if (gs) gs.focus();
         }
       });
-    });
+    }
   
   // Export functions to window for inline onclick handlers
   window.applySuggestion = typeof applySuggestion !== 'undefined' ? applySuggestion : () => {};
@@ -213,38 +213,12 @@
 
   async function init(params = {}) {
     console.log("[PageController] Initializing transaction-audit-detail with params:", params);
-    // If route provided an ID parameter, ensure URL params reflect it
     if (params && params.id) {
       window._currentRouteParamId = params.id;
     }
 
-    // Trigger page-specific initializers if defined
-    if (typeof loadData === "function") {
-      try { await loadData(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initPage === "function") {
-      try { await initPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initBankAccountsPage === "function") {
-      try { await initBankAccountsPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDashboardControls === "function") {
-      try { initDashboardControls(); } catch(e) { console.warn(e); }
-    }
-    if (typeof loadDashboard === "function") {
-      try { await loadDashboard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDetailGuard === "function") {
-      try { await initDetailGuard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof setupKeyboardShortcuts === "function") {
-      try { setupKeyboardShortcuts(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initUploadStatement === "function") {
-      try { await initUploadStatement(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initTransactionsPage === "function") {
-      try { await initTransactionsPage(); } catch(e) { console.warn(e); }
+    if (typeof initTransactionAuditDetail === "function") {
+      initTransactionAuditDetail(params);
     }
   }
 

@@ -88,31 +88,41 @@
       showToast(`Exported Audit Event #${eventId} JSON`, "download");
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    function initAuditEventDetail(routeParams = {}) {
       // Parse ?id= param
       const urlParams = new URLSearchParams(window.location.search);
-      const eventId = (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || urlParams.get("id")) || "8821";
+      const eventId = (routeParams && routeParams.id) || (window._currentRouteParamId || (window._currentRouteParams && window._currentRouteParams.id) || urlParams.get("id")) || "8821";
 
-      document.getElementById("stripEventId").textContent = `#${eventId}`;
-      document.getElementById("crumbEventId").textContent = `Event #${eventId}`;
-      document.getElementById("pagerCurrent").textContent = eventId;
+      const stripEl = document.getElementById("stripEventId");
+      if (stripEl) stripEl.textContent = `#${eventId}`;
+      const crumbEl = document.getElementById("crumbEventId");
+      if (crumbEl) crumbEl.textContent = `Event #${eventId}`;
+      const pagerEl = document.getElementById("pagerCurrent");
+      if (pagerEl) pagerEl.textContent = eventId;
 
       // Event Pager demo buttons
       const prevBtn = document.getElementById("prevEventBtn");
       const nextBtn = document.getElementById("nextEventBtn");
 
-      prevBtn.addEventListener("click", () => {
-        const prevId = Math.max(1, parseInt(eventId) - 1);
-        window.location.hash = `#/audit-log/${prevId}`;
-      });
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+          const prevId = Math.max(1, parseInt(eventId) - 1);
+          window.location.hash = `#/audit-log/${prevId}`;
+        });
+      }
 
-      nextBtn.addEventListener("click", () => {
-        const nextId = parseInt(eventId) + 1;
-        window.location.hash = `#/audit-log/${nextId}`;
-      });
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          const nextId = parseInt(eventId) + 1;
+          window.location.hash = `#/audit-log/${nextId}`;
+        });
+      }
 
       // Export Event button
-      document.getElementById("exportEventBtn").addEventListener("click", exportEventJson);
+      const exportBtn = document.getElementById("exportEventBtn");
+      if (exportBtn) {
+        exportBtn.addEventListener("click", exportEventJson);
+      }
 
       // Mobile Menu Toggle
       const menuBtn = document.getElementById("menuBtn");
@@ -129,7 +139,7 @@
           if (gs) gs.focus();
         }
       });
-    });
+    }
   
   // Export functions to window for inline onclick handlers
   window.copyText = typeof copyText !== 'undefined' ? copyText : () => {};
@@ -138,38 +148,12 @@
 
   async function init(params = {}) {
     console.log("[PageController] Initializing audit-event-detail with params:", params);
-    // If route provided an ID parameter, ensure URL params reflect it
     if (params && params.id) {
       window._currentRouteParamId = params.id;
     }
 
-    // Trigger page-specific initializers if defined
-    if (typeof loadData === "function") {
-      try { await loadData(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initPage === "function") {
-      try { await initPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initBankAccountsPage === "function") {
-      try { await initBankAccountsPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDashboardControls === "function") {
-      try { initDashboardControls(); } catch(e) { console.warn(e); }
-    }
-    if (typeof loadDashboard === "function") {
-      try { await loadDashboard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDetailGuard === "function") {
-      try { await initDetailGuard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof setupKeyboardShortcuts === "function") {
-      try { setupKeyboardShortcuts(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initUploadStatement === "function") {
-      try { await initUploadStatement(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initTransactionsPage === "function") {
-      try { await initTransactionsPage(); } catch(e) { console.warn(e); }
+    if (typeof initAuditEventDetail === "function") {
+      initAuditEventDetail(params);
     }
   }
 
