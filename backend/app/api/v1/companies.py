@@ -301,13 +301,26 @@ def update_company(
     return resp
 
 
-@router.patch("/{id}", response_model=CompanyResponse, summary="Partial update company (Super Admin only)")
+@router.patch("/{id}", response_model=CompanyResponse, summary="Partial update company")
 def partial_update_company(
     id: int,
     company_in: CompanyUpdate,
-    super_admin: User = Depends(require_super_admin),
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    if not current_user.is_super_admin:
+        from app.api.deps import verify_company_access
+        if not verify_company_access(db, current_user, id):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Forbidden: You do not have access to this company.",
+            )
+        if not PermissionService.has_permission(db, current_user, id, "companies.manage"):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access denied: Missing 'companies.manage' permission.",
+            )
+
     company = db.get(Company, id)
     if not company:
         raise EntityNotFoundException("Company", id)
