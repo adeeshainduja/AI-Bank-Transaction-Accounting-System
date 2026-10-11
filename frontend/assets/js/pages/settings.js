@@ -13,7 +13,7 @@
   }
 
   // --- Original Page Logic Start ---
-document.addEventListener("DOMContentLoaded", function () {
+  function initSettingsPage() {
       // -------------------------------------------------------------
       // 1. Data Store for Multi-Company Settings
       // -------------------------------------------------------------
@@ -279,7 +279,6 @@ document.addEventListener("DOMContentLoaded", function () {
       }
 
       initCompaniesAndSettings();
-      window.initSettingsPage = initCompaniesAndSettings;
 
       // -------------------------------------------------------------
       // 4. Threshold Logic & Validation
@@ -640,43 +639,17 @@ document.addEventListener("DOMContentLoaded", function () {
         }
       }
       loadAiStatus();
-    });
+  }
   // --- Original Page Logic End ---
 
   async function init(params = {}) {
     console.log("[PageController] Initializing settings with params:", params);
-    // If route provided an ID parameter, ensure URL params reflect it
     if (params && params.id) {
       window._currentRouteParamId = params.id;
     }
 
-    // Trigger page-specific initializers if defined
-    if (typeof loadData === "function") {
-      try { await loadData(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initPage === "function") {
-      try { await initPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initBankAccountsPage === "function") {
-      try { await initBankAccountsPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDashboardControls === "function") {
-      try { initDashboardControls(); } catch(e) { console.warn(e); }
-    }
-    if (typeof loadDashboard === "function") {
-      try { await loadDashboard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDetailGuard === "function") {
-      try { await initDetailGuard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof setupKeyboardShortcuts === "function") {
-      try { setupKeyboardShortcuts(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initUploadStatement === "function") {
-      try { await initUploadStatement(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initTransactionsPage === "function") {
-      try { await initTransactionsPage(); } catch(e) { console.warn(e); }
+    if (typeof initSettingsPage === "function") {
+      await initSettingsPage(params);
     }
   }
 
