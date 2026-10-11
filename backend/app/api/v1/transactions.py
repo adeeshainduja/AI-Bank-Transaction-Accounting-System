@@ -226,8 +226,21 @@ def get_transaction_detail(
 def confirm_classification(
     id: int,
     payload: TransactionConfirmClassificationRequest,
+    user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    tx = db.get(BankTransaction, id)
+    if not tx:
+        raise EntityNotFoundException("BankTransaction", id)
+
+    if not user.is_super_admin:
+        from app.api.deps import verify_company_access
+        if not verify_company_access(db, user, tx.company_id):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Forbidden: You do not have access to this transaction.",
+            )
+
     return TransactionService.confirm_classification(
         db=db,
         transaction_id=id,
@@ -236,7 +249,7 @@ def confirm_classification(
         suggested_account_id=payload.suggested_account_id,
         classification_type=payload.classification_type,
         audit_memo=payload.audit_memo,
-        user_id=payload.user_id,
+        user_id=payload.user_id or user.id,
     )
 
 
@@ -250,12 +263,14 @@ def get_transaction(
     tx = db.get(BankTransaction, id)
     if not tx:
         raise EntityNotFoundException("BankTransaction", id)
-    effective_cid = company_id or user.company_id
-    if not user.is_super_admin and effective_cid and tx.company_id != effective_cid:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Forbidden: You do not have access to this transaction.",
-        )
+
+    if not user.is_super_admin:
+        from app.api.deps import verify_company_access
+        if not verify_company_access(db, user, tx.company_id):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Forbidden: You do not have access to this transaction.",
+            )
     return tx
 
 
