@@ -11,6 +11,7 @@ if TYPE_CHECKING:
     from app.models.bank_transaction import BankTransaction
     from app.models.chart_of_account import ChartOfAccount
     from app.models.contact import Contact
+    from app.models.transaction_rule import TransactionRule
 
 
 class TransactionClassification(Base, TimestampMixin):
@@ -65,6 +66,12 @@ class TransactionClassification(Base, TimestampMixin):
         ForeignKey("bank_transactions.id", ondelete="SET NULL"),
         nullable=True,
     )
+    matched_rule_id: Mapped[int | None] = mapped_column(
+        Integer,
+        ForeignKey("transaction_rules.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
     # Relationships
     bank_transaction: Mapped["BankTransaction"] = relationship(
@@ -79,4 +86,8 @@ class TransactionClassification(Base, TimestampMixin):
     counterparty: Mapped["Contact | None"] = relationship(
         "Contact",
         foreign_keys=[counterparty_id],
+    )
+    matched_rule: Mapped["TransactionRule | None"] = relationship(
+        "TransactionRule",
+        foreign_keys=[matched_rule_id],
     )

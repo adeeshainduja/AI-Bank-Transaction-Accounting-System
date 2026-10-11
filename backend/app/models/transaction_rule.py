@@ -34,6 +34,8 @@ class TransactionRule(Base, TimestampMixin):
     auto_apply: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     times_used: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    source: Mapped[str] = mapped_column(String(50), default="MANUAL", nullable=False)
+    status: Mapped[str] = mapped_column(String(50), default="ACTIVE", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False, index=True)
 
     # Relationships
