@@ -16,16 +16,26 @@
   let currentReviewData = null;
   let toastTimer = null;
 
-  function showToast(message) {
+  function showToast(message, isError = false) {
     const toast = document.getElementById("toastNotification");
     const toastMsg = document.getElementById("toastMsg");
     if (!toast) return;
+    const icon = toast.querySelector(".material-symbols-outlined");
+    if (icon) {
+      if (isError) {
+        icon.textContent = "error";
+        icon.style.color = "#f43f5e";
+      } else {
+        icon.textContent = "check_circle";
+        icon.style.color = "#10b981";
+      }
+    }
     if (toastMsg) toastMsg.textContent = message;
     toast.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
       toast.classList.remove("show");
-    }, 3600);
+    }, 4000);
   }
 
   function escapeHtml(str) {
@@ -64,6 +74,10 @@
 
     // 3. Badges
     const statusBadge = document.getElementById("statusBadge");
+    const confirmBtn = document.getElementById("confirmClassBtn");
+    const bottomConfirmBtn = document.getElementById("bottomConfirmBtn");
+    const isResolved = ((data.status || "").toUpperCase() === "RESOLVED");
+
     if (statusBadge) {
       const st = (data.status || "PENDING").toUpperCase();
       if (st === "RESOLVED") {
@@ -75,6 +89,17 @@
       } else {
         statusBadge.className = "badge review";
         statusBadge.innerHTML = `<span class="material-symbols-outlined" style="font-size:12px">flag</span>Needs Review`;
+      }
+    }
+
+    if (isResolved) {
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
+      }
+      if (bottomConfirmBtn) {
+        bottomConfirmBtn.disabled = true;
+        bottomConfirmBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
       }
     }
 
@@ -128,7 +153,13 @@
 
     const figSuggestion = document.getElementById("figSuggestion");
     if (figSuggestion) {
-      figSuggestion.textContent = data.suggested_classification || "Unclassified";
+      const sug = (data.suggested_classification || "").trim();
+      if (!sug || sug.toUpperCase() === "UNKNOWN") {
+        figSuggestion.textContent = "UNKNOWN (Requires Decision)";
+        figSuggestion.style.color = "var(--amber)";
+      } else {
+        figSuggestion.textContent = sug;
+      }
     }
 
     const figReason = document.getElementById("figReason");
@@ -201,18 +232,27 @@
     // If suggested account exists, pre-select in COA dropdown
     const selectCoa = document.getElementById("selectCoa");
     if (selectCoa && data.suggested_account_id) {
-      for (let opt of selectCoa.options) {
-        if (opt.value === String(data.suggested_account_id) || opt.text.includes(data.suggested_account_name || "")) {
-          selectCoa.value = opt.value;
-          break;
+      selectCoa.value = String(data.suggested_account_id);
+      if (!selectCoa.value) {
+        for (let opt of selectCoa.options) {
+          if (opt.value === String(data.suggested_account_id) || opt.text.includes(data.suggested_account_name || "")) {
+            selectCoa.value = opt.value;
+            break;
+          }
         }
       }
     }
 
-    // If suggestion exists, prefill purpose
+    // Prefill purpose only if suggestion is valid (do NOT prefill UNKNOWN)
     const selectPurpose = document.getElementById("selectPurpose");
-    if (selectPurpose && data.suggested_classification) {
-      selectPurpose.value = data.suggested_classification;
+    if (selectPurpose) {
+      const sugClass = (data.suggested_classification || "").trim();
+      if (sugClass && sugClass.toUpperCase() !== "UNKNOWN" && sugClass.toUpperCase() !== "UNCLASSIFIED") {
+        selectPurpose.value = sugClass;
+      } else {
+        selectPurpose.value = "";
+        selectPurpose.placeholder = "Enter classification purpose (e.g. Sales Revenue)";
+      }
     }
   }
 
@@ -226,22 +266,40 @@
     const confirmBtn = document.getElementById("confirmClassBtn");
     const bottomConfirmBtn = document.getElementById("bottomConfirmBtn");
 
-    const purpose = document.getElementById("selectPurpose")?.value || "";
+    const purpose = (document.getElementById("selectPurpose")?.value || "").trim();
     const classType = document.getElementById("selectClassType")?.value || "REVENUE";
-    const memo = document.getElementById("auditMemoInput")?.value || "";
+    const memo = (document.getElementById("auditMemoInput")?.value || "").trim();
     const selectedCoaId = document.getElementById("selectCoa")?.value;
     const coaIdNum = selectedCoaId ? parseInt(selectedCoaId, 10) : null;
+
+    // Validation (Section 5 & 6): Require valid classification and COA before sending POST
+    if (!purpose || purpose.toUpperCase() === "UNKNOWN" || purpose.toUpperCase() === "UNCLASSIFIED") {
+      showToast("Select a classification and target account before confirming.", true);
+      const selectPurpose = document.getElementById("selectPurpose");
+      if (selectPurpose) selectPurpose.focus();
+      return;
+    }
+
+    if (!coaIdNum || isNaN(coaIdNum) || coaIdNum <= 0) {
+      showToast("Select a target account before confirming.", true);
+      const selectCoa = document.getElementById("selectCoa");
+      if (selectCoa) selectCoa.focus();
+      return;
+    }
 
     try {
       if (confirmBtn) confirmBtn.disabled = true;
       if (bottomConfirmBtn) bottomConfirmBtn.disabled = true;
 
-      await apiPost(`/reviews/${currentReviewId}/resolve`, {
-        user_answer: `Confirmed: ${purpose} (${classType}). Memo: ${memo}`.trim(),
+      const payload = {
+        user_answer: `Confirmed: ${purpose} (${classType})${memo ? `. Memo: ${memo}` : ""}`.trim(),
         status: "RESOLVED",
-        confirmed_account_id: coaIdNum && !isNaN(coaIdNum) ? coaIdNum : undefined,
-        confirmed_classification: purpose || undefined
-      });
+        confirmed_account_id: coaIdNum,
+        confirmed_classification: purpose,
+        create_rule: document.getElementById("createRuleCheckbox")?.checked || false
+      };
+
+      await apiPost(`/reviews/${currentReviewId}/resolve`, payload);
 
       if (statusBadge) {
         statusBadge.className = "badge confirmed";
@@ -255,16 +313,52 @@
         timelineCurrent.textContent = "Classification confirmed · Review resolved";
         timelineCurrent.style.color = "var(--green)";
       }
-      if (confirmBtn) confirmBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
-      if (bottomConfirmBtn) bottomConfirmBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
+      if (confirmBtn) {
+        confirmBtn.disabled = true;
+        confirmBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
+      }
+      if (bottomConfirmBtn) {
+        bottomConfirmBtn.disabled = true;
+        bottomConfirmBtn.innerHTML = `<span class="material-symbols-outlined">check</span> Confirmed`;
+      }
 
       showToast("Classification confirmed and saved to database.");
 
       if (window.AppShell && typeof window.AppShell.refreshBadge === "function") {
         window.AppShell.refreshBadge();
       }
+
+      // Re-query next pending review dynamically for the company
+      const companyId = currentReviewData?.company_id || currentReviewData?.transaction?.company_id || (window.Auth && window.Auth.getActiveCompanyId ? window.Auth.getActiveCompanyId() : null);
+      if (companyId) {
+        try {
+          const pendingRes = await apiGet(`/reviews?company_id=${companyId}&status=PENDING&limit=10`);
+          const items = Array.isArray(pendingRes) ? pendingRes : (pendingRes?.items || []);
+          const nextItem = items.find(it => it.id !== currentReviewId);
+          const nextLink = document.getElementById("nextReviewLink");
+          if (nextLink) {
+            if (nextItem) {
+              nextLink.href = `#/review-queue/${nextItem.id}`;
+              nextLink.title = `Next pending review: #${nextItem.id}`;
+            } else {
+              nextLink.href = `#/review-queue`;
+              nextLink.title = "No more pending reviews";
+            }
+          }
+        } catch (_) {}
+      }
     } catch (err) {
-      alert("Failed to confirm review: " + (err.message || err));
+      let safeMsg = "Failed to confirm review: An internal server error occurred";
+      if (err) {
+        if (err.details && typeof err.details === "string") {
+          safeMsg = err.details;
+        } else if (err.details && err.details.detail) {
+          safeMsg = typeof err.details.detail === "string" ? err.details.detail : JSON.stringify(err.details.detail);
+        } else if (err.message) {
+          safeMsg = err.message;
+        }
+      }
+      showToast(safeMsg, true);
       if (confirmBtn) confirmBtn.disabled = false;
       if (bottomConfirmBtn) bottomConfirmBtn.disabled = false;
     }
@@ -297,7 +391,13 @@
         window.AppShell.refreshBadge();
       }
     } catch (err) {
-      alert("Failed to skip review: " + (err.message || err));
+      let safeMsg = "Failed to skip review.";
+      if (err) {
+        if (err.details && typeof err.details === "string") safeMsg = err.details;
+        else if (err.details?.detail) safeMsg = typeof err.details.detail === "string" ? err.details.detail : JSON.stringify(err.details.detail);
+        else if (err.message) safeMsg = err.message;
+      }
+      showToast(safeMsg, true);
     }
   }
 
@@ -472,6 +572,47 @@
         }
         return;
       }
+
+      const companyId = data.company_id || data.transaction?.company_id || (window.Auth && window.Auth.getActiveCompanyId ? window.Auth.getActiveCompanyId() : null);
+
+      // Load active Chart of Accounts for this company
+      if (companyId) {
+        try {
+          const coaList = await apiGet(`/chart-of-accounts?company_id=${companyId}&is_active=true`);
+          const selectCoa = document.getElementById("selectCoa");
+          if (selectCoa && Array.isArray(coaList) && coaList.length > 0) {
+            selectCoa.innerHTML = '<option value="">Select COA Account...</option>';
+            coaList.forEach(c => {
+              const opt = document.createElement("option");
+              opt.value = c.id;
+              opt.textContent = `${c.account_code} · ${c.account_name} (${c.account_type || ""})`;
+              selectCoa.appendChild(opt);
+            });
+          }
+        } catch (coaErr) {
+          console.warn("[ReviewDetail] Failed to load COA list:", coaErr);
+        }
+
+        // Dynamically find next pending review for the same company (Section 22)
+        try {
+          const pendingRes = await apiGet(`/reviews?company_id=${companyId}&status=PENDING&limit=10`);
+          const items = Array.isArray(pendingRes) ? pendingRes : (pendingRes?.items || []);
+          const nextItem = items.find(it => it.id !== recordId);
+          const nextLink = document.getElementById("nextReviewLink");
+          if (nextLink) {
+            if (nextItem) {
+              nextLink.href = `#/review-queue/${nextItem.id}`;
+              nextLink.title = `Next pending review: #${nextItem.id}`;
+            } else {
+              nextLink.href = `#/review-queue`;
+              nextLink.title = "No more pending reviews";
+            }
+          }
+        } catch (nextErr) {
+          console.warn("[ReviewDetail] Failed to resolve next pending review:", nextErr);
+        }
+      }
+
       populateReviewData(data);
     } catch (err) {
       console.error("[ReviewDetail] Failed to load review item:", err);
