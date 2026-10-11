@@ -32,7 +32,7 @@ from app.services.audit_service import AuditService
 from app.services.permission_service import PermissionService
 from app.services.module_access_service import ModuleAccessService
 
-from app.api.deps import require_company_module, get_current_user, verify_company_access
+from app.api.deps import require_company_module, get_current_user, get_current_company_id, verify_company_access
 
 router = APIRouter(
     prefix="/contacts",
@@ -314,19 +314,19 @@ def create_contact(
 @router.get("/summary", response_model=ContactSummaryResponse, summary="Get contacts summary metrics")
 def get_contacts_summary(
     company_id: Optional[int] = Query(None, description="Filter by company ID"),
+    active_cid: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    effective_cid = company_id or current_user.company_id
+    effective_cid = company_id or active_cid
+    if not effective_cid and not current_user.is_super_admin:
+        effective_cid = current_user.company_id
+
     if not effective_cid:
-        if current_user.is_super_admin:
-            first_c = db.scalar(select(Company.id).where(Company.is_active.is_(True)).order_by(Company.id.asc()))
-            effective_cid = first_c or 1
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="No active company context specified.",
-            )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Active company context is required for contact summary metrics.",
+        )
 
     if not verify_company_access(db, current_user, effective_cid):
         raise HTTPException(
@@ -369,19 +369,19 @@ def list_contacts(
     search: Optional[str] = Query(None, description="Search term for name, email, phone, or tax number"),
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
+    active_cid: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    effective_cid = company_id or current_user.company_id
+    effective_cid = company_id or active_cid
+    if not effective_cid and not current_user.is_super_admin:
+        effective_cid = current_user.company_id
+
     if not effective_cid:
-        if current_user.is_super_admin:
-            first_c = db.scalar(select(Company.id).where(Company.is_active.is_(True)).order_by(Company.id.asc()))
-            effective_cid = first_c or 1
-        else:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="No active company context specified.",
-            )
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Active company context is required to list contacts.",
+        )
 
     if not verify_company_access(db, current_user, effective_cid):
         raise HTTPException(

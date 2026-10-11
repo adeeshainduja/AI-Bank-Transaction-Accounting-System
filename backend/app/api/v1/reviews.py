@@ -52,21 +52,25 @@ def list_reviews(
         if not effective_cid and user and not user.is_super_admin:
             effective_cid = user.company_id
 
+        if not effective_cid:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Active company context is required to list review items.",
+            )
+
         query = (
             select(TransactionReviewQueue, BankTransaction, BankAccount, ChartOfAccount, TransactionClassification)
             .join(BankTransaction, BankTransaction.id == TransactionReviewQueue.bank_transaction_id)
             .outerjoin(BankAccount, BankAccount.id == BankTransaction.bank_account_id)
             .outerjoin(ChartOfAccount, ChartOfAccount.id == TransactionReviewQueue.suggested_account_id)
             .outerjoin(TransactionClassification, TransactionClassification.bank_transaction_id == BankTransaction.id)
-        )
-
-        if effective_cid is not None:
-            query = query.where(
+            .where(
                 or_(
                     BankTransaction.company_id == effective_cid,
                     BankAccount.company_id == effective_cid,
                 )
             )
+        )
 
         if status is not None:
             clean_status = status.strip().upper()
@@ -192,18 +196,23 @@ def get_reviews_summary(
     if not effective_cid and user and not user.is_super_admin:
         effective_cid = user.company_id
 
+    if not effective_cid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Active company context is required for review summary metrics.",
+        )
+
     query = (
         select(TransactionReviewQueue.status, TransactionReviewQueue.confidence, TransactionReviewQueue.resolved_at)
         .join(BankTransaction, BankTransaction.id == TransactionReviewQueue.bank_transaction_id)
         .outerjoin(BankAccount, BankAccount.id == BankTransaction.bank_account_id)
-    )
-    if effective_cid is not None:
-        query = query.where(
+        .where(
             or_(
                 BankTransaction.company_id == effective_cid,
                 BankAccount.company_id == effective_cid,
             )
         )
+    )
     if statement_import_id is not None and statement_import_id > 0:
         query = query.where(BankTransaction.statement_import_id == statement_import_id)
     if bank_account_id is not None and bank_account_id > 0:
