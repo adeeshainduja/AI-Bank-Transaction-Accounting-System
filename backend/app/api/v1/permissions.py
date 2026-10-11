@@ -137,6 +137,35 @@ def create_role(
     )
 
 
+@router.get("/roles/{role_id}", response_model=RoleResponse, summary="Get role by ID")
+def get_role(
+    role_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_permission("roles.manage")),
+):
+    role = db.get(Role, role_id)
+    if not role:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Role not found")
+
+    rp_list = db.scalars(
+        select(RolePermission).where(
+            and_(RolePermission.role_id == role.id, RolePermission.allowed.is_(True))
+        )
+    ).all()
+    perm_ids = [rp.permission_id for rp in rp_list]
+    perms = db.scalars(select(Permission).where(Permission.id.in_(perm_ids))).all() if perm_ids else []
+
+    return RoleResponse(
+        id=role.id,
+        name=role.name,
+        description=role.description,
+        is_system_role=role.is_system_role,
+        is_active=role.is_active,
+        company_id=role.company_id,
+        permission_keys=[p.key for p in perms],
+    )
+
+
 @router.put("/roles/{role_id}", response_model=RoleResponse, summary="Update role permissions")
 def update_role(
     role_id: int,
