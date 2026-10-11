@@ -23,11 +23,6 @@
 let bankAccountsCache = [];
 let currentViewingAccountId = null;
 
-document.addEventListener("DOMContentLoaded", () => {
-  initMobileSidebar();
-  initBankAccountsPage();
-});
-
 /**
  * Mobile sidebar drawer toggle.
  */
@@ -765,38 +760,15 @@ window.loadBankAccounts = loadBankAccounts;
 
   async function init(params = {}) {
     console.log("[PageController] Initializing bank-accounts with params:", params);
-    // If route provided an ID parameter, ensure URL params reflect it
     if (params && params.id) {
       window._currentRouteParamId = params.id;
     }
 
-    // Trigger page-specific initializers if defined
-    if (typeof loadData === "function") {
-      try { await loadData(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initPage === "function") {
-      try { await initPage(); } catch(e) { console.warn(e); }
+    if (typeof initMobileSidebar === "function") {
+      initMobileSidebar();
     }
     if (typeof initBankAccountsPage === "function") {
-      try { await initBankAccountsPage(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDashboardControls === "function") {
-      try { initDashboardControls(); } catch(e) { console.warn(e); }
-    }
-    if (typeof loadDashboard === "function") {
-      try { await loadDashboard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initDetailGuard === "function") {
-      try { await initDetailGuard(); } catch(e) { console.warn(e); }
-    }
-    if (typeof setupKeyboardShortcuts === "function") {
-      try { setupKeyboardShortcuts(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initUploadStatement === "function") {
-      try { await initUploadStatement(); } catch(e) { console.warn(e); }
-    }
-    if (typeof initTransactionsPage === "function") {
-      try { await initTransactionsPage(); } catch(e) { console.warn(e); }
+      await initBankAccountsPage(params);
     }
   }
 
