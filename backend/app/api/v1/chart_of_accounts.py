@@ -403,3 +403,31 @@ def deactivate_chart_of_account(
         new_value={"is_active": False, "status": COAStatus.INACTIVE.value},
     )
     return account
+
+
+coa_router = APIRouter(
+    prefix="/coa",
+    tags=["Chart of Accounts Alias"],
+    dependencies=[Depends(require_company_module("chart_of_accounts"))],
+)
+
+
+@coa_router.get("", response_model=List[ChartOfAccountResponse], summary="List chart of accounts (alias)")
+def list_coa_alias(
+    company_id: Optional[int] = Query(None, description="Filter by company ID"),
+    account_type: Optional[AccountType] = Query(None, description="Filter by account type"),
+    status: Optional[COAStatus] = Query(None, description="Filter by status"),
+    is_active: Optional[bool] = Query(None, description="Filter by active state"),
+    skip: int = Query(0, ge=0),
+    limit: int = Query(200, ge=1, le=1000),
+    db: Session = Depends(get_db),
+):
+    return list_chart_of_accounts(
+        company_id=company_id,
+        account_type=account_type,
+        status=status,
+        is_active=is_active,
+        skip=skip,
+        limit=limit,
+        db=db,
+    )
