@@ -131,13 +131,9 @@ def get_authorized_company_context(
     """Resolve and enforce authorized company context for the authenticated user."""
     effective_cid = company_id or user.company_id
     if not effective_cid:
-        if user.is_super_admin:
-            first_comp = db.scalar(select(Company.id).where(Company.is_active.is_(True)).order_by(Company.id.asc()))
-            if first_comp:
-                return first_comp
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Forbidden: No active company context specified.",
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Active company context is required for company-scoped operations.",
         )
 
     if not verify_company_access(db, user, effective_cid):

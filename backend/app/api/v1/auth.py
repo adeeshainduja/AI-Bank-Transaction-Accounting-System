@@ -126,28 +126,54 @@ def get_me(
     current_company_name = None
     current_role_name = None
 
-    for m in memberships:
-        c = db.get(Company, m.company_id)
-        r = db.get(Role, m.role_id)
-        if c and r:
-            accessible.append(
-                UserCompanyAccessInfo(
-                    company_id=c.id,
-                    company_name=c.name,
-                    role_id=r.id,
-                    role_name=r.name,
-                    is_default=m.is_default_company,
-                )
+    if user.is_super_admin:
+        all_comps = db.scalars(select(Company).where(Company.is_active.is_(True))).all()
+        accessible = [
+            UserCompanyAccessInfo(
+                company_id=c.id,
+                company_name=c.name,
+                role_id=0,
+                role_name="Platform Super Admin",
+                is_default=(c.id == active_company_id),
             )
-    # Verify active_company_id actually exists in database; if not, reset to None
+            for c in all_comps
+        ]
+    else:
+        for m in memberships:
+            c = db.get(Company, m.company_id)
+            r = db.get(Role, m.role_id)
+            if c and r and c.is_active:
+                accessible.append(
+                    UserCompanyAccessInfo(
+                        company_id=c.id,
+                        company_name=c.name,
+                        role_id=r.id,
+                        role_name=r.name,
+                        is_default=m.is_default_company,
+                    )
+                )
+
+    # Verify active_company_id actually exists and is active in database; if not, reset to None
+    existing_comp = None
     if active_company_id:
         existing_comp = db.get(Company, active_company_id)
-        if not existing_comp:
+        is_valid = True
+        if not existing_comp or not existing_comp.is_active:
+            is_valid = False
+        elif not user.is_super_admin:
+            allowed_cids = {m.company_id for m in memberships}
+            if user.company_id:
+                allowed_cids.add(user.company_id)
+            if active_company_id not in allowed_cids:
+                is_valid = False
+
+        if not is_valid:
             active_company_id = None
             current_company_name = None
-        elif not current_company_name:
+            existing_comp = None
+        else:
             current_company_name = existing_comp.name
-            current_role_name = user.role
+            current_role_name = user.role or ("Administrator" if user.is_super_admin else None)
 
     # Fetch company enabled modules
     from app.services.module_access_service import ModuleAccessService
