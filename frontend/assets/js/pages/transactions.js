@@ -142,11 +142,6 @@
     if (window.AppContext && window.AppContext.currentCompanyId) {
       return Number(window.AppContext.currentCompanyId);
     }
-    const stored = localStorage.getItem("ai_accounting_company_id") || sessionStorage.getItem("ai_accounting_company_id");
-    if (stored) {
-      const parsed = Number(stored);
-      if (Number.isFinite(parsed) && parsed > 0) return parsed;
-    }
     return null;
   }
 
@@ -220,26 +215,39 @@
         state.companyId = resolveActiveCompanyId();
       }
 
+      if (!state.companyId) {
+        if (el.companyFilter) {
+          el.companyFilter.innerHTML = '<option value="">No company selected</option>';
+          el.companyFilter.disabled = true;
+        }
+        return;
+      }
+
       // 1. Companies
       const companies = await apiGet("/companies");
       state.companies = Array.isArray(companies) ? companies : [];
       if (el.companyFilter) {
-        el.companyFilter.innerHTML = '<option value="">All Companies</option>';
-        state.companies.forEach((comp) => {
+        el.companyFilter.innerHTML = "";
+        const activeComp = state.companies.find((comp) => comp.id === state.companyId);
+        if (activeComp) {
           const opt = document.createElement("option");
-          opt.value = comp.id;
-          opt.textContent = comp.name;
-          if (state.companyId && state.companyId === comp.id) {
-            opt.selected = true;
-          }
+          opt.value = activeComp.id;
+          opt.textContent = activeComp.name;
+          opt.selected = true;
           el.companyFilter.appendChild(opt);
-        });
-
-        // Synchronize company filter dropdown with active company
-        if (state.companyId) {
-          el.companyFilter.value = String(state.companyId);
+          el.companyFilter.value = String(activeComp.id);
+          el.companyFilter.disabled = true;
         } else {
-          el.companyFilter.value = "";
+          state.companies.forEach((comp) => {
+            const opt = document.createElement("option");
+            opt.value = comp.id;
+            opt.textContent = comp.name;
+            if (state.companyId && state.companyId === comp.id) {
+              opt.selected = true;
+            }
+            el.companyFilter.appendChild(opt);
+          });
+          el.companyFilter.value = String(state.companyId);
         }
       }
 
@@ -283,11 +291,11 @@
 
   async function reloadStatementImports() {
     try {
-      if (_pageDestroyed || !el.batchFilter) return;
+      if (_pageDestroyed || !el.batchFilter || !state.companyId) return;
       el.batchFilter.innerHTML = '<option value="">All Statement Imports</option>';
       let path = "/statement-imports?";
       const params = new URLSearchParams();
-      if (state.companyId) params.append("company_id", state.companyId);
+      params.append("company_id", state.companyId);
       if (state.bankAccountId) params.append("bank_account_id", state.bankAccountId);
 
       const imports = await apiGet(path + params.toString());
@@ -366,10 +374,21 @@
   async function fetchSummary() {
     try {
       if (_pageDestroyed) return;
+      if (!state.companyId) {
+        if (el.totalTransactionsMetric) el.totalTransactionsMetric.textContent = "0";
+        if (el.totalInflowMetric) el.totalInflowMetric.textContent = "—";
+        if (el.totalOutflowMetric) el.totalOutflowMetric.textContent = "—";
+        if (el.autoClassifiedMetric) el.autoClassifiedMetric.textContent = "0";
+        if (el.autoClassifiedRate) el.autoClassifiedRate.textContent = "0%";
+        if (el.needsReviewCount) el.needsReviewCount.textContent = "0";
+        if (el.needsReviewPill) el.needsReviewPill.style.display = "none";
+        if (el.userConfirmedMetric) el.userConfirmedMetric.textContent = "0";
+        return;
+      }
       // Build summary params: scope to current company / account / batch / search / period
       // Note: Do not restrict summary aggregates by quick chip so cards represent full metrics
       const params = new URLSearchParams();
-      if (state.companyId) params.append("company_id", state.companyId);
+      params.append("company_id", state.companyId);
       if (state.bankAccountId) params.append("bank_account_id", state.bankAccountId);
       if (state.statementImportId) params.append("statement_import_id", state.statementImportId);
       if (state.search) params.append("search", state.search);
@@ -428,6 +447,16 @@
   async function fetchTransactions() {
     try {
       if (_pageDestroyed) return;
+      if (!state.companyId) {
+        state.transactions = [];
+        state.totalPages = 1;
+        state.totalRecords = 0;
+        if (el.tableBody) {
+          el.tableBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--muted)">No company selected. Select a company workspace to view transactions.</td></tr>`;
+        }
+        renderPagination();
+        return;
+      }
       if (el.tableBody) {
         el.tableBody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:28px;color:var(--muted)">Loading transactions...</td></tr>`;
       }

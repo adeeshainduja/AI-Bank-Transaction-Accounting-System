@@ -175,10 +175,9 @@
         el.companyFilter.appendChild(opt);
       });
 
-      // Default to first company if none selected in URL
-      if (!state.companyId && state.companies.length > 0) {
-        state.companyId = state.companies[0].id;
-        el.companyFilter.value = String(state.companyId);
+      // Do NOT default to first company automatically
+      if (!state.companyId) {
+        el.companyFilter.value = "";
       }
 
       // 2. Bank Accounts
