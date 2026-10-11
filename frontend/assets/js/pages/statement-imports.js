@@ -72,11 +72,21 @@
   async function loadData() {
     try {
       const companyId = (typeof Auth !== "undefined" && Auth.getActiveCompanyId()) || null;
-      let url = "/statement-imports";
-      if (companyId) {
-        url += `?company_id=${companyId}`;
+      if (!companyId) {
+        allImports = [];
+        const setEl = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        setEl("metricTotalImports", "0");
+        setEl("metricTotalExtracted", "0");
+        setEl("metricReconciled", "0 / 0");
+        setEl("metricNeedsReview", "0");
+        applyFilter();
+        return;
       }
 
+      let url = `/statement-imports?company_id=${companyId}`;
       if (typeof apiGet === "function") {
         const res = await apiGet(url);
         if (Array.isArray(res)) {

@@ -414,7 +414,12 @@ async function initUploadStatement() {
   async function loadRecentCycles(bankAccountId) {
     if (!recentListContainer) return;
     try {
-      const imports = await apiGet(`/statement-imports?bank_account_id=${bankAccountId}&limit=4`);
+      const activeCid = (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function" && Auth.getActiveCompanyId())
+        || (window.AppContext && window.AppContext.currentCompanyId)
+        || null;
+      if (!activeCid) return;
+
+      const imports = await apiGet(`/statement-imports?company_id=${activeCid}&bank_account_id=${bankAccountId}&limit=4`);
       if (!imports || imports.length === 0) {
         sideLastUpload.textContent = "No previous statements uploaded";
         recentListContainer.innerHTML = `
@@ -457,12 +462,30 @@ async function initUploadStatement() {
 
   async function loadCompanies(preselectedAccountId) {
     try {
+      const activeCid = (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function" && Auth.getActiveCompanyId())
+        || (window.AppContext && window.AppContext.currentCompanyId)
+        || null;
+
+      if (!activeCid) {
+        companySelect.innerHTML = '<option value="">No company selected</option>';
+        companySelect.disabled = true;
+        bankAccountSelect.innerHTML = '<option value="">No bank accounts available</option>';
+        bankAccountSelect.disabled = true;
+        currentCompanyAccounts = [];
+        updateSelectedAccount();
+        showMessage("Select a company workspace before uploading a statement.", "info");
+        if (processBtn) processBtn.disabled = true;
+        return;
+      }
+
       const companies = await apiGet("/companies");
       companySelect.innerHTML = "";
 
       if (!companies || companies.length === 0) {
         companySelect.innerHTML = '<option value="">No companies available</option>';
+        companySelect.disabled = true;
         bankAccountSelect.innerHTML = '<option value="">No bank accounts available</option>';
+        bankAccountSelect.disabled = true;
         currentCompanyAccounts = [];
         updateSelectedAccount();
         showMessage("Create a company and bank account before uploading a statement.", "info");
@@ -470,24 +493,28 @@ async function initUploadStatement() {
         return;
       }
 
-      const activeCid = (typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function" && Auth.getActiveCompanyId())
-        || (window.AppContext && window.AppContext.currentCompanyId)
-        || null;
+      const activeComp = (companies || []).find(c => Number(c.id) === Number(activeCid));
+      if (!activeComp) {
+        companySelect.innerHTML = '<option value="">Active company not found</option>';
+        companySelect.disabled = true;
+        bankAccountSelect.innerHTML = '<option value="">No bank accounts available</option>';
+        bankAccountSelect.disabled = true;
+        currentCompanyAccounts = [];
+        updateSelectedAccount();
+        showMessage("Selected company workspace not found. Please re-select workspace.", "error");
+        if (processBtn) processBtn.disabled = true;
+        return;
+      }
 
-      companies.forEach((comp, idx) => {
-        const opt = document.createElement("option");
-        opt.value = comp.id;
-        opt.textContent = comp.name;
-        if (activeCid && Number(comp.id) === Number(activeCid)) {
-          opt.selected = true;
-        } else if (!activeCid && idx === 0) {
-          opt.selected = true;
-        }
-        companySelect.appendChild(opt);
-      });
+      const opt = document.createElement("option");
+      opt.value = activeComp.id;
+      opt.textContent = activeComp.name;
+      opt.selected = true;
+      companySelect.appendChild(opt);
+      companySelect.disabled = true;
 
       // Load bank accounts
-      await loadBankAccountsForCompany(companySelect.value, preselectedAccountId);
+      await loadBankAccountsForCompany(activeComp.id, preselectedAccountId);
     } catch (error) {
       showMessage(`Failed to load companies: ${error.message}`, "error");
     }
