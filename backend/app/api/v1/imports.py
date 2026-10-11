@@ -1,6 +1,6 @@
 from datetime import date
 from typing import List, Optional
-from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy import select
 
@@ -15,7 +15,8 @@ from app.schemas.bank_statement_import import (
 )
 from app.services.statement_import_service import StatementImportService
 
-from app.api.deps import require_company_module
+from app.models.user import User
+from app.api.deps import require_company_module, get_current_user, get_current_company_id
 
 router = APIRouter(prefix="/statement-imports", tags=["Statement Imports"])
 
@@ -96,11 +97,21 @@ def list_imports(
     bank_account_id: Optional[int] = Query(None, description="Filter by bank account ID"),
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
+    user: User = Depends(get_current_user),
+    active_cid: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
 ):
-    query = select(BankStatementImport)
-    if company_id is not None:
-        query = query.where(BankStatementImport.company_id == company_id)
+    effective_cid = company_id or active_cid
+    if not effective_cid and not user.is_super_admin:
+        effective_cid = user.company_id
+
+    if not effective_cid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Active company context is required to list statement imports.",
+        )
+
+    query = select(BankStatementImport).where(BankStatementImport.company_id == effective_cid)
     if bank_account_id is not None:
         query = query.where(BankStatementImport.bank_account_id == bank_account_id)
     query = query.order_by(BankStatementImport.created_at.desc()).offset(skip).limit(limit)

@@ -22,7 +22,7 @@ from app.schemas.chart_of_account import (
     ChartOfAccountResponse,
 )
 from app.services.audit_service import AuditService
-from app.api.deps import require_company_module, require_permission
+from app.api.deps import require_company_module, require_permission, get_current_user, get_current_company_id, verify_company_access
 
 router = APIRouter(
     prefix="/chart-of-accounts",
@@ -299,11 +299,27 @@ def list_chart_of_accounts(
     is_active: Optional[bool] = Query(None, description="Filter by active state"),
     skip: int = Query(0, ge=0),
     limit: int = Query(200, ge=1, le=1000),
+    user: User = Depends(get_current_user),
+    active_cid: Optional[int] = Depends(get_current_company_id),
     db: Session = Depends(get_db),
 ):
-    query = select(ChartOfAccount)
-    if company_id is not None:
-        query = query.where(ChartOfAccount.company_id == company_id)
+    effective_cid = company_id or active_cid
+    if not effective_cid and not user.is_super_admin:
+        effective_cid = user.company_id
+
+    if not effective_cid:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Active company context is required to list chart of accounts.",
+        )
+
+    if not verify_company_access(db, user, effective_cid):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: You do not have access to this company.",
+        )
+
+    query = select(ChartOfAccount).where(ChartOfAccount.company_id == effective_cid)
     if account_type is not None:
         query = query.where(ChartOfAccount.account_type == account_type)
     if status is not None:
