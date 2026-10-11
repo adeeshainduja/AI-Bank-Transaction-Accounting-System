@@ -325,6 +325,112 @@ function renderZeroCompanyState() {
   `;
 }
 
+function renderCompanySelectionState(companies) {
+  const container = document.querySelector(".main");
+  if (!container) return;
+
+  const escapeHtml = (str) => {
+    if (!str) return "";
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  };
+
+  const optionsHtml = companies.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
+
+  container.innerHTML = `
+    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:48px 24px;text-align:center;max-width:540px;margin:40px auto;box-shadow:var(--shadow);">
+      <div style="width:56px;height:56px;border-radius:28px;background:#eff6ff;color:var(--blue);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+        <span class="material-symbols-outlined" style="font-size:28px;">domain</span>
+      </div>
+      <h2 style="font-size:20px;font-weight:700;margin:0 0 8px;color:var(--text);">No company selected</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 24px;line-height:1.5;">
+        Select a company workspace to view its accounting dashboard.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:12px;max-width:360px;margin:0 auto;">
+        <div style="position:relative;text-align:left;">
+          <select id="dashboard-company-select" style="width:100%;min-height:38px;padding:8px 34px 8px 12px;font-size:13px;font-weight:600;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);outline:none;appearance:none;cursor:pointer;">
+            <option value="" disabled selected>-- Select a company --</option>
+            ${optionsHtml}
+          </select>
+          <span class="material-symbols-outlined" style="position:absolute;right:10px;top:10px;color:#98a2b3;pointer-events:none;font-size:18px;">expand_more</span>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button id="dashboard-confirm-company-btn" class="btn primary" style="flex:1;min-height:38px;padding:8px 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:13px;font-weight:600;border-radius:8px;" disabled>
+            <span class="material-symbols-outlined" style="font-size:18px;">login</span>Enter Workspace
+          </button>
+          <a href="#/companies" class="btn secondary" style="min-height:38px;padding:8px 16px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;border-radius:8px;text-decoration:none;">
+            Go to Companies
+          </a>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const select = document.getElementById("dashboard-company-select");
+  const btn = document.getElementById("dashboard-confirm-company-btn");
+  if (select && btn) {
+    select.addEventListener("change", () => {
+      btn.disabled = !select.value;
+    });
+    btn.addEventListener("click", async () => {
+      const selectedId = parseInt(select.value, 10);
+      const chosen = companies.find(c => c.id === selectedId);
+      if (chosen) {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="material-symbols-outlined" style="font-size:18px;animation:spin 1s linear infinite;">progress_activity</span>Loading...';
+        if (typeof Auth !== "undefined" && typeof Auth.setActiveCompany === "function") {
+          await Auth.setActiveCompany(chosen);
+        }
+        await reloadDashboardView();
+      }
+    });
+  }
+}
+
+function renderCompanyErrorState(message) {
+  const container = document.querySelector(".main");
+  if (!container) return;
+
+  const escapeHtml = (str) => {
+    if (!str) return "";
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  };
+
+  container.innerHTML = `
+    <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:48px 24px;text-align:center;max-width:540px;margin:40px auto;box-shadow:var(--shadow);">
+      <div style="width:56px;height:56px;border-radius:28px;background:#fef2f2;color:#b42318;display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;">
+        <span class="material-symbols-outlined" style="font-size:28px;">error</span>
+      </div>
+      <h2 style="font-size:20px;font-weight:700;margin:0 0 8px;color:var(--text);">Unable to load company information</h2>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 24px;line-height:1.5;">
+        ${escapeHtml(message || "A network or server error occurred while retrieving companies.")}
+      </p>
+      <button class="btn secondary" id="dashboard-retry-company-btn" style="min-height:38px;padding:8px 18px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;border-radius:8px;">
+        <span class="material-symbols-outlined" style="font-size:18px;">refresh</span>Try Again
+      </button>
+    </div>
+  `;
+  const retryBtn = document.getElementById("dashboard-retry-company-btn");
+  if (retryBtn) {
+    retryBtn.addEventListener("click", () => loadDashboard());
+  }
+}
+
+async function reloadDashboardView() {
+  const container = document.getElementById("pageContent");
+  if (container) {
+    try {
+      const res = await fetch("views/dashboard.html", { cache: "no-cache" });
+      if (res.ok) {
+        container.innerHTML = await res.text();
+        initDashboardControls();
+        await loadDashboard();
+        return;
+      }
+    } catch (_) {}
+  }
+  await loadDashboard();
+}
+
 /**
  * Main dashboard loader: fetches real aggregated data from FastAPI and renders all UI tiers.
  */
@@ -332,13 +438,29 @@ async function loadDashboard(overridePeriodKey = null) {
   const errorBanner = document.getElementById("dashboard-error-banner");
   if (errorBanner) errorBanner.style.display = "none";
 
-  const companyId = (typeof AppContext !== "undefined" && AppContext.currentCompanyId !== undefined && AppContext.currentCompanyId !== null)
+  let companyId = (typeof AppContext !== "undefined" && AppContext.currentCompanyId !== undefined && AppContext.currentCompanyId !== null)
     ? AppContext.currentCompanyId
     : ((typeof Auth !== "undefined" && typeof Auth.getActiveCompanyId === "function" && Auth.getActiveCompanyId()) || null);
 
   if (!companyId) {
-    renderZeroCompanyState();
-    return;
+    if (typeof Auth !== "undefined" && typeof Auth.resolveCompanyContext === "function") {
+      const result = await Auth.resolveCompanyContext();
+      if (result.status === "RESOLVED") {
+        companyId = result.companyId;
+      } else if (result.status === "MULTIPLE_COMPANIES") {
+        renderCompanySelectionState(result.companies);
+        return;
+      } else if (result.status === "NO_COMPANIES") {
+        renderZeroCompanyState();
+        return;
+      } else {
+        renderCompanyErrorState(result.message || "Unable to load company information.");
+        return;
+      }
+    } else {
+      renderZeroCompanyState();
+      return;
+    }
   }
 
   const periodSelect = document.getElementById("dashboard-period-select");
@@ -425,6 +547,28 @@ async function loadDashboard(overridePeriodKey = null) {
   } catch (error) {
     console.error("[Dashboard] Load error:", error);
     if (error && error.status === 404) {
+      if (typeof localStorage !== "undefined") {
+        localStorage.removeItem("ai_accounting_company_id");
+      }
+      if (typeof AppContext !== "undefined") {
+        AppContext.currentCompanyId = null;
+        AppContext.currentCompany = null;
+      }
+      if (typeof Auth !== "undefined" && typeof Auth.resolveCompanyContext === "function") {
+        const recheck = await Auth.resolveCompanyContext();
+        if (recheck.status === "RESOLVED") {
+          return loadDashboard();
+        } else if (recheck.status === "MULTIPLE_COMPANIES") {
+          renderCompanySelectionState(recheck.companies);
+          return;
+        } else if (recheck.status === "NO_COMPANIES") {
+          renderZeroCompanyState();
+          return;
+        } else {
+          renderCompanyErrorState(recheck.message || "Unable to load company information.");
+          return;
+        }
+      }
       renderZeroCompanyState();
       return;
     }

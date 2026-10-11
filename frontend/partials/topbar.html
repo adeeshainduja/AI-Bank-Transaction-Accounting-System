@@ -30,11 +30,14 @@
       <div class="avatar" id="topbarUserAvatar">
         <span class="material-symbols-outlined">person</span>
       </div>
-      <div>
+      <div style="cursor:pointer;" id="topbarCompanyBadgeWrap" title="Click to switch company workspace">
         <strong id="topbarUserName">System Administrator</strong>
         <span id="topbarUserRole">Administrator</span>
-        <span id="topbarCompanyName" style="display:block;color:var(--blue,#2563eb);font-size:10px;font-weight:600;line-height:1.2;">Platform Administration</span>
+        <span id="topbarCompanyName" style="display:inline-flex;align-items:center;gap:3px;color:var(--blue,#2563eb);font-size:10px;font-weight:600;line-height:1.2;">Platform Administration <span class="material-symbols-outlined" style="font-size:12px;opacity:0.7;">expand_more</span></span>
       </div>
+      <button class="icon-btn" id="topbarExitWorkspaceBtn" type="button" aria-label="Exit Workspace" title="Exit Workspace (Return to Platform Administration)" style="display:none;width:28px;height:28px;margin-left:4px;border:none;background:#fef2f2;color:#b42318;border-radius:6px;cursor:pointer;align-items:center;justify-content:center;">
+        <span class="material-symbols-outlined" style="font-size:16px;">exit_to_app</span>
+      </button>
       <button class="icon-btn" id="logoutButton" data-action="logout" type="button" aria-label="Log out" title="Log out" style="width:30px;height:30px;margin-left:4px;border:none;background:transparent;cursor:pointer;">
         <span class="material-symbols-outlined" style="font-size:17px;color:var(--muted,#667085);">logout</span>
       </button>
