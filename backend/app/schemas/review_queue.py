@@ -24,6 +24,7 @@ class ReviewQueueResolve(BaseModel):
     confirmed_account_id: Optional[int] = None
     confirmed_classification: Optional[str] = None
     confirmed_merchant: Optional[str] = None
+    create_rule: Optional[bool] = False
 
 
 class ReviewQueueResponse(ReviewQueueBase):
